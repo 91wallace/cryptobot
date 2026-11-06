@@ -10,4 +10,6 @@ for p in [ROOT_DIR, ROOT_DIR / "core", ROOT_DIR / "strategies", ROOT_DIR / "dash
 
 if __name__ == "__main__":
     app_path = ROOT_DIR / "dashboard" / "app.py"
+    if not app_path.exists():
+        app_path = ROOT_DIR / "web_dashboard.py"
     runpy.run_path(str(app_path), run_name="__main__")

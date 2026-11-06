@@ -1,0 +1,12 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+runOnSave = false
+headless = true
+port = 8501
+address = "0.0.0.0"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = false

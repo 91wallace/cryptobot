@@ -28,6 +28,7 @@ O **Cryptobot** é um sistema automatizado de trading quantitativo voltado para 
 ├── start_bot.sh          # Script de inicialização nohup desvinculado do SSH (comando 'start')
 ├── status_bot.sh         # Script de consulta de status e tail do log (comando 'status')
 ├── stop_bot.sh           # Script de encerramento seguro de processos (comando 'stop')
+├── dashboard.sh / tui.sh # Dashboard TUI interativo em tempo real via terminal Textual/Rich
 ├── system1_audit.py      # Motor de auditoria estática pré/pós-execução (System 1)
 │
 ├── core/
@@ -87,6 +88,7 @@ Na VM Oracle (`oracle-vm`), comandos diretos foram registrados no ambiente:
   status
   # ou ./status_bot.sh
   ```
+  *Nota Operacional:* Sempre que o usuário perguntar pelo **status**, exibir obrigatoriamente o **PnL em porcentagem (%) de cada dia** e o **PnL total acumulado dos últimos 30 dias** (em USDT e %).
 * **Encerrar o Robô:**
   ```bash
   stop

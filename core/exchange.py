@@ -173,6 +173,24 @@ class Exchange:
         saldo = self._retry(self.client.fetch_balance)
         return float(saldo.get("free", {}).get(moeda) or 0.0)
 
+    def saldo_total(self, moeda: str) -> float:
+        if self.paper:
+            return float(self.paper.estado.get("saldo", 0.0))
+        saldo = self._retry(self.client.fetch_balance)
+        total = saldo.get("total", {}).get(moeda)
+        if total is not None:
+            return float(total)
+        return float(saldo.get("free", {}).get(moeda) or 0.0)
+
+    def obter_saldos(self, moeda: str) -> tuple[float, float]:
+        """Retorna (saldo_livre, saldo_total)"""
+        if self.paper:
+            return self.saldo_livre(moeda), self.saldo_total(moeda)
+        saldo = self._retry(self.client.fetch_balance)
+        livre = float(saldo.get("free", {}).get(moeda) or 0.0)
+        total = float(saldo.get("total", {}).get(moeda) or livre)
+        return livre, total
+
     def sincronizar(self, symbol: str, preco: float) -> list[dict]:
         """No modo paper, dispara as ordens stop atingidas pelo preço atual.
         No modo live não faz nada (a própria KuCoin executa os stops)."""

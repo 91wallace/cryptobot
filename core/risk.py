@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from strategy import Direcao, Sinal
+from strategies.base import Direcao, Sinal
 
 
 @dataclass

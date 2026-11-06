@@ -29,7 +29,6 @@ for p in [str(BASE_DIR), str(BASE_DIR / "core"), str(BASE_DIR / "strategies")]:
 from exchange import Exchange
 from risk import GerenciadorRisco, ParametrosRisco
 from strategy import Direcao, EstrategiaFimathe, Sinal
-from core.laya_telemetry import default_telemetry_collector, TradeOutcome
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -153,7 +152,7 @@ class Persistencia:
 # ---------------------------------------------------------------------- #
 # Bot
 # ---------------------------------------------------------------------- #
-ESTRATEGIAS_VALIDAS = ("lite-3.8",)
+ESTRATEGIAS_VALIDAS = ("apex_dinamics",)
 LITE38_FATOR_DEGRAU = 1.00
 CB_JANELA_HORAS = float(os.getenv("CB_JANELA_HORAS", "24.0"))
 CB_PAUSA_HORAS = float(os.getenv("CB_PAUSA_HORAS", "6.0"))
@@ -185,9 +184,9 @@ class Bot:
     def __init__(self) -> None:
         self.cfg = Config.from_env()
         self.exchange = Exchange.from_env()
-        self.perfil = "lite-3.8"
+        self.perfil = "Apex Dinamics"
 
-        # Estratégia Oficial Campeã: Rompimento Trailingstop Lite-3.8
+        # Estratégia Apex Dinamics: rompimento com trailing stop.
         self.estrategia = EstrategiaFimathe(
             janela_pivo=int(os.getenv("JANELA_PIVO", "4")),
             qtd_niveis=int(os.getenv("QTD_NIVEIS", "4")),
@@ -217,9 +216,6 @@ class Bot:
         )
         self.db = Persistencia(DATA_DIR / "bot.db")
         self.cb: dict = self.db.carregar_estado("cb") or {"suspenso_ate": 0.0, "fechamentos": []}
-        self.laya_veto_ativo = os.getenv("LAYA_VETO_ATIVO", "true").strip().lower() in ("1", "true", "yes", "sim")
-        self.laya_bm25_min = float(os.getenv("LAYA_BM25_MIN", "12.0"))
-        self.telemetria = default_telemetry_collector
 
         # Execução e política de saída (validação walk-forward + matriz net de taxas):
         #  TIPO_ORDEM=LIMIT_RETESTE  -> ordem limit maker no nível rompido (RT 0.08% vs 0.12% MARKET)
@@ -331,16 +327,6 @@ class Bot:
             self.db.registrar_sinal(self.cfg.symbol, sinal, False, motivo)
             log.info("Sinal rejeitado pelo risco: %s", motivo)
             return
-
-        # Filtro de Veto Laya System 1 (Graveyard Anti-Erro)
-        if self.laya_veto_ativo and self.telemetria is not None:
-            prompt_auditoria = f"Entrada {sinal.direcao.value.upper()} em {self.cfg.symbol} via {sinal.motivo}"
-            vetado, motivo_veto = self.telemetria.is_action_vetoed(prompt_auditoria, min_bm25=self.laya_bm25_min)
-            if vetado:
-                motivo_rejeicao = f"Veto Laya System 1: {motivo_veto}"
-                self.db.registrar_sinal(self.cfg.symbol, sinal, False, motivo_rejeicao)
-                log.warning("🛡️ [LAYA VETO ANTI-ERRO] %s | Entrada bloqueada.", motivo_rejeicao)
-                return
 
         if self.apex or self.fracao_banca > 0:  # Usa fração da banca (ex: 1.0 para 100% juros compostos)
             qtd = capital * self.fracao_banca * self.risco.params.alavancagem_max / sinal.preco_entrada
@@ -594,92 +580,10 @@ class Bot:
 
     def _encerrar(self, p: Posicao, preco_saida: float, motivo: str) -> None:
         pnl = (preco_saida - p.entrada) * p.quantidade * (1 if p.side == "buy" else -1)
-        retorno_pct = ((preco_saida - p.entrada) / p.entrada) * (1 if p.side == "buy" else -1) if p.entrada > 0 else 0.0
         self.pnl_dia += pnl
         self._salvar_dia()
         log.info("Posição encerrada (%s) @ %.8g | PnL bruto: %.4f | PnL do dia: %.4f | saldo: %.4f",
                  motivo, preco_saida, pnl, self.pnl_dia, self._capital())
-
-        # Telemetria e Aprendizado Contínuo com Laya System 1
-        if self.telemetria is not None:
-            try:
-                strat_id = getattr(p, "strategy_id", None) or getattr(self.estrategia, "strategy_id", "STRAT_APEX_DINAMICS_V1")
-                strat_name = getattr(p, "strategy", None) or getattr(self.estrategia, "name", "apex_dinamics")
-                base_asset = self.telemetria.extract_base_asset(p.symbol)
-                exchange_id = getattr(getattr(self.exchange, "client", None), "id", "kucoin")
-                market_type = getattr(self.exchange, "market_type", "futures")
-                venue = f"{exchange_id}_{market_type}"
-
-                duracao = 0.0
-                if p.aberta_em:
-                    try:
-                        t_abertura = datetime.fromisoformat(p.aberta_em).timestamp()
-                        duracao = max(0.0, time.time() - t_abertura)
-                    except Exception:
-                        duracao = 0.0
-
-                success = pnl > 0
-                feedback_label = "STANDARD_TRADE_COMPLETED"
-                if motivo == "alvo":
-                    feedback_label = "CLEAN_CATALYST_TARGET_HIT"
-                elif "trailing" in motivo:
-                    feedback_label = "SUPER_RUNNER_TRAILING_SUCCESS"
-                elif "stop" in motivo:
-                    feedback_label = "FALSE_CATALYST_STOPPED_OUT"
-
-                extremo = getattr(p, "extremo", p.entrada) or p.entrada
-                highest = max(p.entrada, preco_saida, extremo)
-                lowest = min(p.entrada, preco_saida)
-
-                outcome = TradeOutcome(
-                    trade_id=f"trade-{int(time.time()*1000)}",
-                    symbol=p.symbol,
-                    direction="COMPRA" if p.side.lower() == "buy" else "VENDA",
-                    entry_price=p.entrada,
-                    exit_price=preco_saida,
-                    entry_time=time.time() - duracao,
-                    exit_time=time.time(),
-                    duration_seconds=round(duracao, 1),
-                    headline=f"Operação {p.side.upper()} em {p.symbol} encerrada via {motivo}",
-                    predicted_impact="BULLISH_CATALYST" if p.side.lower() == "buy" else "BEARISH_SHOCK",
-                    confidence=0.85,
-                    initial_reversal_risk=0.20 if success else 0.85,
-                    highest_price=highest,
-                    lowest_price=lowest,
-                    mfe_pct=round(max(0.0, retorno_pct), 5),
-                    mae_pct=round(min(0.0, retorno_pct), 5),
-                    realized_pnl_pct=round(retorno_pct, 5),
-                    realized_pnl_usdt=round(pnl, 2),
-                    exit_reason=motivo.upper(),
-                    trailing_tightened=False,
-                    exhaustion_alerts_count=0,
-                    reward_score=round(retorno_pct - (1.2 * abs(min(0.0, retorno_pct))), 5),
-                    success=success,
-                    laya_feedback_label=feedback_label,
-                    strategy_id=strat_id,
-                    strategy_name=strat_name,
-                    asset=base_asset,
-                    exchange=exchange_id,
-                    market_type=market_type,
-                    venue=venue,
-                    broker="KuCoin",
-                    broker_mode=getattr(self.exchange, "modo", "paper"),
-                    timeframe=self.cfg.timeframe,
-                    market_regime="TENDENCIA",
-                    volatility_atr_pct=round(getattr(p, "amplitude", 0.0) / p.entrada, 4) if p.entrada > 0 else 0.0,
-                    btc_correlation_regime="NEUTRAL",
-                    volume_surge_ratio=1.0,
-                    slippage_pct=0.0,
-                    order_type="MARKET_TAKER",
-                    news_source="Technical/Fimathe",
-                    specific_vs_market_wide="SPECIFIC_ASSET",
-                    leverage=float(getattr(self.risco.p, "alavancagem_max", 5.0)),
-                    planned_rr_ratio=round(abs(p.alvo - p.entrada) / abs(p.stop - p.entrada), 2) if abs(p.stop - p.entrada) > 0 else 1.0,
-                    realized_rr_ratio=round(retorno_pct / (abs(p.entrada - p.stop) / p.entrada), 2) if (p.entrada > 0 and abs(p.entrada - p.stop) > 0) else 0.0,
-                )
-                self.telemetria.record_trade_outcome(outcome)
-            except Exception as e:
-                log.debug("Erro ao gravar telemetria Laya: %s", e)
 
         self.posicao = None
         self._salvar_posicao()

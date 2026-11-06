@@ -1,27 +1,49 @@
 # System 1 & Laya Core Operational Directives
 
-Este projeto opera sob o paradigma de cognição em dois sistemas: **System 1 (Decisão Rápida & Auditoria Contínua)** e **System 2 (LLM / Raciocínio Profundo)**.
+Este projeto opera sob o paradigma de cognição em dois sistemas: **System 1 (Decisão Rápida & Auditoria Contínua)** e **System 2 (LLM / Raciocínio Profundo)**, compatibilizado com os padrões de harness do Vibe Coding Toolkit.
 
 ---
 
-## 1. Princípio Intrínseco do System 1 (Pré-LLM)
+## 1. Produto e Stack
+
+* **Produto e Escopo:** [`PRODUCT.md`](PRODUCT.md)
+* **Arquitetura de Código:** [`docs/architecture.md`](docs/architecture.md)
+* **Design & Interfaces:** [`docs/design.md`](docs/design.md)
+* **Critérios de Qualidade & Testes:** [`docs/quality.md`](docs/quality.md)
+* **Stack:** Python 3.9, Textual (TUI), Streamlit + Plotly (Web), SQLite (`data/bot.db`), ccxt (KuCoin Futures).
+
+---
+
+## 2. Comandos Canônicos
+
+* **Iniciar o robô:** `./start_bot.sh`
+* **Status completo:** `./status_bot.sh`
+* **Parar o robô:** `./stop_bot.sh`
+* **Executar testes:** `PYTHONPATH=.:core:strategies:tui ./.venv/bin/pytest tests/test_core_smoke.py`
+* **Compilação estática:** `PYTHONPATH=.:core:strategies:tui ./.venv/bin/python3 -m py_compile main.py web_dashboard.py dashboard.py`
+* **Auditoria System 1:** `python3 system1_audit.py cmd "<comando>"` ou `python3 system1_audit.py code "<snippet>"`
+* **Dashboard Web:** `sudo systemctl restart cryptobot-dashboard.service` ou `./dashboard_web.sh restart`
+
+---
+
+## 3. Princípio Intrínseco do System 1 (Pré-LLM)
 
 Antes de propor qualquer alteração extensa, pesquisa cega ou planejamento:
-1. **Decisões Tipadas Fechadas:** Sempre que houver classificação categórica (Choice/Score/Noul), roteamento de ferramentas ou triagem de intenções, priorize a camada não-autoregressiva e evite gastar tokens gerando explicações prolixas desnecessárias.
+1. **Decisões Tipadas Fechadas:** Priorize classificações categóricas e evite explicações prolixas desnecessárias.
 2. **Descoberta Comportamental:** Utilize o motor comportamental `jg` (Jevgrep) antes de buscas de texto bruto genéricas.
 
 ---
 
-## 2. Auditoria Obrigatória Pós-LLM (Anti-Alucinação Operacional)
+## 4. Auditoria Obrigatória Pós-LLM (Anti-Alucinação Operacional)
 
 A LLM **nunca** deve afirmar que um comando ou script "vai funcionar de primeira" sem que o **System 1** tenha auditado:
 
 ### A. Auditoria de Comandos de Terminal
 Antes de sugerir um comando para o usuário ou executá-lo:
 * **Validação de PATH:** Verificar se os binários e executáveis realmente existem no ambiente local (`shutil.which` / runtime).
-* **Validação de Sistema Operacional:** Bloquear ou converter comandos incompatíveis com o ambiente (ex.: comandos Linux como `ls -la`, `export`, `source`, `touch` rodando no Windows/PowerShell sem adaptação).
+* **Validação de Sistema Operacional:** Bloquear ou converter comandos incompatíveis com o ambiente (ex.: comandos Linux rodando no Windows/PowerShell sem adaptação).
 * **Validação de Caminhos:** Checar se diretórios e arquivos referenciados existem no disco antes de declarar como prontos.
-* **Ferramenta de Auditoria:** O script [`system1_audit.py`](file:///C:/Users/USER/projects/cryptobot/system1_audit.py) deve ser acionado para obter a decisão de decisão (`PASS`, `CAUTION` ou `REJECT`).
+* **Ferramenta de Auditoria:** O script `system1_audit.py` deve ser acionado para obter a decisão (`PASS`, `CAUTION` ou `REJECT`).
 
 ### B. Auditoria de Código e Lógica
 * Qualquer snippet sugerido (Python, JSON, etc.) deve passar por validação de sintaxe e compilação estática (`compile()`, `json.loads`) antes de ser entregue.
@@ -29,12 +51,19 @@ Antes de sugerir um comando para o usuário ou executá-lo:
 
 ---
 
-## 3. Diretriz de Acesso e Operação na VM Oracle
+## 5. Diretriz de Acesso e Operação na VM Oracle
 
-Sempre que o usuário mencionar **"na VM"**, **"no servidor"**, **"em produção"** ou pedir para verificar/resolver algo no ambiente remoto:
-* **Host SSH:** `oracle-vm` (configurado em `~/.ssh/config` com IP `<ORACLE_VM_IP>`, usuário `<SSH_USER>` e chave `~/.ssh/<CHAVE_SSH>.key`).
-* **Diretório do Projeto Remoto:** `/home/<SSH_USER>/cryptobot`
-* **Ambiente Virtual Remoto:** `/home/<SSH_USER>/cryptobot/.venv`
+* **Host SSH:** `oracle-vm` (configurado em `~/.ssh/config` com IP `oracle-vm`, usuário `opc` e chave `~/.ssh/oracle_vm.key`).
+* **Diretório do Projeto Remoto:** `/home/opc/cryptobot`
+* **Ambiente Virtual Remoto:** `/home/opc/cryptobot/.venv`
 * **Controle de Execução:** Utilizar diretamente os comandos e scripts remotos (`start`, `status`, `stop` ou `ssh oracle-vm "..."`).
-* **Sincronização de Código:** Para atualizar código na VM sem usar GitHub, enviar arquivos via `scp <arquivo> oracle-vm:/home/<SSH_USER>/cryptobot/<caminho>` ou pacote `.zip`.
+* **Relatório de Status (`status`):** Sempre que o usuário perguntar `status`, mostrar obrigatoriamente o **PnL em porcentagem (%) de cada dia** e o **total acumulado dos últimos 30 dias** (em USDT e %).
+* **Sincronização de Código:** Para atualizar código na VM sem usar GitHub, enviar arquivos via `scp <arquivo> oracle-vm:/home/opc/cryptobot/<caminho>` ou pacote `.zip`.
 
+---
+
+## 6. Acordos de Trabalho & Continuidade
+
+* Completar tarefas autorizadas com a menor mudança suficiente, preservando alterações locais, segurança e regras existentes.
+* Em caso de bloqueio ou erro, reportar a causa verificada, o que foi concluído e a ação necessária para retomar.
+* Manter a documentação sincronizada com modificações de comportamento, schema ou comandos.

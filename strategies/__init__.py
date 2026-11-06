@@ -1,8 +1,11 @@
-"""Módulos de estratégias quantitativas e técnicas (Apex Dinamics, Fimathe)."""
+"""Módulos de estratégias quantitativas e técnicas (Apex Dinamics, News Action, Fimathe)."""
+from .base import BaseStrategy, StrategyRegistry
 from .strategy import (
     Direcao,
     Sinal,
     EstrategiaFimathe,
+    EstrategiaApexDinamics,
+    ApexDinamicsStrategy,
     detectar_pivos,
     identificar_canal_referencia,
     identificar_tendencia,
@@ -14,12 +17,25 @@ from .fimathe import (
     calcular_metricas_rompimento,
     selecionar_melhor_modo_stop,
 )
-from .fimathe_consolidado import EstrategiaFimatheConsolidado
+from .news_action import (
+    NewsActionStrategy,
+    NewsActionConfig,
+    NewsActionBaseStrategy,
+    CryptoNewsEvent,
+)
 
 __all__ = [
+    "BaseStrategy",
+    "StrategyRegistry",
     "Direcao",
     "Sinal",
     "EstrategiaFimathe",
+    "EstrategiaApexDinamics",
+    "ApexDinamicsStrategy",
+    "NewsActionStrategy",
+    "NewsActionConfig",
+    "NewsActionBaseStrategy",
+    "CryptoNewsEvent",
     "detectar_pivos",
     "identificar_canal_referencia",
     "identificar_tendencia",
@@ -28,5 +44,4 @@ __all__ = [
     "calibrar_amplitude_volatilidade",
     "calcular_metricas_rompimento",
     "selecionar_melhor_modo_stop",
-    "EstrategiaFimatheConsolidado",
 ]
