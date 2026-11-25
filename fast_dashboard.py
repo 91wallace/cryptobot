@@ -637,14 +637,17 @@ INDEX_HTML = """<!DOCTYPE html>
                 </div>
             </div>
             <div class="uptime-col">
-                <div style="display: flex; align-items: center; gap: 5px;">
-                    <span class="pulse-dot" id="pulse-indicator"></span>
-                    <span class="uptime-label" id="uptime-status-label">ATIVO</span>
+                <div id="active-status-box">
+                    <div style="display: flex; align-items: center; gap: 5px; justify-content: flex-end;">
+                        <span class="pulse-dot" id="pulse-indicator"></span>
+                        <span class="uptime-label" id="uptime-status-label">ATIVO</span>
+                    </div>
+                    <div class="uptime-display" id="uptime-display">--h --m</div>
+                    <div class="sync-time-client">
+                        Atualizado: <span id="sync-clock">--:--:--</span>
+                    </div>
                 </div>
-                <div class="uptime-display" id="uptime-display">--h --m</div>
-                <div class="sync-time-client">
-                    Atualizado: <span id="sync-clock">--:--:--</span>
-                </div>
+                <button id="start-strat-btn" onclick="startSelectedStrategy()" style="display: none; background: #0ecb81; color: #000; border: none; border-radius: 6px; padding: 6px 16px; font-weight: 700; font-size: 0.78rem; cursor: pointer;">Iniciar</button>
             </div>
         </div>
         <div class="capsule-subbar">
@@ -1221,6 +1224,14 @@ INDEX_HTML = """<!DOCTYPE html>
             document.getElementById("symbol-badge").innerText = cleanSym;
             document.getElementById("timeframe-badge").innerText = activeTimeframe;
 
+            let isSelectedActive = (currentStrategyId === (data.strategy_id || "apex_dinamics"));
+            let activeBox = document.getElementById("active-status-box");
+            let startBtn = document.getElementById("start-strat-btn");
+            if (activeBox && startBtn) {
+                activeBox.style.display = isSelectedActive ? "block" : "none";
+                startBtn.style.display = isSelectedActive ? "none" : "inline-block";
+            }
+
             let isRunning = (data.uptime_str && data.uptime_str !== "Parado" && data.uptime_str !== "N/A");
             let pulseEl = document.getElementById("pulse-indicator");
             let labelEl = document.getElementById("uptime-status-label");
@@ -1348,6 +1359,25 @@ INDEX_HTML = """<!DOCTYPE html>
             }
         }
 
+        async function startSelectedStrategy() {
+            let btn = document.getElementById("start-strat-btn");
+            if (btn) { btn.disabled = true; btn.innerText = "Iniciando..."; }
+            try {
+                let res = await fetch("/api/start_strategy", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ strategy_id: currentStrategyId })
+                });
+                if (res.ok) {
+                    setTimeout(fetchStatus, 1500);
+                }
+            } catch (e) {
+                console.error("Erro ao iniciar estrategia:", e);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = "Iniciar"; }
+            }
+        }
+
         async function fetchStatus() {
             try {
                 let res = await fetch("/api/status");
@@ -1395,11 +1425,38 @@ async def handle_health(request):
     return web.json_response({"status": "ok", "time": time.time()})
 
 
+async def handle_start_strategy(request):
+    try:
+        body = await request.json()
+        strat_id = str(body.get("strategy_id", "")).strip().lower()
+        if strat_id not in ("apex_dinamics", "apex_dinamics_grid", "news_action"):
+            return web.json_response({"ok": False, "error": "Estratégia inválida"}, status=400)
+        env_path = BASE_DIR / ".env"
+        if env_path.exists():
+            lines = env_path.read_text(encoding="utf-8").splitlines()
+            updated = False
+            for i, line in enumerate(lines):
+                if line.startswith("ESTRATEGIA="):
+                    lines[i] = f"ESTRATEGIA={strat_id}"
+                    updated = True
+                    break
+            if not updated:
+                lines.append(f"ESTRATEGIA={strat_id}")
+            env_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        os.environ["ESTRATEGIA"] = strat_id
+        import subprocess
+        subprocess.Popen(["bash", "-c", f"cd {BASE_DIR} && ./stop_bot.sh; ./start_bot.sh"])
+        return web.json_response({"ok": True, "strategy_id": strat_id})
+    except Exception as exc:
+        return web.json_response({"ok": False, "error": str(exc)}, status=500)
+
+
 def create_app():
     app = web.Application()
     app.router.add_get("/", handle_index)
     app.router.add_get("/api/status", handle_status)
     app.router.add_get("/health", handle_health)
+    app.router.add_post("/api/start_strategy", handle_start_strategy)
     return app
 
 
