@@ -1410,25 +1410,35 @@ async def handle_status(request):
     snap = state_mgr.get_snapshot()
     data = snap.__dict__.copy()
     req_strat = request.query.get("strategy", "").strip().lower()
-    if req_strat and req_strat != "apex_dinamics":
+    if req_strat:
         import sqlite3
-        has_ops = False
+        from datetime import datetime, timezone
+        closed_days = set()
         db_path = BASE_DIR / "data" / "bot.db"
         if db_path.exists():
             try:
                 conn = sqlite3.connect(str(db_path))
-                cnt = conn.execute("SELECT COUNT(*) FROM ordens WHERE strategy = ?", (req_strat,)).fetchone()[0]
+                rows = conn.execute(
+                    "SELECT DISTINCT substr(ts, 1, 10) FROM ordens WHERE strategy = ? "
+                    "AND papel IN ('alvo', 'stop_executado', 'stop_manual', 'stop_trailing', 'grid_tp', 'trailing_stop', 'stop')",
+                    (req_strat,),
+                ).fetchall()
                 conn.close()
-                has_ops = cnt > 0
+                closed_days = {r[0] for r in rows if r and r[0]}
             except Exception:
-                has_ops = False
-        if not has_ops:
-            data["daily_pnl_history"] = []
-            data["pnl_today_usdt"] = 0.0
-            data["pnl_today_pct"] = 0.0
-            data["pnl_30d_usdt"] = 0.0
-            data["pnl_30d_pct"] = 0.0
-            data["recent_trades"] = []
+                closed_days = set()
+        filtered_hist = [h for h in (data.get("daily_pnl_history") or []) if h.get("day") in closed_days]
+        today_str = datetime.now(timezone.utc).date().isoformat()
+        today_entry = next((h for h in filtered_hist if h.get("day") == today_str), None)
+        total_30d = sum(float(h.get("pnl_usdt") or 0.0) for h in filtered_hist)
+        init_bal = float(filtered_hist[0].get("init_balance") or 0.0) if filtered_hist else 0.0
+        total_30d_pct = (total_30d / init_bal * 100.0) if init_bal > 0 else 0.0
+        data["daily_pnl_history"] = filtered_hist
+        data["pnl_30d_usdt"] = round(total_30d, 4)
+        data["pnl_30d_pct"] = round(total_30d_pct, 2)
+        data["pnl_today_usdt"] = round(float(today_entry.get("pnl_usdt") or 0.0), 4) if today_entry else 0.0
+        data["pnl_today_pct"] = round(float(today_entry.get("pnl_pct") or 0.0), 2) if today_entry else 0.0
+        data["recent_trades"] = [t for t in (data.get("recent_trades") or []) if (t.get("strategy") or "").lower() == req_strat]
     resp = web.json_response(data, dumps=lambda x: json.dumps(x, default=str))
     resp.enable_compression()
     return resp
