@@ -1375,7 +1375,7 @@ INDEX_HTML = """<!DOCTYPE html>
 
         async function fetchStatus() {
             try {
-                let res = await fetch("/api/status");
+                let res = await fetch("/api/status?strategy=" + encodeURIComponent(currentStrategyId));
                 if (res.ok) {
                     let data = await res.json();
                     updateUI(data);
@@ -1411,6 +1411,26 @@ async def handle_index(request):
 async def handle_status(request):
     snap = state_mgr.get_snapshot()
     data = snap.__dict__.copy()
+    req_strat = request.query.get("strategy", "").strip().lower()
+    if req_strat and req_strat != "apex_dinamics":
+        import sqlite3
+        has_ops = False
+        db_path = BASE_DIR / "data" / "bot.db"
+        if db_path.exists():
+            try:
+                conn = sqlite3.connect(str(db_path))
+                cnt = conn.execute("SELECT COUNT(*) FROM ordens WHERE strategy = ?", (req_strat,)).fetchone()[0]
+                conn.close()
+                has_ops = cnt > 0
+            except Exception:
+                has_ops = False
+        if not has_ops:
+            data["daily_pnl_history"] = []
+            data["pnl_today_usdt"] = 0.0
+            data["pnl_today_pct"] = 0.0
+            data["pnl_30d_usdt"] = 0.0
+            data["pnl_30d_pct"] = 0.0
+            data["recent_trades"] = []
     resp = web.json_response(data, dumps=lambda x: json.dumps(x, default=str))
     resp.enable_compression()
     return resp
