@@ -897,8 +897,8 @@ INDEX_HTML = """<!DOCTYPE html>
             if (continuous.length === 0) return "";
 
             let n = continuous.length;
-            let w = 580, h = 245;
-            let padX = 14, padTop = 38, padBottom = 28;
+            let w = 580, h = 290;
+            let padX = 14, padTop = 60, padBottom = 52;
             let usableW = w - 2 * padX;
             let usableH = h - padTop - padBottom;
 
@@ -918,7 +918,7 @@ INDEX_HTML = """<!DOCTYPE html>
             // Bounds com respiro para as tags flutuantes de Máx e Mín
             let rangeMin = Math.min(minVal, 0);
             let rangeMax = Math.max(maxVal, 0.01);
-            let marginY = (rangeMax - rangeMin) * 0.08 || 0.04;
+            let marginY = (rangeMax - rangeMin) * 0.15 || 0.06;
             rangeMax += marginY;
             rangeMin -= marginY;
             let range = rangeMax - rangeMin;
