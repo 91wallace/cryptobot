@@ -1119,9 +1119,7 @@ INDEX_HTML = """<!DOCTYPE html>
 
         function onStrategyChange(stratId) {
             currentStrategyId = stratId;
-            if (lastSnapshotData) {
-                updateUI(lastSnapshotData);
-            }
+            fetchStatus();
         }
 
         function updateOrdersOverlay(pos, currentPrice) {
