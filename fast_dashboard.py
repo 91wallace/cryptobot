@@ -1008,11 +1008,9 @@ INDEX_HTML = """<!DOCTYPE html>
             // Ponto flutuante de seleção
             svg += `<circle id="svg-hover-dot" cx="0" cy="0" r="5" fill="#0ecb81" stroke="#ffffff" stroke-width="2" style="opacity:0; transition:all 0.15s ease;" />`;
 
-            // Balão interativo de alta visibilidade (Fonte Grande) ao clicar/tocar
-            svg += `<g id="svg-balloon" style="opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.15s ease;">
-                <rect id="svg-balloon-bg" x="-115" y="-44" width="230" height="36" rx="18" fill="#111620" fill-opacity="0.95" stroke="#363945" stroke-width="1.5" />
-                <text id="svg-balloon-txt" x="0" y="-21" fill="#f3f4f6" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle">--</text>
-            </g>`;
+            // Textos minimalistas nas extremidades da linha guia (sem modal flutuante)
+            svg += `<text id="svg-crosshair-pnl" x="0" y="16" fill="#e5e7eb" font-size="11.5" font-family="monospace" font-weight="600" text-anchor="middle" style="opacity:0; pointer-events:none; transition:opacity 0.15s ease;">--</text>`;
+            svg += `<text id="svg-crosshair-date" x="0" y="${h - 10}" fill="#d1d5db" font-size="11.5" font-family="monospace" font-weight="500" text-anchor="middle" style="opacity:0; pointer-events:none; transition:opacity 0.15s ease;">--</text>`;
 
             // Marcadores de pico e vale na curva (círculos discretos com anel externo)
             svg += `<circle cx="${maxPt.cx.toFixed(1)}" cy="${maxPt.cy.toFixed(1)}" r="5.5" fill="#0ecb81" stroke="#080a0e" stroke-width="2.5" class="wave-dot" />`;
@@ -1065,9 +1063,8 @@ INDEX_HTML = """<!DOCTYPE html>
 
                 let cross = document.getElementById("svg-crosshair");
                 let dot = document.getElementById("svg-hover-dot");
-                let balloon = document.getElementById("svg-balloon");
-                let balloonTxt = document.getElementById("svg-balloon-txt");
-                let balloonBg = document.getElementById("svg-balloon-bg");
+                let crossPnl = document.getElementById("svg-crosshair-pnl");
+                let crossDate = document.getElementById("svg-crosshair-date");
 
                 if (cross) {
                     cross.setAttribute("x1", closest.cx.toFixed(1));
@@ -1080,22 +1077,20 @@ INDEX_HTML = """<!DOCTYPE html>
                     dot.setAttribute("fill", closest.pnl_cum >= 0 ? "#0ecb81" : "#f6465d");
                     dot.style.opacity = "1";
                 }
-                if (balloon && balloonTxt) {
+                if (crossPnl) {
                     let sCum = closest.pnl_cum > 0 ? "+" : "";
-                    let color = closest.pnl_cum >= 0 ? "#0ecb81" : "#f6465d";
                     let curPct = calcWaveCumPct(closest.pnl_cum);
                     let sCurPct = curPct > 0 ? "+" : "";
-                    balloonTxt.innerHTML = `<tspan fill="#9ca3af" font-size="12">${closest.dayFormatted}</tspan> <tspan dx="6" fill="${color}" font-size="13.5" font-weight="800">${sCum}${fmtPt(closest.pnl_cum, 2)} USDT (${sCurPct}${fmtPt(curPct, 2)}%)</tspan>`;
-                    if (balloonBg) {
-                        balloonBg.setAttribute("stroke", closest.pnl_cum >= 0 ? "rgba(14,203,129,0.85)" : "rgba(246,70,93,0.85)");
-                        balloonBg.setAttribute("fill", "#0d1117");
-                        balloonBg.setAttribute("width", "236");
-                        balloonBg.setAttribute("x", "-118");
-                    }
-                    let bX = Math.max(122, Math.min(458, closest.cx));
-                    let bY = closest.cy < 45 ? closest.cy + 42 : closest.cy - 12;
-                    balloon.setAttribute("transform", `translate(${bX.toFixed(1)}, ${bY.toFixed(1)})`);
-                    balloon.style.opacity = "1";
+                    let topX = Math.max(75, Math.min(505, closest.cx));
+                    crossPnl.setAttribute("x", topX.toFixed(1));
+                    crossPnl.textContent = `${sCurPct}${fmtPt(curPct, 2)}%  ${sCum}${fmtPt(closest.pnl_cum, 2)} USDT`;
+                    crossPnl.style.opacity = "1";
+                }
+                if (crossDate) {
+                    let botX = Math.max(36, Math.min(544, closest.cx));
+                    crossDate.setAttribute("x", botX.toFixed(1));
+                    crossDate.textContent = closest.dayFormatted;
+                    crossDate.style.opacity = "1";
                 }
             }
 
