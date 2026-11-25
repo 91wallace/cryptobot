@@ -9,6 +9,7 @@ Zero dependência de Streamlit, Plotly ou Glide Grid.
 import os
 import sys
 import json
+import hashlib
 import time
 import threading
 from pathlib import Path
@@ -626,6 +627,7 @@ INDEX_HTML = """<!DOCTYPE html>
                 <div style="display: flex; align-items: center; gap: 4px;">
                     <select id="strat-selector" class="strategy-title-select" onchange="onStrategyChange(this.value)" aria-label="Estratégia ativa">
                         <option value="apex_dinamics" selected>Apex Dinamics (Lite-3.8)</option>
+                        <option value="apex_dinamics_grid">Apex Dinamics Grid</option>
                     </select>
                     <span id="strat-arrow" style="font-size: 0.72rem; color: #9ca3af; pointer-events: none;">▾</span>
                 </div>
@@ -832,23 +834,21 @@ INDEX_HTML = """<!DOCTYPE html>
             let byDay = {};
             history.forEach(x => { byDay[x.day] = x; });
 
-            let sorted = [...history].sort((a,b) => a.day.localeCompare(b.day));
-            let startParts = sorted[0].day.split("-").map(Number);
-            let endParts = sorted[sorted.length - 1].day.split("-").map(Number);
-            let curr = new Date(Date.UTC(startParts[0], startParts[1] - 1, startParts[2]));
-            let end = new Date(Date.UTC(endParts[0], endParts[1] - 1, endParts[2]));
+            let todayStr = new Date().toISOString().slice(0, 10);
+            let days = Object.keys(byDay).sort();
+            if (!byDay[todayStr]) {
+                days.push(todayStr);
+            }
 
             let continuous = [];
             let cum = 0;
-            let lastEndBal = sorted[0].init_balance || 0;
+            let lastEndBal = byDay[days[0]] ? (byDay[days[0]].init_balance || 0) : 0;
 
-            while (curr <= end) {
-                let y = curr.getUTCFullYear();
-                let m = String(curr.getUTCMonth() + 1).padStart(2, "0");
-                let d = String(curr.getUTCDate()).padStart(2, "0");
+            days.forEach(dayStr => {
+                let parts = dayStr.split("-");
+                let y = parts[0], m = parts[1], d = parts[2];
                 let yy = String(y).slice(-2);
                 let dayFormatted = `${d}/${m}/${yy}`;
-                let dayStr = `${y}-${m}-${d}`;
 
                 if (byDay[dayStr]) {
                     let item = byDay[dayStr];
@@ -865,7 +865,7 @@ INDEX_HTML = """<!DOCTYPE html>
                         has_trade: true
                     });
                 } else {
-                    // Dia sem trade: mantém o mesmo PnL cumulativo do dia anterior (linha horizontal)
+                    // Dia atual sem trade: adiciona apenas o ponto de hoje ao cálculo
                     continuous.push({
                         day: dayStr,
                         dayFormatted: dayFormatted,
@@ -877,8 +877,7 @@ INDEX_HTML = """<!DOCTYPE html>
                         has_trade: false
                     });
                 }
-                curr.setUTCDate(curr.getUTCDate() + 1);
-            }
+            });
             return continuous;
         }
 
@@ -1199,7 +1198,8 @@ INDEX_HTML = """<!DOCTYPE html>
 
             // Sincronização de Estratégias Registradas
             let strats = data.available_strategies || [
-                { id: "apex_dinamics", name: "Apex Dinamics (Lite-3.8)", symbol: data.symbol || "SOL/USDT:USDT", timeframe: data.timeframe || "5m" }
+                { id: "apex_dinamics", name: "Apex Dinamics (Lite-3.8)", symbol: data.symbol || "SOL/USDT:USDT", timeframe: data.timeframe || "5m" },
+                { id: "apex_dinamics_grid", name: "Apex Dinamics Grid", symbol: data.symbol || "SOL/USDT:USDT", timeframe: data.timeframe || "5m" }
             ];
 
             let selEl = document.getElementById("strat-selector");
@@ -1326,6 +1326,7 @@ INDEX_HTML = """<!DOCTYPE html>
                 let rowsHtml = "";
                 let rev = [...cont].reverse();
                 rev.forEach(item => {
+                    if (!item.has_trade) return;
                     let uDay = item.pnl_day || 0;
                     let uCum = item.pnl_cum || 0;
                     let sDay = uDay > 0 ? "+" : "";
@@ -1367,14 +1368,27 @@ INDEX_HTML = """<!DOCTYPE html>
 </html>
 """
 
+INDEX_ETAG = hashlib.md5(INDEX_HTML.encode("utf-8")).hexdigest()
+
+
 async def handle_index(request):
-    return web.Response(text=INDEX_HTML, content_type="text/html")
+    if request.headers.get("If-None-Match") == INDEX_ETAG:
+        return web.Response(status=304)
+    resp = web.Response(
+        text=INDEX_HTML,
+        content_type="text/html",
+        headers={"ETag": INDEX_ETAG, "Cache-Control": "no-cache"},
+    )
+    resp.enable_compression()
+    return resp
 
 
 async def handle_status(request):
     snap = state_mgr.get_snapshot()
     data = snap.__dict__.copy()
-    return web.json_response(data, dumps=lambda x: json.dumps(x, default=str))
+    resp = web.json_response(data, dumps=lambda x: json.dumps(x, default=str))
+    resp.enable_compression()
+    return resp
 
 
 async def handle_health(request):

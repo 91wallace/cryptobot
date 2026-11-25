@@ -67,3 +67,5 @@ Antes de sugerir um comando para o usuário ou executá-lo:
 * Completar tarefas autorizadas com a menor mudança suficiente, preservando alterações locais, segurança e regras existentes.
 * Em caso de bloqueio ou erro, reportar a causa verificada, o que foi concluído e a ação necessária para retomar.
 * Manter a documentação sincronizada com modificações de comportamento, schema ou comandos.
+* **Checkpoint Obrigatório:** Sempre que fizermos alterações no código ou configuração, criar um checkpoint (commit/tag git ou backup datado) antes ou imediatamente após a mudança para permitir rollback seguro em caso de problemas.
+* **Sincronização Obrigatória com a VM:** Todas as alterações realizadas localmente devem ser refletidas na VM (`oracle-vm:/home/opc/cryptobot`) via `scp` e os serviços afetados (bot e/ou dashboard) devem ser reiniciados e validados.

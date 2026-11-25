@@ -326,8 +326,35 @@ class EstrategiaFimathe(BaseStrategy):
 EstrategiaApexDinamics = EstrategiaFimathe
 ApexDinamicsStrategy = EstrategiaFimathe
 
+
+class EstrategiaApexDinamicsGrid(EstrategiaFimathe):
+    """Fork da Apex Dinamics com recuperação em Grid Trading a partir de 2% após o stop."""
+
+    strategy_id: ClassVar[str] = "STRAT_APEX_DINAMICS_GRID_V1"
+    name: str = "apex_dinamics_grid"
+    display_name: str = "Apex Dinamics Grid"
+
+    def __init__(
+        self,
+        *args,
+        grid_start_offset_pct: float = 0.02,
+        grid_step_pct: float = 0.01,
+        grid_mult: float = 1.5,
+        grid_max_levels: int = 4,
+        grid_tp_pct: float = 0.008,
+        **kwargs,
+    ) -> None:
+        super().__init__(*args, **kwargs)
+        self.grid_start_offset_pct = grid_start_offset_pct
+        self.grid_step_pct = grid_step_pct
+        self.grid_mult = grid_mult
+        self.grid_max_levels = grid_max_levels
+        self.grid_tp_pct = grid_tp_pct
+
+
 # Registro Oficial no StrategyRegistry
 StrategyRegistry.register("apex_dinamics")(EstrategiaFimathe)
+StrategyRegistry.register("apex_dinamics_grid")(EstrategiaApexDinamicsGrid)
 StrategyRegistry.register("fimathe")(EstrategiaFimathe)
 StrategyRegistry.register("lite-3.8")(EstrategiaFimathe)
 
