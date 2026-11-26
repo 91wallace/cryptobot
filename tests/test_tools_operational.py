@@ -1,0 +1,121 @@
+"""Offline and runtime verification tests for tools/ package."""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from tools.backtest_vbt import run_ma_crossover
+from tools.hft_bridge import run_hft_smoke
+from tools.indicators import compute_indicators
+from tools.market import get_exchange
+from tools.metrics import compute_metrics
+from tools.nautilus_bridge import run_nautilus_smoke
+from tools.portfolio import optimize_portfolio
+from tools.pricing import price_european_option
+from tools.registry import probe_all
+
+
+def _make_ohlcv(n: int = 120) -> pd.DataFrame:
+    rng = np.random.default_rng(42)
+    closes = 100.0 + np.cumsum(rng.normal(0.05, 1.2, size=n))
+    highs = closes + np.abs(rng.normal(0.5, 0.3, size=n))
+    lows = closes - np.abs(rng.normal(0.5, 0.3, size=n))
+    opens = np.roll(closes, 1)
+    opens[0] = closes[0]
+    volumes = rng.uniform(100.0, 1000.0, size=n)
+    idx = pd.date_range("2026-01-01", periods=n, freq="1h", tz="UTC")
+    return pd.DataFrame(
+        {
+            "timestamp": idx,
+            "open": opens,
+            "high": highs,
+            "low": lows,
+            "close": closes,
+            "volume": volumes,
+        },
+        index=idx,
+    )
+
+
+def test_registry_has_all_18_repos():
+    items = probe_all()
+    assert len(items) == 18
+    by_id = {item["id"]: item for item in items}
+    for required_id in (
+        "ccxt",
+        "ta-lib",
+        "quantstats",
+        "riskfolio-lib",
+        "quantlib",
+        "vectorbt",
+        "nautilus_trader",
+        "hftbacktest",
+    ):
+        assert by_id[required_id]["status"] == "OPERACIONAL", f"{required_id} falhou: {by_id[required_id]['error']}"
+
+
+def test_ccxt_exchange_instantiation():
+    ex = get_exchange("kucoinfutures")
+    assert ex.id == "kucoinfutures"
+
+
+def test_talib_indicators():
+    df = _make_ohlcv(120)
+    res = compute_indicators(df)
+    assert res["candles"] == 120
+    assert res["ema_9"] is not None
+    assert res["rsi_14"] is not None
+    assert res["macd"] is not None
+    assert res["atr_14"] is not None
+
+
+def test_quantstats_metrics():
+    rng = np.random.default_rng(7)
+    idx = pd.date_range("2026-01-01", periods=60, freq="1D")
+    rets = pd.Series(rng.normal(0.002, 0.015, size=60), index=idx)
+    res = compute_metrics(rets)
+    assert res["periods"] == 60
+    assert res["sharpe"] is not None
+    assert res["max_drawdown_pct"] is not None
+
+
+def test_riskfolio_optimize():
+    rng = np.random.default_rng(99)
+    idx = pd.date_range("2026-01-01", periods=90, freq="1D")
+    rets = pd.DataFrame(
+        {
+            "BTC/USDT": rng.normal(0.001, 0.03, size=90),
+            "ETH/USDT": rng.normal(0.0012, 0.035, size=90),
+            "SOL/USDT": rng.normal(0.0015, 0.05, size=90),
+        },
+        index=idx,
+    )
+    weights = optimize_portfolio(rets, model="HRP", rm="MV")
+    assert set(weights.keys()) == {"BTC/USDT", "ETH/USDT", "SOL/USDT"}
+    assert abs(sum(weights.values()) - 1.0) < 1e-4
+
+
+def test_quantlib_option_pricing():
+    res = price_european_option(spot=150.0, strike=160.0, rate=0.05, volatility=0.7, days_to_maturity=30, option_type="call")
+    assert res["npv"] > 0.0
+    assert 0.0 < res["delta"] < 1.0
+
+
+def test_vectorbt_ma_crossover():
+    df = _make_ohlcv(200)
+    res = run_ma_crossover(df["close"], fast_window=10, slow_window=30)
+    assert res["bars"] == 200
+    assert res["end_value"] is not None
+
+
+def test_nautilus_smoke():
+    res = run_nautilus_smoke()
+    assert res["status"] == "OPERACIONAL"
+    assert res["trader_id"] == "CRYPTOBOT-001"
+
+
+def test_hftbacktest_smoke():
+    res = run_hft_smoke()
+    assert res["status"] == "OPERACIONAL"
+    assert "BacktestAsset" in res["available_symbols"]

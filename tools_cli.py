@@ -1,0 +1,243 @@
+"""Unified CLI for all operational trading & quantitative tools in ferramentas/."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Any, Dict, List
+
+import pandas as pd
+from rich.console import Console
+from rich.table import Table
+
+from tools import (
+    compute_indicators,
+    compute_metrics,
+    fetch_ohlcv_df,
+    fetch_ticker,
+    generate_html_report,
+    load_returns_from_bot_db,
+    optimize_portfolio,
+    price_european_option,
+    probe_all,
+    run_hft_smoke,
+    run_ma_crossover,
+    run_nautilus_smoke,
+)
+
+console = Console()
+
+
+def _print_json(data: Dict[str, Any]) -> None:
+    console.print_json(json.dumps(data, ensure_ascii=False, default=str))
+
+
+def cmd_status(_args: argparse.Namespace) -> int:
+    results = probe_all()
+    table = Table(title="Ferramentas do Ecossistema CryptoBot (ferramentas/)", show_lines=True)
+    table.add_column("Ferramenta", style="bold cyan", no_wrap=True)
+    table.add_column("Status", no_wrap=True)
+    table.add_column("Versao", style="magenta", no_wrap=True)
+    table.add_column("Licenca", no_wrap=True)
+    table.add_column("O que faz / Comandos")
+
+    op_count = 0
+    for item in results:
+        if item["status"] == "OPERACIONAL":
+            op_count += 1
+            status_txt = "[bold green]OPERACIONAL[/bold green]"
+        else:
+            status_txt = "[yellow]AMBIENTE ISOLADO[/yellow]"
+
+        cmds_txt = ""
+        if item["commands"]:
+            cmds_txt = "\n[dim]Cmds: " + " | ".join(item["commands"]) + "[/dim]"
+        elif item["notes"]:
+            cmds_txt = f"\n[dim]{item['notes']}[/dim]"
+
+        table.add_row(
+            item["name"],
+            status_txt,
+            str(item["version"]),
+            item["license"],
+            f"{item['summary']}{cmds_txt}",
+        )
+
+    console.print(table)
+    console.print(
+        f"\n[bold]Resumo:[/bold] {op_count}/{len(results)} ferramentas operacionais no ambiente `.venv_tools`."
+    )
+    return 0
+
+
+def cmd_ticker(args: argparse.Namespace) -> int:
+    data = fetch_ticker(symbol=args.symbol, exchange_id=args.exchange)
+    _print_json(data)
+    return 0
+
+
+def cmd_indicators(args: argparse.Namespace) -> int:
+    df = fetch_ohlcv_df(
+        symbol=args.symbol,
+        timeframe=args.tf,
+        limit=args.limit,
+        exchange_id=args.exchange,
+    )
+    data = compute_indicators(df)
+    data["symbol"] = args.symbol
+    data["timeframe"] = args.tf
+    data["exchange"] = args.exchange
+    _print_json(data)
+    return 0
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    returns = load_returns_from_bot_db(db_path=args.db)
+    if len(returns) < 2:
+        console.print(
+            f"[yellow]Aviso:[/yellow] '{args.db}' nao possui >= 2 dias de trades fechados para gerar QuantStats."
+        )
+        return 0
+    metrics = compute_metrics(returns)
+    if args.html:
+        html_path = generate_html_report(returns, output_path=args.html)
+        metrics["html_report"] = html_path
+    _print_json(metrics)
+    return 0
+
+
+def cmd_optimize(args: argparse.Namespace) -> int:
+    symbols: List[str] = [s.strip() for s in args.symbols.split(",") if s.strip()]
+    if len(symbols) < 2:
+        raise ValueError("Informe pelo menos 2 simbolos separados por virgula.")
+
+    closes: Dict[str, pd.Series] = {}
+    for sym in symbols:
+        df = fetch_ohlcv_df(
+            symbol=sym,
+            timeframe=args.tf,
+            limit=args.limit,
+            exchange_id=args.exchange,
+        )
+        closes[sym] = df["close"]
+
+    prices_df = pd.DataFrame(closes).dropna()
+    returns_df = prices_df.pct_change().dropna()
+    weights = optimize_portfolio(returns_df, model=args.model, rm=args.rm)
+    _print_json({"model": args.model, "rm": args.rm, "exchange": args.exchange, "weights": weights})
+    return 0
+
+
+def cmd_price_option(args: argparse.Namespace) -> int:
+    res = price_european_option(
+        spot=args.spot,
+        strike=args.strike,
+        rate=args.rate,
+        volatility=args.vol,
+        days_to_maturity=args.days,
+        option_type=args.type,
+    )
+    _print_json(res)
+    return 0
+
+
+def cmd_backtest_vbt(args: argparse.Namespace) -> int:
+    df = fetch_ohlcv_df(
+        symbol=args.symbol,
+        timeframe=args.tf,
+        limit=args.limit,
+        exchange_id=args.exchange,
+    )
+    res = run_ma_crossover(
+        df["close"],
+        fast_window=args.fast,
+        slow_window=args.slow,
+    )
+    res["symbol"] = args.symbol
+    res["timeframe"] = args.tf
+    _print_json(res)
+    return 0
+
+
+def cmd_nautilus_check(_args: argparse.Namespace) -> int:
+    _print_json(run_nautilus_smoke())
+    return 0
+
+
+def cmd_hft_check(_args: argparse.Namespace) -> int:
+    _print_json(run_hft_smoke())
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="tools_cli.py",
+        description="CLI unificada das ferramentas quantitativas e de trading do projeto CryptoBot.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_status = sub.add_parser("status", aliases=["list"], help="Lista todas as 18 ferramentas e seu status real.")
+    p_status.set_defaults(func=cmd_status)
+
+    p_ticker = sub.add_parser("ticker", help="Consulta preco e volume atual via CCXT.")
+    p_ticker.add_argument("symbol", nargs="?", default="SOL/USDT:USDT")
+    p_ticker.add_argument("--exchange", default="kucoinfutures")
+    p_ticker.set_defaults(func=cmd_ticker)
+
+    p_ind = sub.add_parser("indicators", help="Calcula indicadores TA-Lib e padroes de candles.")
+    p_ind.add_argument("symbol", nargs="?", default="SOL/USDT:USDT")
+    p_ind.add_argument("--tf", default="5m")
+    p_ind.add_argument("--limit", type=int, default=200)
+    p_ind.add_argument("--exchange", default="kucoinfutures")
+    p_ind.set_defaults(func=cmd_indicators)
+
+    p_rep = sub.add_parser("report", help="Calcula metricas QuantStats e gera tear sheet HTML.")
+    p_rep.add_argument("--db", default="data/bot.db")
+    p_rep.add_argument("--html", default="logs/quantstats_report.html")
+    p_rep.set_defaults(func=cmd_report)
+
+    p_opt = sub.add_parser("optimize", help="Otimiza alocacao de portfolio com Riskfolio-Lib.")
+    p_opt.add_argument("--symbols", default="BTC/USDT,ETH/USDT,SOL/USDT")
+    p_opt.add_argument("--tf", default="1d")
+    p_opt.add_argument("--limit", type=int, default=90)
+    p_opt.add_argument("--model", default="HRP", choices=["HRP", "Classic"])
+    p_opt.add_argument("--rm", default="MV")
+    p_opt.add_argument("--exchange", default="binance")
+    p_opt.set_defaults(func=cmd_optimize)
+
+    p_opt_pr = sub.add_parser("price-option", help="Precifica opcao europeia e gregas via QuantLib.")
+    p_opt_pr.add_argument("--spot", type=float, required=True)
+    p_opt_pr.add_argument("--strike", type=float, required=True)
+    p_opt_pr.add_argument("--rate", type=float, default=0.05)
+    p_opt_pr.add_argument("--vol", type=float, default=0.6)
+    p_opt_pr.add_argument("--days", type=int, default=30)
+    p_opt_pr.add_argument("--type", default="call", choices=["call", "put"])
+    p_opt_pr.set_defaults(func=cmd_price_option)
+
+    p_vbt = sub.add_parser("backtest-vbt", help="Executa backtest vetorizado MA crossover via VectorBT.")
+    p_vbt.add_argument("symbol", nargs="?", default="SOL/USDT:USDT")
+    p_vbt.add_argument("--tf", default="1h")
+    p_vbt.add_argument("--limit", type=int, default=500)
+    p_vbt.add_argument("--fast", type=int, default=10)
+    p_vbt.add_argument("--slow", type=int, default=30)
+    p_vbt.add_argument("--exchange", default="kucoinfutures")
+    p_vbt.set_defaults(func=cmd_backtest_vbt)
+
+    p_nau = sub.add_parser("nautilus-check", help="Valida motor NautilusTrader em runtime.")
+    p_nau.set_defaults(func=cmd_nautilus_check)
+
+    p_hft = sub.add_parser("hft-check", help="Valida simulador HftBacktest L2/L3 em runtime.")
+    p_hft.set_defaults(func=cmd_hft_check)
+
+    return parser
+
+
+def main(argv: List[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
