@@ -5,10 +5,12 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from pathlib import Path
+
 from tools.backtest_vbt import run_ma_crossover
 from tools.hft_bridge import run_hft_smoke
 from tools.indicators import compute_indicators
-from tools.market import get_exchange
+from tools.market import fetch_contract_info, get_exchange
 from tools.metrics import compute_metrics
 from tools.nautilus_bridge import run_nautilus_smoke
 from tools.portfolio import optimize_portfolio
@@ -119,3 +121,13 @@ def test_hftbacktest_smoke():
     res = run_hft_smoke()
     assert res["status"] == "OPERACIONAL"
     assert "BacktestAsset" in res["available_symbols"]
+
+
+def test_kucoin_futures_api_doc_and_helper():
+    doc_path = Path(__file__).resolve().parent.parent / "docs" / "KUCOIN_FUTURES_API.md"
+    assert doc_path.exists()
+    content = doc_path.read_text(encoding="utf-8")
+    assert "https://api-futures.kucoin.com" in content
+    assert "KC-API-SIGN" in content
+    assert "330005" in content
+    assert callable(fetch_contract_info)

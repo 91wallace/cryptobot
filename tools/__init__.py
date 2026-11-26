@@ -1,7 +1,7 @@
 """Operational trading & quantitative tools integrated from ferramentas/."""
 
 from .registry import TOOLS_CATALOG, probe_tool, probe_all
-from .market import get_exchange, fetch_ticker, fetch_ohlcv_df
+from .market import get_exchange, fetch_ticker, fetch_ohlcv_df, fetch_contract_info
 from .indicators import compute_indicators
 from .metrics import load_returns_from_bot_db, compute_metrics, generate_html_report
 from .portfolio import optimize_portfolio
@@ -17,6 +17,7 @@ __all__ = [
     "get_exchange",
     "fetch_ticker",
     "fetch_ohlcv_df",
+    "fetch_contract_info",
     "compute_indicators",
     "load_returns_from_bot_db",
     "compute_metrics",

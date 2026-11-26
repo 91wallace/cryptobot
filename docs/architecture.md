@@ -41,6 +41,7 @@
 1. **Exchange (`core/exchange.py`):**
    - Único ponto de contato com a API da KuCoin.
    - Trata chamadas com retry exponencial e normalização de precisão de lotes/preços.
+   - Especificação completa de endpoints REST/WebSocket, autenticação, rate limits e códigos de erro em [`docs/KUCOIN_FUTURES_API.md`](KUCOIN_FUTURES_API.md).
 2. **Estratégia (`strategies/fimathe.py`):**
    - Recebe DataFrame de candles normalizado.
    - Computa canais e emite sinais puros sem interagir diretamente com a rede.

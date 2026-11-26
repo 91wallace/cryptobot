@@ -40,6 +40,7 @@ TOOLS_CATALOG: List[ToolEntry] = [
         dist_name="ccxt",
         commands=[
             "ticker SOL/USDT:USDT --exchange kucoinfutures",
+            "kucoin-contract SOL/USDT:USDT",
             "indicators SOL/USDT:USDT --tf 5m --limit 200",
         ],
     ),

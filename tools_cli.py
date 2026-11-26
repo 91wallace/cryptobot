@@ -14,6 +14,7 @@ from rich.table import Table
 from tools import (
     compute_indicators,
     compute_metrics,
+    fetch_contract_info,
     fetch_ohlcv_df,
     fetch_ticker,
     generate_html_report,
@@ -73,6 +74,12 @@ def cmd_status(_args: argparse.Namespace) -> int:
 
 def cmd_ticker(args: argparse.Namespace) -> int:
     data = fetch_ticker(symbol=args.symbol, exchange_id=args.exchange)
+    _print_json(data)
+    return 0
+
+
+def cmd_kucoin_contract(args: argparse.Namespace) -> int:
+    data = fetch_contract_info(symbol=args.symbol)
     _print_json(data)
     return 0
 
@@ -184,6 +191,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_ticker.add_argument("symbol", nargs="?", default="SOL/USDT:USDT")
     p_ticker.add_argument("--exchange", default="kucoinfutures")
     p_ticker.set_defaults(func=cmd_ticker)
+
+    p_kc = sub.add_parser("kucoin-contract", help="Consulta especificacoes do contrato KuCoin Futures.")
+    p_kc.add_argument("symbol", nargs="?", default="SOL/USDT:USDT")
+    p_kc.set_defaults(func=cmd_kucoin_contract)
 
     p_ind = sub.add_parser("indicators", help="Calcula indicadores TA-Lib e padroes de candles.")
     p_ind.add_argument("symbol", nargs="?", default="SOL/USDT:USDT")

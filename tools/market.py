@@ -51,3 +51,28 @@ def fetch_ohlcv_df(
     df["timestamp"] = pd.to_datetime(df["timestamp"], unit="ms", utc=True)
     df = df.set_index("timestamp", drop=False)
     return df
+
+
+def fetch_contract_info(symbol: str = "SOL/USDT:USDT") -> Dict[str, Any]:
+    """Fetch KuCoin Futures contract specifications, mark/index prices and funding rate."""
+    ex = get_exchange("kucoinfutures")
+    ex.load_markets()
+    mkt = ex.market(symbol)
+    info = mkt.get("info") or {}
+
+    return {
+        "exchange": "kucoinfutures",
+        "symbol": mkt.get("symbol", symbol),
+        "native_id": mkt.get("id"),
+        "contract_size": mkt.get("contractSize"),
+        "is_inverse": info.get("isInverse"),
+        "multiplier": info.get("multiplier"),
+        "tick_size": info.get("tickSize"),
+        "lot_size": info.get("lotSize"),
+        "min_amount": (mkt.get("limits", {}).get("amount") or {}).get("min"),
+        "max_leverage": info.get("maxLeverage") or (mkt.get("limits", {}).get("leverage") or {}).get("max"),
+        "mark_price": info.get("markPrice"),
+        "index_price": info.get("indexPrice"),
+        "funding_fee_rate": info.get("fundingFeeRate"),
+        "predicted_funding_fee_rate": info.get("predictedFundingFeeRate"),
+    }

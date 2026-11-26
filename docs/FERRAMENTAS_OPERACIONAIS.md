@@ -22,7 +22,7 @@ Ou diretamente via Python:
 
 | Ferramenta | Módulo | O que faz | Comando de Exemplo |
 |---|---|---|---|
-| **CCXT** | `tools.market` | Consulta tickers, livro e candles OHLCV em +100 exchanges (padrão `kucoinfutures`). | `.\ferramentas.ps1 ticker SOL/USDT:USDT` |
+| **CCXT** | `tools.market` | Consulta tickers, especificações de contratos KuCoin Futures e candles OHLCV em +100 exchanges (padrão `kucoinfutures`). Veja [`docs/KUCOIN_FUTURES_API.md`](KUCOIN_FUTURES_API.md). | `.\ferramentas.ps1 ticker SOL/USDT:USDT` / `.\ferramentas.ps1 kucoin-contract SOL/USDT:USDT` |
 | **TA-Lib** | `tools.indicators` | Calcula indicadores técnicos (EMA 9/21/50, RSI 14, MACD, Bollinger, ATR, ADX) e padrões de candles. | `.\ferramentas.ps1 indicators SOL/USDT:USDT --tf 5m --limit 200` |
 | **QuantStats** | `tools.metrics` | Calcula Sharpe, Sortino, Calmar, Max Drawdown, Win Rate, Profit Factor, VaR/CVaR e gera tear sheet HTML. | `.\ferramentas.ps1 report --db data/bot.db --html logs/quantstats_report.html` |
 | **Riskfolio-Lib** | `tools.portfolio` | Otimiza alocação de portfólio (HRP, Mean-Variance, CVaR) entre múltiplos ativos. | `.\ferramentas.ps1 optimize --symbols BTC/USDT,ETH/USDT,SOL/USDT --model HRP` |
