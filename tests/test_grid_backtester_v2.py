@@ -15,6 +15,7 @@ if str(_GE_DIR) not in sys.path:
 from engine import (
     GridBacktestConfig,
     align_htf_signal_to_ltf,
+    run_benchmark_directional,
     run_grid_v2,
 )
 from tools.grid_expert import compute_ema_direction_series
@@ -84,3 +85,46 @@ def test_paper_runner_state_persistence(tmp_path: Path):
     reloaded = load_paper_state(state_file)
     assert reloaded["realized_pnl"] == 12.5
     assert reloaded["last_updated_utc"] is not None
+
+
+def test_liquidation_stops_trading_no_negative_equity_long_and_short():
+    n = 260
+    idx = pd.date_range("2026-01-01", periods=n, freq="15min", tz="UTC")
+    # Crash de 50% para liquidar Long 3x
+    closes_crash = np.concatenate([np.full(205, 100.0), np.linspace(100.0, 45.0, n - 205)])
+    df_crash = pd.DataFrame({
+        "timestamp": idx, "open": closes_crash, "high": closes_crash * 1.01,
+        "low": closes_crash * 0.99, "close": closes_crash, "volume": np.full(n, 500.0),
+    })
+    b_long = run_benchmark_directional(df_crash, "B02_LONG_3X", leverage=3.0, eval_start_idx=200)
+    assert b_long["capital_final"] == 0.0
+    assert b_long["net_return_pct"] == -100.0
+    assert b_long["liquidations"] == 1
+    assert b_long["bankrupt"] is True
+
+    # Rally de +80% para liquidar Short 3x
+    closes_pump = np.concatenate([np.full(205, 100.0), np.linspace(100.0, 180.0, n - 205)])
+    df_pump = pd.DataFrame({
+        "timestamp": idx, "open": closes_pump, "high": closes_pump * 1.01,
+        "low": closes_pump * 0.99, "close": closes_pump, "volume": np.full(n, 500.0),
+    })
+    b_short = run_benchmark_directional(df_pump, "B03_SHORT_3X", leverage=3.0, eval_start_idx=200)
+    assert b_short["capital_final"] == 0.0
+    assert b_short["net_return_pct"] == -100.0
+    assert b_short["liquidations"] == 1
+    assert b_short["bankrupt"] is True
+
+
+def test_infeasible_min_notional_classification():
+    n = 250
+    idx = pd.date_range("2026-01-01", periods=n, freq="15min", tz="UTC")
+    closes = np.full(n, 90000.0) + np.sin(np.linspace(0, 10, n)) * 500.0
+    df_btc = pd.DataFrame({
+        "timestamp": idx, "open": closes, "high": closes + 200.0,
+        "low": closes - 200.0, "close": closes, "volume": np.full(n, 100.0),
+    })
+    cfg = GridBacktestConfig(capital_usdt=100.0, leverage=1.0, contract_size=0.001, min_contracts=1.0, min_order_notional_usdt=5.0)
+    res = run_grid_v2(df_btc, ["LONG"] * n, {}, cfg, eval_start_idx=200)
+    assert res["feasibility_status"] == "INFEASIBLE_MIN_NOTIONAL"
+    assert res["orders_filled"] == 0
+    assert res["min_required_capital_usdt"] > 100.0

@@ -1,7 +1,9 @@
-"""High-fidelity Grid Expert v2.0 backtest engine with strict PnL reconciliation."""
+"""High-fidelity Grid Expert v2.1.0 backtest engine with strict solvency & PnL reconciliation."""
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import sys
 from dataclasses import asdict, dataclass
@@ -10,6 +12,7 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
+import talib
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 if str(ROOT_DIR) not in sys.path:
@@ -37,6 +40,7 @@ class GridBacktestConfig:
     funding_mult: float = 1.0
     contract_size: float = 0.1
     min_contracts: float = 1.0
+    min_order_notional_usdt: float = 5.0
     maintenance_margin_rate: float = 0.005
     stop_mode: str = "original"  # "original" | "atr_1.5" | "atr_2.0" | "grid_loss_5pct" | "inv_block"
     cooldown_bars: int = 4
@@ -47,6 +51,10 @@ class GridBacktestConfig:
     warmup: int = 200
     seed: int = 42
 
+    def config_hash(self) -> str:
+        payload = json.dumps(asdict(self), sort_keys=True, ensure_ascii=False)
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
 
 def align_htf_signal_to_ltf(ltf_df: pd.DataFrame, htf_signal: pd.Series) -> List[str]:
     """Align closed HTF EMA direction series to 15m timestamps strictly without look-ahead."""
@@ -56,8 +64,78 @@ def align_htf_signal_to_ltf(ltf_df: pd.DataFrame, htf_signal: pd.Series) -> List
     return [str(x) if pd.notna(x) else "STANDBY" for x in merged["sig"]]
 
 
-def _quantize_qty(notional: float, price: float, contract_size: float, min_contracts: float) -> float:
+def compute_ema_direction_v2(
+    htf_df: pd.DataFrame,
+    period: int = 200,
+    min_dist_pct: float = 0.003,
+    min_slope_pct: float = 0.0005,
+    slope_lookback: int = 3,
+    confirm_bars: int = 2,
+    hysteresis_exit_dist_pct: Optional[float] = None,
+    tf_minutes: int = 240,
+) -> pd.Series:
+    """EMA directional selector supporting deadband, slope, confirmation & hysteresis."""
+    closes = htf_df["close"].to_numpy(dtype=np.float64)
+    ema = talib.EMA(closes, timeperiod=period)
+    exit_dist = hysteresis_exit_dist_pct if hysteresis_exit_dist_pct is not None else min_dist_pct
+
+    confirmed: List[str] = []
+    current_state = "STANDBY"
+    streak_signal = "STANDBY"
+    streak_count = 0
+
+    for i in range(len(closes)):
+        if i < period + slope_lookback or np.isnan(ema[i]) or np.isnan(ema[i - slope_lookback]) or ema[i] <= 0:
+            raw = "STANDBY"
+        else:
+            dist_pct = (closes[i] - ema[i]) / ema[i]
+            slope_pct = (ema[i] - ema[i - slope_lookback]) / ema[i - slope_lookback]
+
+            if current_state == "LONG":
+                if dist_pct <= -min_dist_pct and slope_pct <= -min_slope_pct:
+                    raw = "SHORT"
+                elif dist_pct >= exit_dist and slope_pct >= 0.0:
+                    raw = "LONG"
+                else:
+                    raw = "STANDBY"
+            elif current_state == "SHORT":
+                if dist_pct >= min_dist_pct and slope_pct >= min_slope_pct:
+                    raw = "LONG"
+                elif dist_pct <= -exit_dist and slope_pct <= 0.0:
+                    raw = "SHORT"
+                else:
+                    raw = "STANDBY"
+            else:
+                if dist_pct >= min_dist_pct and slope_pct >= min_slope_pct:
+                    raw = "LONG"
+                elif dist_pct <= -min_dist_pct and slope_pct <= -min_slope_pct:
+                    raw = "SHORT"
+                else:
+                    raw = "STANDBY"
+
+        if raw == streak_signal:
+            streak_count += 1
+        else:
+            streak_signal = raw
+            streak_count = 1
+        if streak_count >= confirm_bars:
+            current_state = streak_signal
+        confirmed.append(current_state)
+
+    close_times = pd.to_datetime(htf_df["timestamp"], utc=True) + pd.Timedelta(minutes=tf_minutes)
+    return pd.Series(confirmed, index=pd.DatetimeIndex(close_times), name=f"ema_{period}_{tf_minutes}m")
+
+
+def _quantize_qty(
+    notional: float,
+    price: float,
+    contract_size: float,
+    min_contracts: float,
+    min_order_notional_usdt: float,
+) -> float:
     if price <= 0 or contract_size <= 0:
+        return 0.0
+    if notional < min_order_notional_usdt:
         return 0.0
     contracts = math.floor((notional / price) / contract_size)
     if contracts < min_contracts:
@@ -90,7 +168,7 @@ def _compute_metrics_from_equity(
     dd_series = (eq_series - peaks) / peaks.replace(0, np.nan)
     max_dd_pct = float(dd_series.min() * 100.0) if not dd_series.empty else 0.0
 
-    final_eq = float(eq_series.iloc[-1])
+    final_eq = max(0.0, float(eq_series.iloc[-1]))
     net_pnl = final_eq - capital_usdt
     net_return_pct = (net_pnl / capital_usdt) * 100.0
     days_span = max(1.0, (eq_series.index[-1] - eq_series.index[0]).total_seconds() / 86400.0)
@@ -125,16 +203,70 @@ def run_grid_v2(
     funding_map: Optional[Dict[pd.Timestamp, float]] = None,
     config: GridBacktestConfig = GridBacktestConfig(),
     eval_start_idx: Optional[int] = None,
-    name: str = "Grid Expert v2",
+    name: str = "Grid Expert v2.1",
+    mtf_allow_series: Optional[List[bool]] = None,
 ) -> Dict[str, Any]:
-    """Run high-fidelity Grid Expert backtest with exact PnL reconciliation & stop diagnostics."""
+    """Run high-fidelity Grid Expert v2.1.0 backtest with strict solvency & contract checks."""
     rng = np.random.default_rng(config.seed)
     funding_map = funding_map or {}
     start_idx = eval_start_idx if eval_start_idx is not None else config.warmup
     if len(df_15m) <= start_idx + 5:
         raise ValueError("Serie insuficiente para avaliacao.")
 
-    # Estado financeiro reconciliavel
+    # Checa viabilidade contratual inicial
+    ref_price = float(df_15m["close"].iloc[start_idx])
+    min_order_notional = max(config.min_order_notional_usdt, config.min_contracts * config.contract_size * ref_price)
+    approx_slots = max(3, min(config.max_levels - 1, 9))
+    est_slot_notional = (config.capital_usdt * config.leverage) / approx_slots
+    min_required_capital = round((min_order_notional * approx_slots) / config.leverage, 2)
+    if est_slot_notional < min_order_notional:
+        return {
+            "scenario": name,
+            "feasibility_status": "INFEASIBLE_MIN_NOTIONAL",
+            "min_required_capital_usdt": min_required_capital,
+            "capital_initial": round(config.capital_usdt, 2),
+            "capital_final": round(config.capital_usdt, 2),
+            "net_pnl_usdt": 0.0,
+            "net_return_pct": 0.0,
+            "gross_pnl_usdt": 0.0,
+            "max_drawdown_pct": 0.0,
+            "sharpe": 0.0,
+            "sortino": 0.0,
+            "calmar": 0.0,
+            "profit_factor": 0.0,
+            "expectancy_usdt": 0.0,
+            "orders_attempted": 0,
+            "orders_filled": 0,
+            "bankrupt": False,
+            "cycles_total": 0,
+            "long_cycles": 0,
+            "short_cycles": 0,
+            "hard_stops": 0,
+            "stops_pnl_usdt": 0.0,
+            "inversions": 0,
+            "recenterings": 0,
+            "exposure_time_pct": 0.0,
+            "avg_notional_usdt": 0.0,
+            "max_notional_usdt": 0.0,
+            "maker_fees_usdt": 0.0,
+            "taker_fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "total_fees_usdt": 0.0,
+            "net_funding_usdt": 0.0,
+            "turnover_usdt": 0.0,
+            "liquidations": 0,
+            "time_long_pct": 0.0,
+            "time_short_pct": 0.0,
+            "time_standby_pct": 100.0,
+            "avg_drain_bars": 0.0,
+            "max_drain_bars": 0,
+            "start_utc": str(df_15m["timestamp"].iloc[start_idx]),
+            "end_utc": str(df_15m["timestamp"].iloc[-1]),
+            "bars": len(df_15m) - start_idx,
+            "stop_logs": [],
+            "equity_daily": {},
+        }
+
     gross_cycles_pnl = 0.0
     gross_stops_pnl = 0.0
     gross_drain_pnl = 0.0
@@ -150,6 +282,7 @@ def run_grid_v2(
     recenter_count = 0
     direction_flips = 0
     liquidations = 0
+    bankrupt = False
     active_bars = 0
     bars_long = 0
     bars_short = 0
@@ -157,6 +290,8 @@ def run_grid_v2(
     cooldown = 0
     consec_stops = 0
     drain_bars = 0
+    orders_attempted = 0
+    orders_filled = 0
 
     active_plan: Optional[Dict[str, Any]] = None
     active_dir: Optional[str] = None
@@ -185,7 +320,7 @@ def run_grid_v2(
 
     def _liquidate_slots(exit_px: float, reason: str, is_stop: bool, bar_idx: int, ts_val: pd.Timestamp) -> None:
         nonlocal gross_stops_pnl, gross_drain_pnl, taker_fees, slippage_cost, turnover_usdt, stop_outs
-        nonlocal active_plan, active_dir, draining, cooldown, consec_stops, drain_bars
+        nonlocal active_plan, active_dir, draining, cooldown, consec_stops, drain_bars, bankrupt
 
         inv_qty = sum(holdings_qty)
         notional_open = inv_qty * exit_px
@@ -232,13 +367,16 @@ def run_grid_v2(
                 "reason": reason,
                 "post_4h_move_pct": round(post_4h_pct, 2),
             })
-            if config.progressive_cooldown:
-                cooldown = config.cooldown_bars * min(4, consec_stops)
-            else:
-                cooldown = config.cooldown_bars
+            cooldown = config.cooldown_bars * min(4, consec_stops) if config.progressive_cooldown else config.cooldown_bars
         else:
             gross_drain_pnl += gross_delta
             cooldown = config.cooldown_bars
+
+        if config.capital_usdt + _current_realized() <= 0.0:
+            # Garante insolvencia isolada sem patrimonio negativo
+            excess = -(config.capital_usdt + _current_realized())
+            gross_stops_pnl += excess
+            bankrupt = True
 
         if draining:
             drain_durations.append(drain_bars)
@@ -262,13 +400,17 @@ def run_grid_v2(
         elif desired_dir == "STANDBY":
             bars_standby += 1
 
-        # Funding real no timestamp de liquidacao (00:00, 08:00, 16:00 UTC)
+        if bankrupt:
+            notional_series.append(0.0)
+            equity_points.append((ts, 0.0))
+            prev_close = close
+            continue
+
         if config.use_funding and active_plan is not None and active_dir is not None and ts in funding_map:
             rate = funding_map[ts] * config.funding_mult
             signed_notional = sum(holdings_qty) * close * (1.0 if active_dir == "LONG" else -1.0)
             net_funding += -signed_notional * rate
 
-        # Verifica mudanca direcional -> modo drenagem
         if active_plan is not None and signal_series is not None:
             if desired_dir != active_dir:
                 draining = True
@@ -277,89 +419,85 @@ def run_grid_v2(
                 if config.drain_timeout_bars is not None and drain_bars >= config.drain_timeout_bars:
                     _liquidate_slots(close, "drain_timeout", is_stop=False, bar_idx=idx, ts_val=ts)
 
-        # Abertura de grade
-        if active_plan is None and not static_locked:
+        mtf_ok = mtf_allow_series[idx] if mtf_allow_series is not None else True
+
+        if active_plan is None and not static_locked and not bankrupt:
             if cooldown > 0:
                 cooldown -= 1
             else:
-                hist_start = max(0, idx - config.warmup)
-                hist = df_15m.iloc[hist_start:idx]
-                curr_eq = max(10.0, config.capital_usdt + _current_realized())
-                open_dir: Optional[str] = None
+                curr_eq = config.capital_usdt + _current_realized()
+                if curr_eq <= config.min_order_notional_usdt / max(1e-6, config.leverage):
+                    bankrupt = True
+                elif mtf_ok:
+                    hist = df_15m.iloc[max(0, idx - config.warmup) : idx]
+                    open_dir: Optional[str] = None
+                    if signal_series is None:
+                        reg = analyze_grid_regime(hist)
+                        if reg["decision"] == "FAVORAVEL":
+                            open_dir = "LONG"
+                    elif desired_dir in ("LONG", "SHORT"):
+                        open_dir = desired_dir
 
-                if signal_series is None:
-                    reg = analyze_grid_regime(hist)
-                    if reg["decision"] == "FAVORAVEL":
-                        open_dir = "LONG"
-                elif desired_dir in ("LONG", "SHORT"):
-                    open_dir = desired_dir
+                    if open_dir is not None:
+                        plan = design_grid_plan(
+                            hist,
+                            capital_usdt=curr_eq,
+                            leverage=config.leverage,
+                            mode="auto",
+                            maker_fee=config.maker_fee,
+                            taker_fee=config.taker_fee,
+                            slippage=config.slippage,
+                            range_atr_mult=config.range_atr_mult,
+                            step_atr_mult=config.step_atr_mult,
+                            max_levels=config.max_levels,
+                        )
+                        if config.min_step_pct > 0 and plan["gross_step_pct"] < config.min_step_pct:
+                            span = plan["total_span_pct"]
+                            n_lvl = max(4, min(config.max_levels, int(span / config.min_step_pct) + 1))
+                            lvls = list(np.linspace(plan["lower_price"], plan["upper_price"], n_lvl))
+                            plan["levels"] = [round(float(x), 6) for x in lvls]
+                            plan["num_levels"] = n_lvl
+                            plan["notional_per_grid_usdt"] = round((curr_eq * config.leverage) / (n_lvl - 1), 2)
 
-                if open_dir is not None:
-                    plan = design_grid_plan(
-                        hist,
-                        capital_usdt=curr_eq,
-                        leverage=config.leverage,
-                        mode="auto",
-                        maker_fee=config.maker_fee,
-                        taker_fee=config.taker_fee,
-                        slippage=config.slippage,
-                        range_atr_mult=config.range_atr_mult,
-                        step_atr_mult=config.step_atr_mult,
-                        max_levels=config.max_levels,
-                    )
-                    # Ajuste de espacamento minimo economico se configurado
-                    if config.min_step_pct > 0 and plan["gross_step_pct"] < config.min_step_pct:
-                        span = plan["total_span_pct"]
-                        n_lvl = max(4, min(config.max_levels, int(span / config.min_step_pct) + 1))
-                        lvls = list(np.linspace(plan["lower_price"], plan["upper_price"], n_lvl))
-                        plan["levels"] = [round(float(x), 6) for x in lvls]
-                        plan["num_levels"] = n_lvl
-                        plan["notional_per_grid_usdt"] = round((curr_eq * config.leverage) / (n_lvl - 1), 2)
+                        atr_val = plan["regime"]["atr_14"]
+                        if config.stop_mode == "atr_1.5":
+                            plan["hard_stop_low"] = round(plan["lower_price"] - 1.5 * atr_val, 6)
+                            plan["hard_stop_high"] = round(plan["upper_price"] + 1.5 * atr_val, 6)
+                        elif config.stop_mode == "atr_2.0":
+                            plan["hard_stop_low"] = round(plan["lower_price"] - 2.0 * atr_val, 6)
+                            plan["hard_stop_high"] = round(plan["upper_price"] + 2.0 * atr_val, 6)
 
-                    # Ajuste adaptativo de stop
-                    atr_val = plan["regime"]["atr_14"]
-                    if config.stop_mode == "atr_1.5":
-                        plan["hard_stop_low"] = round(plan["lower_price"] - 1.5 * atr_val, 6)
-                        plan["hard_stop_high"] = round(plan["upper_price"] + 1.5 * atr_val, 6)
-                    elif config.stop_mode == "atr_2.0":
-                        plan["hard_stop_low"] = round(plan["lower_price"] - 2.0 * atr_val, 6)
-                        plan["hard_stop_high"] = round(plan["upper_price"] + 2.0 * atr_val, 6)
+                        if config.use_glft_skew:
+                            _ = compute_glft_skew(close, 0.0, plan["regime"]["atr_pct"] / 100.0)
 
-                    # GLFT skew opcional no centro da faixa
-                    if config.use_glft_skew:
-                        skew_info = compute_glft_skew(close, 0.0, plan["regime"]["atr_pct"] / 100.0)
-                        _ = skew_info  # neutro na abertura sem inventario
+                        if last_grid_dir is not None and last_grid_dir != open_dir:
+                            direction_flips += 1
+                        elif last_grid_dir == open_dir:
+                            recenter_count += 1
 
-                    if last_grid_dir is not None and last_grid_dir != open_dir:
-                        direction_flips += 1
-                    elif last_grid_dir == open_dir:
-                        recenter_count += 1
+                        active_plan = plan
+                        active_dir = open_dir
+                        last_grid_dir = open_dir
+                        draining = False
+                        drain_bars = 0
+                        session_cycle_pnl = 0.0
+                        session_open_bar = idx
+                        session_open_price = close
+                        slots = plan["num_levels"] - 1
+                        holdings_qty = [0.0] * slots
+                        entry_prices = [0.0] * slots
+                        entry_bars = [-1] * slots
+                        notional_per_slot = plan["notional_per_grid_usdt"]
+                        if config.recenter_mode == "static":
+                            static_locked = True
 
-                    active_plan = plan
-                    active_dir = open_dir
-                    last_grid_dir = open_dir
-                    draining = False
-                    drain_bars = 0
-                    session_cycle_pnl = 0.0
-                    session_open_bar = idx
-                    session_open_price = close
-                    slots = plan["num_levels"] - 1
-                    holdings_qty = [0.0] * slots
-                    entry_prices = [0.0] * slots
-                    entry_bars = [-1] * slots
-                    notional_per_slot = plan["notional_per_grid_usdt"]
-                    if config.recenter_mode == "static":
-                        static_locked = True
-
-        # Processamento da grade ativa
-        if active_plan is not None and active_dir is not None:
+        if active_plan is not None and active_dir is not None and not bankrupt:
             active_bars += 1
             levels = active_plan["levels"]
             slots = len(levels) - 1
             stop_low = active_plan["hard_stop_low"]
             stop_high = active_plan["hard_stop_high"]
 
-            # Checa liquidacao mark-to-market no pior preco da vela
             worst_px = low if active_dir == "LONG" else high
             unr_worst = sum(
                 holdings_qty[i] * (worst_px - entry_prices[i]) if active_dir == "LONG" else holdings_qty[i] * (entry_prices[i] - worst_px)
@@ -371,6 +509,7 @@ def run_grid_v2(
             if open_notional_worst > 0 and eq_worst <= open_notional_worst * config.maintenance_margin_rate:
                 liquidations += 1
                 _liquidate_slots(worst_px, "liquidation", is_stop=True, bar_idx=idx, ts_val=ts)
+                bankrupt = True
             elif active_dir == "LONG" and low <= stop_low:
                 _liquidate_slots(stop_low, "hard_stop_low", is_stop=True, bar_idx=idx, ts_val=ts)
             elif active_dir == "SHORT" and high >= stop_high:
@@ -387,7 +526,6 @@ def run_grid_v2(
                 if unr_now <= -(config.capital_usdt * 0.05):
                     _liquidate_slots(close, "grid_loss_5pct", is_stop=True, bar_idx=idx, ts_val=ts)
             else:
-                # 1. Fecha slots abertos em velas anteriores (ou qualquer no modo otimista)
                 for i in range(slots):
                     if holdings_qty[i] <= 0.0:
                         continue
@@ -426,7 +564,6 @@ def run_grid_v2(
                         else:
                             short_cycles += 1
 
-                # 2. Abre novos slots se nao estiver drenando
                 inv_ratio = sum(1 for q in holdings_qty if q > 0.0) / max(1, slots)
                 block_new_inv = config.stop_mode == "inv_block" and inv_ratio >= 0.70
                 if not draining and not block_new_inv:
@@ -443,11 +580,19 @@ def run_grid_v2(
                             in_px = lvl_high
 
                         if hit_in:
+                            orders_attempted += 1
                             if config.fill_prob < 1.0 and rng.random() > config.fill_prob:
                                 continue
-                            qty = _quantize_qty(notional_per_slot, in_px, config.contract_size, config.min_contracts)
+                            qty = _quantize_qty(
+                                notional_per_slot,
+                                in_px,
+                                config.contract_size,
+                                config.min_contracts,
+                                config.min_order_notional_usdt,
+                            )
                             if qty <= 0.0:
                                 continue
+                            orders_filled += 1
                             is_taker_conv = config.maker_to_taker_prob > 0 and rng.random() < config.maker_to_taker_prob
                             fee_rate = config.taker_fee if is_taker_conv else config.maker_fee
                             fee_i = (qty * in_px) * fee_rate
@@ -461,7 +606,6 @@ def run_grid_v2(
                             entry_bars[i] = idx
                             session_cycle_pnl -= fee_i
 
-                # Se modo otimista, permite fechar na mesma vela
                 if config.intrabar_mode == "optimistic":
                     for i in range(slots):
                         if holdings_qty[i] <= 0.0 or entry_bars[i] != idx:
@@ -495,21 +639,32 @@ def run_grid_v2(
 
         unrealized = 0.0
         open_notional = 0.0
-        if active_plan is not None and active_dir is not None:
+        if active_plan is not None and active_dir is not None and not bankrupt:
             for i, q in enumerate(holdings_qty):
                 if q > 0.0:
                     open_notional += q * close
                     unrealized += q * (close - entry_prices[i]) if active_dir == "LONG" else q * (entry_prices[i] - close)
 
         notional_series.append(open_notional)
-        equity_points.append((ts, config.capital_usdt + _current_realized() + unrealized))
+        eq_now = 0.0 if bankrupt else max(0.0, config.capital_usdt + _current_realized() + unrealized)
+        equity_points.append((ts, eq_now))
         prev_close = close
 
     eq_series = pd.Series([v for _, v in equity_points], index=pd.DatetimeIndex([t for t, _ in equity_points]))
     total_bars = len(df_15m) - start_idx
-    reconciled_net = _current_realized() + unrealized
+    reconciled_net = (0.0 - config.capital_usdt) if bankrupt else (_current_realized() + unrealized)
+
+    if orders_filled == 0 and est_slot_notional < min_order_notional:
+        feasibility_status = "INFEASIBLE_MIN_NOTIONAL"
+    else:
+        feasibility_status = "FEASIBLE"
 
     extras = {
+        "feasibility_status": feasibility_status,
+        "min_required_capital_usdt": min_required_capital,
+        "orders_attempted": orders_attempted,
+        "orders_filled": orders_filled,
+        "bankrupt": bankrupt,
         "gross_pnl_usdt": gross_cycles_pnl + gross_stops_pnl + gross_drain_pnl + unrealized,
         "cycles_total": long_cycles + short_cycles,
         "long_cycles": long_cycles,
@@ -559,7 +714,7 @@ def run_grid_v2(
 
 def run_benchmark_directional(
     df_15m: pd.DataFrame,
-    mode: str,  # "B01_BH_1X" | "B02_LONG_3X" | "B03_SHORT_3X" | "B04_EMA" | "B04_EMA_EQ_NOTIONAL"
+    mode: str,
     signal_series: Optional[List[str]] = None,
     funding_map: Optional[Dict[pd.Timestamp, float]] = None,
     capital_usdt: float = 100.0,
@@ -567,9 +722,11 @@ def run_benchmark_directional(
     taker_fee: float = 0.0006,
     slippage: float = 0.0001,
     target_notional_usdt: Optional[float] = None,
+    target_ann_vol: Optional[float] = None,
     eval_start_idx: int = 200,
+    maintenance_margin_rate: float = 0.005,
 ) -> Dict[str, Any]:
-    """Run directional benchmark without Grid (Buy&Hold, Long&Hold, Short&Hold, EMA Directional)."""
+    """Run directional benchmark with strict solvency & bankruptcy lock after liquidation."""
     funding_map = funding_map or {}
     realized = 0.0
     fees = 0.0
@@ -578,6 +735,7 @@ def run_benchmark_directional(
     turnover = 0.0
     inversions = 0
     liquidations = 0
+    bankrupt = False
     pos_qty = 0.0
     pos_dir: Optional[str] = None
     entry_px = 0.0
@@ -588,6 +746,8 @@ def run_benchmark_directional(
     bars_short = 0
     bars_standby = 0
     trade_pnls: List[float] = []
+
+    closes_all = df_15m["close"].to_numpy(dtype=np.float64)
 
     for idx in range(eval_start_idx, len(df_15m)):
         row = df_15m.iloc[idx]
@@ -616,23 +776,32 @@ def run_benchmark_directional(
         else:
             bars_standby += 1
 
+        if bankrupt:
+            notional_series.append(0.0)
+            equity_points.append((ts, 0.0))
+            continue
+
         if pos_qty > 0.0 and pos_dir is not None and ts in funding_map:
             rate = funding_map[ts]
             signed_notional = pos_qty * close * (1.0 if pos_dir == "LONG" else -1.0)
             funding_net += -signed_notional * rate
 
-        # Liquidacao
+        # Checa liquidacao mark-to-market antes de qualquer nova operacao
         if pos_qty > 0.0 and pos_dir is not None:
             worst_px = low if pos_dir == "LONG" else high
             unr_w = pos_qty * (worst_px - entry_px) if pos_dir == "LONG" else pos_qty * (entry_px - worst_px)
-            if capital_usdt + realized + unr_w <= pos_qty * worst_px * 0.005:
+            eq_worst = capital_usdt + realized + funding_net + unr_w
+            if eq_worst <= pos_qty * worst_px * maintenance_margin_rate or eq_worst <= 0.0:
                 liquidations += 1
-                realized += unr_w - (pos_qty * worst_px * taker_fee)
-                fees += pos_qty * worst_px * taker_fee
+                bankrupt = True
                 pos_qty = 0.0
                 pos_dir = None
+                realized = -capital_usdt - funding_net
+                notional_series.append(0.0)
+                equity_points.append((ts, 0.0))
+                continue
 
-        if pos_dir != target and not (mode in ("B01_BH_1X", "B02_LONG_3X", "B03_SHORT_3X") and pos_dir is not None):
+        if not bankrupt and pos_dir != target and not (mode in ("B01_BH_1X", "B02_LONG_3X", "B03_SHORT_3X") and pos_dir is not None):
             if pos_qty > 0.0 and pos_dir is not None:
                 exit_px = close * (1.0 - slippage) if pos_dir == "LONG" else close * (1.0 + slippage)
                 gross = pos_qty * (exit_px - entry_px) if pos_dir == "LONG" else pos_qty * (entry_px - exit_px)
@@ -648,9 +817,25 @@ def run_benchmark_directional(
                     inversions += 1
                 pos_dir = None
 
-            if target in ("LONG", "SHORT"):
-                curr_eq = max(10.0, capital_usdt + realized)
-                notional = target_notional_usdt if target_notional_usdt is not None else curr_eq * eff_lev
+            curr_eq = capital_usdt + realized + funding_net
+            if curr_eq <= 0.0:
+                bankrupt = True
+                realized = -capital_usdt - funding_net
+            elif target in ("LONG", "SHORT"):
+                if target_ann_vol is not None:
+                    win_c = closes_all[max(0, idx - 2880) : idx]
+                    if len(win_c) >= 20:
+                        rets_w = np.diff(np.log(win_c))
+                        ann_vol = max(0.10, float(np.std(rets_w)) * math.sqrt(365.0 * 96.0))
+                        vol_lev = min(leverage, target_ann_vol / ann_vol)
+                    else:
+                        vol_lev = 1.0
+                    notional = curr_eq * vol_lev
+                elif target_notional_usdt is not None:
+                    notional = min(target_notional_usdt, curr_eq * leverage)
+                else:
+                    notional = curr_eq * eff_lev
+
                 in_px = close * (1.0 + slippage) if target == "LONG" else close * (1.0 - slippage)
                 pos_qty = notional / close
                 pos_dir = target
@@ -663,18 +848,20 @@ def run_benchmark_directional(
                 turnover += notional
 
         unr = 0.0
-        if pos_qty > 0.0 and pos_dir is not None:
+        if not bankrupt and pos_qty > 0.0 and pos_dir is not None:
             active_bars += 1
             unr = pos_qty * (close - entry_px) if pos_dir == "LONG" else pos_qty * (entry_px - close)
             notional_series.append(pos_qty * close)
         else:
             notional_series.append(0.0)
 
-        equity_points.append((ts, capital_usdt + realized + funding_net + unr))
+        eq_now = 0.0 if bankrupt else max(0.0, capital_usdt + realized + funding_net + unr)
+        equity_points.append((ts, eq_now))
 
     eq_series = pd.Series([v for _, v in equity_points], index=pd.DatetimeIndex([t for t, _ in equity_points]))
     total_bars = len(df_15m) - eval_start_idx
     extras = {
+        "bankrupt": bankrupt,
         "gross_pnl_usdt": realized + fees + slip_cost + unr,
         "cycles_total": len(trade_pnls),
         "long_cycles": 0,
