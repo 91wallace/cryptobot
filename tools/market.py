@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict
+import time
+from typing import Any, Dict, List
 
 import ccxt
 import pandas as pd
@@ -76,3 +77,40 @@ def fetch_contract_info(symbol: str = "SOL/USDT:USDT") -> Dict[str, Any]:
         "funding_fee_rate": info.get("fundingFeeRate"),
         "predicted_funding_fee_rate": info.get("predictedFundingFeeRate"),
     }
+
+
+def fetch_ohlcv_paginated(
+    symbol: str = "SOL/USDT:USDT",
+    timeframe: str = "15m",
+    days: int = 60,
+    exchange_id: str = "kucoinfutures",
+) -> pd.DataFrame:
+    """Fetch multi-day OHLCV candles with automatic pagination and deduplication."""
+    ex = get_exchange(exchange_id)
+    tf_sec = int(ex.parse_timeframe(timeframe))
+    tf_ms = tf_sec * 1000
+    now_ms = int(time.time() * 1000)
+    since = now_ms - int(days) * 86400 * 1000
+    batch_limit = 200 if "kucoin" in exchange_id.lower() else 1000
+
+    all_rows: List[list] = []
+    while since < now_ms:
+        batch = ex.fetch_ohlcv(symbol, timeframe=timeframe, since=since, limit=batch_limit)
+        if not batch:
+            break
+        all_rows.extend(batch)
+        next_since = int(batch[-1][0]) + tf_ms
+        if next_since <= since:
+            break
+        since = next_since
+        if len(batch) < batch_limit and next_since >= now_ms - tf_ms:
+            break
+
+    if not all_rows:
+        return pd.DataFrame(columns=["timestamp", "open", "high", "low", "close", "volume"])
+
+    df = pd.DataFrame(all_rows, columns=["timestamp", "open", "high", "low", "close", "volume"])
+    df = df.drop_duplicates(subset=["timestamp"]).sort_values("timestamp")
+    df["timestamp"] = pd.to_datetime(df["timestamp"], unit="ms", utc=True)
+    df = df.set_index("timestamp", drop=False)
+    return df
