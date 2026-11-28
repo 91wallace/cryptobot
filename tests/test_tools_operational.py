@@ -10,6 +10,7 @@ from pathlib import Path
 from tools.backtest_vbt import run_ma_crossover
 from tools.grid_expert import (
     analyze_grid_regime,
+    compute_ema_direction_series,
     compute_glft_skew,
     design_grid_plan,
     simulate_grid_backtest,
@@ -188,3 +189,22 @@ def test_grid_expert_regime_glft_plan_and_backtest():
 
     doc_path = Path(__file__).resolve().parent.parent / "docs" / "GRID_TRADING_EXPERT.md"
     assert doc_path.exists()
+
+
+def test_ema_direction_series():
+    n = 120
+    idx = pd.date_range("2026-01-01", periods=n, freq="1h", tz="UTC")
+    up_close = np.linspace(100.0, 140.0, n)
+    down_close = np.linspace(140.0, 100.0, n)
+
+    df_up = pd.DataFrame(
+        {"timestamp": idx, "open": up_close, "high": up_close + 0.5, "low": up_close - 0.5, "close": up_close, "volume": np.full(n, 100.0)}
+    )
+    df_down = pd.DataFrame(
+        {"timestamp": idx, "open": down_close, "high": down_close + 0.5, "low": down_close - 0.5, "close": down_close, "volume": np.full(n, 100.0)}
+    )
+
+    sig_up = compute_ema_direction_series(df_up, period=20, tf_minutes=60)
+    sig_down = compute_ema_direction_series(df_down, period=20, tf_minutes=60)
+    assert sig_up.iloc[-1] == "LONG"
+    assert sig_down.iloc[-1] == "SHORT"

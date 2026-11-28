@@ -413,3 +413,52 @@ def simulate_grid_backtest(
         "stopped_out": stopped_out,
         "stop_reason": stop_reason,
     }
+
+
+def compute_ema_direction_series(
+    htf_df: pd.DataFrame,
+    period: int = 200,
+    min_dist_pct: float = 0.003,
+    min_slope_pct: float = 0.0005,
+    slope_lookback: int = 3,
+    confirm_bars: int = 2,
+    tf_minutes: int = 60,
+) -> pd.Series:
+    """Compute KISS directional state (LONG/SHORT/STANDBY) on closed HTF candles without look-ahead."""
+    _validate_ohlcv(htf_df, min_rows=period + slope_lookback + 1)
+    closes = htf_df["close"].to_numpy(dtype=np.float64)
+    ema = talib.EMA(closes, timeperiod=period)
+
+    raw_signals: List[str] = []
+    for i in range(len(closes)):
+        if i < period + slope_lookback or np.isnan(ema[i]) or np.isnan(ema[i - slope_lookback]) or ema[i] <= 0:
+            raw_signals.append("STANDBY")
+            continue
+
+        dist_pct = (closes[i] - ema[i]) / ema[i]
+        slope_pct = (ema[i] - ema[i - slope_lookback]) / ema[i - slope_lookback]
+
+        if dist_pct >= min_dist_pct and slope_pct >= min_slope_pct:
+            raw_signals.append("LONG")
+        elif dist_pct <= -min_dist_pct and slope_pct <= -min_slope_pct:
+            raw_signals.append("SHORT")
+        else:
+            raw_signals.append("STANDBY")
+
+    confirmed: List[str] = []
+    current_state = "STANDBY"
+    streak_signal = "STANDBY"
+    streak_count = 0
+
+    for sig in raw_signals:
+        if sig == streak_signal:
+            streak_count += 1
+        else:
+            streak_signal = sig
+            streak_count = 1
+        if streak_count >= confirm_bars:
+            current_state = streak_signal
+        confirmed.append(current_state)
+
+    close_times = pd.to_datetime(htf_df["timestamp"], utc=True) + pd.Timedelta(minutes=tf_minutes)
+    return pd.Series(confirmed, index=pd.DatetimeIndex(close_times), name=f"ema_{period}_{tf_minutes}m")
