@@ -8,6 +8,12 @@ import pandas as pd
 from pathlib import Path
 
 from tools.backtest_vbt import run_ma_crossover
+from tools.grid_expert import (
+    analyze_grid_regime,
+    compute_glft_skew,
+    design_grid_plan,
+    simulate_grid_backtest,
+)
 from tools.hft_bridge import run_hft_smoke
 from tools.indicators import compute_indicators
 from tools.market import fetch_contract_info, get_exchange
@@ -131,3 +137,54 @@ def test_kucoin_futures_api_doc_and_helper():
     assert "KC-API-SIGN" in content
     assert "330005" in content
     assert callable(fetch_contract_info)
+
+
+def test_grid_expert_regime_glft_plan_and_backtest():
+    # Serie lateral oscilatoria deterministica (ideal para Grid)
+    n = 160
+    t = np.linspace(0, 16 * np.pi, n)
+    closes = 100.0 + 2.5 * np.sin(t)
+    highs = closes + 0.6
+    lows = closes - 0.6
+    opens = np.roll(closes, 1)
+    opens[0] = closes[0]
+    idx = pd.date_range("2026-01-01", periods=n, freq="15min", tz="UTC")
+    df = pd.DataFrame(
+        {
+            "timestamp": idx,
+            "open": opens,
+            "high": highs,
+            "low": lows,
+            "close": closes,
+            "volume": np.full(n, 500.0),
+        },
+        index=idx,
+    )
+
+    regime = analyze_grid_regime(df)
+    assert regime["decision"] in ("FAVORAVEL", "CAUTELA", "DESFAVORAVEL")
+    assert 0.0 <= regime["ker_14"] <= 1.0
+    assert 0.0 <= regime["hurst"] <= 1.0
+
+    skew_pos = compute_glft_skew(mid_price=100.0, inventory_ratio=0.8, volatility=0.05, gamma=0.5)
+    assert skew_pos["reservation_price"] < 100.0
+
+    plan = design_grid_plan(df, capital_usdt=100.0, leverage=3.0)
+    assert plan["levels"] == sorted(plan["levels"])
+    assert plan["net_profit_per_grid_pct"] > 0.0
+    assert plan["hard_stop_low"] < plan["lower_price"]
+
+    bt = simulate_grid_backtest(
+        df,
+        lower_price=plan["lower_price"],
+        upper_price=plan["upper_price"],
+        num_levels=plan["num_levels"],
+        grid_type=plan["grid_type"],
+        capital_usdt=100.0,
+        leverage=3.0,
+    )
+    assert bt["completed_cycles"] > 0
+    assert bt["bars"] == n
+
+    doc_path = Path(__file__).resolve().parent.parent / "docs" / "GRID_TRADING_EXPERT.md"
+    assert doc_path.exists()

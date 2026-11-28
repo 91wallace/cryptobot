@@ -12,8 +12,11 @@ from rich.console import Console
 from rich.table import Table
 
 from tools import (
+    analyze_grid_regime,
+    compute_glft_skew,
     compute_indicators,
     compute_metrics,
+    design_grid_plan,
     fetch_contract_info,
     fetch_ohlcv_df,
     fetch_ticker,
@@ -25,6 +28,7 @@ from tools import (
     run_hft_smoke,
     run_ma_crossover,
     run_nautilus_smoke,
+    simulate_grid_backtest,
 )
 
 console = Console()
@@ -177,6 +181,49 @@ def cmd_hft_check(_args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_grid_regime(args: argparse.Namespace) -> int:
+    df = fetch_ohlcv_df(symbol=args.symbol, timeframe=args.tf, limit=args.limit, exchange_id=args.exchange)
+    res = analyze_grid_regime(df)
+    res["symbol"] = args.symbol
+    res["timeframe"] = args.tf
+    _print_json(res)
+    return 0
+
+
+def cmd_grid_plan(args: argparse.Namespace) -> int:
+    df = fetch_ohlcv_df(symbol=args.symbol, timeframe=args.tf, limit=args.limit, exchange_id=args.exchange)
+    res = design_grid_plan(
+        df,
+        capital_usdt=args.capital,
+        leverage=args.leverage,
+        mode=args.mode,
+    )
+    res["symbol"] = args.symbol
+    res["timeframe"] = args.tf
+    _print_json(res)
+    return 0
+
+
+def cmd_grid_backtest(args: argparse.Namespace) -> int:
+    df = fetch_ohlcv_df(symbol=args.symbol, timeframe=args.tf, limit=args.limit, exchange_id=args.exchange)
+    plan = design_grid_plan(df, capital_usdt=args.capital, leverage=args.leverage, mode=args.mode)
+    num_levels = args.levels if args.levels is not None else plan["num_levels"]
+    res = simulate_grid_backtest(
+        df,
+        lower_price=plan["lower_price"],
+        upper_price=plan["upper_price"],
+        num_levels=num_levels,
+        grid_type=plan["grid_type"],
+        capital_usdt=args.capital,
+        leverage=args.leverage,
+    )
+    res["symbol"] = args.symbol
+    res["timeframe"] = args.tf
+    res["regime_decision"] = plan["regime"]["decision"]
+    _print_json(res)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="tools_cli.py",
@@ -240,6 +287,34 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_hft = sub.add_parser("hft-check", help="Valida simulador HftBacktest L2/L3 em runtime.")
     p_hft.set_defaults(func=cmd_hft_check)
+
+    p_gr = sub.add_parser("grid-regime", help="Avalia se o regime de mercado favorece Grid Trading.")
+    p_gr.add_argument("symbol", nargs="?", default="SOL/USDT:USDT")
+    p_gr.add_argument("--tf", default="15m")
+    p_gr.add_argument("--limit", type=int, default=200)
+    p_gr.add_argument("--exchange", default="kucoinfutures")
+    p_gr.set_defaults(func=cmd_grid_regime)
+
+    p_gp = sub.add_parser("grid-plan", help="Gera plano quantitativo de Grid Trading calibrado por ATR e taxas.")
+    p_gp.add_argument("symbol", nargs="?", default="SOL/USDT:USDT")
+    p_gp.add_argument("--tf", default="15m")
+    p_gp.add_argument("--limit", type=int, default=200)
+    p_gp.add_argument("--capital", type=float, default=100.0)
+    p_gp.add_argument("--leverage", type=float, default=3.0)
+    p_gp.add_argument("--mode", default="auto", choices=["auto", "arithmetic", "geometric"])
+    p_gp.add_argument("--exchange", default="kucoinfutures")
+    p_gp.set_defaults(func=cmd_grid_plan)
+
+    p_gb = sub.add_parser("grid-backtest", help="Simula backtest deterministico de Grid Trading.")
+    p_gb.add_argument("symbol", nargs="?", default="SOL/USDT:USDT")
+    p_gb.add_argument("--tf", default="15m")
+    p_gb.add_argument("--limit", type=int, default=300)
+    p_gb.add_argument("--capital", type=float, default=100.0)
+    p_gb.add_argument("--leverage", type=float, default=3.0)
+    p_gb.add_argument("--levels", type=int, default=None)
+    p_gb.add_argument("--mode", default="auto", choices=["auto", "arithmetic", "geometric"])
+    p_gb.add_argument("--exchange", default="kucoinfutures")
+    p_gb.set_defaults(func=cmd_grid_backtest)
 
     return parser
 

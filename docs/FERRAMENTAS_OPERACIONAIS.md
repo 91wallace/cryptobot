@@ -30,6 +30,7 @@ Ou diretamente via Python:
 | **VectorBT** | `tools.backtest_vbt` | Backtest vetorizado rápido de cruzamento de médias móveis (uso apenas pesquisa/interno — Commons Clause v1.0). | `.\ferramentas.ps1 backtest-vbt SOL/USDT:USDT --tf 1h --limit 500 --fast 10 --slow 30` |
 | **NautilusTrader** | `tools.nautilus_bridge` | Motor determinístico orientado a eventos (Rust/Cython/Python) com paridade entre backtest e execução real. | `.\ferramentas.ps1 nautilus-check` |
 | **HftBacktest** | `tools.hft_bridge` | Simulador HFT com reconstrução de Order Book L2/L3, modelagem de latência e posição na fila. | `.\ferramentas.ps1 hft-check` |
+| **Grid Expert** | `tools.grid_expert` | Especialista em Grid Trading (regime ADX/CHOP/KER/Hurst, skew GLFT, plano ATR/break-even e backtest). Veja [`docs/GRID_TRADING_EXPERT.md`](GRID_TRADING_EXPERT.md). | `.\ferramentas.ps1 grid-regime SOL/USDT:USDT` / `.\ferramentas.ps1 grid-plan SOL/USDT:USDT` / `.\ferramentas.ps1 grid-backtest SOL/USDT:USDT` |
 
 ---
 
