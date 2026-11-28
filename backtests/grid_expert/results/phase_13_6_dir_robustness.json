@@ -1,0 +1,288 @@
+{
+  "stress_30seeds": {
+    "D0_L10": [
+      {
+        "scenario": "Fees1.5x_M2T30pct",
+        "seeds": 30,
+        "median_ret": 54.27,
+        "mean_ret": 54.28,
+        "p05_ret": 53.93,
+        "p95_ret": 54.78,
+        "worst_ret": 53.48,
+        "median_dd": -32.39,
+        "median_sharpe": 0.82,
+        "pct_profitable": 100.0
+      },
+      {
+        "scenario": "Fees1.5x_Fill75pct",
+        "seeds": 30,
+        "median_ret": 32.09,
+        "mean_ret": 34.48,
+        "p05_ret": 24.27,
+        "p95_ret": 49.06,
+        "worst_ret": 21.84,
+        "median_dd": -32.08,
+        "median_sharpe": 0.6,
+        "pct_profitable": 100.0
+      },
+      {
+        "scenario": "M2T30pct_Slip3x",
+        "seeds": 30,
+        "median_ret": 84.31,
+        "mean_ret": 84.32,
+        "p05_ret": 83.91,
+        "p95_ret": 85.05,
+        "worst_ret": 83.47,
+        "median_dd": -30.86,
+        "median_sharpe": 1.08,
+        "pct_profitable": 100.0
+      },
+      {
+        "scenario": "Fees2x_Fill75pct_Slip3x",
+        "seeds": 30,
+        "median_ret": 17.31,
+        "mean_ret": 19.5,
+        "p05_ret": 10.16,
+        "p95_ret": 35.23,
+        "worst_ret": 5.59,
+        "median_dd": -33.03,
+        "median_sharpe": 0.41,
+        "pct_profitable": 100.0
+      }
+    ],
+    "D1_L10": [
+      {
+        "scenario": "Fees1.5x_M2T30pct",
+        "seeds": 30,
+        "median_ret": 16.32,
+        "mean_ret": 16.34,
+        "p05_ret": 16.09,
+        "p95_ret": 16.61,
+        "worst_ret": 16.06,
+        "median_dd": -32.43,
+        "median_sharpe": 0.39,
+        "pct_profitable": 100.0
+      },
+      {
+        "scenario": "Fees1.5x_Fill75pct",
+        "seeds": 30,
+        "median_ret": 9.21,
+        "mean_ret": 8.73,
+        "p05_ret": -3.89,
+        "p95_ret": 19.52,
+        "worst_ret": -7.06,
+        "median_dd": -33.97,
+        "median_sharpe": 0.29,
+        "pct_profitable": 86.7
+      },
+      {
+        "scenario": "M2T30pct_Slip3x",
+        "seeds": 30,
+        "median_ret": 32.19,
+        "mean_ret": 31.94,
+        "p05_ret": 30.9,
+        "p95_ret": 32.59,
+        "worst_ret": 30.69,
+        "median_dd": -30.67,
+        "median_sharpe": 0.59,
+        "pct_profitable": 100.0
+      },
+      {
+        "scenario": "Fees2x_Fill75pct_Slip3x",
+        "seeds": 30,
+        "median_ret": -2.38,
+        "mean_ret": -0.75,
+        "p05_ret": -10.75,
+        "p95_ret": 12.52,
+        "worst_ret": -15.78,
+        "median_dd": -35.49,
+        "median_sharpe": 0.11,
+        "pct_profitable": 33.3
+      }
+    ],
+    "D2_L10": [
+      {
+        "scenario": "Fees1.5x_M2T30pct",
+        "seeds": 30,
+        "median_ret": 82.97,
+        "mean_ret": 82.9,
+        "p05_ret": 81.72,
+        "p95_ret": 83.57,
+        "worst_ret": 81.37,
+        "median_dd": -38.47,
+        "median_sharpe": 1.09,
+        "pct_profitable": 100.0
+      },
+      {
+        "scenario": "Fees1.5x_Fill75pct",
+        "seeds": 30,
+        "median_ret": 57.51,
+        "mean_ret": 56.84,
+        "p05_ret": 46.62,
+        "p95_ret": 68.22,
+        "worst_ret": 44.55,
+        "median_dd": -35.14,
+        "median_sharpe": 0.9,
+        "pct_profitable": 100.0
+      },
+      {
+        "scenario": "M2T30pct_Slip3x",
+        "seeds": 30,
+        "median_ret": 120.93,
+        "mean_ret": 120.86,
+        "p05_ret": 120.29,
+        "p95_ret": 121.52,
+        "worst_ret": 119.04,
+        "median_dd": -38.76,
+        "median_sharpe": 1.33,
+        "pct_profitable": 100.0
+      },
+      {
+        "scenario": "Fees2x_Fill75pct_Slip3x",
+        "seeds": 30,
+        "median_ret": 46.21,
+        "mean_ret": 45.63,
+        "p05_ret": 36.29,
+        "p95_ret": 55.15,
+        "worst_ret": 33.75,
+        "median_dd": -36.02,
+        "median_sharpe": 0.77,
+        "pct_profitable": 100.0
+      }
+    ]
+  },
+  "cross_asset_12m_500_3x": [
+    {
+      "symbol": "SOL/USDT:USDT",
+      "dir_id": "D0",
+      "net_return_pct": 52.84,
+      "max_drawdown_pct": -31.43,
+      "sharpe": 1.44,
+      "profit_factor": 1.411,
+      "hard_stops": 26,
+      "total_fees_usdt": 91.864,
+      "infeasible_open_skips": 0
+    },
+    {
+      "symbol": "SOL/USDT:USDT",
+      "dir_id": "D1",
+      "net_return_pct": 38.31,
+      "max_drawdown_pct": -21.75,
+      "sharpe": 1.17,
+      "profit_factor": 1.302,
+      "hard_stops": 24,
+      "total_fees_usdt": 80.609,
+      "infeasible_open_skips": 0
+    },
+    {
+      "symbol": "SOL/USDT:USDT",
+      "dir_id": "D2",
+      "net_return_pct": 77.78,
+      "max_drawdown_pct": -26.37,
+      "sharpe": 2.31,
+      "profit_factor": 1.733,
+      "hard_stops": 16,
+      "total_fees_usdt": 75.4129,
+      "infeasible_open_skips": 0
+    },
+    {
+      "symbol": "ETH/USDT:USDT",
+      "dir_id": "D0",
+      "net_return_pct": 82.32,
+      "max_drawdown_pct": -21.79,
+      "sharpe": 2.06,
+      "profit_factor": 1.726,
+      "hard_stops": 15,
+      "total_fees_usdt": 85.0353,
+      "infeasible_open_skips": 0
+    },
+    {
+      "symbol": "ETH/USDT:USDT",
+      "dir_id": "D1",
+      "net_return_pct": -2.6,
+      "max_drawdown_pct": -37.76,
+      "sharpe": 0.04,
+      "profit_factor": 1.025,
+      "hard_stops": 24,
+      "total_fees_usdt": 69.9684,
+      "infeasible_open_skips": 0
+    },
+    {
+      "symbol": "ETH/USDT:USDT",
+      "dir_id": "D2",
+      "net_return_pct": 36.81,
+      "max_drawdown_pct": -18.04,
+      "sharpe": 1.09,
+      "profit_factor": 1.299,
+      "hard_stops": 20,
+      "total_fees_usdt": 78.0231,
+      "infeasible_open_skips": 0
+    },
+    {
+      "symbol": "BNB/USDT:USDT",
+      "dir_id": "D0",
+      "net_return_pct": 43.93,
+      "max_drawdown_pct": -19.26,
+      "sharpe": 1.57,
+      "profit_factor": 1.403,
+      "hard_stops": 24,
+      "total_fees_usdt": 104.5051,
+      "infeasible_open_skips": 0
+    },
+    {
+      "symbol": "BNB/USDT:USDT",
+      "dir_id": "D1",
+      "net_return_pct": -20.53,
+      "max_drawdown_pct": -39.47,
+      "sharpe": -0.75,
+      "profit_factor": 0.875,
+      "hard_stops": 25,
+      "total_fees_usdt": 62.5414,
+      "infeasible_open_skips": 0
+    },
+    {
+      "symbol": "BNB/USDT:USDT",
+      "dir_id": "D2",
+      "net_return_pct": 3.49,
+      "max_drawdown_pct": -25.25,
+      "sharpe": 0.2,
+      "profit_factor": 1.091,
+      "hard_stops": 26,
+      "total_fees_usdt": 64.5051,
+      "infeasible_open_skips": 0
+    },
+    {
+      "symbol": "BTC/USDT:USDT",
+      "dir_id": "D0",
+      "net_return_pct": 19.35,
+      "max_drawdown_pct": -22.86,
+      "sharpe": 0.89,
+      "profit_factor": 1.256,
+      "hard_stops": 23,
+      "total_fees_usdt": 71.4785,
+      "infeasible_open_skips": 0
+    },
+    {
+      "symbol": "BTC/USDT:USDT",
+      "dir_id": "D1",
+      "net_return_pct": 5.03,
+      "max_drawdown_pct": -15.18,
+      "sharpe": 0.31,
+      "profit_factor": 1.11,
+      "hard_stops": 24,
+      "total_fees_usdt": 59.4544,
+      "infeasible_open_skips": 0
+    },
+    {
+      "symbol": "BTC/USDT:USDT",
+      "dir_id": "D2",
+      "net_return_pct": -0.42,
+      "max_drawdown_pct": -17.69,
+      "sharpe": 0.02,
+      "profit_factor": 1.045,
+      "hard_stops": 22,
+      "total_fees_usdt": 45.6917,
+      "infeasible_open_skips": 0
+    }
+  ]
+}

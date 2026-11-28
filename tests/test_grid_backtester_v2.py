@@ -15,11 +15,12 @@ if str(_GE_DIR) not in sys.path:
 from engine import (
     GridBacktestConfig,
     align_htf_signal_to_ltf,
+    compute_ema_direction_v2,
     run_benchmark_directional,
     run_grid_v2,
 )
 from tools.grid_expert import compute_ema_direction_series
-from tools.grid_paper_runner import load_paper_state, process_grid_shadow_tick, save_paper_state
+from tools.grid_paper_runner import _dedupe_trades, load_paper_state, process_grid_shadow_tick, save_paper_state
 
 
 def _make_osc_df(n: int = 280) -> pd.DataFrame:
@@ -173,3 +174,92 @@ def test_paper_runner_deterministic_full_lifecycle_replay():
     # 4. Mudanca para STANDBY ativa drenagem
     process_grid_shadow_tick(sh, cfg, "STANDBY", 100.0, 100.5, 100.2, 1.0, events)
     assert any(e["event"] in ("drain_completed", "grid_opened") for e in events)
+
+
+def test_ema_direction_v2_stateless_parity_with_series():
+    n = 350
+    idx = pd.date_range("2026-01-01", periods=n, freq="4h", tz="UTC")
+    closes = 100.0 + np.linspace(0, 30, n) + 4.0 * np.sin(np.linspace(0, 6 * np.pi, n))
+    df_4h = pd.DataFrame({
+        "timestamp": idx, "open": closes, "high": closes + 1.0,
+        "low": closes - 1.0, "close": closes, "volume": np.full(n, 500.0),
+    })
+    s1 = compute_ema_direction_series(df_4h, period=200, min_dist_pct=0.003, min_slope_pct=0.0005, slope_lookback=3, confirm_bars=2, tf_minutes=240)
+    s2 = compute_ema_direction_v2(df_4h, period=200, min_dist_pct=0.003, min_slope_pct=0.0005, slope_lookback=3, confirm_bars=2, hysteresis_exit_dist_pct=None, tf_minutes=240)
+    assert list(s1.values) == list(s2.values)
+
+
+def test_smart_drain_modes_and_reduce_only():
+    df = _make_osc_df(320)
+    sigs = ["LONG"] * 240 + ["STANDBY"] * 80
+    for dmode, kw in [
+        ("timeout", {"drain_timeout_bars": 8}),
+        ("progressive", {}),
+        ("adaptive_tp", {}),
+        ("risk_based", {"drain_risk_stop_pct": 0.02}),
+        ("hybrid", {"drain_timeout_bars": 24}),
+    ]:
+        cfg = GridBacktestConfig(
+            capital_usdt=100.0, leverage=3.0, range_atr_mult=6.0, step_atr_mult=1.0,
+            min_step_pct=0.35, max_levels=10, drain_mode=dmode, **kw
+        )
+        res = run_grid_v2(df, sigs, {}, cfg, eval_start_idx=200)
+        assert res["feasibility_status"] == "FEASIBLE"
+        attr = res["pnl_attribution"]
+        assert abs(attr["reconciled_total"] - (res["capital_final"] - 100.0)) < 1e-2
+
+
+def test_dynamic_grid_levels_v2_cap_and_fallback():
+    df = _make_osc_df(280)
+    cfg_cap = GridBacktestConfig(
+        capital_usdt=500.0, leverage=3.0, range_atr_mult=6.0, step_atr_mult=1.0,
+        min_step_pct=0.35, max_levels=20, dynamic_levels=True, dynamic_cap_levels=8, min_econ_notional_usdt=15.0,
+    )
+    res_cap = run_grid_v2(df, ["LONG"] * len(df), {}, cfg_cap, eval_start_idx=200)
+    assert res_cap["avg_effective_levels"] <= 8.0
+
+    # Forces eff_slots < 3 without fallback -> INFEASIBLE; with fallback -> FEASIBLE
+    cfg_nofb = GridBacktestConfig(capital_usdt=100.0, leverage=1.0, dynamic_levels=True, min_econ_notional_usdt=60.0, fixed_l10_fallback=False)
+    res_nofb = run_grid_v2(df, ["LONG"] * len(df), {}, cfg_nofb, eval_start_idx=200)
+    assert res_nofb["feasibility_status"] == "INFEASIBLE_MIN_NOTIONAL"
+
+    cfg_fb = GridBacktestConfig(capital_usdt=100.0, leverage=3.0, range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, dynamic_levels=True, min_econ_notional_usdt=200.0, fixed_l10_fallback=True)
+    res_fb = run_grid_v2(df, ["LONG"] * len(df), {}, cfg_fb, eval_start_idx=200)
+    assert res_fb["feasibility_status"] == "FEASIBLE"
+    assert res_fb["orders_filled"] > 0
+
+
+def test_paper_runner_trade_conditioned_causal_and_dedupe():
+    st = load_paper_state(Path("nonexistent_v13.json"), capital_usdt=100.0, reset=True)
+    assert len(st["shadows"]) == 8
+    sh = st["shadows"]["shadow_e2_d2_l10"]
+    assert sh["config_hash"]
+    cfg = GridBacktestConfig(range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, max_levels=10, stop_mode="atr_2.0")
+    events = []
+    t0 = 1_700_000_000_000
+    process_grid_shadow_tick(sh, cfg, "LONG", 99.5, 100.5, 100.0, 1.0, events, trades=[], now_ts_ms=t0, best_bid=99.99, best_ask=100.01)
+    assert sh["active_dir"] == "LONG"
+    assert sh["orders_submitted"] > 0
+
+    # Trade BEFORE created_ts_ms must be ignored
+    low_lvl = float(sh["active_plan"]["levels"][0])
+    old_trade = [{"id": "t1", "timestamp": t0 - 1000, "price": low_lvl - 0.5, "amount": 50.0}]
+    process_grid_shadow_tick(sh, cfg, "LONG", 99.5, 100.5, 100.0, 1.0, events, trades=old_trade, now_ts_ms=t0 + 1000, candle_ts="c1", best_bid=99.99, best_ask=100.01)
+    assert len(sh["open_slots"]) == 0
+    assert sh["orders_filled_trade"] == 0
+
+    # Trade AFTER created_ts_ms crossing level fills causally + dedupe rejects repeated ID
+    raw = [
+        {"id": "t2", "timestamp": t0 + 2000, "price": low_lvl - 0.2, "amount": 50.0},
+        {"id": "t2", "timestamp": t0 + 2000, "price": low_lvl - 0.2, "amount": 50.0},
+    ]
+    fresh, new_ts, seen = _dedupe_trades(raw, 0, [])
+    assert len(fresh) == 1
+    fresh2, _, _ = _dedupe_trades(raw, new_ts, seen)
+    assert len(fresh2) == 0
+
+    process_grid_shadow_tick(sh, cfg, "LONG", 99.5, 100.5, low_lvl - 0.1, 1.0, events, trades=fresh, now_ts_ms=t0 + 3000, candle_ts="c2", best_bid=low_lvl - 0.2, best_ask=low_lvl - 0.1)
+    assert len(sh["open_slots"]) >= 1
+    assert sh["orders_filled_trade"] >= 1
+    assert sh["maker_fills"] >= 1
+

@@ -1,6 +1,7 @@
-# Estado Atual — Grid Expert (Fase 12 Concluída)
+# Estado Atual — Grid Expert (Fase 13 Concluída)
 
-- **Motor:** `v2.2.0` (`backtests/grid_expert/engine.py`)
-- **Principal Candidata:** `GE_CONSOLIDATED_L10` (`b0d69c0cab5693a4`) — `+107.00%` em 24m (`DD -29.86%`, `Sharpe 1.23`, `PF 1.356`) e **100% de aprovação nos cenários adversos combinados de 30 sementes**.
-- **Paper Trading (6 Shadows A, B, B2, C, D, E):** preparado e validado em `tools/grid_paper_runner.py` (lockfile, heartbeat, replay determinístico).
-- **Próximo Experimento Recomendado:** Iniciar observação prospectiva contínua de 30–90 dias dos 6 Shadows na KuCoin Futures e validar `D1 (4 velas)` / `D2 (0.10% slope)` prospectivamente.
+- **Motor:** `v2.3.0` (`backtests/grid_expert/engine.py`)
+- **Candidata Principal:** `GE_CONSOLIDATED_L10` (`D0 + L10`, Shadow `B2`, hash `acea7854031fdd49`) — única configuração que uniu 100% de aprovação em estresse extremo de 30 sementes em SOL (`+17.31%` mediana) e lucratividade consistente em todos os 4 ativos (`SOL +52.84%`, `ETH +82.32%`, `BNB +43.93%`, `BTC +19.35%`).
+- **Promissora para Pronta Promoção à Observação:** `Dyn_cap_8` (`+113.03%`, `DD -24.92%`, `Sharpe 1.38`, `+66.25%` sob estresse) superou `L10` em SOL e deve compor o próximo ciclo de avaliação multiativo.
+- **Paper Trading Live (`tools/grid_paper_runner.py` v13.4.0):** 8 Shadows congelados (`A, B, B2, C, D, E1, E2, E3`) em execução contínua na KuCoin Futures (`SOL/USDT:USDT`) com preenchimentos condicionados a `fetch_trades` + book L2 + velas fechadas e relatório `--report`.
+- **Bloqueio de Promoção a Capital Real:** tempo prospectivo observado ainda é embrionário (< 1h no momento da entrega); exigida observação prospectiva contínua mínima de **30 dias** (com meta ideal de 60–90 dias) antes de qualquer decisão de capital real.

@@ -45,8 +45,12 @@ class GridBacktestConfig:
     progressive_cooldown: bool = False
     recenter_mode: str = "original"  # "original" | "static" | "trend_only"
     drain_timeout_bars: Optional[int] = None
+    drain_mode: str = "natural"  # "natural" | "timeout" | "progressive" | "adaptive_tp" | "risk_based" | "hybrid"
+    drain_risk_stop_pct: float = 0.03
     use_glft_skew: bool = False
     dynamic_levels: bool = False
+    dynamic_cap_levels: Optional[int] = None
+    fixed_l10_fallback: bool = False
     margin_reserve_pct: float = 0.0
     min_econ_notional_usdt: float = 15.0
     economic_filter: bool = False
@@ -94,7 +98,14 @@ def compute_ema_direction_v2(
             dist_pct = (closes[i] - ema[i]) / ema[i]
             slope_pct = (ema[i] - ema[i - slope_lookback]) / ema[i - slope_lookback]
 
-            if current_state == "LONG":
+            if hysteresis_exit_dist_pct is None:
+                if dist_pct >= min_dist_pct and slope_pct >= min_slope_pct:
+                    raw = "LONG"
+                elif dist_pct <= -min_dist_pct and slope_pct <= -min_slope_pct:
+                    raw = "SHORT"
+                else:
+                    raw = "STANDBY"
+            elif current_state == "LONG":
                 if dist_pct <= -min_dist_pct and slope_pct <= -min_slope_pct:
                     raw = "SHORT"
                 elif dist_pct >= exit_dist and slope_pct >= 0.0:
@@ -173,12 +184,19 @@ def _build_fast_grid_plan(
             config.min_contracts * config.contract_size * mid,
             config.min_econ_notional_usdt,
         )
+        cap_lvl = config.dynamic_cap_levels if config.dynamic_cap_levels is not None else config.max_levels
         max_slots_cap = int(notional_budget // min_slot_notional)
         max_slots_geo = max(1, int(total_span_pct // min_step_pct))
-        eff_slots = min(config.max_levels - 1, max_slots_cap, max_slots_geo)
+        eff_slots = min(cap_lvl - 1, max_slots_cap, max_slots_geo)
         if eff_slots < 3:
-            return None
-        num_levels = eff_slots + 1
+            if config.fixed_l10_fallback:
+                raw_intervals = int(round(total_span_pct / target_step_pct))
+                num_intervals = max(3, min(10 - 1, raw_intervals))
+                num_levels = num_intervals + 1
+            else:
+                return None
+        else:
+            num_levels = eff_slots + 1
     else:
         raw_intervals = int(round(total_span_pct / target_step_pct))
         num_intervals = max(3, min(config.max_levels - 1, raw_intervals))
@@ -316,7 +334,7 @@ def run_grid_v2(
 
     ref_price = float(closes[start_idx])
     min_order_notional = max(config.min_order_notional_usdt, config.min_contracts * config.contract_size * ref_price)
-    if config.dynamic_levels:
+    if config.dynamic_levels and not config.fixed_l10_fallback:
         min_slot_need = max(min_order_notional, config.min_econ_notional_usdt)
         min_required_capital = round((min_slot_need * 3) / (config.leverage * (1.0 - config.margin_reserve_pct)), 2)
         est_slot_notional = (config.capital_usdt * (1.0 - config.margin_reserve_pct) * config.leverage) / 3.0
@@ -382,6 +400,11 @@ def run_grid_v2(
             "time_standby_pct": 100.0,
             "avg_drain_bars": 0.0,
             "max_drain_bars": 0,
+            "drain_sessions": 0,
+            "drain_forced_exits": 0,
+            "drain_forced_net_pnl_usdt": 0.0,
+            "drain_tp_exits_net_pnl_usdt": 0.0,
+            "drain_total_net_pnl_usdt": 0.0,
             "start_utc": str(ts_index[start_idx]),
             "end_utc": str(ts_index[-1]),
             "bars": n_rows - start_idx,
@@ -412,6 +435,11 @@ def run_grid_v2(
     cooldown = 0
     consec_stops = 0
     drain_bars = 0
+    drain_sessions = 0
+    drain_forced_exits = 0
+    drain_fees = 0.0
+    drain_slip = 0.0
+    drain_tp_exits_net = 0.0
     orders_attempted = 0
     orders_filled = 0
     orders_rejected_min_lot = 0
@@ -450,9 +478,30 @@ def run_grid_v2(
     def _current_realized() -> float:
         return gross_cycles_pnl + gross_stops_pnl + gross_drain_pnl + net_funding - maker_fees - taker_fees - slippage_cost
 
+    def _close_slot_market(slot_idx: int, exit_px: float, is_stop: bool) -> Tuple[float, float, float]:
+        nonlocal turnover_usdt, gross_stops_pnl, gross_drain_pnl, taker_fees, slippage_cost, drain_fees, drain_slip
+        q = holdings_qty[slot_idx]
+        if q <= 0.0:
+            return 0.0, 0.0, 0.0
+        gross_i = q * (exit_px - entry_prices[slot_idx]) if active_dir == "LONG" else q * (entry_prices[slot_idx] - exit_px)
+        slip_i = q * exit_px * config.slippage
+        fee_i = q * exit_px * (1.0 - config.slippage if active_dir == "LONG" else 1.0 + config.slippage) * config.taker_fee
+        turnover_usdt += q * exit_px
+        holdings_qty[slot_idx] = 0.0
+        entry_prices[slot_idx] = 0.0
+        entry_bars[slot_idx] = -1
+        if is_stop:
+            gross_stops_pnl += gross_i
+        else:
+            gross_drain_pnl += gross_i
+            drain_fees += fee_i
+            drain_slip += slip_i
+        taker_fees += fee_i
+        slippage_cost += slip_i
+        return gross_i, fee_i, slip_i
+
     def _liquidate_slots(exit_px: float, reason: str, is_stop: bool, bar_idx: int, ts_val: pd.Timestamp) -> None:
-        nonlocal gross_stops_pnl, gross_drain_pnl, taker_fees, slippage_cost, turnover_usdt, stop_outs
-        nonlocal active_plan, active_dir, draining, cooldown, consec_stops, drain_bars, bankrupt
+        nonlocal gross_stops_pnl, stop_outs, active_plan, active_dir, draining, cooldown, consec_stops, drain_bars, bankrupt
 
         inv_qty = sum(holdings_qty)
         notional_open = inv_qty * exit_px
@@ -460,23 +509,13 @@ def run_grid_v2(
         slip_delta = 0.0
         fee_delta = 0.0
 
-        for i, q in enumerate(holdings_qty):
-            if q > 0.0:
-                gross_i = q * (exit_px - entry_prices[i]) if active_dir == "LONG" else q * (entry_prices[i] - exit_px)
-                slip_i = q * exit_px * config.slippage
-                fee_i = q * exit_px * (1.0 - config.slippage if active_dir == "LONG" else 1.0 + config.slippage) * config.taker_fee
-                gross_delta += gross_i
-                slip_delta += slip_i
-                fee_delta += fee_i
-                turnover_usdt += q * exit_px
-                holdings_qty[i] = 0.0
-                entry_prices[i] = 0.0
-                entry_bars[i] = -1
+        for i in range(len(holdings_qty)):
+            g_i, f_i, s_i = _close_slot_market(i, exit_px, is_stop=is_stop)
+            gross_delta += g_i
+            fee_delta += f_i
+            slip_delta += s_i
 
-        taker_fees += fee_delta
-        slippage_cost += slip_delta
         if is_stop:
-            gross_stops_pnl += gross_delta
             net_stop_impact = gross_delta - fee_delta - slip_delta
             stop_pnls.append(net_stop_impact)
             stop_outs += 1
@@ -501,7 +540,6 @@ def run_grid_v2(
             })
             cooldown = config.cooldown_bars * min(4, consec_stops) if config.progressive_cooldown else config.cooldown_bars
         else:
-            gross_drain_pnl += gross_delta
             cooldown = config.cooldown_bars
 
         if config.capital_usdt + _current_realized() <= 0.0:
@@ -545,11 +583,52 @@ def run_grid_v2(
 
         if active_plan is not None and signal_series is not None:
             if desired_dir != active_dir:
+                if not draining and any(q > 0.0 for q in holdings_qty):
+                    drain_sessions += 1
                 draining = True
             if draining:
                 drain_bars += 1
-                if config.drain_timeout_bars is not None and drain_bars >= config.drain_timeout_bars:
-                    _liquidate_slots(close, "drain_timeout", is_stop=False, bar_idx=idx, ts_val=ts)
+                eff_timeout = (
+                    config.drain_timeout_bars
+                    if config.drain_timeout_bars is not None
+                    else (32 if config.drain_mode == "timeout" else (96 if config.drain_mode == "hybrid" else None))
+                )
+                has_inv = any(q > 0.0 for q in holdings_qty)
+                if has_inv and config.drain_mode in ("risk_based", "hybrid"):
+                    curr_eq_d = max(1e-9, config.capital_usdt + _current_realized())
+                    unr_d = sum(
+                        holdings_qty[i] * (close - entry_prices[i]) if active_dir == "LONG" else holdings_qty[i] * (entry_prices[i] - close)
+                        for i in range(len(holdings_qty))
+                        if holdings_qty[i] > 0.0
+                    )
+                    if unr_d <= -(curr_eq_d * config.drain_risk_stop_pct):
+                        _liquidate_slots(close, f"drain_{config.drain_mode}_risk", is_stop=False, bar_idx=idx, ts_val=ts)
+                        drain_forced_exits += 1
+                if draining and eff_timeout is not None and drain_bars >= eff_timeout:
+                    _liquidate_slots(close, f"drain_{config.drain_mode}_timeout", is_stop=False, bar_idx=idx, ts_val=ts)
+                    drain_forced_exits += 1
+                elif draining and config.drain_mode == "progressive" and drain_bars > 0 and drain_bars % 16 == 0:
+                    open_idxs = [i for i, q in enumerate(holdings_qty) if q > 0.0]
+                    if open_idxs:
+                        open_idxs.sort(
+                            key=lambda s_i: (
+                                holdings_qty[s_i] * (close - entry_prices[s_i])
+                                if active_dir == "LONG"
+                                else holdings_qty[s_i] * (entry_prices[s_i] - close)
+                            ),
+                            reverse=True,
+                        )
+                        n_trim = max(1, math.ceil(len(open_idxs) * 0.25))
+                        for s_i in open_idxs[:n_trim]:
+                            _close_slot_market(s_i, close, is_stop=False)
+                        drain_forced_exits += 1
+                        if all(q == 0.0 for q in holdings_qty):
+                            drain_durations.append(drain_bars)
+                            active_plan = None
+                            active_dir = None
+                            draining = False
+                            drain_bars = 0
+                            cooldown = config.cooldown_bars
 
         mtf_ok = mtf_allow_series[idx] if mtf_allow_series is not None else True
 
@@ -639,15 +718,23 @@ def run_grid_v2(
                         continue
                     lvl_low = levels[i]
                     lvl_high = levels[i + 1]
+                    if draining and config.drain_mode in ("adaptive_tp", "hybrid"):
+                        if active_dir == "LONG":
+                            target_px = min(lvl_high, entry_prices[i] * (1.0 + 2.0 * config.maker_fee))
+                        else:
+                            target_px = max(lvl_low, entry_prices[i] * (1.0 - 2.0 * config.maker_fee))
+                    else:
+                        target_px = lvl_high if active_dir == "LONG" else lvl_low
+
                     hit_exit = (
-                        (high > lvl_high if config.strict_fill else high >= lvl_high)
+                        (high > target_px if config.strict_fill else high >= target_px)
                         if active_dir == "LONG"
-                        else (low < lvl_low if config.strict_fill else low <= lvl_low)
+                        else (low < target_px if config.strict_fill else low <= target_px)
                     )
                     if hit_exit:
                         if config.fill_prob < 1.0 and rng.random() > config.fill_prob:
                             continue
-                        exit_px = lvl_high if active_dir == "LONG" else lvl_low
+                        exit_px = target_px
                         gross_i = holdings_qty[i] * (exit_px - entry_prices[i]) if active_dir == "LONG" else holdings_qty[i] * (entry_prices[i] - exit_px)
                         is_taker_conv = config.maker_to_taker_prob > 0 and rng.random() < config.maker_to_taker_prob
                         fee_rate = config.taker_fee if is_taker_conv else config.maker_fee
@@ -659,6 +746,8 @@ def run_grid_v2(
                         gross_cycles_pnl += gross_i
                         turnover_usdt += holdings_qty[i] * exit_px
                         net_c = gross_i - fee_i
+                        if draining:
+                            drain_tp_exits_net += net_c
                         session_cycle_pnl += net_c
                         cycle_pnls.append(net_c)
                         holding_bars_list.append(idx - entry_bars[i])
@@ -801,6 +890,11 @@ def run_grid_v2(
         "time_standby_pct": round((bars_standby / total_bars) * 100.0, 1),
         "avg_drain_bars": round(float(np.mean(drain_durations)) if drain_durations else 0.0, 1),
         "max_drain_bars": int(max(drain_durations)) if drain_durations else 0,
+        "drain_sessions": drain_sessions,
+        "drain_forced_exits": drain_forced_exits,
+        "drain_forced_net_pnl_usdt": round(gross_drain_pnl - drain_fees - drain_slip, 4),
+        "drain_tp_exits_net_pnl_usdt": round(drain_tp_exits_net, 4),
+        "drain_total_net_pnl_usdt": round((gross_drain_pnl - drain_fees - drain_slip) + drain_tp_exits_net, 4),
         "pnl_attribution": {
             "gross_cycles_pnl": round(gross_cycles_pnl, 4),
             "gross_stops_pnl": round(gross_stops_pnl, 4),
