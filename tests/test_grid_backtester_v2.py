@@ -231,7 +231,7 @@ def test_dynamic_grid_levels_v2_cap_and_fallback():
 
 def test_paper_runner_trade_conditioned_causal_and_dedupe():
     st = load_paper_state(Path("nonexistent_v13.json"), capital_usdt=100.0, reset=True)
-    assert len(st["shadows"]) == 8
+    assert len(st["shadows"]) == 11
     sh = st["shadows"]["shadow_e2_d2_l10"]
     assert sh["config_hash"]
     cfg = GridBacktestConfig(range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, max_levels=10, stop_mode="atr_2.0")

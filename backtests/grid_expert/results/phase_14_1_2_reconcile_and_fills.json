@@ -1,0 +1,1067 @@
+{
+  "generated_at_utc": "2026-11-28T16:08:28.183209+00:00",
+  "v13_ticks_analyzed": 67,
+  "cycle_errors_observed": 26,
+  "saturated_trade_polls_limit_100": 6,
+  "polling_cycle_duration_ms": {
+    "mean": 10128.5,
+    "median": 9226.3,
+    "max": 41221.2
+  },
+  "avg_spread_pct": 0.00236,
+  "root_cause_high_initial_taker": "100% of taker fills across all 7 grid Shadows occurred on the single tick immediately following grid_opened (2026-11-28T14:19:29Z, all at 70.427). Because _sync_pending_orders submitted SHORT sell limit orders for slots below best_bid (levels[1..k] < 70.43), those orders were immediately marketable (crossed_on_submit=True) and executed as taker. After initialization, 100% of all subsequent grid entries and take-profit exits were MAKER.",
+  "totals_by_purpose": {
+    "grid_initialization": {
+      "maker": 0,
+      "taker": 33
+    },
+    "slot_entry": {
+      "maker": 17,
+      "taker": 0
+    },
+    "take_profit": {
+      "maker": 7,
+      "taker": 0
+    },
+    "hard_stop": {
+      "maker": 0,
+      "taker": 0
+    },
+    "drain": {
+      "maker": 0,
+      "taker": 0
+    },
+    "recenter": {
+      "maker": 0,
+      "taker": 0
+    },
+    "inversion": {
+      "maker": 0,
+      "taker": 0
+    },
+    "position_close": {
+      "maker": 0,
+      "taker": 0
+    }
+  },
+  "overall_grid_maker_pct": 42.11,
+  "overall_grid_taker_pct": 57.89,
+  "post_init_grid_maker_pct": 100.0,
+  "post_init_grid_taker_pct": 0.0,
+  "by_shadow": {
+    "Shadow A: EMA Base L20": {
+      "grid_opened_utc": "2026-11-28T14:18:48.362197+00:00",
+      "fills_by_purpose": {
+        "grid_initialization": {
+          "maker": 0,
+          "taker": 7
+        },
+        "slot_entry": {
+          "maker": 5,
+          "taker": 0
+        },
+        "take_profit": {
+          "maker": 3,
+          "taker": 0
+        },
+        "hard_stop": {
+          "maker": 0,
+          "taker": 0
+        },
+        "drain": {
+          "maker": 0,
+          "taker": 0
+        },
+        "recenter": {
+          "maker": 0,
+          "taker": 0
+        },
+        "inversion": {
+          "maker": 0,
+          "taker": 0
+        },
+        "position_close": {
+          "maker": 0,
+          "taker": 0
+        }
+      },
+      "individual_fills": [
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 0,
+          "price": 70.427,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 1,
+          "price": 70.427,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 2,
+          "price": 70.427,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 3,
+          "price": 70.427,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 4,
+          "price": 70.427,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 5,
+          "price": 70.427,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 6,
+          "price": 70.427,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:24:07.495547+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 7,
+          "price": 70.50043,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.616,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:24:07.495547+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 8,
+          "price": 70.64129,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.616,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:40:30.598947+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 9,
+          "price": 70.78215,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.724,
+          "spread_pct_at_tick": 0.0028
+        },
+        {
+          "ts_utc": "2026-11-28T14:41:42.487386+00:00",
+          "event": "cycle_closed_trade",
+          "purpose": "take_profit",
+          "slot": 9,
+          "price": null,
+          "qty": null,
+          "pnl": 0.0253,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.622,
+          "spread_pct_at_tick": 0.0085
+        },
+        {
+          "ts_utc": "2026-11-28T14:50:31.585258+00:00",
+          "event": "cycle_closed_trade",
+          "purpose": "take_profit",
+          "slot": 8,
+          "price": null,
+          "qty": null,
+          "pnl": 0.0254,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.47,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T15:13:55.758994+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 8,
+          "price": 70.64129,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.627,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T15:39:21.788057+00:00",
+          "event": "cycle_closed_trade",
+          "purpose": "take_profit",
+          "slot": 8,
+          "price": null,
+          "qty": null,
+          "pnl": 0.0254,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.428,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T15:48:34.007103+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 8,
+          "price": 70.64129,
+          "qty": 0.2,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.674,
+          "spread_pct_at_tick": 0.0014
+        }
+      ]
+    },
+    "Shadow B: Consolidated L20": {
+      "grid_opened_utc": "2026-11-28T14:18:48.362197+00:00",
+      "fills_by_purpose": {
+        "grid_initialization": {
+          "maker": 0,
+          "taker": 5
+        },
+        "slot_entry": {
+          "maker": 4,
+          "taker": 0
+        },
+        "take_profit": {
+          "maker": 2,
+          "taker": 0
+        },
+        "hard_stop": {
+          "maker": 0,
+          "taker": 0
+        },
+        "drain": {
+          "maker": 0,
+          "taker": 0
+        },
+        "recenter": {
+          "maker": 0,
+          "taker": 0
+        },
+        "inversion": {
+          "maker": 0,
+          "taker": 0
+        },
+        "position_close": {
+          "maker": 0,
+          "taker": 0
+        }
+      },
+      "individual_fills": [
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 0,
+          "price": 70.427,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 1,
+          "price": 70.427,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 2,
+          "price": 70.427,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 3,
+          "price": 70.427,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 4,
+          "price": 70.427,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:20:38.605331+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 5,
+          "price": 70.43,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.428,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:40:30.598947+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 6,
+          "price": 70.672643,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.724,
+          "spread_pct_at_tick": 0.0028
+        },
+        {
+          "ts_utc": "2026-11-28T14:50:31.585258+00:00",
+          "event": "cycle_closed_trade",
+          "purpose": "take_profit",
+          "slot": 6,
+          "price": null,
+          "qty": null,
+          "pnl": 0.0686,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.47,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T15:19:10.251363+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 6,
+          "price": 70.672643,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.602,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T15:39:21.788057+00:00",
+          "event": "cycle_closed_trade",
+          "purpose": "take_profit",
+          "slot": 6,
+          "price": null,
+          "qty": null,
+          "pnl": 0.0686,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.428,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T15:48:34.007103+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 6,
+          "price": 70.672643,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.674,
+          "spread_pct_at_tick": 0.0014
+        }
+      ]
+    },
+    "Shadow B2: Consolidated L10": {
+      "grid_opened_utc": "2026-11-28T14:18:48.362197+00:00",
+      "fills_by_purpose": {
+        "grid_initialization": {
+          "maker": 0,
+          "taker": 4
+        },
+        "slot_entry": {
+          "maker": 1,
+          "taker": 0
+        },
+        "take_profit": {
+          "maker": 0,
+          "taker": 0
+        },
+        "hard_stop": {
+          "maker": 0,
+          "taker": 0
+        },
+        "drain": {
+          "maker": 0,
+          "taker": 0
+        },
+        "recenter": {
+          "maker": 0,
+          "taker": 0
+        },
+        "inversion": {
+          "maker": 0,
+          "taker": 0
+        },
+        "position_close": {
+          "maker": 0,
+          "taker": 0
+        }
+      },
+      "individual_fills": [
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 0,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 1,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 2,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 3,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:24:07.495547+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 4,
+          "price": 70.591762,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.616,
+          "spread_pct_at_tick": 0.0014
+        }
+      ]
+    },
+    "Shadow D: Dynamic Grid Levels": {
+      "grid_opened_utc": "2026-11-28T14:18:48.362197+00:00",
+      "fills_by_purpose": {
+        "grid_initialization": {
+          "maker": 0,
+          "taker": 5
+        },
+        "slot_entry": {
+          "maker": 4,
+          "taker": 0
+        },
+        "take_profit": {
+          "maker": 2,
+          "taker": 0
+        },
+        "hard_stop": {
+          "maker": 0,
+          "taker": 0
+        },
+        "drain": {
+          "maker": 0,
+          "taker": 0
+        },
+        "recenter": {
+          "maker": 0,
+          "taker": 0
+        },
+        "inversion": {
+          "maker": 0,
+          "taker": 0
+        },
+        "position_close": {
+          "maker": 0,
+          "taker": 0
+        }
+      },
+      "individual_fills": [
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 0,
+          "price": 70.427,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 1,
+          "price": 70.427,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 2,
+          "price": 70.427,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 3,
+          "price": 70.427,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 4,
+          "price": 70.427,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:20:38.605331+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 5,
+          "price": 70.43,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.428,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:40:30.598947+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 6,
+          "price": 70.672643,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.724,
+          "spread_pct_at_tick": 0.0028
+        },
+        {
+          "ts_utc": "2026-11-28T14:50:31.585258+00:00",
+          "event": "cycle_closed_trade",
+          "purpose": "take_profit",
+          "slot": 6,
+          "price": null,
+          "qty": null,
+          "pnl": 0.0686,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.47,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T15:19:10.251363+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 6,
+          "price": 70.672643,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.602,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T15:39:21.788057+00:00",
+          "event": "cycle_closed_trade",
+          "purpose": "take_profit",
+          "slot": 6,
+          "price": null,
+          "qty": null,
+          "pnl": 0.0686,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.428,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T15:48:34.007103+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 6,
+          "price": 70.672643,
+          "qty": 0.3,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.674,
+          "spread_pct_at_tick": 0.0014
+        }
+      ]
+    },
+    "Shadow E1: L10 + D1 (4b/0.05%)": {
+      "grid_opened_utc": "2026-11-28T14:18:48.362197+00:00",
+      "fills_by_purpose": {
+        "grid_initialization": {
+          "maker": 0,
+          "taker": 4
+        },
+        "slot_entry": {
+          "maker": 1,
+          "taker": 0
+        },
+        "take_profit": {
+          "maker": 0,
+          "taker": 0
+        },
+        "hard_stop": {
+          "maker": 0,
+          "taker": 0
+        },
+        "drain": {
+          "maker": 0,
+          "taker": 0
+        },
+        "recenter": {
+          "maker": 0,
+          "taker": 0
+        },
+        "inversion": {
+          "maker": 0,
+          "taker": 0
+        },
+        "position_close": {
+          "maker": 0,
+          "taker": 0
+        }
+      },
+      "individual_fills": [
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 0,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 1,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 2,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 3,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:24:07.495547+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 4,
+          "price": 70.591762,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.616,
+          "spread_pct_at_tick": 0.0014
+        }
+      ]
+    },
+    "Shadow E2: L10 + D2 (2b/0.10%)": {
+      "grid_opened_utc": "2026-11-28T14:18:48.362197+00:00",
+      "fills_by_purpose": {
+        "grid_initialization": {
+          "maker": 0,
+          "taker": 4
+        },
+        "slot_entry": {
+          "maker": 1,
+          "taker": 0
+        },
+        "take_profit": {
+          "maker": 0,
+          "taker": 0
+        },
+        "hard_stop": {
+          "maker": 0,
+          "taker": 0
+        },
+        "drain": {
+          "maker": 0,
+          "taker": 0
+        },
+        "recenter": {
+          "maker": 0,
+          "taker": 0
+        },
+        "inversion": {
+          "maker": 0,
+          "taker": 0
+        },
+        "position_close": {
+          "maker": 0,
+          "taker": 0
+        }
+      },
+      "individual_fills": [
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 0,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 1,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 2,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 3,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:24:07.495547+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 4,
+          "price": 70.591762,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.616,
+          "spread_pct_at_tick": 0.0014
+        }
+      ]
+    },
+    "Shadow E3: L10 + D3 (4b/0.10%)": {
+      "grid_opened_utc": "2026-11-28T14:18:48.362197+00:00",
+      "fills_by_purpose": {
+        "grid_initialization": {
+          "maker": 0,
+          "taker": 4
+        },
+        "slot_entry": {
+          "maker": 1,
+          "taker": 0
+        },
+        "take_profit": {
+          "maker": 0,
+          "taker": 0
+        },
+        "hard_stop": {
+          "maker": 0,
+          "taker": 0
+        },
+        "drain": {
+          "maker": 0,
+          "taker": 0
+        },
+        "recenter": {
+          "maker": 0,
+          "taker": 0
+        },
+        "inversion": {
+          "maker": 0,
+          "taker": 0
+        },
+        "position_close": {
+          "maker": 0,
+          "taker": 0
+        }
+      },
+      "individual_fills": [
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 0,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 1,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 2,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:19:29.382769+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "grid_initialization",
+          "slot": 3,
+          "price": 70.427,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": false,
+          "partial": false,
+          "mark_price_at_tick": 70.405,
+          "spread_pct_at_tick": 0.0014
+        },
+        {
+          "ts_utc": "2026-11-28T14:24:07.495547+00:00",
+          "event": "slot_filled_trade",
+          "purpose": "slot_entry",
+          "slot": 4,
+          "price": 70.591762,
+          "qty": 0.4,
+          "pnl": null,
+          "maker": true,
+          "partial": false,
+          "mark_price_at_tick": 70.616,
+          "spread_pct_at_tick": 0.0014
+        }
+      ]
+    }
+  }
+}

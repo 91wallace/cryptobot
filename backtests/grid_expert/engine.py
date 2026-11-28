@@ -1,4 +1,4 @@
-"""High-fidelity Grid Expert v2.2.0 backtest engine: Dynamic Grid Levels, Economic Filter & Capital Diagnostics."""
+"""High-fidelity Grid Expert v2.4.0 backtest engine: Dynamic Levels, Adverse-Selection Stress & Drain Tail Telemetry."""
 
 from __future__ import annotations
 
@@ -8,11 +8,108 @@ import math
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
-import talib
+
+try:
+    import talib
+except ImportError:
+    talib = None  # type: ignore[assignment]
+
+
+def _ema_numpy(values: np.ndarray, timeperiod: int) -> np.ndarray:
+    """Exact TA-Lib EMA parity (SMA seed at index timeperiod-1, alpha=2/(n+1))."""
+    n = len(values)
+    out = np.full(n, np.nan, dtype=np.float64)
+    if n < timeperiod or timeperiod <= 0:
+        return out
+    k = 2.0 / (timeperiod + 1.0)
+    seed = float(np.mean(values[:timeperiod]))
+    out[timeperiod - 1] = seed
+    prev = seed
+    for i in range(timeperiod, n):
+        prev = values[i] * k + prev * (1.0 - k)
+        out[i] = prev
+    return out
+
+
+def _atr_numpy(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, timeperiod: int) -> np.ndarray:
+    """Exact TA-Lib ATR parity (Wilder smoothing seeded at index timeperiod)."""
+    n = len(closes)
+    out = np.full(n, np.nan, dtype=np.float64)
+    if n <= timeperiod or timeperiod <= 0:
+        return out
+    tr = np.empty(n, dtype=np.float64)
+    tr[0] = highs[0] - lows[0]
+    for i in range(1, n):
+        hl = highs[i] - lows[i]
+        hc = abs(highs[i] - closes[i - 1])
+        lc = abs(lows[i] - closes[i - 1])
+        tr[i] = max(hl, hc, lc)
+    prev = float(np.mean(tr[1 : timeperiod + 1]))
+    out[timeperiod] = prev
+    for i in range(timeperiod + 1, n):
+        prev = (prev * (timeperiod - 1) + tr[i]) / timeperiod
+        out[i] = prev
+    return out
+
+
+def _adx_numpy(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, timeperiod: int) -> np.ndarray:
+    """Exact TA-Lib ADX parity (Wilder DM/TR smoothing + DX SMA seed)."""
+    n = len(closes)
+    out = np.full(n, np.nan, dtype=np.float64)
+    if n < 2 * timeperiod or timeperiod <= 0:
+        return out
+    tr = np.zeros(n, dtype=np.float64)
+    pdm = np.zeros(n, dtype=np.float64)
+    mdm = np.zeros(n, dtype=np.float64)
+    for i in range(1, n):
+        up = highs[i] - highs[i - 1]
+        dn = lows[i - 1] - lows[i]
+        pdm[i] = up if (up > dn and up > 0.0) else 0.0
+        mdm[i] = dn if (dn > up and dn > 0.0) else 0.0
+        tr[i] = max(highs[i] - lows[i], abs(highs[i] - closes[i - 1]), abs(lows[i] - closes[i - 1]))
+
+    tr_s = float(np.sum(tr[1:timeperiod]))
+    p_s = float(np.sum(pdm[1:timeperiod]))
+    m_s = float(np.sum(mdm[1:timeperiod]))
+    dx = np.full(n, np.nan, dtype=np.float64)
+    for i in range(timeperiod, n):
+        tr_s = tr_s - (tr_s / timeperiod) + tr[i]
+        p_s = p_s - (p_s / timeperiod) + pdm[i]
+        m_s = m_s - (m_s / timeperiod) + mdm[i]
+        pdi = 100.0 * (p_s / tr_s) if tr_s > 0.0 else 0.0
+        mdi = 100.0 * (m_s / tr_s) if tr_s > 0.0 else 0.0
+        denom = pdi + mdi
+        dx[i] = 100.0 * abs(pdi - mdi) / denom if denom > 0.0 else 0.0
+
+    start_adx = 2 * timeperiod - 1
+    prev_adx = float(np.mean(dx[timeperiod : start_adx + 1]))
+    out[start_adx] = prev_adx
+    for i in range(start_adx + 1, n):
+        prev_adx = (prev_adx * (timeperiod - 1) + dx[i]) / timeperiod
+        out[i] = prev_adx
+    return out
+
+
+def _calc_ema(values: np.ndarray, timeperiod: int) -> np.ndarray:
+    if talib is not None:
+        return talib.EMA(values, timeperiod=timeperiod)
+    return _ema_numpy(values, timeperiod)
+
+
+def _calc_atr(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, timeperiod: int) -> np.ndarray:
+    if talib is not None:
+        return talib.ATR(highs, lows, closes, timeperiod=timeperiod)
+    return _atr_numpy(highs, lows, closes, timeperiod)
+
+
+def _calc_adx(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, timeperiod: int) -> np.ndarray:
+    if talib is not None:
+        return talib.ADX(highs, lows, closes, timeperiod=timeperiod)
+    return _adx_numpy(highs, lows, closes, timeperiod)
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 if str(ROOT_DIR) not in sys.path:
@@ -57,9 +154,13 @@ class GridBacktestConfig:
     econ_safety_mult: float = 1.5
     warmup: int = 200
     seed: int = 42
+    adverse_fill_corr: float = 0.0
 
     def config_hash(self) -> str:
-        payload = json.dumps(asdict(self), sort_keys=True, ensure_ascii=False)
+        d = asdict(self)
+        if d.get("adverse_fill_corr", 0.0) == 0.0:
+            d.pop("adverse_fill_corr", None)
+        payload = json.dumps(d, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
@@ -83,7 +184,7 @@ def compute_ema_direction_v2(
 ) -> pd.Series:
     """EMA directional selector supporting deadband, slope, confirmation & hysteresis."""
     closes = htf_df["close"].to_numpy(dtype=np.float64)
-    ema = talib.EMA(closes, timeperiod=period)
+    ema = _calc_ema(closes, period)
     exit_dist = hysteresis_exit_dist_pct if hysteresis_exit_dist_pct is not None else min_dist_pct
 
     confirmed: List[str] = []
@@ -327,10 +428,10 @@ def run_grid_v2(
     lows = df_15m["low"].to_numpy(dtype=np.float64)
     closes = df_15m["close"].to_numpy(dtype=np.float64)
     ts_index = pd.DatetimeIndex(pd.to_datetime(df_15m["timestamp"], utc=True))
-    atr_arr = talib.ATR(highs, lows, closes, timeperiod=14)
+    atr_arr = _calc_atr(highs, lows, closes, 14)
 
     # Pre-computa regime original apenas se signal_series is None (modo Original)
-    orig_adx = talib.ADX(highs, lows, closes, timeperiod=14) if signal_series is None else None
+    orig_adx = _calc_adx(highs, lows, closes, 14) if signal_series is None else None
 
     ref_price = float(closes[start_idx])
     min_order_notional = max(config.min_order_notional_usdt, config.min_contracts * config.contract_size * ref_price)
@@ -405,6 +506,14 @@ def run_grid_v2(
             "drain_forced_net_pnl_usdt": 0.0,
             "drain_tp_exits_net_pnl_usdt": 0.0,
             "drain_total_net_pnl_usdt": 0.0,
+            "drain_duration_stats": {"mean": 0.0, "median": 0.0, "p90": 0.0, "p95": 0.0, "p99": 0.0, "max": 0},
+            "drain_funding_usdt": 0.0,
+            "drain_stops_net_pnl_usdt": 0.0,
+            "drain_total_fees_usdt": 0.0,
+            "drain_mtm_pnl_usdt": 0.0,
+            "drain_max_adverse_exposure_usdt": 0.0,
+            "drain_max_committed_capital_usdt": 0.0,
+            "drain_min_dist_to_liq_pct": None,
             "start_utc": str(ts_index[start_idx]),
             "end_utc": str(ts_index[-1]),
             "bars": n_rows - start_idx,
@@ -440,6 +549,12 @@ def run_grid_v2(
     drain_fees = 0.0
     drain_slip = 0.0
     drain_tp_exits_net = 0.0
+    drain_funding_usdt = 0.0
+    drain_stops_net_usdt = 0.0
+    drain_tp_fees_usdt = 0.0
+    drain_max_adverse_exposure_usdt = 0.0
+    drain_max_committed_capital_usdt = 0.0
+    drain_min_dist_to_liq_pct: Optional[float] = None
     orders_attempted = 0
     orders_filled = 0
     orders_rejected_min_lot = 0
@@ -502,6 +617,7 @@ def run_grid_v2(
 
     def _liquidate_slots(exit_px: float, reason: str, is_stop: bool, bar_idx: int, ts_val: pd.Timestamp) -> None:
         nonlocal gross_stops_pnl, stop_outs, active_plan, active_dir, draining, cooldown, consec_stops, drain_bars, bankrupt
+        nonlocal drain_stops_net_usdt, drain_tp_fees_usdt
 
         inv_qty = sum(holdings_qty)
         notional_open = inv_qty * exit_px
@@ -517,6 +633,9 @@ def run_grid_v2(
 
         if is_stop:
             net_stop_impact = gross_delta - fee_delta - slip_delta
+            if draining:
+                drain_stops_net_usdt += net_stop_impact
+                drain_tp_fees_usdt += fee_delta
             stop_pnls.append(net_stop_impact)
             stop_outs += 1
             consec_stops += 1
@@ -579,7 +698,10 @@ def run_grid_v2(
         if config.use_funding and active_plan is not None and active_dir is not None and ts in funding_map:
             rate = funding_map[ts] * config.funding_mult
             signed_notional = sum(holdings_qty) * close * (1.0 if active_dir == "LONG" else -1.0)
-            net_funding += -signed_notional * rate
+            f_cash = -signed_notional * rate
+            net_funding += f_cash
+            if draining:
+                drain_funding_usdt += f_cash
 
         if active_plan is not None and signal_series is not None:
             if desired_dir != active_dir:
@@ -732,7 +854,12 @@ def run_grid_v2(
                         else (low < target_px if config.strict_fill else low <= target_px)
                     )
                     if hit_exit:
-                        if config.fill_prob < 1.0 and rng.random() > config.fill_prob:
+                        eff_exit_prob = (
+                            max(0.05, config.fill_prob * (1.0 - config.adverse_fill_corr))
+                            if config.adverse_fill_corr > 0.0
+                            else config.fill_prob
+                        )
+                        if eff_exit_prob < 1.0 and rng.random() > eff_exit_prob:
                             continue
                         exit_px = target_px
                         gross_i = holdings_qty[i] * (exit_px - entry_prices[i]) if active_dir == "LONG" else holdings_qty[i] * (entry_prices[i] - exit_px)
@@ -748,6 +875,7 @@ def run_grid_v2(
                         net_c = gross_i - fee_i
                         if draining:
                             drain_tp_exits_net += net_c
+                            drain_tp_fees_usdt += fee_i
                         session_cycle_pnl += net_c
                         cycle_pnls.append(net_c)
                         holding_bars_list.append(idx - entry_bars[i])
@@ -777,7 +905,16 @@ def run_grid_v2(
 
                         if hit_in:
                             orders_attempted += 1
-                            if config.fill_prob < 1.0 and rng.random() > config.fill_prob:
+                            if config.adverse_fill_corr > 0.0:
+                                is_adverse_close = (close < lvl_low) if active_dir == "LONG" else (close > lvl_high)
+                                eff_in_prob = (
+                                    min(1.0, config.fill_prob + config.adverse_fill_corr * (1.0 - config.fill_prob))
+                                    if is_adverse_close
+                                    else max(0.05, config.fill_prob * (1.0 - 0.5 * config.adverse_fill_corr))
+                                )
+                            else:
+                                eff_in_prob = config.fill_prob
+                            if eff_in_prob < 1.0 and rng.random() > eff_in_prob:
                                 continue
                             qty = _quantize_qty(
                                 notional_per_slot,
@@ -831,6 +968,20 @@ def run_grid_v2(
                     unrealized += q * (close - entry_prices[i]) if active_dir == "LONG" else q * (entry_prices[i] - close)
 
         eq_now = 0.0 if bankrupt else max(0.0, config.capital_usdt + _current_realized() + unrealized)
+        if draining and open_notional > 0.0 and not bankrupt:
+            drain_max_adverse_exposure_usdt = max(drain_max_adverse_exposure_usdt, open_notional)
+            drain_max_committed_capital_usdt = max(
+                drain_max_committed_capital_usdt, open_notional / max(1e-9, config.leverage)
+            )
+            dist_liq_pct = max(
+                0.0,
+                (eq_now - open_notional * config.maintenance_margin_rate) / open_notional * 100.0,
+            )
+            drain_min_dist_to_liq_pct = (
+                dist_liq_pct
+                if drain_min_dist_to_liq_pct is None
+                else min(drain_min_dist_to_liq_pct, dist_liq_pct)
+            )
         notional_series.append(open_notional)
         margin_used = open_notional / config.leverage if eq_now > 0 else 0.0
         idle_pct = max(0.0, min(100.0, ((eq_now - margin_used) / eq_now) * 100.0)) if eq_now > 0 else 100.0
@@ -846,6 +997,23 @@ def run_grid_v2(
     avg_theo = float(np.mean(theo_slot_notionals)) if theo_slot_notionals else 0.0
     avg_quant = float(np.mean(quant_slot_notionals)) if quant_slot_notionals else 0.0
     quant_loss_pct = ((avg_theo - avg_quant) / avg_theo * 100.0) if avg_theo > 0 else 0.0
+
+    if drain_durations:
+        dd_arr = np.asarray(drain_durations, dtype=np.float64)
+        drain_dur_stats = {
+            "mean": round(float(np.mean(dd_arr)), 1),
+            "median": round(float(np.median(dd_arr)), 1),
+            "p90": round(float(np.percentile(dd_arr, 90)), 1),
+            "p95": round(float(np.percentile(dd_arr, 95)), 1),
+            "p99": round(float(np.percentile(dd_arr, 99)), 1),
+            "max": int(np.max(dd_arr)),
+        }
+    else:
+        drain_dur_stats = {"mean": 0.0, "median": 0.0, "p90": 0.0, "p95": 0.0, "p99": 0.0, "max": 0}
+
+    drain_forced_net = gross_drain_pnl - drain_fees - drain_slip
+    drain_total_fees_all = drain_fees + drain_tp_fees_usdt
+    drain_mtm_pnl = drain_forced_net + drain_tp_exits_net + drain_stops_net_usdt + drain_funding_usdt
 
     extras = {
         "feasibility_status": "FEASIBLE",
@@ -892,9 +1060,17 @@ def run_grid_v2(
         "max_drain_bars": int(max(drain_durations)) if drain_durations else 0,
         "drain_sessions": drain_sessions,
         "drain_forced_exits": drain_forced_exits,
-        "drain_forced_net_pnl_usdt": round(gross_drain_pnl - drain_fees - drain_slip, 4),
+        "drain_forced_net_pnl_usdt": round(drain_forced_net, 4),
         "drain_tp_exits_net_pnl_usdt": round(drain_tp_exits_net, 4),
-        "drain_total_net_pnl_usdt": round((gross_drain_pnl - drain_fees - drain_slip) + drain_tp_exits_net, 4),
+        "drain_total_net_pnl_usdt": round(drain_forced_net + drain_tp_exits_net, 4),
+        "drain_duration_stats": drain_dur_stats,
+        "drain_funding_usdt": round(drain_funding_usdt, 4),
+        "drain_stops_net_pnl_usdt": round(drain_stops_net_usdt, 4),
+        "drain_total_fees_usdt": round(drain_total_fees_all, 4),
+        "drain_mtm_pnl_usdt": round(drain_mtm_pnl, 4),
+        "drain_max_adverse_exposure_usdt": round(drain_max_adverse_exposure_usdt, 2),
+        "drain_max_committed_capital_usdt": round(drain_max_committed_capital_usdt, 2),
+        "drain_min_dist_to_liq_pct": round(drain_min_dist_to_liq_pct, 2) if drain_min_dist_to_liq_pct is not None else None,
         "pnl_attribution": {
             "gross_cycles_pnl": round(gross_cycles_pnl, 4),
             "gross_stops_pnl": round(gross_stops_pnl, 4),

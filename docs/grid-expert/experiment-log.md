@@ -1,21 +1,22 @@
-# Log de Experimentos — Fases 12 e 13
+# Log de Experimentos — Fases 13 e 14
 
-## Fase 12 (Resumo Histórico)
-- **12.1–12.2:** Reconciliação 12m (`+46.83%` vs `+46.82%`); `L10` (`+107.00%`, `Sharpe 1.23`, `PF 1.356`) superou `L20` (`+22.50%`) em eficiência de capital.
-- **12.6:** `L10` obteve 100% das 30 sementes lucrativas sob estresse adverso combinado (`Fees 1.5x + M2T 30% = +54.27%`, `Fees 2x + Fill 75% + Slip 3x = +17.31%`).
+## Fase 13 (Referência Anterior)
+- Reconciliação exata `D0_L10` (`+107.00%` / `72.960` velas idênticas), Smart Drain `DR0..DR5`, 30 sementes em `D0/D1/D2`, e descoberta preliminar de `Dyn_cap_8` (`+113.03%`).
 
-## Fase 13 (Validação Prospectiva, Reconciliação, Smart Drain & Robustez)
-- **13.1 Reconciliação & Causais (`SOLUSDT` 24m):**
-  - Causa raiz de `+58.32%` vs `+107.00%` identificada: `compute_ema_direction_v2` aplicava `slope_pct >= 0.0` após entrada mesmo com `hysteresis_exit_dist_pct=None`. Após correção *stateless*, paridade = `72.960 / 72.960` barras (`+107.00%` exato).
-  - Causal Benchmarks `24m`: `EMA_NoGrid_3X` (`-18.72%`, `DD -85.66%`), `EMA_Causal_3x_15pct` (`+24.26%`, `DD -23.96%`, `Sharpe 0.52`), `EMA_VolTarget_35pct` (`+37.38%`, `DD -29.47%`, `Sharpe 0.65`) vs `D0_L10` (`+107.00%`, `DD -29.86%`, `Sharpe 1.23`).
-- **13.5 Smart Drain (`DR0`–`DR5` em 24m):**
-  - Em `L10_D0`: `DR0_natural` (`+107.00%`, drain TP líquido `+$41.44`) superou todos os modos de corte forçado; `DR1_timeout_4h..24h` (`+47.23%` a `+91.64%`), `DR2_progressive` (`+49.30%`), `DR4_risk_3pct` (`+75.99%`, `DD -22.83%`, mas liquidação forçada de `-$130.10`), `DR5_hybrid` (`+56.73%`), `DR3_adaptive_tp` (`+71.45%`, reduz `avg_drain_bars` `94.1 -> 80.6`).
-  - Em `D1_L10`: `DR1_timeout_8h_32b` (`+74.13%`, `Sharpe 1.05`) e `DR2_progressive` (`+70.96%`) superaram `DR0_natural` (`+57.99%`).
-  - Em `D2_L10`: `DR0_natural` (`+161.06%`) superou `DR3_adaptive_tp` (`+105.05%`, `max_drain_bars 1861 -> 748`) e todos os cortes taker.
-- **13.6 Robustez Direcional (`30` sementes & Cross-Asset `12m $500@3x`):**
-  - `D0_L10`: **100% lucrativa** em todos os 4 estresses (`Fees 2x + Fill 75% + Slip 3x = +17.31%` mediana) e lucrativa nos 4 ativos (`SOL +52.84%`, `ETH +82.32%`, `BNB +43.93%`, `BTC +19.35%`).
-  - `D1_L10` (*stateless*): reprovou no estresse extremo (`Fees 2x + Fill 75% + Slip 3x = -2.38%` mediana, `33.3%` lucrativa) e perdeu em `ETH (-2.60%)` e `BNB (-20.53%)`.
-  - `D2_L10` (*stateless*): 100% lucrativa em SOL (`+46.21%` mediana no extremo), `SOL +77.78%`, `ETH +36.81%`, porém fraca em `BNB (+3.49%, Sharpe 0.20)` e `BTC (-0.42%)`.
-- **13.7 Dynamic Grid Levels V2:** `Dyn_cap_8` (`+113.03%`, `DD -24.92%`, `Sharpe 1.38`; adverso 30s `+66.25%` mediana) superou `Dyn_original` (`+63.30%`; adverso `+26.18%`), `Dyn_cap_10` (`+97.86%`; adverso `+46.17%`) e `Dyn_cap_12` (`+83.96%`; adverso `+29.56%`).
-- **13.8 Cooldown sob Custos Adversos (`Fees 1.5x + M2T 30%`, 30s):** `Fixed_8` manteve 100% de lucro nas 3 direções (`L10_D0 +75.19%` DD `-29.81%`; `D1_L10 +24.81%` DD `-27.22%`; `D2_L10 +83.20%`), enquanto `Fixed_0` colapsou em `D1_L10` (`-13.95%` mediana, `0.0%` lucrativas).
-- **13.9 Reservas de Margem (`0%..20%`):** Em `L10_D0`, reservas `5%..15%` mantiveram Sharpe `1.26–1.28`, porém `20%` sofreu degrau severo de quantização (`+15.86%`). Em `D2_L10`, `20%` reduziu MaxDD de `-36.08%` para `-22.45%` mantendo `+123.01%` (`Sharpe 1.59`).
+## Fase 14 (WebSocket, Post-Only, Queue Models, DynCap8 Cross-Asset & Estresse Finalistas)
+- **14.1–14.2 Auditoria de Execução Taker (`phase_14_1_2_reconcile_and_fills.json`):**
+  - Causa raiz confirmada: `100%` dos `33` fills taker nos Shadows de grid ocorreram no único tick logo após `grid_opened` (`2026-11-28T14:19:29Z`, preço `70.427`), quando ordens limite `SHORT` abaixo do `best_bid` cruzaram o book (`crossed_on_submit=True`). Pós-inicialização, `100%` dos fills (`17` entradas + `7` TPs) foram **MAKER** (`post_init_grid_maker_pct = 100.0%`).
+  - Corrigido em `v14.0.0` com rejeição simulada `post_only` no cruzamento do BBO.
+- **14.3–14.4 WebSocket + Captura Real de Fila (`phase_14_4_queue_divergence.json`):**
+  - Captura contínua de `121.12s` (`48` trades reais entre `71.159` e `71.259`): `penetration`, `sufficient_volume` e `volume_ahead` executaram `1` fill parcial (`$100.0121` MTM), enquanto `adverse_queue` (`1.5x` fila + penetração estrita) não preencheu (`0` fills, `$100.0000`).
+  - Latência total de ciclo caiu de `~10.13s` (REST multi-chamada) para `~318–412 ms` no serviço WebSocket contínuo.
+- **14.5 Validação `Dynamic Cap 8` vs `L10` (`phase_14_5_dynamic_cap8.json`):**
+  - **SOL 24m (`$100 @ 3x`):** `G1_DynCap8` (`+113.03%`, `DD -24.92%`, `Sharpe 1.38`, `PF 1.435`, capital mínimo `$26.27`) superou `G0_L10` (`+107.00%`, `DD -29.86%`, `Sharpe 1.23`, cap. mín. `$70.92`) e `G3_DynCap8_Fixed8` (`+94.68%`, `DD -26.80%`, `Sharpe 1.25`). Em `$100 @ 1x`, apenas `DynCap8` foi viável (`+22.89%`).
+  - **Cross-Asset 12m (`$500 @ 3x`):** `G1_DynCap8` foi lucrativo nos **4 ativos** com menor drawdown em 3 deles: `SOL +76.71%` (`Sharpe 2.07`, `DD -20.15%`), `ETH +74.57%` (`Sharpe 2.04`), `BNB +32.04%` (`Sharpe 1.38`, `DD -18.22%`), `BTC +33.29%` (`Sharpe 1.46`, `DD -15.66%` vs `+19.35% / 0.89` de `L10`).
+- **14.6 Estresse Finalistas 30–50 Sementes (`phase_14_6_stress_finalists.json`):**
+  - `Fees 1.5x + M2T 30%` (50s): `G1_DynCap8 +66.20%` (`100%`) > `G0_L10 +54.31%` (`100%`) > `G3 +48.92%` (`100%`).
+  - `Fees 2x + Fill 75% + Slip 3x` (50s): `G1_DynCap8 +31.65%` (`100%`, pior `+9.35%`) > `G3 +16.92%` (`98.0%`) ≈ `G0_L10 +16.82%` (`100%`, pior `+2.74%`).
+  - `FillProb 50%` (30s): `G1_DynCap8 +15.18%` (`93.3%`) > `G3 +6.74%` (`86.7%`) > `G0_L10 +3.17%` (`60.0%`).
+  - `AdverseCorr 0.5 + Fill 75% + Fees 1.5x` (30s — seleção adversa correlacionada): `G1_DynCap8 -12.66%` (`3.3%`) vs `G3 -23.52%` (`0%`) vs `G0_L10 -35.36%` (`0%`).
+- **14.7 Auditoria de Cauda no Drain (`phase_14_7_drain_risk.json`):**
+  - `DynCap8_D0` (`DR0`) obteve a maior distância média à liquidação (`43.05%` vs `40.13%` de `L10`) e menor perda MTM acumulada em drain (`-$63.02` vs `-$96.21`), com cauda `p95 = 270.4` velas (`max = 1.559`); `DynCap8_Fixed8` limitou `max = 735` velas (`p95 = 251.2`).

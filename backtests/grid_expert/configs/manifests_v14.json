@@ -1,0 +1,1211 @@
+{
+  "generated_at_utc": "2026-11-28T16:08:28.179415+00:00",
+  "commit": "59529fc",
+  "v13_hashes_preserved": {
+    "A": true,
+    "B": true,
+    "B2": true,
+    "C": true,
+    "D": true,
+    "E1": true,
+    "E2": true,
+    "E3": true
+  },
+  "all_v13_preserved": true,
+  "config_hashes": {
+    "A": "e172d2b1b3a630b8",
+    "B": "3d06022cf0d0094f",
+    "B2": "acea7854031fdd49",
+    "C": "d4ac4cc4bf8cae33",
+    "D": "b098f87c712a37d1",
+    "E1": "ebf7dd578db99a21",
+    "E2": "3ccac3145345227b",
+    "E3": "8f4e3ffa2217aa7d",
+    "F": "2809c7397597fb52",
+    "G": "f28a4e989461296c",
+    "H": "6d0cf312b488870c"
+  },
+  "reconciliation_notes": {
+    "d2_drawdown_reconciliation": {
+      "phase_12_hysteresis_003": {
+        "ret_24m_pct": 156.51,
+        "max_dd_pct": -23.79,
+        "sharpe": 1.62,
+        "cause": "compute_ema_direction_v2(..., hysteresis_exit_dist_pct=0.003) kept trend while slope >= 0"
+      },
+      "phase_13_stateless_reserve_0": {
+        "ret_24m_pct": 161.06,
+        "max_dd_pct": -36.08,
+        "sharpe": 1.54,
+        "cause": "stateless hysteresis_exit_dist_pct=None (exact parity with legacy compute_ema_direction_series), margin_reserve_pct=0.0"
+      },
+      "phase_13_stateless_with_reserves": {
+        "reserve_10pct": {
+          "ret_24m_pct": 122.48,
+          "max_dd_pct": -29.21,
+          "sharpe": 1.48
+        },
+        "reserve_15pct": {
+          "ret_24m_pct": 118.8,
+          "max_dd_pct": -25.0,
+          "sharpe": 1.51
+        },
+        "reserve_20pct": {
+          "ret_24m_pct": 123.01,
+          "max_dd_pct": -22.45,
+          "sharpe": 1.59
+        }
+      }
+    },
+    "margin_reserve_differences": {
+      "L10_B2": "margin_reserve_pct=0.0 (full 3.0x theoretical notional budget)",
+      "Dynamic_D_and_Dyn_Cap_8_F": "margin_reserve_pct=0.10 (usable equity = 90%, max theoretical exposure = 2.7x)",
+      "Shadow_B_vs_Shadow_D_live_equivalence": "At capital=100 USDT, ATR=0.2426, SOL=70.43: both B (L20) and D (Dynamic 10% res, min_econ=15) yielded 13 levels (12 slots) and identical quantized slot qty (0.3 SOL = 3 contracts), explaining identical live fills in Phase 13."
+    },
+    "cooldown_differences": {
+      "Prog_4": "progressive_cooldown=True, cooldown_bars=4 (4, 8, 12, 16 bars on consecutive hard stops)",
+      "Fixed_8": "progressive_cooldown=False, cooldown_bars=8 (fixed 2h cooldown after every stop)"
+    },
+    "binance_vs_kucoin_contract_differences": {
+      "SOL_USDT_USDT": "Identical step/multiplier (0.1 SOL/contract) and retail fees (0.02% maker / 0.06% taker); KuCoin Futures uses integer contract lots (lotSize=1, multiplier=0.1, tickSize=0.001) while Binance USD-M uses base qty step 0.1 SOL with min_notional=5 USDT.",
+      "ETH_BNB_BTC": "Binance USD-M historical benchmarks used contract_size=(0.001, 0.01, 0.001) and min_notional=(20, 5, 100); KuCoin Futures contract multipliers differ (ETHUSDTM=0.01, BNBUSDTM=0.01, XBTUSDTM=0.001) and must be loaded live per symbol before any multi-asset live paper expansion."
+    }
+  },
+  "manifests": [
+    {
+      "shadow_code": "A",
+      "shadow_key": "shadow_a_base",
+      "description": "GE_EMA_BASE (D0, 4ATR, L20, orig stop)",
+      "config_hash": "e172d2b1b3a630b8",
+      "grid_config_hash_16": "b59911d64d11c17f",
+      "commit": "59529fc",
+      "engine_version": "2.4.0",
+      "paper_runner_version": "14.0.0",
+      "datasets": {
+        "retrospective_primary": "binanceusdm_SOL_USDT_USDT_15m_760d.csv + 4h_900d + funding_775d",
+        "retrospective_cross_asset": [
+          "SOL",
+          "ETH",
+          "BNB",
+          "BTC (12m binanceusdm)"
+        ],
+        "prospective_live": "kucoinfutures SOL/USDT:USDT (SOLUSDTM)"
+      },
+      "exchange_specs": {
+        "retrospective_binanceusdm_sol": {
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_notional_usdt": 5.0,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        },
+        "prospective_kucoinfutures_solusdtm": {
+          "multiplier": 0.1,
+          "lot_size": 1.0,
+          "tick_size": 0.001,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        }
+      },
+      "period": {
+        "retrospective_24m": "2024-11-28T11:30:00Z .. 2026-11-28T11:30:00Z (70,081 bars 15m)",
+        "retrospective_12m_cross": "365d window across SOL/ETH/BNB/BTC"
+      },
+      "parameters": {
+        "direction_spec": {
+          "period": 200,
+          "min_dist_pct": 0.003,
+          "min_slope_pct": 0.0005,
+          "slope_lookback": 3,
+          "confirm_bars": 2,
+          "tf_minutes": 240,
+          "hysteresis_exit_dist_pct": null
+        },
+        "grid_config": {
+          "capital_usdt": 100.0,
+          "leverage": 3.0,
+          "range_atr_mult": 4.0,
+          "step_atr_mult": 0.6,
+          "min_step_pct": 0.0,
+          "max_levels": 20,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006,
+          "slippage": 0.0001,
+          "maker_to_taker_prob": 0.0,
+          "fill_prob": 1.0,
+          "intrabar_mode": "conservative",
+          "strict_fill": true,
+          "use_funding": true,
+          "funding_mult": 1.0,
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_order_notional_usdt": 5.0,
+          "maintenance_margin_rate": 0.005,
+          "stop_mode": "original",
+          "cooldown_bars": 4,
+          "progressive_cooldown": false,
+          "recenter_mode": "original",
+          "drain_timeout_bars": null,
+          "drain_mode": "natural",
+          "drain_risk_stop_pct": 0.03,
+          "use_glft_skew": false,
+          "dynamic_levels": false,
+          "dynamic_cap_levels": null,
+          "fixed_l10_fallback": false,
+          "margin_reserve_pct": 0.0,
+          "min_econ_notional_usdt": 15.0,
+          "economic_filter": false,
+          "econ_safety_mult": 1.5,
+          "warmup": 200,
+          "seed": 42
+        }
+      },
+      "financial_model": {
+        "capital_usdt": 100.0,
+        "leverage": 3.0,
+        "margin_reserve_pct": 0.0,
+        "maintenance_margin_rate": 0.005,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "use_funding": true,
+        "max_theoretical_notional_usdt": 300.0
+      },
+      "execution_model": {
+        "retrospective": "conservative_intrabar_strict_fill_candle_penetration",
+        "prospective_v13": "rest_60s_poll_trade_conditioned_no_post_only_guard",
+        "prospective_v14": "ws_continuous_with_rest_fallback_post_only_policy_and_counterfactual_queue_models",
+        "quantization": "floor((notional / price) / contract_size) * contract_size >= min_contracts & >= min_order_notional_usdt"
+      }
+    },
+    {
+      "shadow_code": "B",
+      "shadow_key": "shadow_b_l20",
+      "description": "GE_CONSOLIDATED_L20 (D0, 6ATR, L20, ATR2)",
+      "config_hash": "3d06022cf0d0094f",
+      "grid_config_hash_16": "4f669d4aaa42380d",
+      "commit": "59529fc",
+      "engine_version": "2.4.0",
+      "paper_runner_version": "14.0.0",
+      "datasets": {
+        "retrospective_primary": "binanceusdm_SOL_USDT_USDT_15m_760d.csv + 4h_900d + funding_775d",
+        "retrospective_cross_asset": [
+          "SOL",
+          "ETH",
+          "BNB",
+          "BTC (12m binanceusdm)"
+        ],
+        "prospective_live": "kucoinfutures SOL/USDT:USDT (SOLUSDTM)"
+      },
+      "exchange_specs": {
+        "retrospective_binanceusdm_sol": {
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_notional_usdt": 5.0,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        },
+        "prospective_kucoinfutures_solusdtm": {
+          "multiplier": 0.1,
+          "lot_size": 1.0,
+          "tick_size": 0.001,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        }
+      },
+      "period": {
+        "retrospective_24m": "2024-11-28T11:30:00Z .. 2026-11-28T11:30:00Z (70,081 bars 15m)",
+        "retrospective_12m_cross": "365d window across SOL/ETH/BNB/BTC"
+      },
+      "parameters": {
+        "direction_spec": {
+          "period": 200,
+          "min_dist_pct": 0.003,
+          "min_slope_pct": 0.0005,
+          "slope_lookback": 3,
+          "confirm_bars": 2,
+          "tf_minutes": 240,
+          "hysteresis_exit_dist_pct": null
+        },
+        "grid_config": {
+          "capital_usdt": 100.0,
+          "leverage": 3.0,
+          "range_atr_mult": 6.0,
+          "step_atr_mult": 1.0,
+          "min_step_pct": 0.35,
+          "max_levels": 20,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006,
+          "slippage": 0.0001,
+          "maker_to_taker_prob": 0.0,
+          "fill_prob": 1.0,
+          "intrabar_mode": "conservative",
+          "strict_fill": true,
+          "use_funding": true,
+          "funding_mult": 1.0,
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_order_notional_usdt": 5.0,
+          "maintenance_margin_rate": 0.005,
+          "stop_mode": "atr_2.0",
+          "cooldown_bars": 4,
+          "progressive_cooldown": true,
+          "recenter_mode": "original",
+          "drain_timeout_bars": null,
+          "drain_mode": "natural",
+          "drain_risk_stop_pct": 0.03,
+          "use_glft_skew": false,
+          "dynamic_levels": false,
+          "dynamic_cap_levels": null,
+          "fixed_l10_fallback": false,
+          "margin_reserve_pct": 0.0,
+          "min_econ_notional_usdt": 15.0,
+          "economic_filter": false,
+          "econ_safety_mult": 1.5,
+          "warmup": 200,
+          "seed": 42
+        }
+      },
+      "financial_model": {
+        "capital_usdt": 100.0,
+        "leverage": 3.0,
+        "margin_reserve_pct": 0.0,
+        "maintenance_margin_rate": 0.005,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "use_funding": true,
+        "max_theoretical_notional_usdt": 300.0
+      },
+      "execution_model": {
+        "retrospective": "conservative_intrabar_strict_fill_candle_penetration",
+        "prospective_v13": "rest_60s_poll_trade_conditioned_no_post_only_guard",
+        "prospective_v14": "ws_continuous_with_rest_fallback_post_only_policy_and_counterfactual_queue_models",
+        "quantization": "floor((notional / price) / contract_size) * contract_size >= min_contracts & >= min_order_notional_usdt"
+      }
+    },
+    {
+      "shadow_code": "B2",
+      "shadow_key": "shadow_b2_l10",
+      "description": "GE_CONSOLIDATED_L10 (D0, 6ATR, L10, ATR2)",
+      "config_hash": "acea7854031fdd49",
+      "grid_config_hash_16": "aa8c8067a7dd4ff5",
+      "commit": "59529fc",
+      "engine_version": "2.4.0",
+      "paper_runner_version": "14.0.0",
+      "datasets": {
+        "retrospective_primary": "binanceusdm_SOL_USDT_USDT_15m_760d.csv + 4h_900d + funding_775d",
+        "retrospective_cross_asset": [
+          "SOL",
+          "ETH",
+          "BNB",
+          "BTC (12m binanceusdm)"
+        ],
+        "prospective_live": "kucoinfutures SOL/USDT:USDT (SOLUSDTM)"
+      },
+      "exchange_specs": {
+        "retrospective_binanceusdm_sol": {
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_notional_usdt": 5.0,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        },
+        "prospective_kucoinfutures_solusdtm": {
+          "multiplier": 0.1,
+          "lot_size": 1.0,
+          "tick_size": 0.001,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        }
+      },
+      "period": {
+        "retrospective_24m": "2024-11-28T11:30:00Z .. 2026-11-28T11:30:00Z (70,081 bars 15m)",
+        "retrospective_12m_cross": "365d window across SOL/ETH/BNB/BTC"
+      },
+      "parameters": {
+        "direction_spec": {
+          "period": 200,
+          "min_dist_pct": 0.003,
+          "min_slope_pct": 0.0005,
+          "slope_lookback": 3,
+          "confirm_bars": 2,
+          "tf_minutes": 240,
+          "hysteresis_exit_dist_pct": null
+        },
+        "grid_config": {
+          "capital_usdt": 100.0,
+          "leverage": 3.0,
+          "range_atr_mult": 6.0,
+          "step_atr_mult": 1.0,
+          "min_step_pct": 0.35,
+          "max_levels": 10,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006,
+          "slippage": 0.0001,
+          "maker_to_taker_prob": 0.0,
+          "fill_prob": 1.0,
+          "intrabar_mode": "conservative",
+          "strict_fill": true,
+          "use_funding": true,
+          "funding_mult": 1.0,
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_order_notional_usdt": 5.0,
+          "maintenance_margin_rate": 0.005,
+          "stop_mode": "atr_2.0",
+          "cooldown_bars": 4,
+          "progressive_cooldown": true,
+          "recenter_mode": "original",
+          "drain_timeout_bars": null,
+          "drain_mode": "natural",
+          "drain_risk_stop_pct": 0.03,
+          "use_glft_skew": false,
+          "dynamic_levels": false,
+          "dynamic_cap_levels": null,
+          "fixed_l10_fallback": false,
+          "margin_reserve_pct": 0.0,
+          "min_econ_notional_usdt": 15.0,
+          "economic_filter": false,
+          "econ_safety_mult": 1.5,
+          "warmup": 200,
+          "seed": 42
+        }
+      },
+      "financial_model": {
+        "capital_usdt": 100.0,
+        "leverage": 3.0,
+        "margin_reserve_pct": 0.0,
+        "maintenance_margin_rate": 0.005,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "use_funding": true,
+        "max_theoretical_notional_usdt": 300.0
+      },
+      "execution_model": {
+        "retrospective": "conservative_intrabar_strict_fill_candle_penetration",
+        "prospective_v13": "rest_60s_poll_trade_conditioned_no_post_only_guard",
+        "prospective_v14": "ws_continuous_with_rest_fallback_post_only_policy_and_counterfactual_queue_models",
+        "quantization": "floor((notional / price) / contract_size) * contract_size >= min_contracts & >= min_order_notional_usdt"
+      }
+    },
+    {
+      "shadow_code": "C",
+      "shadow_key": "shadow_c_ema_nogrid",
+      "description": "EMA_NoGrid_3X (D0 benchmark 3x)",
+      "config_hash": "d4ac4cc4bf8cae33",
+      "grid_config_hash_16": null,
+      "commit": "59529fc",
+      "engine_version": "2.4.0",
+      "paper_runner_version": "14.0.0",
+      "datasets": {
+        "retrospective_primary": "binanceusdm_SOL_USDT_USDT_15m_760d.csv + 4h_900d + funding_775d",
+        "retrospective_cross_asset": [
+          "SOL",
+          "ETH",
+          "BNB",
+          "BTC (12m binanceusdm)"
+        ],
+        "prospective_live": "kucoinfutures SOL/USDT:USDT (SOLUSDTM)"
+      },
+      "exchange_specs": {
+        "retrospective_binanceusdm_sol": {
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_notional_usdt": 5.0,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        },
+        "prospective_kucoinfutures_solusdtm": {
+          "multiplier": 0.1,
+          "lot_size": 1.0,
+          "tick_size": 0.001,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        }
+      },
+      "period": {
+        "retrospective_24m": "2024-11-28T11:30:00Z .. 2026-11-28T11:30:00Z (70,081 bars 15m)",
+        "retrospective_12m_cross": "365d window across SOL/ETH/BNB/BTC"
+      },
+      "parameters": {
+        "direction_spec": {
+          "period": 200,
+          "min_dist_pct": 0.003,
+          "min_slope_pct": 0.0005,
+          "slope_lookback": 3,
+          "confirm_bars": 2,
+          "tf_minutes": 240,
+          "hysteresis_exit_dist_pct": null
+        },
+        "grid_config": {
+          "mode": "directional_3x",
+          "leverage": 3.0,
+          "capital_usdt": 100.0,
+          "taker_fee": 0.0006,
+          "slippage": 0.0001
+        }
+      },
+      "financial_model": {
+        "capital_usdt": 100.0,
+        "leverage": 3.0,
+        "margin_reserve_pct": 0.0,
+        "maintenance_margin_rate": 0.005,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "use_funding": true,
+        "max_theoretical_notional_usdt": 300.0
+      },
+      "execution_model": {
+        "retrospective": "directional_3x_taker",
+        "prospective_v13": "rest_60s_poll_trade_conditioned_no_post_only_guard",
+        "prospective_v14": "ws_continuous_with_rest_fallback_post_only_policy_and_counterfactual_queue_models",
+        "quantization": "floor((notional / price) / contract_size) * contract_size >= min_contracts & >= min_order_notional_usdt"
+      }
+    },
+    {
+      "shadow_code": "D",
+      "shadow_key": "shadow_d_dynamic",
+      "description": "GE_DYNAMIC (D0, dynamic levels, 10% res)",
+      "config_hash": "b098f87c712a37d1",
+      "grid_config_hash_16": "c9a016df9353db4c",
+      "commit": "59529fc",
+      "engine_version": "2.4.0",
+      "paper_runner_version": "14.0.0",
+      "datasets": {
+        "retrospective_primary": "binanceusdm_SOL_USDT_USDT_15m_760d.csv + 4h_900d + funding_775d",
+        "retrospective_cross_asset": [
+          "SOL",
+          "ETH",
+          "BNB",
+          "BTC (12m binanceusdm)"
+        ],
+        "prospective_live": "kucoinfutures SOL/USDT:USDT (SOLUSDTM)"
+      },
+      "exchange_specs": {
+        "retrospective_binanceusdm_sol": {
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_notional_usdt": 5.0,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        },
+        "prospective_kucoinfutures_solusdtm": {
+          "multiplier": 0.1,
+          "lot_size": 1.0,
+          "tick_size": 0.001,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        }
+      },
+      "period": {
+        "retrospective_24m": "2024-11-28T11:30:00Z .. 2026-11-28T11:30:00Z (70,081 bars 15m)",
+        "retrospective_12m_cross": "365d window across SOL/ETH/BNB/BTC"
+      },
+      "parameters": {
+        "direction_spec": {
+          "period": 200,
+          "min_dist_pct": 0.003,
+          "min_slope_pct": 0.0005,
+          "slope_lookback": 3,
+          "confirm_bars": 2,
+          "tf_minutes": 240,
+          "hysteresis_exit_dist_pct": null
+        },
+        "grid_config": {
+          "capital_usdt": 100.0,
+          "leverage": 3.0,
+          "range_atr_mult": 6.0,
+          "step_atr_mult": 1.0,
+          "min_step_pct": 0.35,
+          "max_levels": 20,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006,
+          "slippage": 0.0001,
+          "maker_to_taker_prob": 0.0,
+          "fill_prob": 1.0,
+          "intrabar_mode": "conservative",
+          "strict_fill": true,
+          "use_funding": true,
+          "funding_mult": 1.0,
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_order_notional_usdt": 5.0,
+          "maintenance_margin_rate": 0.005,
+          "stop_mode": "atr_2.0",
+          "cooldown_bars": 4,
+          "progressive_cooldown": true,
+          "recenter_mode": "original",
+          "drain_timeout_bars": null,
+          "drain_mode": "natural",
+          "drain_risk_stop_pct": 0.03,
+          "use_glft_skew": false,
+          "dynamic_levels": true,
+          "dynamic_cap_levels": null,
+          "fixed_l10_fallback": false,
+          "margin_reserve_pct": 0.1,
+          "min_econ_notional_usdt": 15.0,
+          "economic_filter": false,
+          "econ_safety_mult": 1.5,
+          "warmup": 200,
+          "seed": 42
+        }
+      },
+      "financial_model": {
+        "capital_usdt": 100.0,
+        "leverage": 3.0,
+        "margin_reserve_pct": 0.1,
+        "maintenance_margin_rate": 0.005,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "use_funding": true,
+        "max_theoretical_notional_usdt": 270.0
+      },
+      "execution_model": {
+        "retrospective": "conservative_intrabar_strict_fill_candle_penetration",
+        "prospective_v13": "rest_60s_poll_trade_conditioned_no_post_only_guard",
+        "prospective_v14": "ws_continuous_with_rest_fallback_post_only_policy_and_counterfactual_queue_models",
+        "quantization": "floor((notional / price) / contract_size) * contract_size >= min_contracts & >= min_order_notional_usdt"
+      }
+    },
+    {
+      "shadow_code": "E1",
+      "shadow_key": "shadow_e1_d1_l10",
+      "description": "L10 + D1 (4-bar confirm, 0.05% slope)",
+      "config_hash": "ebf7dd578db99a21",
+      "grid_config_hash_16": "aa8c8067a7dd4ff5",
+      "commit": "59529fc",
+      "engine_version": "2.4.0",
+      "paper_runner_version": "14.0.0",
+      "datasets": {
+        "retrospective_primary": "binanceusdm_SOL_USDT_USDT_15m_760d.csv + 4h_900d + funding_775d",
+        "retrospective_cross_asset": [
+          "SOL",
+          "ETH",
+          "BNB",
+          "BTC (12m binanceusdm)"
+        ],
+        "prospective_live": "kucoinfutures SOL/USDT:USDT (SOLUSDTM)"
+      },
+      "exchange_specs": {
+        "retrospective_binanceusdm_sol": {
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_notional_usdt": 5.0,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        },
+        "prospective_kucoinfutures_solusdtm": {
+          "multiplier": 0.1,
+          "lot_size": 1.0,
+          "tick_size": 0.001,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        }
+      },
+      "period": {
+        "retrospective_24m": "2024-11-28T11:30:00Z .. 2026-11-28T11:30:00Z (70,081 bars 15m)",
+        "retrospective_12m_cross": "365d window across SOL/ETH/BNB/BTC"
+      },
+      "parameters": {
+        "direction_spec": {
+          "period": 200,
+          "min_dist_pct": 0.003,
+          "min_slope_pct": 0.0005,
+          "slope_lookback": 3,
+          "confirm_bars": 4,
+          "tf_minutes": 240,
+          "hysteresis_exit_dist_pct": null
+        },
+        "grid_config": {
+          "capital_usdt": 100.0,
+          "leverage": 3.0,
+          "range_atr_mult": 6.0,
+          "step_atr_mult": 1.0,
+          "min_step_pct": 0.35,
+          "max_levels": 10,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006,
+          "slippage": 0.0001,
+          "maker_to_taker_prob": 0.0,
+          "fill_prob": 1.0,
+          "intrabar_mode": "conservative",
+          "strict_fill": true,
+          "use_funding": true,
+          "funding_mult": 1.0,
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_order_notional_usdt": 5.0,
+          "maintenance_margin_rate": 0.005,
+          "stop_mode": "atr_2.0",
+          "cooldown_bars": 4,
+          "progressive_cooldown": true,
+          "recenter_mode": "original",
+          "drain_timeout_bars": null,
+          "drain_mode": "natural",
+          "drain_risk_stop_pct": 0.03,
+          "use_glft_skew": false,
+          "dynamic_levels": false,
+          "dynamic_cap_levels": null,
+          "fixed_l10_fallback": false,
+          "margin_reserve_pct": 0.0,
+          "min_econ_notional_usdt": 15.0,
+          "economic_filter": false,
+          "econ_safety_mult": 1.5,
+          "warmup": 200,
+          "seed": 42
+        }
+      },
+      "financial_model": {
+        "capital_usdt": 100.0,
+        "leverage": 3.0,
+        "margin_reserve_pct": 0.0,
+        "maintenance_margin_rate": 0.005,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "use_funding": true,
+        "max_theoretical_notional_usdt": 300.0
+      },
+      "execution_model": {
+        "retrospective": "conservative_intrabar_strict_fill_candle_penetration",
+        "prospective_v13": "rest_60s_poll_trade_conditioned_no_post_only_guard",
+        "prospective_v14": "ws_continuous_with_rest_fallback_post_only_policy_and_counterfactual_queue_models",
+        "quantization": "floor((notional / price) / contract_size) * contract_size >= min_contracts & >= min_order_notional_usdt"
+      }
+    },
+    {
+      "shadow_code": "E2",
+      "shadow_key": "shadow_e2_d2_l10",
+      "description": "L10 + D2 (2-bar confirm, 0.10% slope)",
+      "config_hash": "3ccac3145345227b",
+      "grid_config_hash_16": "aa8c8067a7dd4ff5",
+      "commit": "59529fc",
+      "engine_version": "2.4.0",
+      "paper_runner_version": "14.0.0",
+      "datasets": {
+        "retrospective_primary": "binanceusdm_SOL_USDT_USDT_15m_760d.csv + 4h_900d + funding_775d",
+        "retrospective_cross_asset": [
+          "SOL",
+          "ETH",
+          "BNB",
+          "BTC (12m binanceusdm)"
+        ],
+        "prospective_live": "kucoinfutures SOL/USDT:USDT (SOLUSDTM)"
+      },
+      "exchange_specs": {
+        "retrospective_binanceusdm_sol": {
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_notional_usdt": 5.0,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        },
+        "prospective_kucoinfutures_solusdtm": {
+          "multiplier": 0.1,
+          "lot_size": 1.0,
+          "tick_size": 0.001,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        }
+      },
+      "period": {
+        "retrospective_24m": "2024-11-28T11:30:00Z .. 2026-11-28T11:30:00Z (70,081 bars 15m)",
+        "retrospective_12m_cross": "365d window across SOL/ETH/BNB/BTC"
+      },
+      "parameters": {
+        "direction_spec": {
+          "period": 200,
+          "min_dist_pct": 0.003,
+          "min_slope_pct": 0.001,
+          "slope_lookback": 3,
+          "confirm_bars": 2,
+          "tf_minutes": 240,
+          "hysteresis_exit_dist_pct": null
+        },
+        "grid_config": {
+          "capital_usdt": 100.0,
+          "leverage": 3.0,
+          "range_atr_mult": 6.0,
+          "step_atr_mult": 1.0,
+          "min_step_pct": 0.35,
+          "max_levels": 10,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006,
+          "slippage": 0.0001,
+          "maker_to_taker_prob": 0.0,
+          "fill_prob": 1.0,
+          "intrabar_mode": "conservative",
+          "strict_fill": true,
+          "use_funding": true,
+          "funding_mult": 1.0,
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_order_notional_usdt": 5.0,
+          "maintenance_margin_rate": 0.005,
+          "stop_mode": "atr_2.0",
+          "cooldown_bars": 4,
+          "progressive_cooldown": true,
+          "recenter_mode": "original",
+          "drain_timeout_bars": null,
+          "drain_mode": "natural",
+          "drain_risk_stop_pct": 0.03,
+          "use_glft_skew": false,
+          "dynamic_levels": false,
+          "dynamic_cap_levels": null,
+          "fixed_l10_fallback": false,
+          "margin_reserve_pct": 0.0,
+          "min_econ_notional_usdt": 15.0,
+          "economic_filter": false,
+          "econ_safety_mult": 1.5,
+          "warmup": 200,
+          "seed": 42
+        }
+      },
+      "financial_model": {
+        "capital_usdt": 100.0,
+        "leverage": 3.0,
+        "margin_reserve_pct": 0.0,
+        "maintenance_margin_rate": 0.005,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "use_funding": true,
+        "max_theoretical_notional_usdt": 300.0
+      },
+      "execution_model": {
+        "retrospective": "conservative_intrabar_strict_fill_candle_penetration",
+        "prospective_v13": "rest_60s_poll_trade_conditioned_no_post_only_guard",
+        "prospective_v14": "ws_continuous_with_rest_fallback_post_only_policy_and_counterfactual_queue_models",
+        "quantization": "floor((notional / price) / contract_size) * contract_size >= min_contracts & >= min_order_notional_usdt"
+      }
+    },
+    {
+      "shadow_code": "E3",
+      "shadow_key": "shadow_e3_d3_l10",
+      "description": "L10 + D3 (4-bar confirm, 0.10% slope)",
+      "config_hash": "8f4e3ffa2217aa7d",
+      "grid_config_hash_16": "aa8c8067a7dd4ff5",
+      "commit": "59529fc",
+      "engine_version": "2.4.0",
+      "paper_runner_version": "14.0.0",
+      "datasets": {
+        "retrospective_primary": "binanceusdm_SOL_USDT_USDT_15m_760d.csv + 4h_900d + funding_775d",
+        "retrospective_cross_asset": [
+          "SOL",
+          "ETH",
+          "BNB",
+          "BTC (12m binanceusdm)"
+        ],
+        "prospective_live": "kucoinfutures SOL/USDT:USDT (SOLUSDTM)"
+      },
+      "exchange_specs": {
+        "retrospective_binanceusdm_sol": {
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_notional_usdt": 5.0,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        },
+        "prospective_kucoinfutures_solusdtm": {
+          "multiplier": 0.1,
+          "lot_size": 1.0,
+          "tick_size": 0.001,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        }
+      },
+      "period": {
+        "retrospective_24m": "2024-11-28T11:30:00Z .. 2026-11-28T11:30:00Z (70,081 bars 15m)",
+        "retrospective_12m_cross": "365d window across SOL/ETH/BNB/BTC"
+      },
+      "parameters": {
+        "direction_spec": {
+          "period": 200,
+          "min_dist_pct": 0.003,
+          "min_slope_pct": 0.001,
+          "slope_lookback": 3,
+          "confirm_bars": 4,
+          "tf_minutes": 240,
+          "hysteresis_exit_dist_pct": null
+        },
+        "grid_config": {
+          "capital_usdt": 100.0,
+          "leverage": 3.0,
+          "range_atr_mult": 6.0,
+          "step_atr_mult": 1.0,
+          "min_step_pct": 0.35,
+          "max_levels": 10,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006,
+          "slippage": 0.0001,
+          "maker_to_taker_prob": 0.0,
+          "fill_prob": 1.0,
+          "intrabar_mode": "conservative",
+          "strict_fill": true,
+          "use_funding": true,
+          "funding_mult": 1.0,
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_order_notional_usdt": 5.0,
+          "maintenance_margin_rate": 0.005,
+          "stop_mode": "atr_2.0",
+          "cooldown_bars": 4,
+          "progressive_cooldown": true,
+          "recenter_mode": "original",
+          "drain_timeout_bars": null,
+          "drain_mode": "natural",
+          "drain_risk_stop_pct": 0.03,
+          "use_glft_skew": false,
+          "dynamic_levels": false,
+          "dynamic_cap_levels": null,
+          "fixed_l10_fallback": false,
+          "margin_reserve_pct": 0.0,
+          "min_econ_notional_usdt": 15.0,
+          "economic_filter": false,
+          "econ_safety_mult": 1.5,
+          "warmup": 200,
+          "seed": 42
+        }
+      },
+      "financial_model": {
+        "capital_usdt": 100.0,
+        "leverage": 3.0,
+        "margin_reserve_pct": 0.0,
+        "maintenance_margin_rate": 0.005,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "use_funding": true,
+        "max_theoretical_notional_usdt": 300.0
+      },
+      "execution_model": {
+        "retrospective": "conservative_intrabar_strict_fill_candle_penetration",
+        "prospective_v13": "rest_60s_poll_trade_conditioned_no_post_only_guard",
+        "prospective_v14": "ws_continuous_with_rest_fallback_post_only_policy_and_counterfactual_queue_models",
+        "quantization": "floor((notional / price) / contract_size) * contract_size >= min_contracts & >= min_order_notional_usdt"
+      }
+    },
+    {
+      "shadow_code": "F",
+      "shadow_key": "shadow_f_dyn_cap8",
+      "description": "Dynamic Cap 8 (D0, 6ATR, dyn cap=8, 10% res, Prog_4)",
+      "config_hash": "2809c7397597fb52",
+      "grid_config_hash_16": "a854419351331b55",
+      "commit": "59529fc",
+      "engine_version": "2.4.0",
+      "paper_runner_version": "14.0.0",
+      "datasets": {
+        "retrospective_primary": "binanceusdm_SOL_USDT_USDT_15m_760d.csv + 4h_900d + funding_775d",
+        "retrospective_cross_asset": [
+          "SOL",
+          "ETH",
+          "BNB",
+          "BTC (12m binanceusdm)"
+        ],
+        "prospective_live": "kucoinfutures SOL/USDT:USDT (SOLUSDTM)"
+      },
+      "exchange_specs": {
+        "retrospective_binanceusdm_sol": {
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_notional_usdt": 5.0,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        },
+        "prospective_kucoinfutures_solusdtm": {
+          "multiplier": 0.1,
+          "lot_size": 1.0,
+          "tick_size": 0.001,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        }
+      },
+      "period": {
+        "retrospective_24m": "2024-11-28T11:30:00Z .. 2026-11-28T11:30:00Z (70,081 bars 15m)",
+        "retrospective_12m_cross": "365d window across SOL/ETH/BNB/BTC"
+      },
+      "parameters": {
+        "direction_spec": {
+          "period": 200,
+          "min_dist_pct": 0.003,
+          "min_slope_pct": 0.0005,
+          "slope_lookback": 3,
+          "confirm_bars": 2,
+          "tf_minutes": 240,
+          "hysteresis_exit_dist_pct": null
+        },
+        "grid_config": {
+          "capital_usdt": 100.0,
+          "leverage": 3.0,
+          "range_atr_mult": 6.0,
+          "step_atr_mult": 1.0,
+          "min_step_pct": 0.35,
+          "max_levels": 20,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006,
+          "slippage": 0.0001,
+          "maker_to_taker_prob": 0.0,
+          "fill_prob": 1.0,
+          "intrabar_mode": "conservative",
+          "strict_fill": true,
+          "use_funding": true,
+          "funding_mult": 1.0,
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_order_notional_usdt": 5.0,
+          "maintenance_margin_rate": 0.005,
+          "stop_mode": "atr_2.0",
+          "cooldown_bars": 4,
+          "progressive_cooldown": true,
+          "recenter_mode": "original",
+          "drain_timeout_bars": null,
+          "drain_mode": "natural",
+          "drain_risk_stop_pct": 0.03,
+          "use_glft_skew": false,
+          "dynamic_levels": true,
+          "dynamic_cap_levels": 8,
+          "fixed_l10_fallback": false,
+          "margin_reserve_pct": 0.1,
+          "min_econ_notional_usdt": 15.0,
+          "economic_filter": false,
+          "econ_safety_mult": 1.5,
+          "warmup": 200,
+          "seed": 42
+        }
+      },
+      "financial_model": {
+        "capital_usdt": 100.0,
+        "leverage": 3.0,
+        "margin_reserve_pct": 0.1,
+        "maintenance_margin_rate": 0.005,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "use_funding": true,
+        "max_theoretical_notional_usdt": 270.0
+      },
+      "execution_model": {
+        "retrospective": "conservative_intrabar_strict_fill_candle_penetration",
+        "prospective_v13": "rest_60s_poll_trade_conditioned_no_post_only_guard",
+        "prospective_v14": "ws_continuous_with_rest_fallback_post_only_policy_and_counterfactual_queue_models",
+        "quantization": "floor((notional / price) / contract_size) * contract_size >= min_contracts & >= min_order_notional_usdt"
+      }
+    },
+    {
+      "shadow_code": "G",
+      "shadow_key": "shadow_g_dyn_cap8_fixed8",
+      "description": "Dynamic Cap 8 + Fixed_8 (D0, 6ATR, dyn cap=8, 10% res, Fixed_8)",
+      "config_hash": "f28a4e989461296c",
+      "grid_config_hash_16": "d608405a8fb856eb",
+      "commit": "59529fc",
+      "engine_version": "2.4.0",
+      "paper_runner_version": "14.0.0",
+      "datasets": {
+        "retrospective_primary": "binanceusdm_SOL_USDT_USDT_15m_760d.csv + 4h_900d + funding_775d",
+        "retrospective_cross_asset": [
+          "SOL",
+          "ETH",
+          "BNB",
+          "BTC (12m binanceusdm)"
+        ],
+        "prospective_live": "kucoinfutures SOL/USDT:USDT (SOLUSDTM)"
+      },
+      "exchange_specs": {
+        "retrospective_binanceusdm_sol": {
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_notional_usdt": 5.0,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        },
+        "prospective_kucoinfutures_solusdtm": {
+          "multiplier": 0.1,
+          "lot_size": 1.0,
+          "tick_size": 0.001,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        }
+      },
+      "period": {
+        "retrospective_24m": "2024-11-28T11:30:00Z .. 2026-11-28T11:30:00Z (70,081 bars 15m)",
+        "retrospective_12m_cross": "365d window across SOL/ETH/BNB/BTC"
+      },
+      "parameters": {
+        "direction_spec": {
+          "period": 200,
+          "min_dist_pct": 0.003,
+          "min_slope_pct": 0.0005,
+          "slope_lookback": 3,
+          "confirm_bars": 2,
+          "tf_minutes": 240,
+          "hysteresis_exit_dist_pct": null
+        },
+        "grid_config": {
+          "capital_usdt": 100.0,
+          "leverage": 3.0,
+          "range_atr_mult": 6.0,
+          "step_atr_mult": 1.0,
+          "min_step_pct": 0.35,
+          "max_levels": 20,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006,
+          "slippage": 0.0001,
+          "maker_to_taker_prob": 0.0,
+          "fill_prob": 1.0,
+          "intrabar_mode": "conservative",
+          "strict_fill": true,
+          "use_funding": true,
+          "funding_mult": 1.0,
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_order_notional_usdt": 5.0,
+          "maintenance_margin_rate": 0.005,
+          "stop_mode": "atr_2.0",
+          "cooldown_bars": 8,
+          "progressive_cooldown": false,
+          "recenter_mode": "original",
+          "drain_timeout_bars": null,
+          "drain_mode": "natural",
+          "drain_risk_stop_pct": 0.03,
+          "use_glft_skew": false,
+          "dynamic_levels": true,
+          "dynamic_cap_levels": 8,
+          "fixed_l10_fallback": false,
+          "margin_reserve_pct": 0.1,
+          "min_econ_notional_usdt": 15.0,
+          "economic_filter": false,
+          "econ_safety_mult": 1.5,
+          "warmup": 200,
+          "seed": 42
+        }
+      },
+      "financial_model": {
+        "capital_usdt": 100.0,
+        "leverage": 3.0,
+        "margin_reserve_pct": 0.1,
+        "maintenance_margin_rate": 0.005,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "use_funding": true,
+        "max_theoretical_notional_usdt": 270.0
+      },
+      "execution_model": {
+        "retrospective": "conservative_intrabar_strict_fill_candle_penetration",
+        "prospective_v13": "rest_60s_poll_trade_conditioned_no_post_only_guard",
+        "prospective_v14": "ws_continuous_with_rest_fallback_post_only_policy_and_counterfactual_queue_models",
+        "quantization": "floor((notional / price) / contract_size) * contract_size >= min_contracts & >= min_order_notional_usdt"
+      }
+    },
+    {
+      "shadow_code": "H",
+      "shadow_key": "shadow_h_l10_fixed8",
+      "description": "L10 + Fixed_8 (D0, 6ATR, L10, 0% res, Fixed_8)",
+      "config_hash": "6d0cf312b488870c",
+      "grid_config_hash_16": "b94650d260f7f4c7",
+      "commit": "59529fc",
+      "engine_version": "2.4.0",
+      "paper_runner_version": "14.0.0",
+      "datasets": {
+        "retrospective_primary": "binanceusdm_SOL_USDT_USDT_15m_760d.csv + 4h_900d + funding_775d",
+        "retrospective_cross_asset": [
+          "SOL",
+          "ETH",
+          "BNB",
+          "BTC (12m binanceusdm)"
+        ],
+        "prospective_live": "kucoinfutures SOL/USDT:USDT (SOLUSDTM)"
+      },
+      "exchange_specs": {
+        "retrospective_binanceusdm_sol": {
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_notional_usdt": 5.0,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        },
+        "prospective_kucoinfutures_solusdtm": {
+          "multiplier": 0.1,
+          "lot_size": 1.0,
+          "tick_size": 0.001,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006
+        }
+      },
+      "period": {
+        "retrospective_24m": "2024-11-28T11:30:00Z .. 2026-11-28T11:30:00Z (70,081 bars 15m)",
+        "retrospective_12m_cross": "365d window across SOL/ETH/BNB/BTC"
+      },
+      "parameters": {
+        "direction_spec": {
+          "period": 200,
+          "min_dist_pct": 0.003,
+          "min_slope_pct": 0.0005,
+          "slope_lookback": 3,
+          "confirm_bars": 2,
+          "tf_minutes": 240,
+          "hysteresis_exit_dist_pct": null
+        },
+        "grid_config": {
+          "capital_usdt": 100.0,
+          "leverage": 3.0,
+          "range_atr_mult": 6.0,
+          "step_atr_mult": 1.0,
+          "min_step_pct": 0.35,
+          "max_levels": 10,
+          "maker_fee": 0.0002,
+          "taker_fee": 0.0006,
+          "slippage": 0.0001,
+          "maker_to_taker_prob": 0.0,
+          "fill_prob": 1.0,
+          "intrabar_mode": "conservative",
+          "strict_fill": true,
+          "use_funding": true,
+          "funding_mult": 1.0,
+          "contract_size": 0.1,
+          "min_contracts": 1.0,
+          "min_order_notional_usdt": 5.0,
+          "maintenance_margin_rate": 0.005,
+          "stop_mode": "atr_2.0",
+          "cooldown_bars": 8,
+          "progressive_cooldown": false,
+          "recenter_mode": "original",
+          "drain_timeout_bars": null,
+          "drain_mode": "natural",
+          "drain_risk_stop_pct": 0.03,
+          "use_glft_skew": false,
+          "dynamic_levels": false,
+          "dynamic_cap_levels": null,
+          "fixed_l10_fallback": false,
+          "margin_reserve_pct": 0.0,
+          "min_econ_notional_usdt": 15.0,
+          "economic_filter": false,
+          "econ_safety_mult": 1.5,
+          "warmup": 200,
+          "seed": 42
+        }
+      },
+      "financial_model": {
+        "capital_usdt": 100.0,
+        "leverage": 3.0,
+        "margin_reserve_pct": 0.0,
+        "maintenance_margin_rate": 0.005,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "use_funding": true,
+        "max_theoretical_notional_usdt": 300.0
+      },
+      "execution_model": {
+        "retrospective": "conservative_intrabar_strict_fill_candle_penetration",
+        "prospective_v13": "rest_60s_poll_trade_conditioned_no_post_only_guard",
+        "prospective_v14": "ws_continuous_with_rest_fallback_post_only_policy_and_counterfactual_queue_models",
+        "quantization": "floor((notional / price) / contract_size) * contract_size >= min_contracts & >= min_order_notional_usdt"
+      }
+    }
+  ]
+}

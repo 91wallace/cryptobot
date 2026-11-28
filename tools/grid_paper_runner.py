@@ -1,16 +1,19 @@
-"""Phase 13 Comparative Forward Paper Trading Runner (8 Shadows, Execution Fidelity Engine, KuCoin Futures)."""
+"""Phase 14 Comparative Forward Paper Trading Runner (11 Shadows, WS+REST Engine, Post-Only, Queue Models & Ops Protections)."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import signal
 import sys
 import time
-from dataclasses import asdict
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 GE_DIR = ROOT_DIR / "backtests" / "grid_expert"
@@ -19,12 +22,23 @@ for _p in (str(ROOT_DIR), str(GE_DIR)):
         sys.path.insert(0, _p)
 
 from engine import GridBacktestConfig, _build_fast_grid_plan, _quantize_qty, compute_ema_direction_v2
+from tools.grid_queue_models import CounterfactualShadowTracker
+from tools.kucoin_ws_engine import KuCoinFuturesWSEngine
 from tools.market import fetch_ohlcv_df, fetch_ohlcv_paginated, fetch_ticker, get_exchange
 
 STATE_PATH = ROOT_DIR / "data" / "grid_paper_shadows_state.json"
 EVENTS_PATH = ROOT_DIR / "logs" / "grid_paper_shadows.jsonl"
 LOCK_PATH = ROOT_DIR / "data" / "grid_paper.lock"
+KILL_PATH = ROOT_DIR / "data" / "grid_paper.kill"
+WS_CURSOR_PATH = ROOT_DIR / "data" / "grid_ws_cursor.json"
 SHADOWS_V13_CONFIG_PATH = GE_DIR / "configs" / "shadows_v13.json"
+SHADOWS_V14_CONFIG_PATH = GE_DIR / "configs" / "shadows_v14.json"
+
+MAX_LOG_BYTES = 10 * 1024 * 1024
+MAX_LOG_BACKUPS = 5
+STALE_DATA_MAX_SEC = 90.0
+CIRCUIT_BREAKER_DD_PCT = 25.0
+CIRCUIT_BREAKER_ERR_LIMIT = 10
 
 DEFAULT_DIR_SPECS: Dict[str, Dict[str, Any]] = {
     "D0": {"period": 200, "min_dist_pct": 0.003, "min_slope_pct": 0.0005, "slope_lookback": 3, "confirm_bars": 2, "tf_minutes": 240, "hysteresis_exit_dist_pct": None},
@@ -33,99 +47,222 @@ DEFAULT_DIR_SPECS: Dict[str, Dict[str, Any]] = {
     "D3": {"period": 200, "min_dist_pct": 0.003, "min_slope_pct": 0.0010, "slope_lookback": 3, "confirm_bars": 4, "tf_minutes": 240, "hysteresis_exit_dist_pct": None},
 }
 
+_BASE_L10_CFG = GridBacktestConfig(
+    range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, max_levels=10,
+    stop_mode="atr_2.0", progressive_cooldown=True, cooldown_bars=4,
+)
+_DYN_BASE_CFG = GridBacktestConfig(
+    range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, max_levels=20,
+    stop_mode="atr_2.0", progressive_cooldown=True, dynamic_levels=True,
+    margin_reserve_pct=0.10, min_econ_notional_usdt=15.0,
+)
+
 SHADOW_DEFS: List[Tuple[str, str, str, str, Optional[GridBacktestConfig]]] = [
     ("shadow_a_base", "Shadow A: EMA Base L20", "D0", "grid", GridBacktestConfig(range_atr_mult=4.0, step_atr_mult=0.6, max_levels=20, stop_mode="original")),
     ("shadow_b_l20", "Shadow B: Consolidated L20", "D0", "grid", GridBacktestConfig(range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, max_levels=20, stop_mode="atr_2.0", progressive_cooldown=True)),
-    ("shadow_b2_l10", "Shadow B2: Consolidated L10", "D0", "grid", GridBacktestConfig(range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, max_levels=10, stop_mode="atr_2.0", progressive_cooldown=True)),
+    ("shadow_b2_l10", "Shadow B2: Consolidated L10", "D0", "grid", _BASE_L10_CFG),
     ("shadow_c_ema_nogrid", "Shadow C: EMA 200 4h No-Grid 3x", "D0", "directional_3x", None),
-    ("shadow_d_dynamic", "Shadow D: Dynamic Grid Levels", "D0", "grid", GridBacktestConfig(range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, max_levels=20, stop_mode="atr_2.0", progressive_cooldown=True, dynamic_levels=True, margin_reserve_pct=0.10, min_econ_notional_usdt=15.0)),
-    ("shadow_e1_d1_l10", "Shadow E1: L10 + D1 (4b/0.05%)", "D1", "grid", GridBacktestConfig(range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, max_levels=10, stop_mode="atr_2.0", progressive_cooldown=True)),
-    ("shadow_e2_d2_l10", "Shadow E2: L10 + D2 (2b/0.10%)", "D2", "grid", GridBacktestConfig(range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, max_levels=10, stop_mode="atr_2.0", progressive_cooldown=True)),
-    ("shadow_e3_d3_l10", "Shadow E3: L10 + D3 (4b/0.10%)", "D3", "grid", GridBacktestConfig(range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, max_levels=10, stop_mode="atr_2.0", progressive_cooldown=True)),
+    ("shadow_d_dynamic", "Shadow D: Dynamic Grid Levels", "D0", "grid", _DYN_BASE_CFG),
+    ("shadow_e1_d1_l10", "Shadow E1: L10 + D1 (4b/0.05%)", "D1", "grid", _BASE_L10_CFG),
+    ("shadow_e2_d2_l10", "Shadow E2: L10 + D2 (2b/0.10%)", "D2", "grid", _BASE_L10_CFG),
+    ("shadow_e3_d3_l10", "Shadow E3: L10 + D3 (4b/0.10%)", "D3", "grid", _BASE_L10_CFG),
+    ("shadow_f_dyn_cap8", "Shadow F: Dynamic Cap 8", "D0", "grid", replace(_DYN_BASE_CFG, dynamic_cap_levels=8)),
+    ("shadow_g_dyn_cap8_fixed8", "Shadow G: Dynamic Cap 8 + Fixed_8", "D0", "grid", replace(_DYN_BASE_CFG, dynamic_cap_levels=8, progressive_cooldown=False, cooldown_bars=8)),
+    ("shadow_h_l10_fixed8", "Shadow H: L10 + Fixed_8", "D0", "grid", replace(_BASE_L10_CFG, progressive_cooldown=False, cooldown_bars=8)),
 ]
 
 SHADOW_CONFIGS: Dict[str, GridBacktestConfig] = {k: cfg for k, _, _, _, cfg in SHADOW_DEFS if cfg is not None}
+_PURPOSE_KEYS = (
+    "grid_initialization",
+    "slot_entry",
+    "take_profit",
+    "hard_stop",
+    "drain",
+    "recenter",
+    "inversion",
+    "position_close",
+)
+
+
+def _empty_purposes() -> Dict[str, Dict[str, int]]:
+    return {k: {"maker": 0, "taker": 0} for k in _PURPOSE_KEYS}
 
 
 def _load_frozen_hashes() -> Dict[str, str]:
-    if SHADOWS_V13_CONFIG_PATH.exists():
-        try:
-            doc = json.loads(SHADOWS_V13_CONFIG_PATH.read_text(encoding="utf-8"))
-            return {v["shadow_key"]: v["shadow_hash_sha256_16"] for v in doc.get("shadows", {}).values()}
-        except Exception:
-            pass
+    for path in (SHADOWS_V14_CONFIG_PATH, SHADOWS_V13_CONFIG_PATH):
+        if path.exists():
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                return {v["shadow_key"]: v["shadow_hash_sha256_16"] for v in doc.get("shadows", {}).values()}
+            except Exception:
+                pass
     return {}
+
+
+def _rotate_log_if_needed(events_path: Path) -> None:
+    if not events_path.exists():
+        return
+    try:
+        if events_path.stat().st_size <= MAX_LOG_BYTES:
+            return
+        for idx in range(MAX_LOG_BACKUPS, 0, -1):
+            src = events_path.with_name(f"{events_path.name}.{idx}")
+            dst = events_path.with_name(f"{events_path.name}.{idx + 1}")
+            if idx == MAX_LOG_BACKUPS and src.exists():
+                src.unlink()
+            elif src.exists():
+                src.replace(dst)
+        events_path.replace(events_path.with_name(f"{events_path.name}.1"))
+    except Exception:
+        pass
 
 
 def _append_event(record: Dict[str, Any], events_path: Path = EVENTS_PATH) -> None:
     events_path.parent.mkdir(parents=True, exist_ok=True)
+    _rotate_log_if_needed(events_path)
     payload = {"ts_utc": datetime.now(timezone.utc).isoformat(), **record}
     with events_path.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(payload, ensure_ascii=False, default=str) + "\n")
 
 
-def _default_shadow(name: str, capital: float, dir_id: str, cfg_hash: str = "") -> Dict[str, Any]:
+def _default_shadow(
+    name: str,
+    capital: float,
+    dir_id: str,
+    cfg_hash: str = "",
+    started_at_utc: Optional[str] = None,
+    cohort: str = "v14.0.0",
+) -> Dict[str, Any]:
+    now_iso = started_at_utc or datetime.now(timezone.utc).isoformat()
     return {
         "name": name,
         "dir_id": dir_id,
         "config_hash": cfg_hash,
+        "started_at_utc": now_iso,
+        "execution_cohort": cohort,
         "capital_initial": capital,
         "realized_pnl": 0.0,
         "unrealized_pnl": 0.0,
         "equity_mtm": capital,
+        "peak_equity_mtm": capital,
+        "max_drawdown_pct": 0.0,
         "fees_paid": 0.0,
+        "funding_net": 0.0,
         "active_dir": None,
+        "last_grid_dir": None,
         "draining": False,
         "active_plan": None,
         "open_slots": {},
         "pending_orders": {},
         "completed_cycles": 0,
         "stop_outs": 0,
+        "liquidations": 0,
+        "inversions": 0,
+        "recenters": 0,
         "orders_submitted": 0,
+        "orders_canceled": 0,
+        "post_only_rejections": 0,
         "orders_filled_trade": 0,
         "orders_filled_candle": 0,
         "maker_fills": 0,
         "taker_fills": 0,
         "partial_fills": 0,
+        "fills_by_purpose": _empty_purposes(),
+        "fill_latencies_ms": [],
+        "processed_client_order_ids": [],
+        "circuit_breaker_tripped": False,
+        "circuit_breaker_reason": None,
         "last_candle_eval_ts": None,
+        "counterfactual_models": {},
     }
 
 
+def _ensure_shadow_fields(sh: Dict[str, Any], label: str, dir_id: str, cfg_hash: str, default_start: str) -> None:
+    sh.setdefault("name", label)
+    sh.setdefault("dir_id", dir_id)
+    sh["config_hash"] = cfg_hash
+    sh.setdefault("started_at_utc", default_start)
+    sh.setdefault("execution_cohort", "v13.4.0+v14.0.0")
+    sh.setdefault("peak_equity_mtm", max(float(sh.get("capital_initial", 100.0)), float(sh.get("equity_mtm", 100.0))))
+    sh.setdefault("max_drawdown_pct", 0.0)
+    sh.setdefault("funding_net", 0.0)
+    sh.setdefault("last_grid_dir", sh.get("active_dir"))
+    sh.setdefault("liquidations", 0)
+    sh.setdefault("inversions", 0)
+    sh.setdefault("recenters", 0)
+    for k_num in (
+        "orders_submitted", "orders_canceled", "post_only_rejections",
+        "orders_filled_trade", "orders_filled_candle", "maker_fills", "taker_fills", "partial_fills",
+    ):
+        sh.setdefault(k_num, 0)
+    sh.setdefault("pending_orders", {})
+    sh.setdefault("last_candle_eval_ts", None)
+    sh.setdefault("fill_latencies_ms", [])
+    sh.setdefault("processed_client_order_ids", [])
+    sh.setdefault("circuit_breaker_tripped", False)
+    sh.setdefault("circuit_breaker_reason", None)
+    sh.setdefault("counterfactual_models", {})
+    fbp = sh.setdefault("fills_by_purpose", _empty_purposes())
+    for pk in _PURPOSE_KEYS:
+        fbp.setdefault(pk, {"maker": 0, "taker": 0})
+
+
 def load_paper_state(state_path: Path = STATE_PATH, capital_usdt: float = 100.0, reset: bool = False) -> Dict[str, Any]:
-    """Load persisted 8-Shadow state or initialize/upgrade cleanly."""
+    """Load persisted multi-Shadow state or initialize/upgrade cleanly without losing v13 history."""
     hashes = _load_frozen_hashes()
+    now_iso = datetime.now(timezone.utc).isoformat()
+
     if not reset and state_path.exists():
         try:
             data = json.loads(state_path.read_text(encoding="utf-8"))
             if "shadows" in data:
-                # Ensure all 8 v13 Shadows exist cleanly
+                # Snapshot v13 cohort metrics before first upgrade to v14.0.0
+                if data.get("version") != "14.0.0" and "cohort_v13_snapshot" not in data:
+                    data["cohort_v13_snapshot"] = {
+                        "archived_at_utc": now_iso,
+                        "previous_version": data.get("version"),
+                        "observation_cycles": data.get("observation_cycles", 0),
+                        "shadows": {
+                            sk: {
+                                "equity_mtm": sv.get("equity_mtm"),
+                                "maker_fills": sv.get("maker_fills", 0),
+                                "taker_fills": sv.get("taker_fills", 0),
+                                "orders_filled_trade": sv.get("orders_filled_trade", 0),
+                            }
+                            for sk, sv in data["shadows"].items()
+                        },
+                    }
+                data["version"] = "14.0.0"
+                data.setdefault("execution_model_version", "14.0.0")
+                data["execution_model_version"] = "14.0.0"
+                base_start = data.get("actual_start_utc", now_iso)
+
                 for key, label, dir_id, _, cfg in SHADOW_DEFS:
                     cfg_hash = hashes.get(key) or (cfg.config_hash() if cfg else "directional_3x")
                     if key not in data["shadows"]:
-                        data["shadows"][key] = _default_shadow(label, capital_usdt, dir_id, cfg_hash)
+                        data["shadows"][key] = _default_shadow(label, capital_usdt, dir_id, cfg_hash, started_at_utc=now_iso, cohort="v14.0.0")
                     else:
-                        sh = data["shadows"][key]
-                        sh.setdefault("dir_id", dir_id)
-                        sh["config_hash"] = cfg_hash
-                        for k_num in ("orders_submitted", "orders_filled_trade", "orders_filled_candle", "maker_fills", "taker_fills", "partial_fills"):
-                            sh.setdefault(k_num, 0)
-                        sh.setdefault("pending_orders", {})
-                        sh.setdefault("last_candle_eval_ts", None)
+                        _ensure_shadow_fields(data["shadows"][key], label, dir_id, cfg_hash, base_start)
+
                 data.setdefault("last_trade_ts_ms", 0)
                 data.setdefault("seen_trade_ids", [])
+                data.setdefault("consecutive_errors", 0)
+                data.setdefault("circuit_breaker_active", False)
+                data.setdefault("last_funding_bucket", None)
+                data.setdefault("ws_telemetry", {})
                 data.setdefault("queue_position_limitation", "Public market data only; exact limit-book FIFO queue position unavailable.")
                 return data
         except Exception:
             pass
 
-    now_iso = datetime.now(timezone.utc).isoformat()
     shadows = {}
     for key, label, dir_id, _, cfg in SHADOW_DEFS:
         cfg_hash = hashes.get(key) or (cfg.config_hash() if cfg else "directional_3x")
-        shadows[key] = _default_shadow(label, capital_usdt, dir_id, cfg_hash)
+        shadows[key] = _default_shadow(label, capital_usdt, dir_id, cfg_hash, started_at_utc=now_iso, cohort="v14.0.0")
 
     return {
-        "version": "13.4.0",
+        "version": "14.0.0",
+        "execution_model_version": "14.0.0",
         "symbol": "SOL/USDT:USDT",
         "exchange": "kucoinfutures",
         "capital_initial": capital_usdt,
@@ -135,6 +272,10 @@ def load_paper_state(state_path: Path = STATE_PATH, capital_usdt: float = 100.0,
         "last_updated_utc": None,
         "last_trade_ts_ms": 0,
         "seen_trade_ids": [],
+        "consecutive_errors": 0,
+        "circuit_breaker_active": False,
+        "last_funding_bucket": None,
+        "ws_telemetry": {},
         "queue_position_limitation": "Public market data only; exact limit-book FIFO queue position unavailable.",
         "market_snapshot": {},
         "shadows": shadows,
@@ -152,8 +293,24 @@ def save_paper_state(state: Dict[str, Any], state_path: Path = STATE_PATH) -> No
     os.replace(tmp_path, state_path)
 
 
-def _sync_pending_orders(sh: Dict[str, Any], cfg: GridBacktestConfig, now_ts_ms: int, best_bid: Optional[float], best_ask: Optional[float], events: List[Dict[str, Any]]) -> None:
-    """Maintain pending limit orders (entries & exits) with immutable creation timestamps."""
+def _record_fill_purpose(sh: Dict[str, Any], purpose: str, is_maker: bool) -> None:
+    fbp = sh.setdefault("fills_by_purpose", _empty_purposes())
+    bucket = fbp.setdefault(purpose, {"maker": 0, "taker": 0})
+    bucket["maker" if is_maker else "taker"] += 1
+
+
+def _sync_pending_orders(
+    sh: Dict[str, Any],
+    cfg: GridBacktestConfig,
+    now_ts_ms: int,
+    best_bid: Optional[float],
+    best_ask: Optional[float],
+    events: List[Dict[str, Any]],
+    *,
+    post_only: bool = True,
+    just_opened: bool = False,
+) -> None:
+    """Maintain pending passive limit orders with simulated post-only policy and idempotent IDs."""
     plan = sh.get("active_plan")
     active_dir = sh.get("active_dir")
     if plan is None or active_dir is None:
@@ -165,63 +322,101 @@ def _sync_pending_orders(sh: Dict[str, Any], cfg: GridBacktestConfig, now_ts_ms:
     pending = sh.setdefault("pending_orders", {})
     notional_slot = float(plan["notional_per_grid_usdt"])
     desired_keys = set()
+    plan_tag = f"{active_dir}_{plan.get('lower_price')}_{plan.get('upper_price')}"
 
-    # Exit limit orders for open slots
+    # Exit limit orders (TP or drain)
     for key, pos in slots_map.items():
         idx = int(key)
         okey = f"out_{idx}"
-        desired_keys.add(okey)
+        exit_px = float(levels[idx + 1]) if active_dir == "LONG" else float(levels[idx])
+        side = "sell" if active_dir == "LONG" else "buy"
+        crossed = bool(
+            (side == "sell" and best_bid is not None and exit_px <= best_bid)
+            or (side == "buy" and best_ask is not None and exit_px >= best_ask)
+        )
         if okey not in pending:
-            exit_px = float(levels[idx + 1]) if active_dir == "LONG" else float(levels[idx])
-            qty = float(pos["qty"])
+            if post_only and crossed:
+                sh["post_only_rejections"] = int(sh.get("post_only_rejections", 0)) + 1
+                events.append({"shadow": sh["name"], "event": "post_only_rejected", "action": "exit", "slot": idx, "price": exit_px})
+                continue
+            desired_keys.add(okey)
+            purpose = "drain" if sh.get("draining", False) else "take_profit"
+            cid = f"{sh['dir_id']}_{plan_tag}_{okey}_{pos.get('entry_ts_ms', now_ts_ms)}"
             pending[okey] = {
                 "order_id": okey,
+                "client_order_id": cid,
                 "action": "exit",
+                "purpose": purpose,
                 "slot": idx,
-                "side": "sell" if active_dir == "LONG" else "buy",
+                "side": side,
                 "price": exit_px,
-                "qty": qty,
+                "qty": float(pos["qty"]),
                 "filled_qty": 0.0,
                 "created_ts_ms": int(pos.get("entry_ts_ms", now_ts_ms)),
-                "crossed_on_submit": bool(
-                    (active_dir == "LONG" and best_bid is not None and best_bid >= exit_px)
-                    or (active_dir == "SHORT" and best_ask is not None and best_ask <= exit_px)
-                ),
+                "crossed_on_submit": crossed,
             }
             sh["orders_submitted"] = int(sh.get("orders_submitted", 0)) + 1
+        else:
+            desired_keys.add(okey)
 
-    # Entry limit orders when not draining
-    if not sh.get("draining", False):
+    # Entry limit orders when not draining and circuit breaker not tripped
+    if not sh.get("draining", False) and not sh.get("circuit_breaker_tripped", False):
+        cur_open_notional = sum(float(p["qty"]) for p in slots_map.values()) * float(levels[len(levels) // 2])
+        max_notional = max(0.0, float(sh["equity_mtm"]) * cfg.leverage * 1.02)
+
         for i in range(len(levels) - 1):
             key = str(i)
             if key in slots_map:
                 continue
             okey = f"in_{i}"
             in_px = float(levels[i]) if active_dir == "LONG" else float(levels[i + 1])
+            side = "buy" if active_dir == "LONG" else "sell"
             qty = _quantize_qty(notional_slot, in_px, cfg.contract_size, cfg.min_contracts, cfg.min_order_notional_usdt)
             if qty <= 0.0:
                 continue
-            desired_keys.add(okey)
+            crossed = bool(
+                (side == "buy" and best_ask is not None and in_px >= best_ask)
+                or (side == "sell" and best_bid is not None and in_px <= best_bid)
+            )
             if okey not in pending:
+                if post_only and crossed:
+                    sh["post_only_rejections"] = int(sh.get("post_only_rejections", 0)) + 1
+                    events.append({
+                        "shadow": sh["name"],
+                        "event": "post_only_rejected",
+                        "action": "grid_initialization" if just_opened else "slot_entry",
+                        "slot": i,
+                        "price": in_px,
+                    })
+                    continue
+                if cur_open_notional + (qty * in_px) > max_notional:
+                    continue
+                desired_keys.add(okey)
+                cid = f"{sh['dir_id']}_{plan_tag}_{okey}_{now_ts_ms}"
                 pending[okey] = {
                     "order_id": okey,
+                    "client_order_id": cid,
                     "action": "entry",
+                    "purpose": "grid_initialization" if just_opened else "slot_entry",
                     "slot": i,
-                    "side": "buy" if active_dir == "LONG" else "sell",
+                    "side": side,
                     "price": in_px,
                     "qty": qty,
                     "filled_qty": 0.0,
                     "created_ts_ms": now_ts_ms,
-                    "crossed_on_submit": bool(
-                        (active_dir == "LONG" and best_ask is not None and best_ask <= in_px)
-                        or (active_dir == "SHORT" and best_bid is not None and best_bid >= in_px)
-                    ),
+                    "crossed_on_submit": crossed,
                 }
                 sh["orders_submitted"] = int(sh.get("orders_submitted", 0)) + 1
+            else:
+                desired_keys.add(okey)
 
     for old_k in list(pending.keys()):
         if old_k not in desired_keys:
             pending.pop(old_k, None)
+            sh["orders_canceled"] = int(sh.get("orders_canceled", 0)) + 1
+
+
+_QUEUE_TRACKER = CounterfactualShadowTracker(adverse_mult=1.5)
 
 
 def process_grid_shadow_tick(
@@ -239,42 +434,74 @@ def process_grid_shadow_tick(
     candle_ts: Optional[str] = None,
     best_bid: Optional[float] = None,
     best_ask: Optional[float] = None,
+    bids_book: Optional[Dict[float, float]] = None,
+    asks_book: Optional[Dict[float, float]] = None,
+    post_only: bool = True,
+    eval_queue_models: bool = True,
 ) -> None:
     """
-    Deterministic + trade-conditioned execution lifecycle for a single grid shadow.
-    - When `trades` is None: falls back to closed-candle conservative penetration (backward-compatible replay).
-    - When `trades` is provided: executes limit entries/exits strictly on public trades with `t_ts_ms > created_ts_ms`
-      and also tracks parallel `orders_filled_candle` on newly closed 15m bars for fidelity diagnostics.
+    Causal execution-fidelity lifecycle for a single grid shadow:
+    - Enforces simulated post-only policy on passive grid orders (`post_only=True`).
+    - Tags fills by order purpose (`grid_initialization`, `slot_entry`, `take_profit`, `hard_stop`, `drain`, `position_close`).
+    - Evaluates 4 isolated counterfactual queue models when `trades` is provided.
     """
     tick_ms = int(now_ts_ms if now_ts_ms is not None else time.time() * 1000)
     plan = sh.get("active_plan")
     active_dir = sh.get("active_dir")
     slots_map: Dict[str, Dict[str, Any]] = sh.setdefault("open_slots", {})
+    hard_stop_triggered = False
+    hard_stop_px: Optional[float] = None
+
+    # Enforce minimum solvency / margin check
+    if float(sh.get("equity_mtm", 0.0)) <= cfg.min_order_notional_usdt / max(1e-6, cfg.leverage):
+        sh["circuit_breaker_tripped"] = True
+        sh["circuit_breaker_reason"] = "insufficient_margin_equity"
 
     if plan is not None and active_dir != desired_dir:
         sh["draining"] = True
 
-    if plan is None and desired_dir in ("LONG", "SHORT"):
+    if plan is None and desired_dir in ("LONG", "SHORT") and not sh.get("circuit_breaker_tripped", False):
         new_plan = _build_fast_grid_plan(close, atr, sh["equity_mtm"], cfg)
         if new_plan is not None:
+            prev_dir = sh.get("last_grid_dir")
+            if prev_dir is not None and prev_dir != desired_dir:
+                sh["inversions"] = int(sh.get("inversions", 0)) + 1
+            elif prev_dir == desired_dir:
+                sh["recenters"] = int(sh.get("recenters", 0)) + 1
+            sh["last_grid_dir"] = desired_dir
             sh["active_plan"] = new_plan
             sh["active_dir"] = desired_dir
             sh["draining"] = False
             sh["open_slots"] = {}
             sh["pending_orders"] = {}
-            _sync_pending_orders(sh, cfg, tick_ms, best_bid, best_ask, events)
+            _sync_pending_orders(sh, cfg, tick_ms, best_bid, best_ask, events, post_only=post_only, just_opened=True)
             events.append({"shadow": sh["name"], "event": "grid_opened", "dir": desired_dir, "levels": new_plan["num_levels"]})
         return
 
     if plan is not None and active_dir is not None:
         stop_low = float(plan["hard_stop_low"])
         stop_high = float(plan["hard_stop_high"])
-        # Check hard stop against closed candle extremes AND latest mark/close
         eff_low = min(low, close)
         eff_high = max(high, close)
+
+        # Maintenance margin liquidation check
+        open_qty = sum(float(p["qty"]) for p in slots_map.values())
+        worst_px = eff_low if active_dir == "LONG" else eff_high
+        unr_worst = sum(
+            float(p["qty"]) * (worst_px - float(p["entry_price"]))
+            if active_dir == "LONG"
+            else float(p["qty"]) * (float(p["entry_price"]) - worst_px)
+            for p in slots_map.values()
+        )
+        eq_worst = float(sh["capital_initial"]) + float(sh["realized_pnl"]) + unr_worst
+        hit_liq = open_qty > 0.0 and eq_worst <= open_qty * worst_px * cfg.maintenance_margin_rate
         hit_stop = (active_dir == "LONG" and eff_low <= stop_low) or (active_dir == "SHORT" and eff_high >= stop_high)
-        if hit_stop:
-            exit_px = stop_low if active_dir == "LONG" else stop_high
+
+        if hit_liq or hit_stop:
+            exit_px = worst_px if hit_liq else (stop_low if active_dir == "LONG" else stop_high)
+            hard_stop_triggered = True
+            hard_stop_px = exit_px
+            purpose = "position_close" if hit_liq else "hard_stop"
             for _, pos in list(slots_map.items()):
                 qty = float(pos["qty"])
                 epx = float(pos["entry_price"])
@@ -282,19 +509,27 @@ def process_grid_shadow_tick(
                 fee = qty * exit_px * cfg.taker_fee
                 sh["realized_pnl"] += gross - fee
                 sh["fees_paid"] += fee
+                sh["taker_fills"] = int(sh.get("taker_fills", 0)) + 1
+                sh["orders_filled_trade"] = int(sh.get("orders_filled_trade", 0)) + 1
+                _record_fill_purpose(sh, purpose, is_maker=False)
+            if hit_liq:
+                sh["liquidations"] = int(sh.get("liquidations", 0)) + 1
+                sh["realized_pnl"] = -float(sh["capital_initial"])
+                sh["circuit_breaker_tripped"] = True
+                sh["circuit_breaker_reason"] = "simulated_liquidation"
+            else:
+                sh["stop_outs"] = int(sh.get("stop_outs", 0)) + 1
             sh["open_slots"] = {}
             sh["pending_orders"] = {}
             sh["active_plan"] = None
             sh["active_dir"] = None
             sh["draining"] = False
-            sh["stop_outs"] += 1
-            events.append({"shadow": sh["name"], "event": "hard_stop", "price": exit_px})
+            events.append({"shadow": sh["name"], "event": "liquidation" if hit_liq else "hard_stop", "price": exit_px, "purpose": purpose})
         else:
             levels = plan["levels"]
             notional_slot = float(plan["notional_per_grid_usdt"])
 
             if trades is None:
-                # Backward-compatible candle mode (used by replay tests & bar-by-bar sims)
                 for i in range(len(levels) - 1):
                     key = str(i)
                     if key in slots_map:
@@ -311,6 +546,7 @@ def process_grid_shadow_tick(
                             sh["completed_cycles"] += 1
                             sh["orders_filled_candle"] = int(sh.get("orders_filled_candle", 0)) + 1
                             sh["maker_fills"] = int(sh.get("maker_fills", 0)) + 1
+                            _record_fill_purpose(sh, "drain" if sh["draining"] else "take_profit", is_maker=True)
                             events.append({"shadow": sh["name"], "event": "cycle_closed", "pnl": round(gross - fee, 4)})
                 if not sh["draining"]:
                     for i in range(len(levels) - 1):
@@ -330,14 +566,13 @@ def process_grid_shadow_tick(
                             sh["orders_submitted"] = int(sh.get("orders_submitted", 0)) + 1
                             sh["orders_filled_candle"] = int(sh.get("orders_filled_candle", 0)) + 1
                             sh["maker_fills"] = int(sh.get("maker_fills", 0)) + 1
+                            _record_fill_purpose(sh, "slot_entry", is_maker=True)
                             slots_map[key] = {"qty": qty, "entry_price": in_px, "entry_ts_ms": tick_ms}
                             events.append({"shadow": sh["name"], "event": "slot_filled", "slot": i, "price": in_px})
             else:
-                # Trade-conditioned Execution Fidelity Engine (KuCoin public trades + book diagnostics)
-                _sync_pending_orders(sh, cfg, tick_ms, best_bid, best_ask, events)
+                _sync_pending_orders(sh, cfg, tick_ms, best_bid, best_ask, events, post_only=post_only)
                 pending = sh.setdefault("pending_orders", {})
 
-                # Parallel candle-penetration telemetry (deduplicated per closed candle)
                 if candle_ts and sh.get("last_candle_eval_ts") != candle_ts:
                     for i in range(len(levels) - 1):
                         lvl_low, lvl_high = float(levels[i]), float(levels[i + 1])
@@ -350,22 +585,31 @@ def process_grid_shadow_tick(
                                 sh["orders_filled_candle"] = int(sh.get("orders_filled_candle", 0)) + 1
                     sh["last_candle_eval_ts"] = candle_ts
 
-                # Sort trades chronologically and enforce causal timestamp check (> order.created_ts_ms)
-                sorted_trades = sorted(trades, key=lambda t: int(t.get("timestamp", 0)))
+                sorted_trades = sorted(trades, key=lambda t: (int(t.get("timestamp", 0)), str(t.get("id", ""))))
+                # Single-consumption pool per trade within this shadow
+                trade_rem = [
+                    max(cfg.min_contracts * cfg.contract_size, float(tr.get("amount", 0.0)) * cfg.contract_size)
+                    if float(tr.get("amount", 0.0)) > 0 else 1e9
+                    for tr in sorted_trades
+                ]
+
                 for okey, order in list(pending.items()):
                     created_ms = int(order["created_ts_ms"])
                     opx = float(order["price"])
                     side = order["side"]
                     action = order["action"]
+                    purpose = order.get("purpose", "slot_entry" if action == "entry" else "take_profit")
                     slot_key = str(order["slot"])
                     req_qty = float(order["qty"])
 
-                    for tr in sorted_trades:
+                    for t_idx, tr in enumerate(sorted_trades):
+                        avail_qty = trade_rem[t_idx]
+                        if avail_qty <= 1e-12:
+                            continue
                         tr_ms = int(tr.get("timestamp", 0))
                         if tr_ms <= created_ms:
                             continue
                         tr_px = float(tr.get("price", 0.0))
-                        tr_qty = float(tr.get("amount", 0.0)) * cfg.contract_size if float(tr.get("amount", 0.0)) > 0 else req_qty
                         crossed = (tr_px < opx) if side == "buy" else (tr_px > opx)
                         touched = abs(tr_px - opx) <= 1e-9
                         if not (crossed or touched):
@@ -375,7 +619,15 @@ def process_grid_shadow_tick(
                         if rem_qty <= 1e-12:
                             break
 
-                        fill_delta = rem_qty if crossed else min(rem_qty, max(cfg.min_contracts * cfg.contract_size, tr_qty))
+                        fill_delta = min(rem_qty, avail_qty)
+                        if fill_delta < cfg.min_contracts * cfg.contract_size - 1e-12:
+                            continue
+                        fill_contracts = int(fill_delta / cfg.contract_size + 1e-9)
+                        if fill_contracts <= 0:
+                            continue
+                        fill_delta = min(rem_qty, round(fill_contracts * cfg.contract_size, 8))
+
+                        trade_rem[t_idx] = max(0.0, avail_qty - fill_delta)
                         is_partial = fill_delta < rem_qty - 1e-9
                         is_taker = bool(order.get("crossed_on_submit", False))
                         fee_rate = cfg.taker_fee if is_taker else cfg.maker_fee
@@ -391,6 +643,12 @@ def process_grid_shadow_tick(
                             sh["maker_fills"] = int(sh.get("maker_fills", 0)) + 1
                         if is_partial:
                             sh["partial_fills"] = int(sh.get("partial_fills", 0)) + 1
+                        _record_fill_purpose(sh, purpose, is_maker=not is_taker)
+
+                        lats = sh.setdefault("fill_latencies_ms", [])
+                        lats.append(max(0, tr_ms - created_ms))
+                        if len(lats) > 500:
+                            sh["fill_latencies_ms"] = lats[-500:]
 
                         if action == "entry":
                             sh["realized_pnl"] -= fee
@@ -403,7 +661,11 @@ def process_grid_shadow_tick(
                                 slots_map[slot_key]["entry_price"] = round(avg_px, 6)
                             else:
                                 slots_map[slot_key] = {"qty": round(fill_delta, 8), "entry_price": fill_px, "entry_ts_ms": tr_ms}
-                            events.append({"shadow": sh["name"], "event": "slot_filled_trade", "slot": order["slot"], "price": fill_px, "qty": round(fill_delta, 4), "partial": is_partial, "maker": not is_taker})
+                            events.append({
+                                "shadow": sh["name"], "event": "slot_filled_trade", "purpose": purpose,
+                                "slot": order["slot"], "price": fill_px, "qty": round(fill_delta, 4),
+                                "partial": is_partial, "maker": not is_taker,
+                            })
                         else:
                             pos = slots_map.get(slot_key)
                             if pos is not None:
@@ -417,14 +679,17 @@ def process_grid_shadow_tick(
                                     sh["completed_cycles"] += 1
                                 else:
                                     pos["qty"] = rem_pos
-                                events.append({"shadow": sh["name"], "event": "cycle_closed_trade", "slot": order["slot"], "pnl": round(gross - fee, 4), "partial": is_partial, "maker": not is_taker})
+                                events.append({
+                                    "shadow": sh["name"], "event": "cycle_closed_trade", "purpose": purpose,
+                                    "slot": order["slot"], "pnl": round(gross - fee, 4),
+                                    "partial": is_partial, "maker": not is_taker,
+                                })
 
                         if float(order["filled_qty"]) >= req_qty - 1e-9:
                             pending.pop(okey, None)
                             break
 
-                # Refresh pending orders after trade updates
-                _sync_pending_orders(sh, cfg, tick_ms, best_bid, best_ask, events)
+                _sync_pending_orders(sh, cfg, tick_ms, best_bid, best_ask, events, post_only=post_only)
 
             if sh["draining"] and len(slots_map) == 0:
                 sh["active_plan"] = None
@@ -433,13 +698,80 @@ def process_grid_shadow_tick(
                 sh["pending_orders"] = {}
                 events.append({"shadow": sh["name"], "event": "drain_completed"})
 
+    if trades is not None and eval_queue_models:
+        _QUEUE_TRACKER.sync_and_evaluate(
+            sh,
+            active_dir=sh.get("active_dir"),
+            active_plan=sh.get("active_plan"),
+            draining=bool(sh.get("draining", False)),
+            trades=trades,
+            now_ts_ms=tick_ms,
+            mark_px=close,
+            best_bid=best_bid,
+            best_ask=best_ask,
+            bids_book=bids_book,
+            asks_book=asks_book,
+            contract_size=cfg.contract_size,
+            min_contracts=cfg.min_contracts,
+            min_order_notional_usdt=cfg.min_order_notional_usdt,
+            maker_fee=cfg.maker_fee,
+            taker_fee=cfg.taker_fee,
+            quantize_fn=_quantize_qty,
+            hard_stop_triggered=hard_stop_triggered,
+            hard_stop_px=hard_stop_px,
+        )
+
     unr = 0.0
     if sh.get("active_dir") is not None:
         for pos in sh.get("open_slots", {}).values():
             qty, epx = float(pos["qty"]), float(pos["entry_price"])
             unr += qty * (close - epx) if sh["active_dir"] == "LONG" else qty * (epx - close)
     sh["unrealized_pnl"] = round(unr, 4)
-    sh["equity_mtm"] = round(sh["capital_initial"] + sh["realized_pnl"] + unr, 4)
+    eq_mtm = round(max(0.0, float(sh["capital_initial"]) + float(sh["realized_pnl"]) + unr), 4)
+    sh["equity_mtm"] = eq_mtm
+    peak = max(float(sh.get("peak_equity_mtm", eq_mtm)), eq_mtm)
+    sh["peak_equity_mtm"] = peak
+    dd_pct = round(((eq_mtm - peak) / peak) * 100.0, 2) if peak > 0 else 0.0
+    sh["max_drawdown_pct"] = min(float(sh.get("max_drawdown_pct", 0.0)), dd_pct)
+    if abs(float(sh["max_drawdown_pct"])) >= CIRCUIT_BREAKER_DD_PCT and not sh.get("circuit_breaker_tripped"):
+        sh["circuit_breaker_tripped"] = True
+        sh["circuit_breaker_reason"] = f"drawdown_limit_{CIRCUIT_BREAKER_DD_PCT}pct"
+
+
+def apply_funding_to_shadows(
+    state: Dict[str, Any],
+    funding_rate: Optional[float],
+    mark_px: float,
+    now_utc: datetime,
+    events: List[Dict[str, Any]],
+) -> None:
+    """Apply 8h KuCoin Futures funding cashflow when crossing 00:00/08:00/16:00 UTC bucket."""
+    if funding_rate is None or mark_px <= 0:
+        return
+    bucket = f"{now_utc.date()}_{(now_utc.hour // 8) * 8:02d}"
+    if state.get("last_funding_bucket") is None:
+        state["last_funding_bucket"] = bucket
+        return
+    if state["last_funding_bucket"] == bucket:
+        return
+    state["last_funding_bucket"] = bucket
+    for sh in state["shadows"].values():
+        adir = sh.get("active_dir")
+        if adir not in ("LONG", "SHORT"):
+            continue
+        if "open_slots" in sh and sh["open_slots"]:
+            qty = sum(float(p["qty"]) for p in sh["open_slots"].values())
+        elif sh.get("active_plan") and "qty" in sh["active_plan"]:
+            qty = float(sh["active_plan"]["qty"])
+        else:
+            qty = 0.0
+        if qty <= 0.0:
+            continue
+        signed_notional = qty * mark_px * (1.0 if adir == "LONG" else -1.0)
+        cash = -signed_notional * float(funding_rate)
+        sh["realized_pnl"] = float(sh.get("realized_pnl", 0.0)) + cash
+        sh["funding_net"] = round(float(sh.get("funding_net", 0.0)) + cash, 6)
+        events.append({"shadow": sh["name"], "event": "funding_applied", "rate": funding_rate, "cash": round(cash, 5)})
 
 
 def _dedupe_trades(raw_trades: List[Dict[str, Any]], last_ts_ms: int, seen_ids: List[str]) -> Tuple[List[Dict[str, Any]], int, List[str]]:
@@ -473,27 +805,116 @@ def run_shadows_cycle(
     capital_usdt: float = 100.0,
     state_path: Path = STATE_PATH,
     events_path: Path = EVENTS_PATH,
+    *,
+    ws_engine: Optional[KuCoinFuturesWSEngine] = None,
+    cached_4h_state: Optional[Dict[str, Any]] = None,
+    shared_ex: Any = None,
 ) -> Dict[str, Any]:
-    """Run one causal execution-fidelity paper cycle across all 8 Shadows on KuCoin Futures public data."""
-    t0 = time.perf_counter()
+    """Run one causal execution-fidelity paper cycle across all 11 Shadows."""
+    t_cycle_start = time.perf_counter()
     now_utc = datetime.now(timezone.utc)
     now_ms = int(now_utc.timestamp() * 1000)
 
-    ex = get_exchange("kucoinfutures")
-    ticker = fetch_ticker(symbol=symbol, exchange_id="kucoinfutures")
-    ob = ex.fetch_order_book(symbol, limit=20)
-    raw_trades = ex.fetch_trades(symbol, limit=100)
+    state = load_paper_state(state_path=state_path, capital_usdt=capital_usdt)
 
-    best_bid = float(ob["bids"][0][0]) if ob.get("bids") else float(ticker["bid"] or ticker["last"])
-    best_ask = float(ob["asks"][0][0]) if ob.get("asks") else float(ticker["ask"] or ticker["last"])
-    spread_pct = ((best_ask - best_bid) / best_bid) * 100.0 if best_bid > 0 else 0.0
-    mark_px = float(ticker["last"])
+    # Kill switch protection
+    if KILL_PATH.exists():
+        ev_kill: List[Dict[str, Any]] = []
+        mark_k = float((state.get("market_snapshot") or {}).get("mark_price") or 0.0)
+        for sh in state["shadows"].values():
+            adir = sh.get("active_dir")
+            if adir and sh.get("open_slots") and mark_k > 0:
+                for pos in list(sh["open_slots"].values()):
+                    q, epx = float(pos["qty"]), float(pos["entry_price"])
+                    g = q * (mark_k - epx) if adir == "LONG" else q * (epx - mark_k)
+                    f = q * mark_k * 0.0006
+                    sh["realized_pnl"] += g - f
+                    sh["fees_paid"] += f
+                    sh["taker_fills"] = int(sh.get("taker_fills", 0)) + 1
+                    _record_fill_purpose(sh, "position_close", is_maker=False)
+                sh["open_slots"] = {}
+                sh["pending_orders"] = {}
+                sh["active_plan"] = None
+                sh["active_dir"] = None
+                sh["unrealized_pnl"] = 0.0
+                sh["equity_mtm"] = round(sh["capital_initial"] + sh["realized_pnl"], 4)
+            sh["circuit_breaker_tripped"] = True
+            sh["circuit_breaker_reason"] = "kill_switch_file"
+        state["circuit_breaker_active"] = True
+        ev_kill.append({"event": "kill_switch_triggered"})
+        _append_event({"event": "kill_switch_triggered", "sub_events": ev_kill}, events_path)
+        save_paper_state(state, state_path=state_path)
+        return {"status": "KILLED", "reason": "data/grid_paper.kill detected"}
 
-    df_15m_raw = fetch_ohlcv_df(symbol=symbol, timeframe="15m", limit=200, exchange_id="kucoinfutures")
-    df_4h_raw = fetch_ohlcv_paginated(symbol=symbol, timeframe="4h", days=45, exchange_id="kucoinfutures")
-    latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    # Acquire market snapshot & candles (WS preferred, cached REST fallback)
+    bids_book: Optional[Dict[float, float]] = None
+    asks_book: Optional[Dict[float, float]] = None
+    if ws_engine is not None:
+        c4h_df = cached_4h_state.get("df") if cached_4h_state else None
+        c4h_ts = cached_4h_state.get("ts", 0.0) if cached_4h_state else 0.0
+        snap, df_15m_raw, df_4h_raw = ws_engine.get_snapshot_and_candles(
+            last_4h_refresh_ts=c4h_ts, cached_4h_df=c4h_df
+        )
+        if cached_4h_state is not None and (c4h_df is None or (time.time() - c4h_ts) >= 600.0):
+            cached_4h_state["df"] = df_4h_raw
+            cached_4h_state["ts"] = time.time()
+        raw_trades = snap["trades"]
+        best_bid = float(snap["best_bid"])
+        best_ask = float(snap["best_ask"])
+        spread_pct = float(snap["spread_pct"])
+        mark_px = float(snap["mark_price"])
+        funding_rate = snap.get("funding_rate")
+        bids_book = snap.get("bids_book")
+        asks_book = snap.get("asks_book")
+        network_rtt_ms = snap.get("network_rtt_ms")
+        event_recv_delay_ms = snap.get("event_recv_delay_ms")
+        rest_fetch_ms = float(snap.get("rest_fetch_ms", 0.0))
+        data_source = snap["source"]
+        ws_stale = bool(snap.get("ws_stale", False))
+        state["ws_telemetry"] = {
+            "ws_connected": snap.get("ws_connected"),
+            "ws_stale": ws_stale,
+            "trades_received_total": snap.get("trades_received_total", 0),
+            "events_dropped_total": snap.get("events_dropped_total", 0),
+            "reconnect_count": snap.get("reconnect_count", 0),
+            "data_gaps_count": snap.get("data_gaps_count", 0),
+        }
+    else:
+        t_rest0 = time.perf_counter()
+        ex = shared_ex if shared_ex is not None else get_exchange("kucoinfutures")
+        ticker = ex.fetch_ticker(symbol)
+        ob = ex.fetch_order_book(symbol, limit=20)
+        raw_trades = ex.fetch_trades(symbol, limit=100)
+        best_bid = float(ob["bids"][0][0]) if ob.get("bids") else float(ticker["bid"] or ticker["last"])
+        best_ask = float(ob["asks"][0][0]) if ob.get("asks") else float(ticker["ask"] or ticker["last"])
+        bids_book = {float(p): float(q) for p, q in ob.get("bids", [])}
+        asks_book = {float(p): float(q) for p, q in ob.get("asks", [])}
+        spread_pct = ((best_ask - best_bid) / best_bid) * 100.0 if best_bid > 0 else 0.0
+        mark_px = float(ticker["last"])
+        funding_rate = None
+        rows_15m = ex.fetch_ohlcv(symbol, timeframe="15m", limit=200)
+        df_15m_raw = _ohlcv_rows_to_df(rows_15m)
+        if cached_4h_state is not None and cached_4h_state.get("df") is not None and (time.time() - cached_4h_state.get("ts", 0.0)) < 600.0:
+            df_4h_raw = cached_4h_state["df"]
+        else:
+            df_4h_raw = fetch_ohlcv_paginated(symbol=symbol, timeframe="4h", days=45, exchange_id="kucoinfutures")
+            if cached_4h_state is not None:
+                cached_4h_state["df"] = df_4h_raw
+                cached_4h_state["ts"] = time.time()
+        rest_fetch_ms = round((time.perf_counter() - t_rest0) * 1000.0, 1)
+        network_rtt_ms = None
+        event_recv_delay_ms = None
+        data_source = "rest_single_client"
+        ws_stale = False
 
-    # Enforce strictly CLOSED candles (no open-bar look-ahead!)
+    t_proc0 = time.perf_counter()
+
+    # Stale data & inconsistent price protection
+    last_15m_ts = pd.to_datetime(df_15m_raw["timestamp"].iloc[-1], utc=True)
+    candle_age_sec = (now_utc - last_15m_ts).total_seconds()
+    inconsistent_data = (best_bid <= 0 or best_ask <= best_bid or mark_px <= 0)
+    stale_blocked = (data_source == "websocket" and ws_stale) or (candle_age_sec > 1800.0) or inconsistent_data
+
     df_15m = _closed_candles(df_15m_raw, 15, now_utc)
     df_4h = _closed_candles(df_4h_raw, 240, now_utc)
     last_bar = df_15m.iloc[-1]
@@ -501,6 +922,7 @@ def run_shadows_cycle(
     low, high = float(last_bar["low"]), float(last_bar["high"])
     atr = float((df_15m["high"] - df_15m["low"]).tail(14).mean())
 
+    t_dec0 = time.perf_counter()
     dir_map: Dict[str, str] = {}
     for did, sp in DEFAULT_DIR_SPECS.items():
         dir_map[did] = str(
@@ -515,20 +937,100 @@ def run_shadows_cycle(
                 tf_minutes=sp["tf_minutes"],
             ).iloc[-1]
         )
+    decision_ms = round((time.perf_counter() - t_dec0) * 1000.0, 2)
 
-    state = load_paper_state(state_path=state_path, capital_usdt=capital_usdt)
     state["observation_cycles"] = int(state.get("observation_cycles", 0)) + 1
+    state["consecutive_errors"] = 0
     fresh_trades, new_last_ts, new_seen_ids = _dedupe_trades(
         raw_trades, int(state.get("last_trade_ts_ms", 0)), list(state.get("seen_trade_ids", []))
     )
     state["last_trade_ts_ms"] = new_last_ts
     state["seen_trade_ids"] = new_seen_ids
+
+    t_sim0 = time.perf_counter()
+    ev_list: List[Dict[str, Any]] = []
+    if stale_blocked:
+        ev_list.append({"event": "stale_or_inconsistent_data_skip", "ws_stale": ws_stale, "inconsistent": inconsistent_data, "candle_age_sec": round(candle_age_sec, 1)})
+    else:
+        apply_funding_to_shadows(state, funding_rate, mark_px, now_utc, ev_list)
+        for key, _, dir_id, mode, cfg in SHADOW_DEFS:
+            if mode == "grid" and cfg is not None:
+                process_grid_shadow_tick(
+                    state["shadows"][key],
+                    cfg,
+                    dir_map[dir_id],
+                    low,
+                    high,
+                    mark_px,
+                    atr,
+                    ev_list,
+                    trades=fresh_trades,
+                    now_ts_ms=now_ms,
+                    candle_ts=candle_ts,
+                    best_bid=best_bid,
+                    best_ask=best_ask,
+                    bids_book=bids_book,
+                    asks_book=asks_book,
+                    post_only=True,
+                    eval_queue_models=True,
+                )
+
+        # Shadow C: EMA 200 4h Directional Benchmark 3x
+        sh_c = state["shadows"]["shadow_c_ema_nogrid"]
+        sig_c = dir_map["D0"]
+        if sh_c["active_dir"] != sig_c:
+            if sh_c["active_plan"] is not None:
+                epx, qty = float(sh_c["active_plan"]["entry_price"]), float(sh_c["active_plan"]["qty"])
+                pnl_c = qty * (mark_px - epx) if sh_c["active_dir"] == "LONG" else qty * (epx - mark_px)
+                fee_c = qty * mark_px * 0.0006
+                sh_c["realized_pnl"] += pnl_c - fee_c
+                sh_c["fees_paid"] += fee_c
+                sh_c["orders_submitted"] = int(sh_c.get("orders_submitted", 0)) + 1
+                sh_c["orders_filled_trade"] = int(sh_c.get("orders_filled_trade", 0)) + 1
+                sh_c["taker_fills"] = int(sh_c.get("taker_fills", 0)) + 1
+                _record_fill_purpose(sh_c, "position_close", is_maker=False)
+                sh_c["active_plan"] = None
+                sh_c["active_dir"] = None
+                sh_c["completed_cycles"] += 1
+            if sig_c in ("LONG", "SHORT") and not sh_c.get("circuit_breaker_tripped", False):
+                notional_c = sh_c["equity_mtm"] * 3.0
+                qty_c = notional_c / mark_px
+                fee_c = notional_c * 0.0006
+                sh_c["realized_pnl"] -= fee_c
+                sh_c["fees_paid"] += fee_c
+                sh_c["orders_submitted"] = int(sh_c.get("orders_submitted", 0)) + 1
+                sh_c["orders_filled_trade"] = int(sh_c.get("orders_filled_trade", 0)) + 1
+                sh_c["taker_fills"] = int(sh_c.get("taker_fills", 0)) + 1
+                _record_fill_purpose(sh_c, "slot_entry", is_maker=False)
+                sh_c["active_plan"] = {"entry_price": mark_px, "qty": qty_c}
+                sh_c["active_dir"] = sig_c
+        elif sh_c["active_plan"] is not None:
+            epx, qty = float(sh_c["active_plan"]["entry_price"]), float(sh_c["active_plan"]["qty"])
+            unr_c = qty * (mark_px - epx) if sh_c["active_dir"] == "LONG" else qty * (epx - mark_px)
+            sh_c["unrealized_pnl"] = round(unr_c, 4)
+            sh_c["equity_mtm"] = round(sh_c["capital_initial"] + sh_c["realized_pnl"] + unr_c, 4)
+
+    sim_submit_ms = round((time.perf_counter() - t_sim0) * 1000.0, 2)
+    processing_ms = round((time.perf_counter() - t_proc0) * 1000.0, 2)
+    total_cycle_ms = round((time.perf_counter() - t_cycle_start) * 1000.0, 1)
+
     state["market_snapshot"] = {
+        "source": data_source,
         "mark_price": mark_px,
         "best_bid": best_bid,
         "best_ask": best_ask,
         "spread_pct": round(spread_pct, 4),
-        "latency_ms": latency_ms,
+        "funding_rate": funding_rate,
+        "latency_ms": total_cycle_ms,
+        "latency_breakdown": {
+            "network_rtt_ms": network_rtt_ms,
+            "event_recv_delay_ms": event_recv_delay_ms,
+            "rest_fetch_ms": rest_fetch_ms,
+            "processing_ms": processing_ms,
+            "decision_ms": decision_ms,
+            "sim_submit_ms": sim_submit_ms,
+            "total_cycle_ms": total_cycle_ms,
+        },
         "last_closed_15m_utc": candle_ts,
         "last_closed_4h_utc": str(df_4h["timestamp"].iloc[-1]),
         "trades_fetched": len(raw_trades),
@@ -536,64 +1038,15 @@ def run_shadows_cycle(
         "directions": dir_map,
     }
 
-    ev_list: List[Dict[str, Any]] = []
-    for key, _, dir_id, mode, cfg in SHADOW_DEFS:
-        if mode == "grid" and cfg is not None:
-            process_grid_shadow_tick(
-                state["shadows"][key],
-                cfg,
-                dir_map[dir_id],
-                low,
-                high,
-                mark_px,
-                atr,
-                ev_list,
-                trades=fresh_trades,
-                now_ts_ms=now_ms,
-                candle_ts=candle_ts,
-                best_bid=best_bid,
-                best_ask=best_ask,
-            )
-
-    # Shadow C: EMA 200 4h Directional Benchmark 3x
-    sh_c = state["shadows"]["shadow_c_ema_nogrid"]
-    sig_c = dir_map["D0"]
-    if sh_c["active_dir"] != sig_c:
-        if sh_c["active_plan"] is not None:
-            epx, qty = float(sh_c["active_plan"]["entry_price"]), float(sh_c["active_plan"]["qty"])
-            pnl_c = qty * (mark_px - epx) if sh_c["active_dir"] == "LONG" else qty * (epx - mark_px)
-            fee_c = qty * mark_px * 0.0006
-            sh_c["realized_pnl"] += pnl_c - fee_c
-            sh_c["fees_paid"] += fee_c
-            sh_c["orders_submitted"] = int(sh_c.get("orders_submitted", 0)) + 1
-            sh_c["orders_filled_trade"] = int(sh_c.get("orders_filled_trade", 0)) + 1
-            sh_c["taker_fills"] = int(sh_c.get("taker_fills", 0)) + 1
-            sh_c["active_plan"] = None
-            sh_c["active_dir"] = None
-            sh_c["completed_cycles"] += 1
-        if sig_c in ("LONG", "SHORT"):
-            notional_c = sh_c["equity_mtm"] * 3.0
-            qty_c = notional_c / mark_px
-            fee_c = notional_c * 0.0006
-            sh_c["realized_pnl"] -= fee_c
-            sh_c["fees_paid"] += fee_c
-            sh_c["orders_submitted"] = int(sh_c.get("orders_submitted", 0)) + 1
-            sh_c["orders_filled_trade"] = int(sh_c.get("orders_filled_trade", 0)) + 1
-            sh_c["taker_fills"] = int(sh_c.get("taker_fills", 0)) + 1
-            sh_c["active_plan"] = {"entry_price": mark_px, "qty": qty_c}
-            sh_c["active_dir"] = sig_c
-    elif sh_c["active_plan"] is not None:
-        epx, qty = float(sh_c["active_plan"]["entry_price"]), float(sh_c["active_plan"]["qty"])
-        unr_c = qty * (mark_px - epx) if sh_c["active_dir"] == "LONG" else qty * (epx - mark_px)
-        sh_c["unrealized_pnl"] = round(unr_c, 4)
-        sh_c["equity_mtm"] = round(sh_c["capital_initial"] + sh_c["realized_pnl"] + unr_c, 4)
-
     _append_event(
         {
             "event": "shadow_tick",
+            "execution_model_version": "14.0.0",
+            "source": data_source,
             "mark_price": mark_px,
             "spread_pct": round(spread_pct, 4),
-            "latency_ms": latency_ms,
+            "latency_ms": total_cycle_ms,
+            "latency_breakdown": state["market_snapshot"]["latency_breakdown"],
             "trades_fresh": len(fresh_trades),
             "directions": dir_map,
             "sub_events": ev_list,
@@ -602,10 +1055,12 @@ def run_shadows_cycle(
     )
     save_paper_state(state, state_path=state_path)
     return {
+        "version": "14.0.0",
+        "source": data_source,
         "symbol": symbol,
         "mark_price": mark_px,
         "spread_pct": round(spread_pct, 4),
-        "latency_ms": latency_ms,
+        "latency_ms": total_cycle_ms,
         "trades_fresh": len(fresh_trades),
         "observation_cycles": state["observation_cycles"],
         "directions": dir_map,
@@ -615,77 +1070,147 @@ def run_shadows_cycle(
                 "dir": v["active_dir"],
                 "equity_mtm": v["equity_mtm"],
                 "cycles": v["completed_cycles"],
-                "orders_trade": v.get("orders_filled_trade", 0),
-                "orders_candle": v.get("orders_filled_candle", 0),
+                "maker": v.get("maker_fills", 0),
+                "taker": v.get("taker_fills", 0),
+                "po_rej": v.get("post_only_rejections", 0),
             }
             for k, v in state["shadows"].items()
         },
     }
 
 
+def _ohlcv_rows_to_df(rows: List[list]) -> Any:
+    import pandas as pd
+    if not rows:
+        return pd.DataFrame(columns=["timestamp", "open", "high", "low", "close", "volume"])
+    df = pd.DataFrame(rows, columns=["timestamp", "open", "high", "low", "close", "volume"])
+    df["timestamp"] = pd.to_datetime(df["timestamp"], unit="ms", utc=True)
+    return df.set_index("timestamp", drop=False)
+
+
+def _fill_prob_horizons(latencies_ms: List[float]) -> Dict[str, Optional[float]]:
+    if not latencies_ms:
+        return {"1m": None, "5m": None, "15m": None, "60m": None}
+    n = len(latencies_ms)
+    return {
+        "1m": round(sum(1 for x in latencies_ms if x <= 60_000) / n, 3),
+        "5m": round(sum(1 for x in latencies_ms if x <= 300_000) / n, 3),
+        "15m": round(sum(1 for x in latencies_ms if x <= 900_000) / n, 3),
+        "60m": round(sum(1 for x in latencies_ms if x <= 3_600_000) / n, 3),
+    }
+
+
 def generate_prospective_report(state_path: Path = STATE_PATH, events_path: Path = EVENTS_PATH) -> Dict[str, Any]:
-    """13.10: Summarize operational telemetry and prospective windows (7d/30d/60d/90d) strictly from observed data."""
+    """14.11: Summarize 24h/7d/30d/60d/90d windows strictly from elapsed observations."""
     st = load_paper_state(state_path=state_path)
     now_utc = datetime.now(timezone.utc)
     start_dt = datetime.fromisoformat(st["actual_start_utc"])
     elapsed_hours = round((now_utc - start_dt).total_seconds() / 3600.0, 3)
 
     ticks: List[Dict[str, Any]] = []
-    if events_path.exists():
-        for line in events_path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            try:
+    errors_count = 0
+    for path in sorted(events_path.parent.glob(f"{events_path.name}*")):
+        try:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
                 rec = json.loads(line)
                 if rec.get("event") == "shadow_tick":
                     ticks.append(rec)
-            except Exception:
-                continue
+                elif rec.get("event") == "cycle_error":
+                    errors_count += 1
+        except Exception:
+            continue
+
+    total_events_attempted = len(ticks) + errors_count
+    uptime_pct = round((len(ticks) / total_events_attempted) * 100.0, 2) if total_events_attempted > 0 else 0.0
 
     windows = {}
-    for w_days in (7, 30, 60, 90):
-        cutoff = now_utc - timedelta(days=w_days)
+    for label, w_hours in (("24h", 24.0), ("7d", 168.0), ("30d", 720.0), ("60d", 1440.0), ("90d", 2160.0)):
+        cutoff = now_utc - timedelta(hours=w_hours)
         w_ticks = [t for t in ticks if datetime.fromisoformat(t["ts_utc"]) >= cutoff]
-        windows[f"{w_days}d"] = {
-            "window_days": w_days,
+        rtts = [
+            float((t.get("latency_breakdown") or {}).get("network_rtt_ms"))
+            for t in w_ticks
+            if (t.get("latency_breakdown") or {}).get("network_rtt_ms") is not None
+        ]
+        windows[label] = {
+            "window_hours": w_hours,
+            "elapsed_hours": elapsed_hours,
             "elapsed_days": round(elapsed_hours / 24.0, 3),
-            "sufficient_window": (elapsed_hours / 24.0) >= w_days,
-            "tick_count": len(w_ticks),
+            "sufficient_window": elapsed_hours >= w_hours,
+            "n_observations": len(w_ticks),
             "avg_spread_pct": round(sum(float(t.get("spread_pct", 0.0)) for t in w_ticks) / max(1, len(w_ticks)), 4),
-            "avg_latency_ms": round(sum(float(t.get("latency_ms", 0.0)) for t in w_ticks) / max(1, len(w_ticks)), 1),
+            "avg_cycle_ms": round(sum(float(t.get("latency_ms", 0.0)) for t in w_ticks) / max(1, len(w_ticks)), 1),
+            "avg_network_rtt_ms": round(sum(rtts) / len(rtts), 2) if rtts else None,
+            "sharpe_annualized": None if elapsed_hours < 720.0 else "eligible_for_evaluation",
+        }
+
+    mark_px = float((st.get("market_snapshot") or {}).get("mark_price") or 0.0)
+    shadows_out = {}
+    for k, v in st["shadows"].items():
+        open_qty = sum(float(p["qty"]) for p in (v.get("open_slots") or {}).values())
+        open_notional = round(open_qty * mark_px, 2) if mark_px > 0 else 0.0
+        lats = v.get("fill_latencies_ms", [])
+        shadows_out[k] = {
+            "name": v["name"],
+            "dir_id": v.get("dir_id"),
+            "config_hash": v.get("config_hash"),
+            "started_at_utc": v.get("started_at_utc"),
+            "execution_cohort": v.get("execution_cohort"),
+            "active_dir": v.get("active_dir"),
+            "draining": v.get("draining", False),
+            "equity_mtm": v["equity_mtm"],
+            "net_return_pct": round(((v["equity_mtm"] / max(1e-9, v["capital_initial"])) - 1.0) * 100.0, 2),
+            "max_drawdown_pct": v.get("max_drawdown_pct", 0.0),
+            "fees_paid": round(float(v.get("fees_paid", 0.0)), 4),
+            "funding_net": round(float(v.get("funding_net", 0.0)), 4),
+            "open_notional_usdt": open_notional,
+            "completed_cycles": v["completed_cycles"],
+            "stop_outs": v["stop_outs"],
+            "liquidations": v.get("liquidations", 0),
+            "inversions": v.get("inversions", 0),
+            "recenters": v.get("recenters", 0),
+            "orders_submitted": v.get("orders_submitted", 0),
+            "orders_canceled": v.get("orders_canceled", 0),
+            "post_only_rejections": v.get("post_only_rejections", 0),
+            "orders_filled_trade": v.get("orders_filled_trade", 0),
+            "orders_filled_candle": v.get("orders_filled_candle", 0),
+            "maker_fills": v.get("maker_fills", 0),
+            "taker_fills": v.get("taker_fills", 0),
+            "partial_fills": v.get("partial_fills", 0),
+            "fills_by_purpose": v.get("fills_by_purpose", {}),
+            "avg_time_to_fill_ms": round(sum(lats) / len(lats), 1) if lats else None,
+            "fill_prob_by_horizon": _fill_prob_horizons(lats),
+            "counterfactual_models": {
+                mk: {
+                    "equity_mtm": mv.get("equity_mtm"),
+                    "fills_total": mv.get("fills_total", 0),
+                    "partial_fills": mv.get("partial_fills", 0),
+                    "completed_cycles": mv.get("completed_cycles", 0),
+                }
+                for mk, mv in (v.get("counterfactual_models") or {}).items()
+            },
+            "circuit_breaker_tripped": v.get("circuit_breaker_tripped", False),
         }
 
     return {
         "version": st.get("version"),
+        "execution_model_version": st.get("execution_model_version"),
         "symbol": st.get("symbol"),
         "exchange": st.get("exchange"),
         "actual_start_utc": st.get("actual_start_utc"),
         "heartbeat_utc": st.get("heartbeat_utc"),
         "elapsed_hours": elapsed_hours,
+        "uptime_pct": uptime_pct,
         "observation_cycles": st.get("observation_cycles", 0),
+        "cycle_errors_total": errors_count,
+        "ws_telemetry": st.get("ws_telemetry", {}),
+        "latest_latency_breakdown": (st.get("market_snapshot") or {}).get("latency_breakdown", {}),
         "queue_position_limitation": st.get("queue_position_limitation"),
         "windows": windows,
-        "shadows": {
-            k: {
-                "name": v["name"],
-                "dir_id": v.get("dir_id"),
-                "config_hash": v.get("config_hash"),
-                "active_dir": v.get("active_dir"),
-                "equity_mtm": v["equity_mtm"],
-                "net_return_pct": round(((v["equity_mtm"] / max(1e-9, v["capital_initial"])) - 1.0) * 100.0, 2),
-                "fees_paid": round(float(v["fees_paid"]), 4),
-                "completed_cycles": v["completed_cycles"],
-                "stop_outs": v["stop_outs"],
-                "orders_submitted": v.get("orders_submitted", 0),
-                "orders_filled_trade": v.get("orders_filled_trade", 0),
-                "orders_filled_candle": v.get("orders_filled_candle", 0),
-                "maker_fills": v.get("maker_fills", 0),
-                "taker_fills": v.get("taker_fills", 0),
-                "partial_fills": v.get("partial_fills", 0),
-            }
-            for k, v in st["shadows"].items()
-        },
+        "shadows": shadows_out,
     }
 
 
@@ -701,7 +1226,7 @@ def _is_pid_alive(pid: int) -> bool:
         code = ctypes.c_ulong()
         ok = ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
         ctypes.windll.kernel32.CloseHandle(handle)
-        return bool(ok and code.value == 259)  # STILL_ACTIVE == 259
+        return bool(ok and code.value == 259)
     try:
         os.kill(pid, 0)
         return True
@@ -723,7 +1248,7 @@ def _acquire_lock() -> bool:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Grid Expert Phase 13 Comparative Paper Runner (8 Shadows).")
+    parser = argparse.ArgumentParser(description="Grid Expert Phase 14 Comparative Paper Runner (11 Shadows).")
     parser.add_argument("--symbol", default="SOL/USDT:USDT")
     parser.add_argument("--capital", type=float, default=100.0)
     parser.add_argument("--once", action="store_true")
@@ -731,13 +1256,14 @@ def main() -> None:
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--reset", action="store_true")
     parser.add_argument("--stop", action="store_true")
+    parser.add_argument("--ws", action="store_true", help="Enable continuous KuCoin Futures WebSocket engine.")
     parser.add_argument("--interval", type=int, default=60)
     args = parser.parse_args()
 
     if args.reset:
         st = load_paper_state(capital_usdt=args.capital, reset=True)
         save_paper_state(st)
-        print("Estado paper v13 reiniciado para 8 Shadows.")
+        print("Estado paper v14 reiniciado para 11 Shadows.")
         if not args.once and not args.status and not args.report:
             return
 
@@ -754,17 +1280,19 @@ def main() -> None:
         print(
             json.dumps(
                 {
+                    "version": st.get("version"),
                     "lock_pid": lock_pid,
                     "process_running": pid_alive,
                     "cycles": st["observation_cycles"],
                     "heartbeat": st.get("heartbeat_utc"),
+                    "ws_telemetry": st.get("ws_telemetry"),
                     "shadows": {
                         k: {
                             "hash": v.get("config_hash"),
                             "dir": v["active_dir"],
                             "equity": v["equity_mtm"],
-                            "orders_trade": v.get("orders_filled_trade", 0),
-                            "orders_candle": v.get("orders_filled_candle", 0),
+                            "maker": v.get("maker_fills", 0),
+                            "taker": v.get("taker_fills", 0),
                         }
                         for k, v in st["shadows"].items()
                     },
@@ -784,23 +1312,73 @@ def main() -> None:
         print("Lock removido.")
         return
 
+    cached_4h: Dict[str, Any] = {"df": None, "ts": 0.0}
+    shared_ex = get_exchange("kucoinfutures")
+
     if args.once:
-        print(json.dumps(run_shadows_cycle(symbol=args.symbol, capital_usdt=args.capital), indent=2, ensure_ascii=False))
+        print(
+            json.dumps(
+                run_shadows_cycle(
+                    symbol=args.symbol,
+                    capital_usdt=args.capital,
+                    cached_4h_state=cached_4h,
+                    shared_ex=shared_ex,
+                ),
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
         return
 
     if not _acquire_lock():
         print("Ja existe um processo paper runner ativo em data/grid_paper.lock.")
         sys.exit(1)
+
+    shutdown_flag = {"stop": False}
+
+    def _on_signal(_signum: int, _frame: Any) -> None:
+        shutdown_flag["stop"] = True
+
+    signal.signal(signal.SIGINT, _on_signal)
+    signal.signal(signal.SIGTERM, _on_signal)
+
+    ws_eng: Optional[KuCoinFuturesWSEngine] = None
+    if args.ws:
+        ws_eng = KuCoinFuturesWSEngine(symbol=args.symbol, cursor_path=WS_CURSOR_PATH)
+        ws_eng.start()
+        time.sleep(3.0)
+
+    consec_errors = 0
     try:
-        while LOCK_PATH.exists():
+        while LOCK_PATH.exists() and not shutdown_flag["stop"]:
             try:
-                res = run_shadows_cycle(symbol=args.symbol, capital_usdt=args.capital)
+                res = run_shadows_cycle(
+                    symbol=args.symbol,
+                    capital_usdt=args.capital,
+                    ws_engine=ws_eng,
+                    cached_4h_state=cached_4h,
+                    shared_ex=shared_ex,
+                )
+                consec_errors = 0
                 print(json.dumps(res, ensure_ascii=False), flush=True)
+                if res.get("status") == "KILLED":
+                    break
             except Exception as exc:
-                _append_event({"event": "cycle_error", "error": str(exc)})
+                consec_errors += 1
+                _append_event({"event": "cycle_error", "error": str(exc), "consecutive_errors": consec_errors})
                 print(json.dumps({"event": "cycle_error", "error": str(exc)}), flush=True)
-            time.sleep(args.interval)
+                if consec_errors >= CIRCUIT_BREAKER_ERR_LIMIT:
+                    st = load_paper_state(capital_usdt=args.capital)
+                    st["circuit_breaker_active"] = True
+                    st["consecutive_errors"] = consec_errors
+                    save_paper_state(st)
+            for _ in range(max(1, args.interval)):
+                if not LOCK_PATH.exists() or shutdown_flag["stop"]:
+                    break
+                time.sleep(1.0)
     finally:
+        if ws_eng is not None:
+            ws_eng.stop()
         if LOCK_PATH.exists():
             try:
                 if int(LOCK_PATH.read_text(encoding="utf-8").strip()) == os.getpid():

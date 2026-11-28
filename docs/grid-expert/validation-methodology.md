@@ -1,12 +1,11 @@
-# Metodologia de Validação — Fase 13 (`v2.3.0`)
+# Metodologia de Validação — Fase 14 (`v2.4.0` / `v14.0.0`)
 
-- **Motor `v2.3.0` (`backtests/grid_expert/engine.py`):**
-  - Corrige `compute_ema_direction_v2` para modo estritamente *stateless* quando `hysteresis_exit_dist_pct is None`, garantindo **paridade barra a barra (`72.960 / 72.960`)** com `compute_ema_direction_series`.
-  - Implementa **Smart Drain (`DR0`–`DR5`)** estritamente *reduce-only* com contabilização separada de sessões de drain, eventos forçados, PnL líquido de liquidação no drain (`drain_forced_net_pnl_usdt`) e PnL líquido de TP limite durante drain (`drain_tp_exits_net_pnl_usdt`).
-  - Implementa **Dynamic Grid Levels V2** (`dynamic_cap_levels`, `fixed_l10_fallback`) mantendo o orçamento causal de notional sem *look-ahead bias* (`equity * (1 - margin_reserve_pct) * leverage`).
-- **Benchmarks Causais:** Substitui o benchmark não-causal `EMA_EqNotional_L10` por `EMA_Causal_3x_15pct` (regra *ex-ante* fixa sem conhecimento futuro de notional médio) e `EMA_VolTarget_35pct` (janela rolante estritamente passada).
-- **Motor de Fidelidade de Execução Prospectiva (`tools/grid_paper_runner.py` v13.4.0):**
-  - Coleta ticker, book L2 (`fetch_order_book(limit=20)`), prints públicos (`fetch_trades(limit=100)`) e candles **estritamente fechados** (`15m` e `4h`) da KuCoin Futures.
-  - Condiciona execuções limit a `trade_ts > order.created_ts_ms` com deduplicação por `last_trade_ts_ms` e `seen_trade_ids`, registrando separadamente `orders_filled_trade` vs `orders_filled_candle`, `maker_fills`, `taker_fills` e `partial_fills`.
-  - Persistência atômica (`.tmp` + `os.replace`) e relatório por janelas (`7d`, `30d`, `60d`, `90d`) via `--report`.
-  - **Limitação explícita:** dados públicos da KuCoin Futures não expõem posição FIFO na fila do livro (*queue position*).
+- **Motor `v2.4.0` (`backtests/grid_expert/engine.py`):**
+  - Indicadores puros em NumPy (`_ema_numpy`, `_atr_numpy`, `_adx_numpy`) com paridade validada contra TA-Lib (`< 1e-6`), eliminando dependência obrigatória de TA-Lib em ambientes de execução.
+  - Suporte a seleção adversa correlacionada (`adverse_fill_corr`) em estresse e telemetria completa de cauda durante drain (`drain_duration_stats` com `mean/median/p90/p95/p99/max`, `drain_mtm_pnl_usdt`, `drain_max_adverse_exposure_usdt`, `drain_min_dist_to_liq_pct`).
+- **Aquisição Contínua via WebSocket (`tools/kucoin_ws_engine.py`):**
+  - Subscrição aos canais públicos da KuCoin Futures (`/contractMarket/execution`, `/contractMarket/tickerV2`, `/contractMarket/level2`, `/contract/instrument`) com conversão explícita de timestamps (`to_ns`/`to_ms`), ressincronização L2 por gap de sequência, auto-reconexão, backpressure e fallback REST com cliente único.
+- **Execução Passiva e 4 Modelos Contrafactuais (`tools/grid_queue_models.py`, `tools/grid_paper_runner.py` v14.0.0):**
+  - Correção do mecanismo de entrada *post-only* para não cruzar o BBO na inicialização da grade (`crossed_on_submit`), preservando ordens passivas *maker*.
+  - Avaliação simultânea isolada dos 4 modelos conservadores sem assumir prioridade FIFO: `penetration`, `sufficient_volume`, `volume_ahead` (usando profundidade L2 visível na criação) e `adverse_queue` (`1.5x queue_ahead` + penetração estrita), garantindo consumo único da quantidade de cada print de trade e causalidade estrita (`tr_ts_ms > order.created_ts_ms`).
+  - Proteções operacionais: persistência atômica (`.tmp` + `os.replace`), rotação de logs (`10 MB x 5`), idempotência por `client_order_id`, kill-switch (`data/grid_paper.kill`), bloqueio de dados *stale* (`> 90s`), e circuit breaker (`DD >= 25%` ou `>= 10` erros consecutivos).

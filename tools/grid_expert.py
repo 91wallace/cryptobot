@@ -3,11 +3,21 @@
 from __future__ import annotations
 
 import math
+import sys
+from pathlib import Path
 from typing import Any, Dict, List
 
 import numpy as np
 import pandas as pd
-import talib
+
+try:
+    import talib
+except ImportError:
+    talib = None  # type: ignore[assignment]
+    _ge_dir = str(Path(__file__).resolve().parent.parent / "backtests" / "grid_expert")
+    if _ge_dir not in sys.path:
+        sys.path.insert(0, _ge_dir)
+    from engine import _adx_numpy, _atr_numpy, _ema_numpy  # type: ignore[import]
 
 
 def _validate_ohlcv(df: pd.DataFrame, min_rows: int = 35) -> None:
@@ -87,8 +97,8 @@ def analyze_grid_regime(df: pd.DataFrame) -> Dict[str, Any]:
     l = df["low"].to_numpy(dtype=np.float64)
     c = df["close"].to_numpy(dtype=np.float64)
 
-    adx_arr = talib.ADX(h, l, c, timeperiod=14)
-    atr_arr = talib.ATR(h, l, c, timeperiod=14)
+    adx_arr = talib.ADX(h, l, c, timeperiod=14) if talib is not None else _adx_numpy(h, l, c, 14)
+    atr_arr = talib.ATR(h, l, c, timeperiod=14) if talib is not None else _atr_numpy(h, l, c, 14)
     adx = float(adx_arr[-1]) if not np.isnan(adx_arr[-1]) else 25.0
     atr = float(atr_arr[-1]) if not np.isnan(atr_arr[-1]) else float(np.std(c[-14:]))
     last_close = float(c[-1])
@@ -427,7 +437,7 @@ def compute_ema_direction_series(
     """Compute KISS directional state (LONG/SHORT/STANDBY) on closed HTF candles without look-ahead."""
     _validate_ohlcv(htf_df, min_rows=period + slope_lookback + 1)
     closes = htf_df["close"].to_numpy(dtype=np.float64)
-    ema = talib.EMA(closes, timeperiod=period)
+    ema = talib.EMA(closes, timeperiod=period) if talib is not None else _ema_numpy(closes, period)
 
     raw_signals: List[str] = []
     for i in range(len(closes)):
