@@ -45,6 +45,12 @@ def _init_model_state(capital_usdt: float) -> Dict[str, Any]:
         "partial_fills": 0,
         "maker_fills": 0,
         "taker_fills": 0,
+        "orders_eligible": 0,
+        "orders_canceled": 0,
+        "post_only_rejected": 0,
+        "qty_filled": 0.0,
+        "pending_markouts": [],
+        "elapsed_markout_5m_pct": [],
         "fill_latencies_ms": [],
         "active_plan_id": None,
     }
@@ -97,6 +103,7 @@ class CounterfactualShadowTracker:
         quantize_fn: Any,
         hard_stop_triggered: bool = False,
         hard_stop_px: Optional[float] = None,
+        suspend_depth_models: bool = False,
     ) -> Dict[str, Any]:
         """Update all 4 isolated counterfactual models on the exact same market events."""
         models = self.ensure_models(sh)
@@ -105,8 +112,26 @@ class CounterfactualShadowTracker:
         summary: Dict[str, Any] = {}
         for mname in MODEL_NAMES:
             mst = models[mname]
+            for k_def, v_def in (("orders_eligible", 0), ("orders_canceled", 0), ("post_only_rejected", 0), ("qty_filled", 0.0)):
+                mst.setdefault(k_def, v_def)
+            mst.setdefault("pending_markouts", [])
+            mst.setdefault("elapsed_markout_5m_pct", [])
+
+            # Evaluate strictly causal elapsed 5m markouts
+            rem_mo = []
+            for m_item in mst["pending_markouts"]:
+                if now_ts_ms >= int(m_item["entry_ts_ms"]) + 300_000 and mark_px > 0:
+                    ep = float(m_item["price"])
+                    ret = ((mark_px - ep) / ep * 100.0) if m_item["dir"] == "LONG" else ((ep - mark_px) / ep * 100.0)
+                    mst["elapsed_markout_5m_pct"].append(round(ret, 4))
+                    if len(mst["elapsed_markout_5m_pct"]) > 200:
+                        mst["elapsed_markout_5m_pct"] = mst["elapsed_markout_5m_pct"][-200:]
+                else:
+                    rem_mo.append(m_item)
+            mst["pending_markouts"] = rem_mo
 
             if active_plan is None or active_dir is None:
+                mst["orders_canceled"] = int(mst.get("orders_canceled", 0)) + len(mst.get("pending_orders", {}))
                 mst["pending_orders"] = {}
                 mst["open_slots"] = {}
                 mst["active_plan_id"] = None
@@ -126,6 +151,8 @@ class CounterfactualShadowTracker:
                     mst["fees_paid"] += fee
                     mst["taker_fills"] += 1
                     mst["fills_total"] += 1
+                    mst["qty_filled"] = round(float(mst.get("qty_filled", 0.0)) + q, 8)
+                mst["orders_canceled"] = int(mst.get("orders_canceled", 0)) + len(mst.get("pending_orders", {}))
                 mst["open_slots"] = {}
                 mst["pending_orders"] = {}
                 mst["unrealized_pnl"] = 0.0
@@ -135,7 +162,21 @@ class CounterfactualShadowTracker:
 
             if mst.get("active_plan_id") != plan_id and not mst["open_slots"]:
                 mst["active_plan_id"] = plan_id
+                mst["orders_canceled"] = int(mst.get("orders_canceled", 0)) + len(mst.get("pending_orders", {}))
                 mst["pending_orders"] = {}
+
+            if suspend_depth_models and mname in ("volume_ahead", "adverse_queue"):
+                # Book inconsistent: suspend depth-dependent simulation while preserving MTM & stops
+                unr = 0.0
+                for pos in mst["open_slots"].values():
+                    q = float(pos["qty"])
+                    epx = float(pos["entry_price"])
+                    unr += q * (mark_px - epx) if active_dir == "LONG" else q * (epx - mark_px)
+                mst["unrealized_pnl"] = round(unr, 4)
+                mst["equity_mtm"] = round(mst["capital_initial"] + mst["realized_pnl"] + unr, 4)
+                summary[mname] = self._summarize_model(mst)
+                summary[mname]["suspended_book_inconsistent"] = True
+                continue
 
             self._sync_model_orders(
                 mst,
@@ -235,7 +276,9 @@ class CounterfactualShadowTracker:
                     side == "buy" and best_ask is not None and exit_px >= best_ask
                 )
                 if crosses:
+                    mst["post_only_rejected"] = int(mst.get("post_only_rejected", 0)) + 1
                     continue  # Simulated post-only policy: do not submit crossing passive order
+                mst["orders_eligible"] = int(mst.get("orders_eligible", 0)) + 1
                 pending[okey] = {
                     "order_id": okey,
                     "action": "exit",
@@ -260,6 +303,7 @@ class CounterfactualShadowTracker:
                     side == "sell" and best_bid is not None and in_px <= best_bid
                 )
                 if crosses:
+                    mst["post_only_rejected"] = int(mst.get("post_only_rejected", 0)) + 1
                     continue  # Simulated post-only guard for grid initialization/entry
                 qty = quantize_fn(notional_slot, in_px, contract_size, min_contracts, min_order_notional_usdt)
                 if qty <= 0.0:
@@ -267,6 +311,7 @@ class CounterfactualShadowTracker:
                 okey = f"in_{i}"
                 desired.add(okey)
                 if okey not in pending:
+                    mst["orders_eligible"] = int(mst.get("orders_eligible", 0)) + 1
                     pending[okey] = {
                         "order_id": okey,
                         "action": "entry",
@@ -283,6 +328,7 @@ class CounterfactualShadowTracker:
         for old_k in list(pending.keys()):
             if old_k not in desired:
                 pending.pop(old_k, None)
+                mst["orders_canceled"] = int(mst.get("orders_canceled", 0)) + 1
 
     def _process_trades_for_model(
         self,
@@ -404,6 +450,7 @@ class CounterfactualShadowTracker:
                 mst["fees_paid"] += fee
                 mst["fills_total"] += 1
                 mst["maker_fills"] += 1
+                mst["qty_filled"] = round(float(mst.get("qty_filled", 0.0)) + fill_delta, 8)
                 if is_partial:
                     mst["partial_fills"] += 1
                 mst["fill_latencies_ms"].append(max(0, tr_ms - created_ms))
@@ -412,6 +459,7 @@ class CounterfactualShadowTracker:
 
                 if action == "entry":
                     mst["realized_pnl"] -= fee
+                    mst.setdefault("pending_markouts", []).append({"dir": active_dir, "price": opx, "entry_ts_ms": tr_ms})
                     if skey in slots_map:
                         pq = float(slots_map[skey]["qty"])
                         ppx = float(slots_map[skey]["entry_price"])
@@ -442,17 +490,23 @@ class CounterfactualShadowTracker:
     def _summarize_model(mst: Dict[str, Any]) -> Dict[str, Any]:
         lats = mst.get("fill_latencies_ms", [])
         avg_lat = round(sum(lats) / len(lats), 1) if lats else None
+        mo5 = mst.get("elapsed_markout_5m_pct", [])
         return {
             "equity_mtm": mst["equity_mtm"],
             "realized_pnl": round(mst["realized_pnl"], 4),
             "fees_paid": round(mst["fees_paid"], 4),
+            "orders_eligible": mst.get("orders_eligible", 0),
             "fills_total": mst["fills_total"],
             "partial_fills": mst["partial_fills"],
+            "orders_canceled": mst.get("orders_canceled", 0),
+            "post_only_rejected": mst.get("post_only_rejected", 0),
+            "qty_filled": round(float(mst.get("qty_filled", 0.0)), 6),
             "maker_fills": mst["maker_fills"],
             "taker_fills": mst["taker_fills"],
             "completed_cycles": mst["completed_cycles"],
             "open_slots_count": len(mst["open_slots"]),
             "avg_time_to_fill_ms": avg_lat,
+            "avg_markout_5m_pct": round(sum(mo5) / len(mo5), 4) if mo5 else None,
         }
 
 

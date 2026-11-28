@@ -97,6 +97,8 @@ class KuCoinFuturesWSEngine:
         self._asks: Dict[float, float] = {}
         self._l2_seq: int = 0
         self._book_synced: bool = False
+        self._resyncing: bool = False
+        self._l2_pending_buf: Deque[Tuple[int, str]] = deque(maxlen=5000)
         self.best_bid: Optional[float] = None
         self.best_bid_size: Optional[float] = None
         self.best_ask: Optional[float] = None
@@ -117,6 +119,13 @@ class KuCoinFuturesWSEngine:
         self.trades_received_total: int = 0
         self.events_dropped_total: int = 0
         self.l2_resyncs_total: int = 0
+        self.initial_snapshots_total: int = 0
+        self.l2_real_gaps_total: int = 0
+        self.l2_preventive_resyncs_total: int = 0
+        self.l2_book_resets_total: int = 0
+        self.duplicate_events_total: int = 0
+        self.out_of_order_events_total: int = 0
+        self.delayed_events_total: int = 0
         self.data_gaps: List[Dict[str, Any]] = []
         self.ws_ping_rtts_ms: Deque[float] = deque(maxlen=120)
         self.event_recv_delays_ms: Deque[float] = deque(maxlen=500)
@@ -125,6 +134,20 @@ class KuCoinFuturesWSEngine:
         self.started_utc: Optional[str] = None
 
         self._load_cursor()
+
+    @property
+    def is_book_consistent(self) -> bool:
+        with self._lock:
+            return bool(
+                self._book_synced
+                and not self._resyncing
+                and self._bids
+                and self._asks
+                and self.best_bid is not None
+                and self.best_ask is not None
+                and self.best_bid > 0
+                and self.best_ask > self.best_bid
+            )
 
     def _get_ccxt(self) -> Any:
         if self._ccxt_ex is None:
@@ -174,30 +197,83 @@ class KuCoinFuturesWSEngine:
         if len(self.data_gaps) > 200:
             self.data_gaps = self.data_gaps[-200:]
 
-    def _resync_order_book_sync(self) -> None:
+    @staticmethod
+    def _apply_change_to_maps(
+        bids: Dict[float, float], asks: Dict[float, float], change_str: str
+    ) -> None:
+        px_s, side_s, sz_s = str(change_str).split(",")
+        px = float(px_s)
+        sz = float(sz_s)
+        if px <= 0.0:
+            return
+        book = bids if side_s.strip().lower() == "buy" else asks
+        if sz <= 0.0:
+            book.pop(px, None)
+        else:
+            book[px] = sz
+
+    def _update_bbo_locked(self) -> None:
+        if self._bids:
+            bb = max(self._bids)
+            self.best_bid = bb
+            self.best_bid_size = self._bids[bb]
+        if self._asks:
+            ba = min(self._asks)
+            self.best_ask = ba
+            self.best_ask_size = self._asks[ba]
+
+    def _resync_order_book_sync(self, *, is_initial: bool = False, is_preventive: bool = False) -> bool:
         snap = _http_json(f"/api/v1/level2/depth100?symbol={self.native_symbol}")
         contract = _http_json(f"/api/v1/contracts/{self.native_symbol}")
         with self._lock:
-            self._bids = {float(px): float(sz) for px, sz in snap.get("bids", []) if float(sz) > 0}
-            self._asks = {float(px): float(sz) for px, sz in snap.get("asks", []) if float(sz) > 0}
-            self._l2_seq = int(snap.get("sequence", 0))
+            new_bids = {float(px): float(sz) for px, sz in snap.get("bids", []) if float(px) > 0 and float(sz) > 0}
+            new_asks = {float(px): float(sz) for px, sz in snap.get("asks", []) if float(px) > 0 and float(sz) > 0}
+            snap_seq = int(snap.get("sequence", 0))
+
+            # Deduplicate & order buffered deltas accumulated while REST snapshot was in flight
+            dedup_deltas: Dict[int, str] = {}
+            for d_seq, d_change in self._l2_pending_buf:
+                if d_seq in dedup_deltas:
+                    self.duplicate_events_total += 1
+                else:
+                    dedup_deltas[d_seq] = d_change
+            self._l2_pending_buf.clear()
+
+            for d_seq in sorted(dedup_deltas):
+                if d_seq <= snap_seq:
+                    continue
+                if d_seq > snap_seq + 1:
+                    self.l2_book_resets_total += 1
+                    self._book_synced = False
+                    self._resyncing = True
+                    self._record_gap("l2_calibration_gap", {"snap_seq": snap_seq, "first_delta_seq": d_seq})
+                    if contract.get("fundingFeeRate") is not None:
+                        self.funding_rate = float(contract["fundingFeeRate"])
+                    if contract.get("markPrice") is not None and self.mark_price is None:
+                        self.mark_price = float(contract["markPrice"])
+                    return False
+                self._apply_change_to_maps(new_bids, new_asks, dedup_deltas[d_seq])
+                snap_seq = d_seq
+
+            self._bids = new_bids
+            self._asks = new_asks
+            self._l2_seq = snap_seq
             self._book_synced = True
+            self._resyncing = False
             self.l2_resyncs_total += 1
+            if is_initial:
+                self.initial_snapshots_total += 1
+            elif is_preventive:
+                self.l2_preventive_resyncs_total += 1
             if contract.get("fundingFeeRate") is not None:
                 self.funding_rate = float(contract["fundingFeeRate"])
             if contract.get("markPrice") is not None and self.mark_price is None:
                 self.mark_price = float(contract["markPrice"])
-            if self._bids:
-                bb = max(self._bids)
-                self.best_bid = bb
-                self.best_bid_size = self._bids[bb]
-            if self._asks:
-                ba = min(self._asks)
-                self.best_ask = ba
-                self.best_ask_size = self._asks[ba]
+            self._update_bbo_locked()
+            return True
 
     def _handle_message(self, raw_msg: str, recv_wall_ms: int) -> bool:
-        """Process one incoming WS message. Returns True if L2 resync is needed."""
+        """Process one incoming WS message. Returns True if L2 resync should be scheduled."""
         msg = json.loads(raw_msg)
         mtype = msg.get("type")
         if mtype == "pong":
@@ -217,15 +293,20 @@ class KuCoinFuturesWSEngine:
                 tid = str(data.get("tradeId") or f"{ts_ms}_{data.get('price')}_{data.get('size')}")
                 seq = int(data.get("sequence", 0))
                 delay = float(recv_wall_ms - ts_ms)
+                if delay > 5000.0:
+                    self.delayed_events_total += 1
                 if -5000.0 < delay < 60_000.0:
                     self.event_recv_delays_ms.append(delay)
 
                 if tid in self._seen_trade_set:
+                    self.duplicate_events_total += 1
                     self.events_dropped_total += 1
                     return False
 
-                if self.last_trade_seq > 0 and seq > self.last_trade_seq + 1:
-                    self._record_gap("trade_sequence_gap", {"prev_seq": self.last_trade_seq, "new_seq": seq})
+                # NOTE: KuCoin Futures /contractMarket/execution uses global matching-engine sequence;
+                # non-adjacent positive deltas across contracts/channels are normal, only backward seq is out-of-order.
+                if self.last_trade_seq > 0 and seq > 0 and seq < self.last_trade_seq:
+                    self.out_of_order_events_total += 1
                 if len(self._trades_buf) >= self.max_trade_queue:
                     self.events_dropped_total += 1
 
@@ -265,32 +346,37 @@ class KuCoinFuturesWSEngine:
                 if -5000.0 < delay < 60_000.0:
                     self.event_recv_delays_ms.append(delay)
 
-            elif subj == "level2" and self._book_synced:
+            elif subj == "level2":
                 seq = int(data.get("sequence", 0))
-                if seq <= self._l2_seq:
+                change_str = str(data.get("change", ""))
+                ts_val = data.get("timestamp")
+                if ts_val is not None:
+                    l2_delay = float(recv_wall_ms - to_ms(int(ts_val)))
+                    if l2_delay > 5000.0:
+                        self.delayed_events_total += 1
+
+                if self._resyncing or not self._book_synced:
+                    self._l2_pending_buf.append((seq, change_str))
+                    return False
+
+                if seq == self._l2_seq:
+                    self.duplicate_events_total += 1
+                    return False
+                if seq < self._l2_seq:
+                    self.out_of_order_events_total += 1
                     return False
                 if self._l2_seq > 0 and seq > self._l2_seq + 1:
+                    self.l2_real_gaps_total += 1
                     self._record_gap("l2_sequence_gap", {"prev_seq": self._l2_seq, "new_seq": seq})
                     self._book_synced = False
+                    self._resyncing = True
+                    self._l2_pending_buf.clear()
+                    self._l2_pending_buf.append((seq, change_str))
                     need_resync = True
                 else:
                     self._l2_seq = seq
-                    px_s, side_s, sz_s = str(data["change"]).split(",")
-                    px = float(px_s)
-                    sz = float(sz_s)
-                    book = self._bids if side_s.strip().lower() == "buy" else self._asks
-                    if sz <= 0.0:
-                        book.pop(px, None)
-                    else:
-                        book[px] = sz
-                    if self._bids and self._asks:
-                        bb = max(self._bids)
-                        ba = min(self._asks)
-                        if bb > 0 and ba > bb:
-                            self.best_bid = bb
-                            self.best_bid_size = self._bids[bb]
-                            self.best_ask = ba
-                            self.best_ask_size = self._asks[ba]
+                    self._apply_change_to_maps(self._bids, self._asks, change_str)
+                    self._update_bbo_locked()
 
             elif subj in ("mark.index.price", "funding.rate"):
                 if "markPrice" in data:
@@ -315,6 +401,11 @@ class KuCoinFuturesWSEngine:
                     if welcome.get("type") != "welcome":
                         raise RuntimeError(f"Unexpected WS welcome: {welcome}")
 
+                    with self._lock:
+                        self._book_synced = False
+                        self._resyncing = True
+                        self._l2_pending_buf.clear()
+
                     for idx, topic in enumerate([
                         f"/contractMarket/execution:{self.native_symbol}",
                         f"/contractMarket/tickerV2:{self.native_symbol}",
@@ -329,7 +420,23 @@ class KuCoinFuturesWSEngine:
                             "response": True,
                         }))
 
-                    await asyncio.to_thread(self._resync_order_book_sync)
+                    resync_task: Optional[asyncio.Task] = None
+
+                    async def _resync_bg(is_initial: bool, is_preventive: bool = False) -> None:
+                        for attempt in range(4):
+                            if self._stop_event.is_set():
+                                return
+                            if attempt > 0:
+                                await asyncio.sleep(0.3)
+                            ok = await asyncio.to_thread(
+                                self._resync_order_book_sync,
+                                is_initial=(is_initial and self.initial_snapshots_total == 0),
+                                is_preventive=(is_preventive or (attempt > 0 and self.initial_snapshots_total > 0)),
+                            )
+                            if ok:
+                                return
+
+                    resync_task = asyncio.create_task(_resync_bg(is_initial=True))
                     with self._lock:
                         self.connected = True
                         self.last_error = None
@@ -339,36 +446,40 @@ class KuCoinFuturesWSEngine:
                     pending_pings: Dict[str, float] = {}
                     ping_seq = 0
 
-                    while not self._stop_event.is_set():
-                        now_p = time.perf_counter()
-                        if (now_p - last_ping_sent) >= 12.0:
-                            pid = f"p_{ping_seq}"
-                            ping_seq += 1
-                            pending_pings[pid] = now_p
-                            await ws.send(json.dumps({"id": pid, "type": "ping"}))
-                            last_ping_sent = now_p
+                    try:
+                        while not self._stop_event.is_set():
+                            now_p = time.perf_counter()
+                            if (now_p - last_ping_sent) >= 12.0:
+                                pid = f"p_{ping_seq}"
+                                ping_seq += 1
+                                pending_pings[pid] = now_p
+                                await ws.send(json.dumps({"id": pid, "type": "ping"}))
+                                last_ping_sent = now_p
 
-                        try:
-                            raw = await asyncio.wait_for(ws.recv(), timeout=1.0)
-                            recv_wall_ms = int(time.time() * 1000)
-                        except asyncio.TimeoutError:
-                            if pending_pings and (time.perf_counter() - max(pending_pings.values())) > 12.0:
-                                raise TimeoutError("KuCoin WS heartbeat pong timeout")
-                            continue
+                            try:
+                                raw = await asyncio.wait_for(ws.recv(), timeout=1.0)
+                                recv_wall_ms = int(time.time() * 1000)
+                            except asyncio.TimeoutError:
+                                if pending_pings and (time.perf_counter() - max(pending_pings.values())) > 12.0:
+                                    raise TimeoutError("KuCoin WS heartbeat pong timeout")
+                                continue
 
-                        parsed_type = json.loads(raw)
-                        if parsed_type.get("type") == "pong":
-                            pid = str(parsed_type.get("id"))
-                            t_sent = pending_pings.pop(pid, None)
-                            if t_sent is not None:
-                                rtt_ms = round((time.perf_counter() - t_sent) * 1000.0, 2)
-                                with self._lock:
-                                    self.ws_ping_rtts_ms.append(rtt_ms)
-                            continue
+                            parsed_type = json.loads(raw)
+                            if parsed_type.get("type") == "pong":
+                                pid = str(parsed_type.get("id"))
+                                t_sent = pending_pings.pop(pid, None)
+                                if t_sent is not None:
+                                    rtt_ms = round((time.perf_counter() - t_sent) * 1000.0, 2)
+                                    with self._lock:
+                                        self.ws_ping_rtts_ms.append(rtt_ms)
+                                continue
 
-                        need_resync = self._handle_message(raw, recv_wall_ms)
-                        if need_resync:
-                            await asyncio.to_thread(self._resync_order_book_sync)
+                            need_resync = self._handle_message(raw, recv_wall_ms)
+                            if need_resync and (resync_task is None or resync_task.done()):
+                                resync_task = asyncio.create_task(_resync_bg(is_initial=False))
+                    finally:
+                        if resync_task is not None and not resync_task.done():
+                            resync_task.cancel()
 
             except Exception as exc:
                 with self._lock:
@@ -505,7 +616,16 @@ class KuCoinFuturesWSEngine:
             "trades_received_total": self.trades_received_total,
             "events_dropped_total": self.events_dropped_total,
             "reconnect_count": self.reconnect_count,
-            "data_gaps_count": len(self.data_gaps),
+            "initial_snapshots_total": self.initial_snapshots_total,
+            "l2_real_gaps_total": self.l2_real_gaps_total,
+            "l2_preventive_resyncs_total": self.l2_preventive_resyncs_total,
+            "l2_book_resets_total": self.l2_book_resets_total,
+            "l2_resyncs_total": self.l2_resyncs_total,
+            "duplicate_events_total": self.duplicate_events_total,
+            "out_of_order_events_total": self.out_of_order_events_total,
+            "delayed_events_total": self.delayed_events_total,
+            "book_consistent": self.is_book_consistent,
+            "data_gaps_count": self.l2_real_gaps_total,
         }
         return snap, df_15m, df_4h
 

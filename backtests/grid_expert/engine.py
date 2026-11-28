@@ -155,11 +155,29 @@ class GridBacktestConfig:
     warmup: int = 200
     seed: int = 42
     adverse_fill_corr: float = 0.0
+    enforce_risk_limits: bool = False
+    max_exposure_mult: float = 3.0
+    max_margin_util_pct: float = 0.85
+    min_liq_dist_pct: float = 0.15
+    dd_circuit_breaker_pct: float = 0.25
+    post_only_init: str = "original"  # "original" | "strict_post_only" | "passive_reprice" | "no_init_inv"
+    adverse_guard_mode: str = "none"  # "none" | "inventory_guard" | "fill_imbalance_guard" | "adverse_markout_guard" | "adaptive_spacing"
 
     def config_hash(self) -> str:
         d = asdict(self)
-        if d.get("adverse_fill_corr", 0.0) == 0.0:
-            d.pop("adverse_fill_corr", None)
+        _optional_defaults = {
+            "adverse_fill_corr": 0.0,
+            "enforce_risk_limits": False,
+            "max_exposure_mult": 3.0,
+            "max_margin_util_pct": 0.85,
+            "min_liq_dist_pct": 0.15,
+            "dd_circuit_breaker_pct": 0.25,
+            "post_only_init": "original",
+            "adverse_guard_mode": "none",
+        }
+        for k, def_v in _optional_defaults.items():
+            if d.get(k) == def_v:
+                d.pop(k, None)
         payload = json.dumps(d, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
@@ -560,6 +578,15 @@ def run_grid_v2(
     orders_rejected_min_lot = 0
     orders_rejected_econ_filter = 0
     infeasible_open_skips = 0
+    entries_blocked_risk = 0
+    entries_blocked_guard = 0
+    entries_blocked_postonly = 0
+    peak_eq = config.capital_usdt
+    cb_tripped = False
+    guard_pause_until_bar = -1
+    fill_history_io: List[str] = []
+    pending_markouts: List[Tuple[int, str, float]] = []
+    elapsed_markouts: List[float] = []
 
     active_plan: Optional[Dict[str, Any]] = None
     active_dir: Optional[str] = None
@@ -755,7 +782,9 @@ def run_grid_v2(
         mtf_ok = mtf_allow_series[idx] if mtf_allow_series is not None else True
 
         if active_plan is None and not static_locked and not bankrupt:
-            if cooldown > 0:
+            if config.enforce_risk_limits and cb_tripped:
+                entries_blocked_risk += 1
+            elif cooldown > 0:
                 cooldown -= 1
             else:
                 curr_eq = config.capital_usdt + _current_realized()
@@ -797,6 +826,12 @@ def run_grid_v2(
                             notional_per_slot = plan["notional_per_grid_usdt"]
                             if config.recenter_mode == "static":
                                 static_locked = True
+
+        while pending_markouts and pending_markouts[0][0] + 4 <= idx:
+            _, m_dir, m_px = pending_markouts.pop(0)
+            if m_px > 0:
+                m_ret = (close - m_px) / m_px if m_dir == "LONG" else (m_px - close) / m_px
+                elapsed_markouts.append(m_ret)
 
         if active_plan is not None and active_dir is not None and not bankrupt:
             active_bars += 1
@@ -878,6 +913,7 @@ def run_grid_v2(
                             drain_tp_fees_usdt += fee_i
                         session_cycle_pnl += net_c
                         cycle_pnls.append(net_c)
+                        fill_history_io.append("out")
                         holding_bars_list.append(idx - entry_bars[i])
                         holdings_qty[i] = 0.0
                         entry_prices[i] = 0.0
@@ -890,23 +926,80 @@ def run_grid_v2(
 
                 inv_ratio = sum(1 for q in holdings_qty if q > 0.0) / max(1, slots)
                 block_new_inv = config.stop_mode == "inv_block" and inv_ratio >= 0.70
-                if not draining and not block_new_inv:
+                block_cb = config.enforce_risk_limits and cb_tripped
+                block_postonly_noinv = idx == session_open_bar and config.post_only_init == "no_init_inv"
+                block_guard = False
+                if guard_pause_until_bar > idx:
+                    block_guard = True
+                elif config.adverse_guard_mode == "inventory_guard" and inv_ratio >= 0.60:
+                    block_guard = True
+                elif config.adverse_guard_mode == "fill_imbalance_guard":
+                    recent_io = fill_history_io[-12:]
+                    if len(recent_io) >= 6 and (recent_io.count("in") / len(recent_io)) >= 0.80:
+                        guard_pause_until_bar = idx + 8
+                        block_guard = True
+                elif config.adverse_guard_mode == "adverse_markout_guard":
+                    if len(elapsed_markouts) >= 4 and float(np.mean(elapsed_markouts[-4:])) < -0.003:
+                        guard_pause_until_bar = idx + 8
+                        block_guard = True
+
+                if block_cb:
+                    entries_blocked_risk += 1
+                elif block_postonly_noinv:
+                    entries_blocked_postonly += 1
+                elif block_guard:
+                    entries_blocked_guard += 1
+                elif not draining and not block_new_inv:
                     for i in range(slots):
                         if holdings_qty[i] > 0.0:
                             continue
+                        if config.adverse_guard_mode == "adaptive_spacing" and inv_ratio >= 0.40:
+                            if (i > 0 and holdings_qty[i - 1] > 0.0) or (i + 1 < slots and holdings_qty[i + 1] > 0.0):
+                                entries_blocked_guard += 1
+                                continue
                         lvl_low = levels[i]
                         lvl_high = levels[i + 1]
                         if active_dir == "LONG":
-                            hit_in = (low < lvl_low if config.strict_fill else low <= lvl_low) and lvl_low <= max(prev_close, high)
                             in_px = lvl_low
+                            exit_ref_px = lvl_high
                         else:
-                            hit_in = (high > lvl_high if config.strict_fill else high >= lvl_high) and min(prev_close, low) <= lvl_high
                             in_px = lvl_high
+                            exit_ref_px = lvl_low
+
+                        if idx == session_open_bar and config.post_only_init in ("strict_post_only", "passive_reprice"):
+                            crosses = (
+                                (in_px >= prev_close * 0.9998)
+                                if active_dir == "LONG"
+                                else (in_px <= prev_close * 1.0002)
+                            )
+                            if crosses:
+                                if config.post_only_init == "strict_post_only":
+                                    entries_blocked_postonly += 1
+                                    continue
+                                new_px = (
+                                    round(prev_close * 0.9995, 6)
+                                    if active_dir == "LONG"
+                                    else round(prev_close * 1.0005, 6)
+                                )
+                                step_edge = (
+                                    (exit_ref_px - new_px) / new_px
+                                    if active_dir == "LONG"
+                                    else (new_px - exit_ref_px) / new_px
+                                )
+                                if step_edge <= (2.0 * config.maker_fee + config.slippage + 0.0005):
+                                    entries_blocked_postonly += 1
+                                    continue
+                                in_px = new_px
+
+                        if active_dir == "LONG":
+                            hit_in = (low < in_px if config.strict_fill else low <= in_px) and in_px <= max(prev_close, high)
+                        else:
+                            hit_in = (high > in_px if config.strict_fill else high >= in_px) and min(prev_close, low) <= in_px
 
                         if hit_in:
                             orders_attempted += 1
                             if config.adverse_fill_corr > 0.0:
-                                is_adverse_close = (close < lvl_low) if active_dir == "LONG" else (close > lvl_high)
+                                is_adverse_close = (close < in_px) if active_dir == "LONG" else (close > in_px)
                                 eff_in_prob = (
                                     min(1.0, config.fill_prob + config.adverse_fill_corr * (1.0 - config.fill_prob))
                                     if is_adverse_close
@@ -935,6 +1028,27 @@ def run_grid_v2(
                                     orders_rejected_econ_filter += 1
                                     continue
 
+                            if config.enforce_risk_limits:
+                                cur_open_not = sum(holdings_qty) * close
+                                cur_unr = sum(
+                                    holdings_qty[j] * (close - entry_prices[j])
+                                    if active_dir == "LONG"
+                                    else holdings_qty[j] * (entry_prices[j] - close)
+                                    for j in range(slots)
+                                    if holdings_qty[j] > 0.0
+                                )
+                                cur_eq_mtm = max(1e-9, config.capital_usdt + _current_realized() + cur_unr)
+                                new_total_not = cur_open_not + qty * in_px
+                                margin_req = new_total_not / max(1e-9, config.leverage)
+                                liq_dist = (cur_eq_mtm - new_total_not * config.maintenance_margin_rate) / max(1e-9, new_total_not)
+                                if (
+                                    new_total_not > cur_eq_mtm * config.max_exposure_mult
+                                    or margin_req > cur_eq_mtm * config.max_margin_util_pct
+                                    or liq_dist < config.min_liq_dist_pct
+                                ):
+                                    entries_blocked_risk += 1
+                                    continue
+
                             theo_slot_notionals.append(notional_per_slot)
                             quant_slot_notionals.append(qty * in_px)
                             orders_filled += 1
@@ -949,6 +1063,8 @@ def run_grid_v2(
                             holdings_qty[i] = qty
                             entry_prices[i] = in_px
                             entry_bars[i] = idx
+                            fill_history_io.append("in")
+                            pending_markouts.append((idx, active_dir, in_px))
                             session_cycle_pnl -= fee_i
 
                 if draining and all(q == 0.0 for q in holdings_qty):
@@ -961,6 +1077,12 @@ def run_grid_v2(
 
         unrealized = 0.0
         open_notional = 0.0
+        while pending_markouts and pending_markouts[0][0] + 4 <= idx:
+            _, m_dir, m_px = pending_markouts.pop(0)
+            if m_px > 0:
+                m_ret = (close - m_px) / m_px if m_dir == "LONG" else (m_px - close) / m_px
+                elapsed_markouts.append(m_ret)
+
         if active_plan is not None and active_dir is not None and not bankrupt:
             for i, q in enumerate(holdings_qty):
                 if q > 0.0:
@@ -968,6 +1090,9 @@ def run_grid_v2(
                     unrealized += q * (close - entry_prices[i]) if active_dir == "LONG" else q * (entry_prices[i] - close)
 
         eq_now = 0.0 if bankrupt else max(0.0, config.capital_usdt + _current_realized() + unrealized)
+        peak_eq = max(peak_eq, eq_now)
+        if config.enforce_risk_limits and peak_eq > 0 and ((peak_eq - eq_now) / peak_eq) >= config.dd_circuit_breaker_pct:
+            cb_tripped = True
         if draining and open_notional > 0.0 and not bankrupt:
             drain_max_adverse_exposure_usdt = max(drain_max_adverse_exposure_usdt, open_notional)
             drain_max_committed_capital_usdt = max(
@@ -1023,6 +1148,11 @@ def run_grid_v2(
         "orders_rejected_min_lot": orders_rejected_min_lot,
         "orders_rejected_econ_filter": orders_rejected_econ_filter,
         "infeasible_open_skips": infeasible_open_skips,
+        "entries_blocked_risk": entries_blocked_risk,
+        "entries_blocked_guard": entries_blocked_guard,
+        "entries_blocked_postonly": entries_blocked_postonly,
+        "cb_tripped": cb_tripped,
+        "avg_elapsed_markout_60m_pct": round(float(np.mean(elapsed_markouts)) * 100.0, 4) if elapsed_markouts else 0.0,
         "bankrupt": bankrupt,
         "gross_pnl_usdt": gross_cycles_pnl + gross_stops_pnl + gross_drain_pnl + unrealized,
         "cycles_total": long_cycles + short_cycles,

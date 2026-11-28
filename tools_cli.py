@@ -224,6 +224,30 @@ def cmd_grid_backtest(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_grid_paper_status(args: argparse.Namespace) -> int:
+    from tools.grid_paper_runner import generate_prospective_report, load_paper_state
+    if getattr(args, "report", False):
+        _print_json(generate_prospective_report())
+    else:
+        st = load_paper_state()
+        _print_json({
+            "version": st.get("version"),
+            "observation_cycles": st.get("observation_cycles"),
+            "heartbeat_utc": st.get("heartbeat_utc"),
+            "ws_telemetry": st.get("ws_telemetry"),
+            "shadows": {
+                k: {
+                    "equity_mtm": v.get("equity_mtm"),
+                    "dir": v.get("active_dir"),
+                    "maker": v.get("maker_fills", 0),
+                    "taker": v.get("taker_fills", 0),
+                }
+                for k, v in st.get("shadows", {}).items()
+            },
+        })
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="tools_cli.py",
@@ -315,6 +339,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_gb.add_argument("--mode", default="auto", choices=["auto", "arithmetic", "geometric"])
     p_gb.add_argument("--exchange", default="kucoinfutures")
     p_gb.set_defaults(func=cmd_grid_backtest)
+
+    p_gps = sub.add_parser("grid-paper-status", help="Consulta status/relatorio prospectivo do Grid Paper Runner.")
+    p_gps.add_argument("--report", action="store_true")
+    p_gps.set_defaults(func=cmd_grid_paper_status)
 
     return parser
 
