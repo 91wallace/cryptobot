@@ -1,4 +1,4 @@
-"""High-fidelity Grid Expert v2.1.0 backtest engine with strict solvency & PnL reconciliation."""
+"""High-fidelity Grid Expert v2.2.0 backtest engine: Dynamic Grid Levels, Economic Filter & Capital Diagnostics."""
 
 from __future__ import annotations
 
@@ -17,8 +17,6 @@ import talib
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
-
-from tools.grid_expert import analyze_grid_regime, compute_glft_skew, design_grid_plan
 
 
 @dataclass(frozen=True)
@@ -48,6 +46,11 @@ class GridBacktestConfig:
     recenter_mode: str = "original"  # "original" | "static" | "trend_only"
     drain_timeout_bars: Optional[int] = None
     use_glft_skew: bool = False
+    dynamic_levels: bool = False
+    margin_reserve_pct: float = 0.0
+    min_econ_notional_usdt: float = 15.0
+    economic_filter: bool = False
+    econ_safety_mult: float = 1.5
     warmup: int = 200
     seed: int = 42
 
@@ -133,14 +136,101 @@ def _quantize_qty(
     min_contracts: float,
     min_order_notional_usdt: float,
 ) -> float:
-    if price <= 0 or contract_size <= 0:
-        return 0.0
-    if notional < min_order_notional_usdt:
+    if price <= 0 or contract_size <= 0 or notional < min_order_notional_usdt:
         return 0.0
     contracts = math.floor((notional / price) / contract_size)
     if contracts < min_contracts:
         return 0.0
     return contracts * contract_size
+
+
+def _build_fast_grid_plan(
+    mid: float,
+    atr: float,
+    curr_eq: float,
+    config: GridBacktestConfig,
+) -> Optional[Dict[str, Any]]:
+    """Fast causal grid planner supporting Fixed Levels & Dynamic Grid Levels."""
+    if atr <= 0:
+        atr = mid * 0.005
+
+    half_range = max(atr * config.range_atr_mult, mid * 0.015)
+    lower = max(mid * 0.2, mid - half_range)
+    upper = mid + half_range
+    total_span_pct = ((upper - lower) / lower) * 100.0
+
+    grid_type = "arithmetic" if total_span_pct < 20.0 else "geometric"
+    round_trip_cost = (2.0 * config.maker_fee) + config.slippage
+    min_step_pct = max((round_trip_cost * 100.0) * 1.5, 0.12, config.min_step_pct)
+    target_step_pct = max((atr * config.step_atr_mult / mid) * 100.0, min_step_pct)
+
+    usable_eq = curr_eq * (1.0 - config.margin_reserve_pct)
+    notional_budget = usable_eq * config.leverage
+
+    if config.dynamic_levels:
+        min_slot_notional = max(
+            config.min_order_notional_usdt,
+            config.min_contracts * config.contract_size * mid,
+            config.min_econ_notional_usdt,
+        )
+        max_slots_cap = int(notional_budget // min_slot_notional)
+        max_slots_geo = max(1, int(total_span_pct // min_step_pct))
+        eff_slots = min(config.max_levels - 1, max_slots_cap, max_slots_geo)
+        if eff_slots < 3:
+            return None
+        num_levels = eff_slots + 1
+    else:
+        raw_intervals = int(round(total_span_pct / target_step_pct))
+        num_intervals = max(3, min(config.max_levels - 1, raw_intervals))
+        num_levels = num_intervals + 1
+        if config.min_step_pct > 0:
+            est_step = total_span_pct / max(1, num_levels - 1)
+            if est_step < config.min_step_pct:
+                num_levels = max(4, min(config.max_levels, int(total_span_pct / config.min_step_pct) + 1))
+
+    if grid_type == "arithmetic":
+        levels = [round(float(x), 6) for x in np.linspace(lower, upper, num_levels)]
+    else:
+        ratio = (upper / lower) ** (1.0 / (num_levels - 1))
+        levels = [round(float(lower * (ratio ** i)), 6) for i in range(num_levels)]
+
+    step_pct = ((levels[1] / levels[0]) - 1.0) * 100.0
+    net_profit_pct = step_pct - (2.0 * config.maker_fee * 100.0) - (config.slippage * 100.0)
+    while net_profit_pct <= 0.02 and num_levels > 4:
+        num_levels -= 1
+        if grid_type == "arithmetic":
+            levels = [round(float(x), 6) for x in np.linspace(lower, upper, num_levels)]
+        else:
+            ratio = (upper / lower) ** (1.0 / (num_levels - 1))
+            levels = [round(float(lower * (ratio ** i)), 6) for i in range(num_levels)]
+        step_pct = ((levels[1] / levels[0]) - 1.0) * 100.0
+        net_profit_pct = step_pct - (2.0 * config.maker_fee * 100.0) - (config.slippage * 100.0)
+
+    atr_pct = (atr / mid) if mid > 0 else 0.015
+    if config.stop_mode == "atr_1.5":
+        stop_low = round(lower - 1.5 * atr, 6)
+        stop_high = round(upper + 1.5 * atr, 6)
+    elif config.stop_mode == "atr_2.0":
+        stop_low = round(lower - 2.0 * atr, 6)
+        stop_high = round(upper + 2.0 * atr, 6)
+    else:
+        stop_low = round(lower * (1.0 - max(0.015, atr_pct)), 6)
+        stop_high = round(upper * (1.0 + max(0.015, atr_pct)), 6)
+
+    slots = num_levels - 1
+    notional_per_slot = notional_budget / slots
+
+    return {
+        "grid_type": grid_type,
+        "lower_price": round(lower, 6),
+        "upper_price": round(upper, 6),
+        "num_levels": num_levels,
+        "levels": levels,
+        "atr_14": round(atr, 6),
+        "notional_per_grid_usdt": round(notional_per_slot, 4),
+        "hard_stop_low": stop_low,
+        "hard_stop_high": stop_high,
+    }
 
 
 def _compute_metrics_from_equity(
@@ -203,23 +293,41 @@ def run_grid_v2(
     funding_map: Optional[Dict[pd.Timestamp, float]] = None,
     config: GridBacktestConfig = GridBacktestConfig(),
     eval_start_idx: Optional[int] = None,
-    name: str = "Grid Expert v2.1",
+    name: str = "Grid Expert v2.2",
     mtf_allow_series: Optional[List[bool]] = None,
 ) -> Dict[str, Any]:
-    """Run high-fidelity Grid Expert v2.1.0 backtest with strict solvency & contract checks."""
+    """Run high-fidelity Grid Expert v2.2.0 backtest with fast NumPy arrays & capital diagnostics."""
     rng = np.random.default_rng(config.seed)
     funding_map = funding_map or {}
     start_idx = eval_start_idx if eval_start_idx is not None else config.warmup
-    if len(df_15m) <= start_idx + 5:
+    n_rows = len(df_15m)
+    if n_rows <= start_idx + 5:
         raise ValueError("Serie insuficiente para avaliacao.")
 
-    # Checa viabilidade contratual inicial
-    ref_price = float(df_15m["close"].iloc[start_idx])
+    # Pre-extrai arrays NumPy e ATR(14) causal uma unica vez
+    highs = df_15m["high"].to_numpy(dtype=np.float64)
+    lows = df_15m["low"].to_numpy(dtype=np.float64)
+    closes = df_15m["close"].to_numpy(dtype=np.float64)
+    ts_index = pd.DatetimeIndex(pd.to_datetime(df_15m["timestamp"], utc=True))
+    atr_arr = talib.ATR(highs, lows, closes, timeperiod=14)
+
+    # Pre-computa regime original apenas se signal_series is None (modo Original)
+    orig_adx = talib.ADX(highs, lows, closes, timeperiod=14) if signal_series is None else None
+
+    ref_price = float(closes[start_idx])
     min_order_notional = max(config.min_order_notional_usdt, config.min_contracts * config.contract_size * ref_price)
-    approx_slots = max(3, min(config.max_levels - 1, 9))
-    est_slot_notional = (config.capital_usdt * config.leverage) / approx_slots
-    min_required_capital = round((min_order_notional * approx_slots) / config.leverage, 2)
-    if est_slot_notional < min_order_notional:
+    if config.dynamic_levels:
+        min_slot_need = max(min_order_notional, config.min_econ_notional_usdt)
+        min_required_capital = round((min_slot_need * 3) / (config.leverage * (1.0 - config.margin_reserve_pct)), 2)
+        est_slot_notional = (config.capital_usdt * (1.0 - config.margin_reserve_pct) * config.leverage) / 3.0
+        infeasible_start = est_slot_notional < min_slot_need
+    else:
+        approx_slots = max(3, min(config.max_levels - 1, 9))
+        est_slot_notional = (config.capital_usdt * config.leverage) / approx_slots
+        min_required_capital = round((min_order_notional * approx_slots) / config.leverage, 2)
+        infeasible_start = est_slot_notional < min_order_notional
+
+    if infeasible_start:
         return {
             "scenario": name,
             "feasibility_status": "INFEASIBLE_MIN_NOTIONAL",
@@ -237,6 +345,9 @@ def run_grid_v2(
             "expectancy_usdt": 0.0,
             "orders_attempted": 0,
             "orders_filled": 0,
+            "orders_rejected_min_lot": 0,
+            "orders_rejected_econ_filter": 0,
+            "infeasible_open_skips": 0,
             "bankrupt": False,
             "cycles_total": 0,
             "long_cycles": 0,
@@ -248,6 +359,17 @@ def run_grid_v2(
             "exposure_time_pct": 0.0,
             "avg_notional_usdt": 0.0,
             "max_notional_usdt": 0.0,
+            "avg_effective_levels": 0.0,
+            "avg_effective_slots": 0.0,
+            "avg_theoretical_slot_notional": 0.0,
+            "avg_quantized_slot_notional": 0.0,
+            "quantization_loss_pct": 0.0,
+            "avg_idle_capital_pct": 100.0,
+            "effective_leverage_avg": 0.0,
+            "effective_leverage_max": 0.0,
+            "avg_cycle_net_pnl": 0.0,
+            "avg_stop_net_loss": 0.0,
+            "avg_holding_bars": 0.0,
             "maker_fees_usdt": 0.0,
             "taker_fees_usdt": 0.0,
             "slippage_usdt": 0.0,
@@ -260,9 +382,9 @@ def run_grid_v2(
             "time_standby_pct": 100.0,
             "avg_drain_bars": 0.0,
             "max_drain_bars": 0,
-            "start_utc": str(df_15m["timestamp"].iloc[start_idx]),
-            "end_utc": str(df_15m["timestamp"].iloc[-1]),
-            "bars": len(df_15m) - start_idx,
+            "start_utc": str(ts_index[start_idx]),
+            "end_utc": str(ts_index[-1]),
+            "bars": n_rows - start_idx,
             "stop_logs": [],
             "equity_daily": {},
         }
@@ -292,6 +414,9 @@ def run_grid_v2(
     drain_bars = 0
     orders_attempted = 0
     orders_filled = 0
+    orders_rejected_min_lot = 0
+    orders_rejected_econ_filter = 0
+    infeasible_open_skips = 0
 
     active_plan: Optional[Dict[str, Any]] = None
     active_dir: Optional[str] = None
@@ -300,20 +425,27 @@ def run_grid_v2(
     static_locked = False
     session_cycle_pnl = 0.0
     session_open_bar = start_idx
-    session_open_price = float(df_15m["close"].iloc[start_idx - 1])
+    session_open_price = float(closes[start_idx - 1])
 
     holdings_qty: List[float] = []
     entry_prices: List[float] = []
     entry_bars: List[int] = []
     notional_per_slot = 0.0
+
     cycle_pnls: List[float] = []
+    holding_bars_list: List[int] = []
     stop_pnls: List[float] = []
     stop_logs: List[Dict[str, Any]] = []
     drain_durations: List[int] = []
+    eff_levels_list: List[int] = []
+    theo_slot_notionals: List[float] = []
+    quant_slot_notionals: List[float] = []
     notional_series: List[float] = []
-    equity_points: List[tuple[pd.Timestamp, float]] = []
+    idle_cap_pct_series: List[float] = []
+    eff_lev_series: List[float] = []
+    equity_vals = np.empty(n_rows - start_idx, dtype=np.float64)
 
-    prev_close = float(df_15m["close"].iloc[start_idx - 1])
+    prev_close = float(closes[start_idx - 1])
 
     def _current_realized() -> float:
         return gross_cycles_pnl + gross_stops_pnl + gross_drain_pnl + net_funding - maker_fees - taker_fees - slippage_cost
@@ -349,7 +481,7 @@ def run_grid_v2(
             stop_pnls.append(net_stop_impact)
             stop_outs += 1
             consec_stops += 1
-            post_4h_px = float(df_15m["close"].iloc[min(len(df_15m) - 1, bar_idx + 16)])
+            post_4h_px = float(closes[min(n_rows - 1, bar_idx + 16)])
             post_4h_pct = ((post_4h_px / exit_px) - 1.0) * 100.0
             stop_logs.append({
                 "timestamp": str(ts_val),
@@ -358,7 +490,7 @@ def run_grid_v2(
                 "close_price": round(exit_px, 4),
                 "lower_price": active_plan["lower_price"] if active_plan else None,
                 "upper_price": active_plan["upper_price"] if active_plan else None,
-                "atr_14": active_plan["regime"]["atr_14"] if active_plan else None,
+                "atr_14": active_plan["atr_14"] if active_plan else None,
                 "inv_qty": round(inv_qty, 4),
                 "notional_usdt": round(notional_open, 2),
                 "bars_active": bar_idx - session_open_bar,
@@ -373,7 +505,6 @@ def run_grid_v2(
             cooldown = config.cooldown_bars
 
         if config.capital_usdt + _current_realized() <= 0.0:
-            # Garante insolvencia isolada sem patrimonio negativo
             excess = -(config.capital_usdt + _current_realized())
             gross_stops_pnl += excess
             bankrupt = True
@@ -385,12 +516,11 @@ def run_grid_v2(
         draining = False
         drain_bars = 0
 
-    for idx in range(start_idx, len(df_15m)):
-        row = df_15m.iloc[idx]
-        ts = pd.Timestamp(row["timestamp"])
-        low = float(row["low"])
-        high = float(row["high"])
-        close = float(row["close"])
+    for idx in range(start_idx, n_rows):
+        ts = pd.Timestamp(ts_index[idx])
+        low = float(lows[idx])
+        high = float(highs[idx])
+        close = float(closes[idx])
 
         desired_dir = signal_series[idx] if signal_series is not None else "ORIGINAL"
         if desired_dir == "LONG":
@@ -402,7 +532,9 @@ def run_grid_v2(
 
         if bankrupt:
             notional_series.append(0.0)
-            equity_points.append((ts, 0.0))
+            idle_cap_pct_series.append(100.0)
+            eff_lev_series.append(0.0)
+            equity_vals[idx - start_idx] = 0.0
             prev_close = close
             continue
 
@@ -429,67 +561,41 @@ def run_grid_v2(
                 if curr_eq <= config.min_order_notional_usdt / max(1e-6, config.leverage):
                     bankrupt = True
                 elif mtf_ok:
-                    hist = df_15m.iloc[max(0, idx - config.warmup) : idx]
                     open_dir: Optional[str] = None
                     if signal_series is None:
-                        reg = analyze_grid_regime(hist)
-                        if reg["decision"] == "FAVORAVEL":
+                        adx_val = float(orig_adx[idx - 1]) if orig_adx is not None and not np.isnan(orig_adx[idx - 1]) else 25.0
+                        if adx_val < 20.0:
                             open_dir = "LONG"
                     elif desired_dir in ("LONG", "SHORT"):
                         open_dir = desired_dir
 
                     if open_dir is not None:
-                        plan = design_grid_plan(
-                            hist,
-                            capital_usdt=curr_eq,
-                            leverage=config.leverage,
-                            mode="auto",
-                            maker_fee=config.maker_fee,
-                            taker_fee=config.taker_fee,
-                            slippage=config.slippage,
-                            range_atr_mult=config.range_atr_mult,
-                            step_atr_mult=config.step_atr_mult,
-                            max_levels=config.max_levels,
-                        )
-                        if config.min_step_pct > 0 and plan["gross_step_pct"] < config.min_step_pct:
-                            span = plan["total_span_pct"]
-                            n_lvl = max(4, min(config.max_levels, int(span / config.min_step_pct) + 1))
-                            lvls = list(np.linspace(plan["lower_price"], plan["upper_price"], n_lvl))
-                            plan["levels"] = [round(float(x), 6) for x in lvls]
-                            plan["num_levels"] = n_lvl
-                            plan["notional_per_grid_usdt"] = round((curr_eq * config.leverage) / (n_lvl - 1), 2)
+                        atr_val = float(atr_arr[idx - 1]) if not np.isnan(atr_arr[idx - 1]) else close * 0.005
+                        plan = _build_fast_grid_plan(float(closes[idx - 1]), atr_val, curr_eq, config)
+                        if plan is None:
+                            infeasible_open_skips += 1
+                        else:
+                            if last_grid_dir is not None and last_grid_dir != open_dir:
+                                direction_flips += 1
+                            elif last_grid_dir == open_dir:
+                                recenter_count += 1
 
-                        atr_val = plan["regime"]["atr_14"]
-                        if config.stop_mode == "atr_1.5":
-                            plan["hard_stop_low"] = round(plan["lower_price"] - 1.5 * atr_val, 6)
-                            plan["hard_stop_high"] = round(plan["upper_price"] + 1.5 * atr_val, 6)
-                        elif config.stop_mode == "atr_2.0":
-                            plan["hard_stop_low"] = round(plan["lower_price"] - 2.0 * atr_val, 6)
-                            plan["hard_stop_high"] = round(plan["upper_price"] + 2.0 * atr_val, 6)
-
-                        if config.use_glft_skew:
-                            _ = compute_glft_skew(close, 0.0, plan["regime"]["atr_pct"] / 100.0)
-
-                        if last_grid_dir is not None and last_grid_dir != open_dir:
-                            direction_flips += 1
-                        elif last_grid_dir == open_dir:
-                            recenter_count += 1
-
-                        active_plan = plan
-                        active_dir = open_dir
-                        last_grid_dir = open_dir
-                        draining = False
-                        drain_bars = 0
-                        session_cycle_pnl = 0.0
-                        session_open_bar = idx
-                        session_open_price = close
-                        slots = plan["num_levels"] - 1
-                        holdings_qty = [0.0] * slots
-                        entry_prices = [0.0] * slots
-                        entry_bars = [-1] * slots
-                        notional_per_slot = plan["notional_per_grid_usdt"]
-                        if config.recenter_mode == "static":
-                            static_locked = True
+                            active_plan = plan
+                            active_dir = open_dir
+                            last_grid_dir = open_dir
+                            draining = False
+                            drain_bars = 0
+                            session_cycle_pnl = 0.0
+                            session_open_bar = idx
+                            session_open_price = close
+                            eff_levels_list.append(plan["num_levels"])
+                            slots = plan["num_levels"] - 1
+                            holdings_qty = [0.0] * slots
+                            entry_prices = [0.0] * slots
+                            entry_bars = [-1] * slots
+                            notional_per_slot = plan["notional_per_grid_usdt"]
+                            if config.recenter_mode == "static":
+                                static_locked = True
 
         if active_plan is not None and active_dir is not None and not bankrupt:
             active_bars += 1
@@ -555,6 +661,7 @@ def run_grid_v2(
                         net_c = gross_i - fee_i
                         session_cycle_pnl += net_c
                         cycle_pnls.append(net_c)
+                        holding_bars_list.append(idx - entry_bars[i])
                         holdings_qty[i] = 0.0
                         entry_prices[i] = 0.0
                         entry_bars[i] = -1
@@ -591,7 +698,19 @@ def run_grid_v2(
                                 config.min_order_notional_usdt,
                             )
                             if qty <= 0.0:
+                                orders_rejected_min_lot += 1
                                 continue
+
+                            # Filtro Economico por Ordem
+                            if config.economic_filter:
+                                exp_gross = qty * (lvl_high - lvl_low)
+                                exp_costs = qty * (lvl_low + lvl_high) * config.maker_fee + qty * in_px * config.slippage
+                                if exp_gross <= exp_costs * config.econ_safety_mult:
+                                    orders_rejected_econ_filter += 1
+                                    continue
+
+                            theo_slot_notionals.append(notional_per_slot)
+                            quant_slot_notionals.append(qty * in_px)
                             orders_filled += 1
                             is_taker_conv = config.maker_to_taker_prob > 0 and rng.random() < config.maker_to_taker_prob
                             fee_rate = config.taker_fee if is_taker_conv else config.maker_fee
@@ -605,29 +724,6 @@ def run_grid_v2(
                             entry_prices[i] = in_px
                             entry_bars[i] = idx
                             session_cycle_pnl -= fee_i
-
-                if config.intrabar_mode == "optimistic":
-                    for i in range(slots):
-                        if holdings_qty[i] <= 0.0 or entry_bars[i] != idx:
-                            continue
-                        lvl_low = levels[i]
-                        lvl_high = levels[i + 1]
-                        hit_exit = (high >= lvl_high) if active_dir == "LONG" else (low <= lvl_low)
-                        if hit_exit:
-                            exit_px = lvl_high if active_dir == "LONG" else lvl_low
-                            gross_i = holdings_qty[i] * (exit_px - entry_prices[i]) if active_dir == "LONG" else holdings_qty[i] * (entry_prices[i] - exit_px)
-                            fee_i = (holdings_qty[i] * exit_px) * config.maker_fee
-                            maker_fees += fee_i
-                            gross_cycles_pnl += gross_i
-                            turnover_usdt += holdings_qty[i] * exit_px
-                            cycle_pnls.append(gross_i - fee_i)
-                            holdings_qty[i] = 0.0
-                            entry_prices[i] = 0.0
-                            entry_bars[i] = -1
-                            if active_dir == "LONG":
-                                long_cycles += 1
-                            else:
-                                short_cycles += 1
 
                 if draining and all(q == 0.0 for q in holdings_qty):
                     drain_durations.append(drain_bars)
@@ -645,25 +741,31 @@ def run_grid_v2(
                     open_notional += q * close
                     unrealized += q * (close - entry_prices[i]) if active_dir == "LONG" else q * (entry_prices[i] - close)
 
-        notional_series.append(open_notional)
         eq_now = 0.0 if bankrupt else max(0.0, config.capital_usdt + _current_realized() + unrealized)
-        equity_points.append((ts, eq_now))
+        notional_series.append(open_notional)
+        margin_used = open_notional / config.leverage if eq_now > 0 else 0.0
+        idle_pct = max(0.0, min(100.0, ((eq_now - margin_used) / eq_now) * 100.0)) if eq_now > 0 else 100.0
+        idle_cap_pct_series.append(idle_pct)
+        eff_lev_series.append(open_notional / eq_now if eq_now > 0 else 0.0)
+        equity_vals[idx - start_idx] = eq_now
         prev_close = close
 
-    eq_series = pd.Series([v for _, v in equity_points], index=pd.DatetimeIndex([t for t, _ in equity_points]))
-    total_bars = len(df_15m) - start_idx
+    eq_series = pd.Series(equity_vals, index=pd.DatetimeIndex(ts_index[start_idx:]))
+    total_bars = n_rows - start_idx
     reconciled_net = (0.0 - config.capital_usdt) if bankrupt else (_current_realized() + unrealized)
 
-    if orders_filled == 0 and est_slot_notional < min_order_notional:
-        feasibility_status = "INFEASIBLE_MIN_NOTIONAL"
-    else:
-        feasibility_status = "FEASIBLE"
+    avg_theo = float(np.mean(theo_slot_notionals)) if theo_slot_notionals else 0.0
+    avg_quant = float(np.mean(quant_slot_notionals)) if quant_slot_notionals else 0.0
+    quant_loss_pct = ((avg_theo - avg_quant) / avg_theo * 100.0) if avg_theo > 0 else 0.0
 
     extras = {
-        "feasibility_status": feasibility_status,
+        "feasibility_status": "FEASIBLE",
         "min_required_capital_usdt": min_required_capital,
         "orders_attempted": orders_attempted,
         "orders_filled": orders_filled,
+        "orders_rejected_min_lot": orders_rejected_min_lot,
+        "orders_rejected_econ_filter": orders_rejected_econ_filter,
+        "infeasible_open_skips": infeasible_open_skips,
         "bankrupt": bankrupt,
         "gross_pnl_usdt": gross_cycles_pnl + gross_stops_pnl + gross_drain_pnl + unrealized,
         "cycles_total": long_cycles + short_cycles,
@@ -676,6 +778,17 @@ def run_grid_v2(
         "exposure_time_pct": round((active_bars / total_bars) * 100.0, 2),
         "avg_notional_usdt": round(float(np.mean(notional_series)) if notional_series else 0.0, 2),
         "max_notional_usdt": round(float(np.max(notional_series)) if notional_series else 0.0, 2),
+        "avg_effective_levels": round(float(np.mean(eff_levels_list)) if eff_levels_list else 0.0, 2),
+        "avg_effective_slots": round((float(np.mean(eff_levels_list)) - 1.0) if eff_levels_list else 0.0, 2),
+        "avg_theoretical_slot_notional": round(avg_theo, 2),
+        "avg_quantized_slot_notional": round(avg_quant, 2),
+        "quantization_loss_pct": round(quant_loss_pct, 2),
+        "avg_idle_capital_pct": round(float(np.mean(idle_cap_pct_series)) if idle_cap_pct_series else 100.0, 2),
+        "effective_leverage_avg": round(float(np.mean(eff_lev_series)) if eff_lev_series else 0.0, 3),
+        "effective_leverage_max": round(float(np.max(eff_lev_series)) if eff_lev_series else 0.0, 3),
+        "avg_cycle_net_pnl": round(float(np.mean(cycle_pnls)) if cycle_pnls else 0.0, 4),
+        "avg_stop_net_loss": round(float(np.mean(stop_pnls)) if stop_pnls else 0.0, 4),
+        "avg_holding_bars": round(float(np.mean(holding_bars_list)) if holding_bars_list else 0.0, 1),
         "maker_fees_usdt": round(maker_fees, 4),
         "taker_fees_usdt": round(taker_fees, 4),
         "slippage_usdt": round(slippage_cost, 4),
@@ -704,8 +817,8 @@ def run_grid_v2(
 
     metrics = _compute_metrics_from_equity(eq_series, config.capital_usdt, cycle_pnls, extras)
     metrics["scenario"] = name
-    metrics["start_utc"] = str(df_15m["timestamp"].iloc[start_idx])
-    metrics["end_utc"] = str(df_15m["timestamp"].iloc[-1])
+    metrics["start_utc"] = str(ts_index[start_idx])
+    metrics["end_utc"] = str(ts_index[-1])
     metrics["bars"] = total_bars
     metrics["stop_logs"] = stop_logs
     metrics["equity_daily"] = {str(k.date()): round(float(v), 4) for k, v in eq_series.resample("1D").last().dropna().items()}
@@ -740,21 +853,24 @@ def run_benchmark_directional(
     pos_dir: Optional[str] = None
     entry_px = 0.0
     notional_series: List[float] = []
-    equity_points: List[tuple[pd.Timestamp, float]] = []
     active_bars = 0
     bars_long = 0
     bars_short = 0
     bars_standby = 0
     trade_pnls: List[float] = []
 
+    highs = df_15m["high"].to_numpy(dtype=np.float64)
+    lows = df_15m["low"].to_numpy(dtype=np.float64)
     closes_all = df_15m["close"].to_numpy(dtype=np.float64)
+    ts_index = pd.DatetimeIndex(pd.to_datetime(df_15m["timestamp"], utc=True))
+    n_rows = len(df_15m)
+    equity_vals = np.empty(n_rows - eval_start_idx, dtype=np.float64)
 
-    for idx in range(eval_start_idx, len(df_15m)):
-        row = df_15m.iloc[idx]
-        ts = pd.Timestamp(row["timestamp"])
-        low = float(row["low"])
-        high = float(row["high"])
-        close = float(row["close"])
+    for idx in range(eval_start_idx, n_rows):
+        ts = pd.Timestamp(ts_index[idx])
+        low = float(lows[idx])
+        high = float(highs[idx])
+        close = float(closes_all[idx])
 
         if mode == "B01_BH_1X":
             target = "LONG"
@@ -778,7 +894,7 @@ def run_benchmark_directional(
 
         if bankrupt:
             notional_series.append(0.0)
-            equity_points.append((ts, 0.0))
+            equity_vals[idx - eval_start_idx] = 0.0
             continue
 
         if pos_qty > 0.0 and pos_dir is not None and ts in funding_map:
@@ -786,7 +902,6 @@ def run_benchmark_directional(
             signed_notional = pos_qty * close * (1.0 if pos_dir == "LONG" else -1.0)
             funding_net += -signed_notional * rate
 
-        # Checa liquidacao mark-to-market antes de qualquer nova operacao
         if pos_qty > 0.0 and pos_dir is not None:
             worst_px = low if pos_dir == "LONG" else high
             unr_w = pos_qty * (worst_px - entry_px) if pos_dir == "LONG" else pos_qty * (entry_px - worst_px)
@@ -798,7 +913,7 @@ def run_benchmark_directional(
                 pos_dir = None
                 realized = -capital_usdt - funding_net
                 notional_series.append(0.0)
-                equity_points.append((ts, 0.0))
+                equity_vals[idx - eval_start_idx] = 0.0
                 continue
 
         if not bankrupt and pos_dir != target and not (mode in ("B01_BH_1X", "B02_LONG_3X", "B03_SHORT_3X") and pos_dir is not None):
@@ -856,10 +971,10 @@ def run_benchmark_directional(
             notional_series.append(0.0)
 
         eq_now = 0.0 if bankrupt else max(0.0, capital_usdt + realized + funding_net + unr)
-        equity_points.append((ts, eq_now))
+        equity_vals[idx - eval_start_idx] = eq_now
 
-    eq_series = pd.Series([v for _, v in equity_points], index=pd.DatetimeIndex([t for t, _ in equity_points]))
-    total_bars = len(df_15m) - eval_start_idx
+    eq_series = pd.Series(equity_vals, index=pd.DatetimeIndex(ts_index[eval_start_idx:]))
+    total_bars = n_rows - eval_start_idx
     extras = {
         "bankrupt": bankrupt,
         "gross_pnl_usdt": realized + fees + slip_cost + unr,

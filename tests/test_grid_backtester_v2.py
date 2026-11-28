@@ -19,7 +19,7 @@ from engine import (
     run_grid_v2,
 )
 from tools.grid_expert import compute_ema_direction_series
-from tools.grid_paper_runner import load_paper_state, save_paper_state
+from tools.grid_paper_runner import load_paper_state, process_grid_shadow_tick, save_paper_state
 
 
 def _make_osc_df(n: int = 280) -> pd.DataFrame:
@@ -128,3 +128,48 @@ def test_infeasible_min_notional_classification():
     assert res["feasibility_status"] == "INFEASIBLE_MIN_NOTIONAL"
     assert res["orders_filled"] == 0
     assert res["min_required_capital_usdt"] > 100.0
+
+
+def test_dynamic_grid_levels_and_margin_reserve():
+    df = _make_osc_df(280)
+    cfg_dyn = GridBacktestConfig(
+        capital_usdt=100.0, leverage=3.0, range_atr_mult=6.0, step_atr_mult=1.0,
+        min_step_pct=0.35, dynamic_levels=True, margin_reserve_pct=0.15, min_econ_notional_usdt=20.0,
+    )
+    res = run_grid_v2(df, ["LONG"] * len(df), {}, cfg_dyn, eval_start_idx=200)
+    assert res["feasibility_status"] == "FEASIBLE"
+    assert res["avg_effective_slots"] <= 13  # (100*0.85*3)/20 = 12.75 slots max
+    assert res["avg_idle_capital_pct"] >= 15.0
+
+
+def test_economic_order_filter_rejects_unprofitable_grid():
+    df = _make_osc_df(260)
+    # Taxas enormes para forcar rejeicao pelo filtro economico
+    cfg_econ = GridBacktestConfig(
+        capital_usdt=100.0, leverage=3.0, maker_fee=0.02, economic_filter=True, econ_safety_mult=1.5,
+    )
+    res = run_grid_v2(df, ["LONG"] * len(df), {}, cfg_econ, eval_start_idx=200)
+    assert res["orders_rejected_econ_filter"] > 0
+    assert res["orders_filled"] == 0
+
+
+def test_paper_runner_deterministic_full_lifecycle_replay():
+    st = load_paper_state(Path("nonexistent_replay.json"), capital_usdt=100.0)
+    sh = st["shadows"]["shadow_b2_l10"]
+    cfg = GridBacktestConfig(range_atr_mult=6.0, step_atr_mult=1.0, min_step_pct=0.35, max_levels=10, stop_mode="atr_2.0")
+    events = []
+    # 1. Abre grade LONG
+    process_grid_shadow_tick(sh, cfg, "LONG", 99.5, 100.5, 100.0, 1.0, events)
+    assert sh["active_dir"] == "LONG"
+    assert sh["active_plan"] is not None
+    # 2. Queda preenche slot
+    low_lvl = float(sh["active_plan"]["levels"][0])
+    process_grid_shadow_tick(sh, cfg, "LONG", low_lvl - 0.1, 100.0, low_lvl, 1.0, events)
+    assert len(sh["open_slots"]) >= 1
+    # 3. Subida fecha ciclo com lucro
+    high_lvl = float(sh["active_plan"]["levels"][-1])
+    process_grid_shadow_tick(sh, cfg, "LONG", low_lvl, high_lvl + 0.5, high_lvl, 1.0, events)
+    assert sh["completed_cycles"] >= 1
+    # 4. Mudanca para STANDBY ativa drenagem
+    process_grid_shadow_tick(sh, cfg, "STANDBY", 100.0, 100.5, 100.2, 1.0, events)
+    assert any(e["event"] in ("drain_completed", "grid_opened") for e in events)

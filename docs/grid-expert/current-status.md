@@ -1,7 +1,6 @@
-# Estado Atual — Grid Expert (Fase 11 Concluída)
+# Estado Atual — Grid Expert (Fase 12 Concluída)
 
-- **Versão do Motor:** `v2.1.0` (`backtests/grid_expert/engine.py`)
-- **Configuração Congelada:** `GE_V2_CONSOLIDATED` (Hash `8dff2e1b91761ccb`)
-- **Classificação:** `PAPER_TRADING_CANDIDATE` (não promovida para capital real)
-- **Paper Trading:** Shadows A/B/C preparados e validados em `tools/grid_paper_runner.py` (dados públicos KuCoin Futures, sem ordens reais).
-- **Próximo Experimento Recomendado:** Avaliar `GE_V2_CONSOLIDATED` com `max_levels=10` (que atingiu `+106.82%` e `Sharpe 1.23` na ablação de 24m) nos testes de estresse combinados e em observação prospectiva de 30–90 dias.
+- **Motor:** `v2.2.0` (`backtests/grid_expert/engine.py`)
+- **Principal Candidata:** `GE_CONSOLIDATED_L10` (`b0d69c0cab5693a4`) — `+107.00%` em 24m (`DD -29.86%`, `Sharpe 1.23`, `PF 1.356`) e **100% de aprovação nos cenários adversos combinados de 30 sementes**.
+- **Paper Trading (6 Shadows A, B, B2, C, D, E):** preparado e validado em `tools/grid_paper_runner.py` (lockfile, heartbeat, replay determinístico).
+- **Próximo Experimento Recomendado:** Iniciar observação prospectiva contínua de 30–90 dias dos 6 Shadows na KuCoin Futures e validar `D1 (4 velas)` / `D2 (0.10% slope)` prospectivamente.

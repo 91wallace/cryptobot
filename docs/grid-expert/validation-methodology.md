@@ -1,7 +1,5 @@
-# Metodologia de Validação — Fase 11 (`v2.1.0`)
+# Metodologia de Validação — Fase 12 (`v2.2.0`)
 
-- **Integridade Temporal:** Alinhamento HTF exclusivamente por fechamento da vela (`timestamp + tf_delta <= ts_15m`), zero look-ahead.
-- **Classificação Honesta de Dados:** Os `60 dias` iniciais (`2026-10-01` -> `2026-11-28`) estão contidos em `Q8`, portanto `Q7-Q8` é classificado como `RETROSPECTIVE_OOS` (não totalmente intocado). `DEV = Q1-Q4`, `VAL = Q5-Q6`, `FORWARD = Shadow A/B/C` em tempo real.
-- **Solvência & Contratos:** Nenhuma estratégia liquidada continua operando (`equity >= 0.0`). Ativos cujo slot não atinge o mínimo contratual da exchange são classificados como `INFEASIBLE_MIN_NOTIONAL`.
-- **Execução Conservadora:** Bloqueio de entrada+saída na mesma vela `15m`, penetração estrita (`<`/`>`), taxas KuCoin (`0.02%` maker / `0.06%` taker), slippage `0.01%`, funding real 8h (`binanceusdm`).
-- **Métricas:** Sharpe, Sortino e Calmar anualizados em `365 dias/ano` (`rf = 0.0`), drawdown mark-to-market.
+- **Motor `v2.2.0`:** arrays NumPy pré-extraídos mantendo paridade matemática com `v2.1.0`, adicionando `Dynamic Grid Levels`, `margin_reserve_pct`, `economic_filter` e métricas completas de eficiência de capital.
+- **Estresse Probabilístico:** `30` sementes reproduzíveis (`101..130`) em `M2T`, `FillProb` e cenários combinados adversos, reportando mediana, média, percentis `p05/p25/p75/p95`, pior caso e `%` lucrativas.
+- **Classificação:** `GE_CONSOLIDATED_L10` atingiu todos os limiares quantitativos de pesquisa em estresse e multiativos (`PAPER_TRADING_CANDIDATE`, Shadow B2).

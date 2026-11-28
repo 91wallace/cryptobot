@@ -1,9 +1,6 @@
-# Grid Expert — Especificação Consolidada (`GE_V2_CONSOLIDATED`)
+# Grid Expert — Especificações Congeladas (Fase 12, `v2.2.0`)
 
-- **Configuração Congelada:** [`backtests/grid_expert/configs/ge_v2_consolidated.json`](../../backtests/grid_expert/configs/ge_v2_consolidated.json) (Hash SHA-256: `8dff2e1b91761ccb`)
-- **Motor:** `backtests/grid_expert/engine.py` (`v2.1.0`) + `tools/grid_expert.py`
-- **Seletor Direcional:** EMA `200` no timeframe `4h` (velas fechadas alinhadas sem look-ahead ao `15m`), distância mínima `0.30%`, inclinação mínima `0.05%` em `3` velas, confirmação de `2` velas fechadas.
-- **Grade:** Largura `6 × ATR(14)` (`±6×ATR` em torno do preço), espaçamento `max(1.0 × ATR(14), 0.35%)`, `max_levels = 20` (com `max_levels = 10` avaliado na ablação com Sharpe `1.23` em 24m).
-- **Stop & Cooldown:** Stop adaptativo `2.0 × ATR(14)` fora das bordas da grade (`lower - 2×ATR` / `upper + 2×ATR`), cooldown progressivo `4 × min(4, consec_stops)` velas de 15m (resetado ao fechar ciclo lucrativo).
-- **Drenagem & STANDBY:** Ao sair da direção ativa (`LONG`/`SHORT`), entra em `draining = True`, bloqueia novas entradas e aguarda fechamento dos slots ou stop.
-- **Alavancagem & Solvência:** `3x`, margem de manutenção `0.5%`, encerramento imediato (`bankrupt = True`, `equity = 0.0`) em caso de liquidação.
+- **`GE_EMA_BASE`** (`4e17cda29bb5cfbb`): `4xATR`, `0.6x step`, `max_levels=20`, stop original, cooldown fixo 4.
+- **`GE_CONSOLIDATED_L20`** (`309379bfaf313acd`): `6xATR`, `1.0x step`, `min_step=0.35%`, `max_levels=20`, `Stop ATR 2.0`, cooldown progressivo.
+- **`GE_CONSOLIDATED_L10`** (`b0d69c0cab5693a4`): idêntica à `L20`, alterando exclusivamente `max_levels=10` (**candidata principal**).
+- **`GE_DYNAMIC`** (`20d7f8f7ae82d08f`): `Dynamic Grid Levels` com `margin_reserve_pct=10%`, `min_econ_notional_usdt=15.0`, sem aumento automático de alavancagem.
