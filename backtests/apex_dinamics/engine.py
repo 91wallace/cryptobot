@@ -100,6 +100,7 @@ class ApexConfig:
     min_rvol: float = 1.2
     cb_mode: str = "original_2_in_6h"  # original_2_in_6h | none_counterfactual | daily_limit_only
     adverse_selection_stress_prob: float = 0.0
+    bars_per_day: int = 288
 
     def config_hash(self) -> str:
         d = asdict(self)
@@ -123,6 +124,7 @@ class ApexConfig:
             "min_rvol": 1.2,
             "cb_mode": "original_2_in_6h",
             "adverse_selection_stress_prob": 0.0,
+            "bars_per_day": 288,
         }
         for k, def_v in _p2_defaults.items():
             if d.get(k) == def_v:
@@ -313,7 +315,7 @@ def _compute_stats(
     dd = np.where(peak > 0, (eq_arr - peak) / peak * 100.0, 0.0)
     max_dd = float(dd.min()) if len(dd) else 0.0
 
-    step = 288
+    step = max(1, cfg.bars_per_day)
     if len(eq_arr) > step + 1:
         daily_eq = eq_arr[::step]
         d_ret = np.diff(daily_eq) / np.maximum(daily_eq[:-1], 1e-9)
@@ -326,7 +328,7 @@ def _compute_stats(
     else:
         sharpe, sortino = 0.0, 0.0
 
-    years = max(1e-6, n_bars / (288.0 * 365.0))
+    years = max(1e-6, n_bars / (max(1, cfg.bars_per_day) * 365.0))
     if years >= 0.05 and eq_end > 0 and cap0 > 0:
         cagr = ((eq_end / cap0) ** (1.0 / years) - 1.0) * 100.0
     else:
@@ -376,6 +378,20 @@ def _compute_stats(
     avg_mfe = float(np.mean([t["mfe_pct"] for t in trades])) if trades else 0.0
     avg_ttf_bars = float(np.mean([t["ttf_bars"] for t in trades])) if trades else 0.0
     mfe_caps = [t["mfe_capture_pct"] for t in trades if t["mfe_capture_pct"] is not None]
+    # Complementary Section 3.1.3 MFE metrics treating near-zero denominators (>= 0.05%)
+    safe_caps = [
+        (t["net_pnl"] / max(1e-9, t["entry"] * t["qty"]) * 100.0) / t["mfe_pct"] * 100.0
+        for t in trades
+        if t["mfe_pct"] >= 0.05
+    ]
+    win_caps = [
+        (t["net_pnl"] / max(1e-9, t["entry"] * t["qty"]) * 100.0) / t["mfe_pct"] * 100.0
+        for t in trades
+        if t["net_pnl"] > 0 and t["mfe_pct"] >= 0.05
+    ]
+    mfe_sum = sum(t["mfe_pct"] for t in trades if t["mfe_pct"] > 0)
+    ret_sum = sum(t["net_pnl"] / max(1e-9, t["entry"] * t["qty"]) * 100.0 for t in trades if t["mfe_pct"] > 0)
+    weighted_mfe_capture = (ret_sum / mfe_sum * 100.0) if mfe_sum > 0.05 else None
     givebacks = [t["giveback_pct"] for t in trades]
     post_exit_12 = [t["post_exit_12b_pct"] for t in trades if t["post_exit_12b_pct"] is not None]
     maker_trades = sum(1 for t in trades if t.get("entry_is_maker"))
@@ -461,6 +477,13 @@ def _compute_stats(
         "avg_mae_pct": round(avg_mae, 4),
         "avg_mfe_pct": round(avg_mfe, 4),
         "avg_mfe_capture_pct": round(float(np.mean(mfe_caps)), 2) if mfe_caps else 0.0,
+        "weighted_mfe_capture_pct": round(float(weighted_mfe_capture), 2) if weighted_mfe_capture is not None else None,
+        "winners_mfe_capture_pct": round(float(np.mean(win_caps)), 2) if win_caps else None,
+        "mfe_capture_dist": {
+            "p25": round(float(np.percentile(safe_caps, 25)), 2) if safe_caps else None,
+            "median": round(float(np.median(safe_caps)), 2) if safe_caps else None,
+            "p75": round(float(np.percentile(safe_caps, 75)), 2) if safe_caps else None,
+        },
         "avg_giveback_pct": round(float(np.mean(givebacks)), 4) if givebacks else 0.0,
         "avg_post_exit_12b_pct": round(float(np.mean(post_exit_12)), 4) if post_exit_12 else None,
         "exits_by_reason": exits_by_reason,

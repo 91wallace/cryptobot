@@ -1,0 +1,143 @@
+{
+  "head_commit": "a2b81c2",
+  "dev_equity_final": 1733.1485,
+  "dev_return_pct": 73.31,
+  "val_cold_start_equity_final": 840.6468,
+  "val_cold_start_return_pct": -15.94,
+  "val_cold_start_trades": 46,
+  "val_compounded_capital_return_pct": -15.96,
+  "val_compounded_capital_trades": 46,
+  "consolidated_70pct_equity_final": 1265.0595,
+  "consolidated_70pct_return_pct": 26.51,
+  "consolidated_70pct_trades": 254,
+  "implied_val_segment_return_inside_70pct": -27.01,
+  "explanation": "Dev ends at $1733.15 (+73.31%, 194tr). Inside continuous 70%, Val segment lost -27.01% (1.7331 * 0.7299 = $1265.06, +26.51%, 254tr). Isolated Val returned -15.94% (46tr) instead of -27.01% because cold-starting Val discarded the 33.3-day EMA200_4h warmup period and reset compounding/CB state ($1000 vs $1733.15, yielding 14 extra boundary/post-warmup trades).",
+  "mfe_metrics_comparison": {
+    "CAND_PRIMARY_dev": {
+      "avg_mfe_pct": 1.3443,
+      "avg_mae_pct": -0.6006,
+      "weighted_mfe_capture_pct": 20.69,
+      "winners_mfe_capture_pct": 87.98,
+      "mfe_capture_dist": {
+        "p25": -219.7,
+        "median": -95.06,
+        "p75": 17.05
+      },
+      "expectancy_r": 0.3505
+    },
+    "CAND_PRIMARY_val_cold": {
+      "avg_mfe_pct": 1.0138,
+      "avg_mae_pct": -0.6545,
+      "weighted_mfe_capture_pct": -24.92,
+      "winners_mfe_capture_pct": 89.21,
+      "mfe_capture_dist": {
+        "p25": -200.4,
+        "median": -104.84,
+        "p75": -36.09
+      },
+      "expectancy_r": -0.4275
+    },
+    "CAND_PRIMARY_70pct": {
+      "avg_mfe_pct": 1.2414,
+      "avg_mae_pct": -0.6103,
+      "weighted_mfe_capture_pct": 10.91,
+      "winners_mfe_capture_pct": 88.1,
+      "mfe_capture_dist": {
+        "p25": -209.84,
+        "median": -103.46,
+        "p75": -28.62
+      },
+      "expectancy_r": 0.1226
+    }
+  },
+  "bootstrap_temporal_sensitivity_SOL_5m_S0_60m": {
+    "n": 3217,
+    "n_eff": 2102.3,
+    "by_block_len": {
+      "b_6": {
+        "moving_block": {
+          "mean": -0.0282,
+          "median": -0.0575,
+          "std": 0.9004,
+          "ci95_low": -0.0619,
+          "ci95_high": 0.0049,
+          "p_mean_gt_0": 0.06,
+          "p_two_sided": 0.12
+        },
+        "stationary": {
+          "mean": -0.0282,
+          "median": -0.0575,
+          "std": 0.9004,
+          "ci95_low": -0.0648,
+          "ci95_high": 0.0046,
+          "p_mean_gt_0": 0.048,
+          "p_two_sided": 0.095,
+          "n_eff": 2102.3
+        }
+      },
+      "b_12": {
+        "moving_block": {
+          "mean": -0.0282,
+          "median": -0.0575,
+          "std": 0.9004,
+          "ci95_low": -0.0639,
+          "ci95_high": 0.0071,
+          "p_mean_gt_0": 0.058,
+          "p_two_sided": 0.115
+        },
+        "stationary": {
+          "mean": -0.0282,
+          "median": -0.0575,
+          "std": 0.9004,
+          "ci95_low": -0.059,
+          "ci95_high": 0.0081,
+          "p_mean_gt_0": 0.06,
+          "p_two_sided": 0.12,
+          "n_eff": 2102.3
+        }
+      },
+      "b_24": {
+        "moving_block": {
+          "mean": -0.0282,
+          "median": -0.0575,
+          "std": 0.9004,
+          "ci95_low": -0.0699,
+          "ci95_high": 0.0059,
+          "p_mean_gt_0": 0.055,
+          "p_two_sided": 0.11
+        },
+        "stationary": {
+          "mean": -0.0282,
+          "median": -0.0575,
+          "std": 0.9004,
+          "ci95_low": -0.0661,
+          "ci95_high": 0.0078,
+          "p_mean_gt_0": 0.058,
+          "p_two_sided": 0.115,
+          "n_eff": 2102.3
+        }
+      },
+      "b_48": {
+        "moving_block": {
+          "mean": -0.0282,
+          "median": -0.0575,
+          "std": 0.9004,
+          "ci95_low": -0.066,
+          "ci95_high": 0.0069,
+          "p_mean_gt_0": 0.055,
+          "p_two_sided": 0.11
+        },
+        "stationary": {
+          "mean": -0.0282,
+          "median": -0.0575,
+          "std": 0.9004,
+          "ci95_low": -0.0622,
+          "ci95_high": 0.006,
+          "p_mean_gt_0": 0.06,
+          "p_two_sided": 0.12,
+          "n_eff": 2102.3
+        }
+      }
+    }
+  }
+}

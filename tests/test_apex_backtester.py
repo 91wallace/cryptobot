@@ -25,6 +25,22 @@ evaluate_causal_signal_at = _apex_mod.evaluate_causal_signal_at
 run_apex_backtest = _apex_mod.run_apex_backtest
 run_event_study = _apex_mod.run_event_study
 
+_ds_spec = importlib.util.spec_from_file_location("apex_dinamics_datasets", str(ROOT_DIR / "backtests" / "apex_dinamics" / "datasets.py"))
+assert _ds_spec is not None and _ds_spec.loader is not None
+_ds_mod = importlib.util.module_from_spec(_ds_spec)
+sys.modules["apex_dinamics_datasets"] = _ds_mod
+_ds_spec.loader.exec_module(_ds_mod)
+aggregate_ohlcv_causal = _ds_mod.aggregate_ohlcv_causal
+
+_es_spec = importlib.util.spec_from_file_location("apex_dinamics_event_study", str(ROOT_DIR / "backtests" / "apex_dinamics" / "event_study.py"))
+assert _es_spec is not None and _es_spec.loader is not None
+_es_mod = importlib.util.module_from_spec(_es_spec)
+sys.modules["apex_dinamics_event_study"] = _es_mod
+_es_spec.loader.exec_module(_es_mod)
+apply_bh_fdr = _es_mod.apply_bh_fdr
+bootstrap_block_sensitivity = _es_mod.bootstrap_block_sensitivity
+run_multi_tf_event_study = _es_mod.run_multi_tf_event_study
+
 
 def _make_df(closes: list[float], spread: float = 0.2, volume: float = 5000.0, start: str = "2026-01-01 00:00:00") -> pd.DataFrame:
     ts = pd.date_range(start=start, periods=len(closes), freq="5min", tz="UTC")
@@ -366,4 +382,71 @@ def test_32_33_causal_htf_alignment_prefix_invariance_and_quality_cb():
             assert bias_pref == bias_full[:cut], f"HTF prefix invariance violated for {mode} at cut={cut}"
 
     # Verify Phase 2 does not modify Grid Expert
+    assert "backtests.grid_expert" not in sys.modules
+
+
+def test_34_timeframe_aggregation_drops_incomplete_bins():
+    # 10 bars of 5m = three 15m bins (bar 0..2, 3..5, 6..8 complete) + 1 incomplete trailing bar (dropped!)
+    ts = pd.date_range("2026-01-01 00:00:00", periods=10, freq="5min", tz="UTC")
+    df_5m = pd.DataFrame({
+        "timestamp": ts,
+        "open": [100.0 + i for i in range(10)],
+        "high": [101.0 + i for i in range(10)],
+        "low": [99.0 + i for i in range(10)],
+        "close": [100.5 + i for i in range(10)],
+        "volume": [10.0] * 10,
+    })
+    agg_15, rep_15 = aggregate_ohlcv_causal(df_5m, "15m", "5m")
+    assert len(agg_15) == 3
+    assert rep_15["incomplete_bins_dropped"] == 1
+    assert agg_15["open"].iloc[0] == 100.0
+    assert agg_15["close"].iloc[0] == 102.5
+    assert agg_15["volume"].iloc[0] == 30.0
+
+
+def test_35_multi_tf_event_study_c0_to_c5_funding_and_bootstrap_sensitivity():
+    df_up = _uptrend_breakout_df()
+    # Replicate clean 15m bars with 70 bars so S0 detects signal + normalized/wall-clock horizons work
+    pad = _make_df([108.5 + 0.05 * i for i in range(80)], spread=0.05, start=str(df_up["timestamp"].iloc[-1] + pd.Timedelta(minutes=5)))
+    df_full = pd.concat([df_up, pad], ignore_index=True)
+    # Re-index timestamps at 15m spacing cleanly to test 15m wall_clock_bar_map
+    df_full["timestamp"] = pd.date_range("2026-01-01 00:00:00", periods=len(df_full), freq="15min", tz="UTC")
+    fmap = {pd.Timestamp(df_full["timestamp"].iloc[32]): 0.005}
+    res = run_multi_tf_event_study(df_full, asset="SOL/USDT:USDT", timeframe="15m", variant="S0", funding_map=fmap, seed=11)
+    assert res["total_signals"] >= 1
+    assert "4_bars" in res["fimathe_all"]["horizons"]
+    cm = res["fimathe_all"]["horizons"]["4_bars"]["cost_matrix"]
+    assert cm["C0_zero"]["mean_pct"] > cm["C1_maker_maker"]["mean_pct"] > cm["C3_taker_taker"]["mean_pct"] > cm["C5_adverse_2.0x"]["mean_pct"]
+
+    vals = np.array([0.2, -0.1, 0.3, -0.2, 0.15, 0.05, -0.1, 0.25, 0.1, -0.05, 0.2, -0.15], dtype=np.float64)
+    sens = bootstrap_block_sensitivity(vals, block_lengths=(3, 6), seed=5)
+    assert "b_3" in sens["by_block_len"] and "b_6" in sens["by_block_len"]
+    assert sens["n_eff"] > 0
+
+
+def test_36_weighted_mfe_metrics_and_reconciliation():
+    df_up = _uptrend_breakout_df()
+    cfg_scan = ApexConfig(amplitude_min_pct=0.4, ker_filtro_ativo=False, use_structure_trend=True)
+    sig_k = next(k for k in range(25, len(df_up) + 1) if evaluate_causal_signal_at(df_up.iloc[:k], cfg_scan) is not None)
+    df_base = df_up.iloc[:sig_k].copy()
+    c_sig = float(df_base["close"].iloc[-1])
+    t0 = df_base["timestamp"].iloc[-1] + pd.Timedelta(minutes=5)
+    rally = _make_df([c_sig + 0.6 * i for i in range(1, 20)], spread=0.05, start=str(t0))
+    df_r = pd.concat([df_base, rally], ignore_index=True)
+    res = run_apex_backtest(
+        df_r,
+        ApexConfig(amplitude_min_pct=0.4, ker_filtro_ativo=False, max_stop_pct=10.0, rr_minimo=0.1,
+                   entry_mode="E1_market_breakout", exit_policy="X2_structural_fixed_r", target_r_mult=1.5,
+                   risk_mode="A1_RISK_CORRECTED", bars_per_day=288),
+    )
+    assert res["trades_total"] >= 1
+    assert res["weighted_mfe_capture_pct"] is not None
+    assert res["winners_mfe_capture_pct"] is not None
+    assert "median" in res["mfe_capture_dist"]
+
+
+def test_37_bh_fdr_multiple_testing_control_and_grid_independence():
+    fdr = apply_bh_fdr([0.001, 0.04, 0.50, 0.80], alpha=0.05)
+    assert fdr[0]["significant_fdr"] is True
+    assert fdr[2]["significant_fdr"] is False and fdr[2]["q_fdr"] >= fdr[2]["p_raw"]
     assert "backtests.grid_expert" not in sys.modules
