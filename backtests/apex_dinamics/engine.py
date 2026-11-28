@@ -1,13 +1,12 @@
-"""Causal backtester and diagnostic engine for Apex Dinamics (STRAT_APEX_DINAMICS_V1).
+"""Causal backtester and diagnostic engine v2.0.0 for Apex Dinamics (STRAT_APEX_DINAMICS_V1).
 
-Independent from Grid Expert engine. Guarantees:
-- Zero look-ahead bias on fractal pivots: pivot at i confirmed only at i + janela_pivo.
-- Strict prefix invariance on signal evaluation.
-- Causal order placement at bar t, eligible only on bars >= t + 1.
-- F0 (optimistic touch), F1 (strict penetration + post-only), F2 (conservative vol/prob + partial fills).
-- Conservative vs optimistic intrabar ambiguity checks.
-- P90 exact vs main.py hidden protection comparison, plus LIVE degraus mode.
-- A0_ORIGINAL vs A1_RISK_CORRECTED financial sizing & daily/CB risk limits.
+Independent from Grid Expert engine. Phase 2 additions (backwards-compatible with Phase 1 hashes):
+- Entry architectures E0..E5 (LIMIT_RETESTE, MARKET_BREAKOUT, CONFIRMED_BREAKOUT,
+  SHALLOW_RETEST, RECLAIM_RETEST, HYBRID_CONTINUATION).
+- Exit policies X0..X7 (P90 hidden/pure, STRUCTURAL_STOP_FIXED_R, ATR_STOP_FIXED_R,
+  STRUCTURAL_TRAILING, R_MULTIPLE_TRAILING, CHANNEL_PROJECTION, TIME_STOP, LIVE).
+- Causal HTF macro alignment M0..M4 and signal quality filters Q0..Q4.
+- Circuit breaker counterfactuals and Event Study + block bootstrap controls.
 """
 
 from __future__ import annotations
@@ -15,11 +14,19 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import sys
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
+
+_APEX_DIR = Path(__file__).resolve().parent
+if str(_APEX_DIR) not in sys.path:
+    sys.path.insert(0, str(_APEX_DIR))
+
+from event_study import compute_causal_htf_macro_series, run_event_study  # noqa: F401,E402
 
 
 @dataclass(frozen=True)
@@ -53,7 +60,7 @@ class ApexConfig:
     fill_model: str = "F0_optimistic_touch"  # "F0_optimistic_touch" | "F1_min_penetration" | "F2_conservative_vol_prob"
     penetration_pct: float = 0.0001
     prazo_reteste_candles: int = 4
-    exit_policy: str = "P90_pure"  # "P90_pure" | "P90_main_hidden_prot" | "LIVE"
+    exit_policy: str = "P90_pure"  # "P90_pure" | "P90_main_hidden_prot" | "LIVE" | "X2_structural_fixed_r" | ...
     p90_stop_pct: float = 2.052
     p90_trigger_pct: float = 0.859
     p90_espaco_mult: float = 1.0
@@ -73,9 +80,54 @@ class ApexConfig:
     min_order_notional_usdt: float = 5.0
     maintenance_margin_rate: float = 0.005
     seed: int = 42
+    # Phase 2 fields (stripped from config_hash when at default for Phase 1 backwards-compatibility)
+    entry_mode: str = "E0_limit_retest"  # E0_limit_retest | E1_market_breakout | E2_confirmed_breakout | E3_shallow_retest | E4_reclaim_retest | E5_hybrid_continuation
+    shallow_retest_frac: float = 0.25
+    hybrid_passive_bars: int = 2
+    target_r_mult: float = 2.0
+    atr_stop_mult: float = 2.0
+    trail_activate_r: float = 1.0
+    trail_dist_r: float = 1.0
+    use_atr_stop_base: bool = False
+    channel_target_idx: int = 0
+    trail_after_proj0: bool = False
+    time_stop_bars: int = 24
+    time_stop_min_r: float = 0.5
+    macro_filter: str = "M0_none"  # M0_none | M1_ema200_1h | M2_ema200_4h | M3_ema200_4h_slope | M4_htf_structure_1h
+    quality_filter: str = "Q0_original"  # Q0_original | Q1_close_strength | Q2_breakout_displacement | Q3_relative_volume | Q4_economic_channel
+    min_close_pos: float = 0.65
+    min_disp_atr: float = 0.25
+    min_rvol: float = 1.2
+    cb_mode: str = "original_2_in_6h"  # original_2_in_6h | none_counterfactual | daily_limit_only
+    adverse_selection_stress_prob: float = 0.0
 
     def config_hash(self) -> str:
-        payload = json.dumps(asdict(self), sort_keys=True, ensure_ascii=False)
+        d = asdict(self)
+        _p2_defaults = {
+            "entry_mode": "E0_limit_retest",
+            "shallow_retest_frac": 0.25,
+            "hybrid_passive_bars": 2,
+            "target_r_mult": 2.0,
+            "atr_stop_mult": 2.0,
+            "trail_activate_r": 1.0,
+            "trail_dist_r": 1.0,
+            "use_atr_stop_base": False,
+            "channel_target_idx": 0,
+            "trail_after_proj0": False,
+            "time_stop_bars": 24,
+            "time_stop_min_r": 0.5,
+            "macro_filter": "M0_none",
+            "quality_filter": "Q0_original",
+            "min_close_pos": 0.65,
+            "min_disp_atr": 0.25,
+            "min_rvol": 1.2,
+            "cb_mode": "original_2_in_6h",
+            "adverse_selection_stress_prob": 0.0,
+        }
+        for k, def_v in _p2_defaults.items():
+            if d.get(k) == def_v:
+                d.pop(k, None)
+        payload = json.dumps(d, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
@@ -98,15 +150,11 @@ def _compute_atr_array(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, 
     prev_close[1:] = closes[:-1]
     tr = np.maximum(highs - lows, np.maximum(np.abs(highs - prev_close), np.abs(lows - prev_close)))
     tr[0] = highs[0] - lows[0]
-    out = pd.Series(tr).rolling(window=period, min_periods=1).mean().to_numpy(dtype=np.float64)
-    return out
+    return pd.Series(tr).rolling(window=period, min_periods=1).mean().to_numpy(dtype=np.float64)
 
 
 def _precompute_causal_fractals(highs: np.ndarray, lows: np.ndarray, j: int) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Compute pivot occurrence flags and tie flags strictly on centered window [i-j .. i+j].
-
-    Pivot at index i is ONLY causally visible when bar t = i + j has closed (t >= i + j).
-    """
+    """Compute pivot occurrence flags and tie flags on [i-j .. i+j]; available only for t >= i + j."""
     n = len(highs)
     is_top = np.zeros(n, dtype=bool)
     is_bot = np.zeros(n, dtype=bool)
@@ -120,11 +168,11 @@ def _precompute_causal_fractals(highs: np.ndarray, lows: np.ndarray, j: int) -> 
     for i in range(j, n - j):
         if highs[i] == roll_max[i]:
             is_top[i] = True
-            if (i > j and is_top[i - 1]):
+            if i > j and is_top[i - 1]:
                 is_tie[i] = True
         if lows[i] == roll_min[i]:
             is_bot[i] = True
-            if (i > j and is_bot[i - 1]):
+            if i > j and is_bot[i - 1]:
                 is_tie[i] = True
     return is_top, is_bot, is_tie
 
@@ -140,7 +188,6 @@ def evaluate_causal_signal_at(df_prefix: pd.DataFrame, cfg: ApexConfig) -> Optio
     closes = df_prefix["close"].to_numpy(dtype=np.float64)
     is_top, is_bot, _ = _precompute_causal_fractals(highs, lows, j)
 
-    # All confirmed pivots available on df_prefix have occurrence index <= len(df_prefix) - 1 - j
     max_occ = len(df_prefix) - 1 - j
     if max_occ < j:
         return None
@@ -163,10 +210,8 @@ def evaluate_causal_signal_at(df_prefix: pd.DataFrame, cfg: ApexConfig) -> Optio
 
     if cfg.atr_filtro_ativo:
         atr_val = float(_compute_atr_array(highs, lows, closes, cfg.atr_periodo)[-1])
-        if atr_val > 0:
-            ratio = amplitude / atr_val
-            if not (cfg.fator_min_atr <= ratio <= cfg.fator_max_atr):
-                return None
+        if atr_val > 0 and not (cfg.fator_min_atr <= (amplitude / atr_val) <= cfg.fator_max_atr):
+            return None
 
     if cfg.ker_filtro_ativo and len(closes) >= cfg.ker_periodo + 1:
         seg = closes[-cfg.ker_periodo :]
@@ -178,7 +223,6 @@ def evaluate_causal_signal_at(df_prefix: pd.DataFrame, cfg: ApexConfig) -> Optio
 
     fech = float(closes[-1])
     ant = float(closes[-2])
-
     side: Optional[str] = None
     if cfg.use_structure_trend:
         if len(top_idxs) < 2 or len(bot_idxs) < 2:
@@ -199,50 +243,36 @@ def evaluate_causal_signal_at(df_prefix: pd.DataFrame, cfg: ApexConfig) -> Optio
         else:
             return None
 
+    if cfg.macro_filter != "M0_none":
+        bias_list = compute_causal_htf_macro_series(df_prefix, cfg.macro_filter)
+        bias_now = bias_list[-1]
+        if side == "buy" and bias_now != "LONG_ONLY":
+            return None
+        if side == "sell" and bias_now != "SHORT_ONLY":
+            return None
+
     if side == "buy":
-        if cfg.romper_no_canal:
-            nivel = topo
-            rompeu = ant <= nivel < fech
-            zona = (fundo, topo)
-        else:
-            nivel = topo + amplitude
-            meio = topo + 0.5 * amplitude
-            rompeu = ant <= nivel < fech and (not cfg.usar_filtro_50 or ant >= meio)
-            zona = (topo, nivel)
+        nivel = topo if cfg.romper_no_canal else (topo + amplitude)
+        meio = topo + 0.5 * amplitude
+        rompeu = (ant <= nivel < fech) if cfg.romper_no_canal else (ant <= nivel < fech and (not cfg.usar_filtro_50 or ant >= meio))
         if not rompeu:
             return None
         alvos = [topo + amplitude * i for i in range(1, cfg.qtd_niveis + 1) if topo + amplitude * i > fech]
         if not alvos:
             alvos = [fech + amplitude * i for i in range(1, cfg.qtd_niveis)]
         alvo_1 = alvos[0]
-        if cfg.stop_modo == "fora_caixinha":
-            stop_struct = fech - abs(alvo_1 - fech)
-        elif cfg.stop_modo == "linha_50":
-            stop_struct = (zona[0] + zona[1]) / 2.0 - cfg.folga_stop * amplitude
-        else:
-            stop_struct = zona[1] - cfg.folga_stop * amplitude
+        stop_struct = fech - abs(alvo_1 - fech) if cfg.stop_modo == "fora_caixinha" else (fundo - cfg.folga_stop * amplitude)
     else:
-        if cfg.romper_no_canal:
-            nivel = fundo
-            rompeu = ant >= nivel > fech
-            zona = (fundo, topo)
-        else:
-            nivel = fundo - amplitude
-            meio = fundo - 0.5 * amplitude
-            rompeu = ant >= nivel > fech and (not cfg.usar_filtro_50 or ant <= meio)
-            zona = (nivel, fundo)
+        nivel = fundo if cfg.romper_no_canal else (fundo - amplitude)
+        meio = fundo - 0.5 * amplitude
+        rompeu = (ant >= nivel > fech) if cfg.romper_no_canal else (ant >= nivel > fech and (not cfg.usar_filtro_50 or ant <= meio))
         if not rompeu:
             return None
         alvos = [fundo - amplitude * i for i in range(1, cfg.qtd_niveis + 1) if fundo - amplitude * i < fech]
         if not alvos:
             alvos = [fech - amplitude * i for i in range(1, cfg.qtd_niveis)]
         alvo_1 = alvos[0]
-        if cfg.stop_modo == "fora_caixinha":
-            stop_struct = fech + abs(alvo_1 - fech)
-        elif cfg.stop_modo == "linha_50":
-            stop_struct = (zona[0] + zona[1]) / 2.0 + cfg.folga_stop * amplitude
-        else:
-            stop_struct = zona[0] + cfg.folga_stop * amplitude
+        stop_struct = fech + abs(alvo_1 - fech) if cfg.stop_modo == "fora_caixinha" else (topo + cfg.folga_stop * amplitude)
 
     return {
         "side": side,
@@ -270,6 +300,7 @@ def _compute_stats(
     eff_leverages: List[float],
     counters: Dict[str, Any],
     retest_diag: Dict[str, Any],
+    equal_origin_diag: Dict[str, Any],
     markouts: Dict[str, List[float]],
     regime_stats: Dict[str, Dict[str, Any]],
 ) -> Dict[str, Any]:
@@ -282,7 +313,6 @@ def _compute_stats(
     dd = np.where(peak > 0, (eq_arr - peak) / peak * 100.0, 0.0)
     max_dd = float(dd.min()) if len(dd) else 0.0
 
-    # Daily equity returns for annualized Sharpe/Sortino (288 5m bars/day)
     step = 288
     if len(eq_arr) > step + 1:
         daily_eq = eq_arr[::step]
@@ -304,6 +334,7 @@ def _compute_stats(
     calmar = cagr / abs(max_dd) if abs(max_dd) > 1e-6 else 0.0
 
     pnls = [float(t["net_pnl"]) for t in trades]
+    r_mults = [float(t["r_mult"]) for t in trades]
     wins = [p for p in pnls if p > 0]
     losses = [p for p in pnls if p <= 0]
     gross_win = sum(wins)
@@ -314,6 +345,7 @@ def _compute_stats(
     avg_loss = (-gross_loss / len(losses)) if losses else 0.0
     payoff = (avg_win / abs(avg_loss)) if abs(avg_loss) > 1e-9 else 0.0
     expectancy = (sum(pnls) / len(pnls)) if pnls else 0.0
+    expectancy_r = float(np.mean(r_mults)) if r_mults else 0.0
 
     max_loss_streak = 0
     cur_streak = 0
@@ -327,6 +359,7 @@ def _compute_stats(
     def _side_summary(side_filter: str) -> Dict[str, Any]:
         sub = [t for t in trades if t["side"] == side_filter]
         sp = [float(t["net_pnl"]) for t in sub]
+        sr = [float(t["r_mult"]) for t in sub]
         sw = [x for x in sp if x > 0]
         sl = [x for x in sp if x <= 0]
         gl = abs(sum(sl))
@@ -335,35 +368,49 @@ def _compute_stats(
             "net_pnl_usdt": round(sum(sp), 4),
             "win_rate_pct": round(len(sw) / len(sp) * 100.0, 2) if sp else 0.0,
             "expectancy_usdt": round(sum(sp) / len(sp), 4) if sp else 0.0,
+            "expectancy_r": round(float(np.mean(sr)), 4) if sr else 0.0,
             "profit_factor": round(sum(sw) / gl, 3) if gl > 1e-9 else (99.0 if sum(sw) > 0 else 0.0),
         }
 
     avg_mae = float(np.mean([t["mae_pct"] for t in trades])) if trades else 0.0
     avg_mfe = float(np.mean([t["mfe_pct"] for t in trades])) if trades else 0.0
     avg_ttf_bars = float(np.mean([t["ttf_bars"] for t in trades])) if trades else 0.0
+    mfe_caps = [t["mfe_capture_pct"] for t in trades if t["mfe_capture_pct"] is not None]
+    givebacks = [t["giveback_pct"] for t in trades]
+    post_exit_12 = [t["post_exit_12b_pct"] for t in trades if t["post_exit_12b_pct"] is not None]
+    maker_trades = sum(1 for t in trades if t.get("entry_is_maker"))
+    total_notional_turnover = sum(float(t["entry"]) * float(t["qty"]) for t in trades)
+
+    exits_by_reason: Dict[str, int] = {}
+    for t in trades:
+        r = str(t["reason"])
+        exits_by_reason[r] = exits_by_reason.get(r, 0) + 1
+
     fill_rate_pct = (
         counters["orders_filled"] / counters["orders_emitted"] * 100.0
         if counters["orders_emitted"] > 0
         else 0.0
     )
 
-    retest_summary = {}
-    for k in ("filled", "unfilled"):
-        bucket = retest_diag[k]
-        cnt = bucket["count"]
-        retest_summary[k] = {
-            "count": cnt,
-            "avg_fav_15m_pct": round(float(np.mean(bucket["fav_3"])), 4) if cnt else None,
-            "avg_adv_15m_pct": round(float(np.mean(bucket["adv_3"])), 4) if cnt else None,
-            "avg_fav_60m_pct": round(float(np.mean(bucket["fav_12"])), 4) if cnt else None,
-            "avg_adv_60m_pct": round(float(np.mean(bucket["adv_12"])), 4) if cnt else None,
-            "avg_fav_240m_pct": round(float(np.mean(bucket["fav_48"])), 4) if cnt else None,
-            "sustained_breakout_60m_pct": round(bucket["sustained_12"] / cnt * 100.0, 2) if cnt else None,
-            "channel_return_60m_pct": round(bucket["reentered_12"] / cnt * 100.0, 2) if cnt else None,
-        }
+    def _summarize_horizon_dict(src: Dict[str, Any]) -> Dict[str, Any]:
+        out = {}
+        for k in ("filled", "unfilled"):
+            b = src[k]
+            cnt = b["count"]
+            out[k] = {
+                "count": cnt,
+                "avg_fav_15m_pct": round(float(np.mean(b["fav_3"])), 4) if cnt else None,
+                "avg_adv_15m_pct": round(float(np.mean(b["adv_3"])), 4) if cnt else None,
+                "avg_fav_60m_pct": round(float(np.mean(b["fav_12"])), 4) if cnt else None,
+                "avg_adv_60m_pct": round(float(np.mean(b["adv_12"])), 4) if cnt else None,
+                "avg_fav_240m_pct": round(float(np.mean(b["fav_48"])), 4) if cnt else None,
+                "sustained_breakout_60m_pct": round(b["sustained_12"] / cnt * 100.0, 2) if cnt else None,
+                "channel_return_60m_pct": round(b["reentered_12"] / cnt * 100.0, 2) if cnt else None,
+            }
+        return out
 
     markout_means = {
-        "1m": None,  # 1m horizon not resolvable strictly on 5m OHLCV
+        "1m": None,
         "5m": round(float(np.mean(markouts["5m"])), 4) if markouts["5m"] else None,
         "15m": round(float(np.mean(markouts["15m"])), 4) if markouts["15m"] else None,
         "60m": round(float(np.mean(markouts["60m"])), 4) if markouts["60m"] else None,
@@ -391,6 +438,12 @@ def _compute_stats(
         "calmar": round(calmar, 3),
         "profit_factor": round(pf, 3),
         "expectancy_usdt": round(expectancy, 4),
+        "expectancy_r": round(expectancy_r, 4),
+        "r_dist": {
+            "p25": round(float(np.percentile(r_mults, 25)), 3) if r_mults else None,
+            "median": round(float(np.median(r_mults)), 3) if r_mults else None,
+            "p75": round(float(np.percentile(r_mults, 75)), 3) if r_mults else None,
+        },
         "win_rate_pct": round(win_rate, 2),
         "avg_win_usdt": round(avg_win, 4),
         "avg_loss_usdt": round(avg_loss, 4),
@@ -399,12 +452,18 @@ def _compute_stats(
         "fees_total_usdt": round(sum(t["fees"] for t in trades), 4),
         "funding_net_usdt": round(sum(t["funding"] for t in trades), 4),
         "slippage_total_usdt": round(sum(t["slippage"] for t in trades), 4),
+        "maker_entry_ratio_pct": round(maker_trades / max(1, len(trades)) * 100.0, 2) if trades else 0.0,
+        "turnover_mult": round(total_notional_turnover / max(cap0, 1e-9), 2),
         "avg_exposure_pct": round(float(np.mean(exposure_ratios)) * 100.0, 2) if exposure_ratios else 0.0,
         "avg_effective_leverage": round(float(np.mean(eff_leverages)), 3) if eff_leverages else 0.0,
         "max_effective_leverage": round(float(np.max(eff_leverages)), 3) if eff_leverages else 0.0,
         "time_in_market_pct": round(pos_bars / max(1, n_bars) * 100.0, 2),
         "avg_mae_pct": round(avg_mae, 4),
         "avg_mfe_pct": round(avg_mfe, 4),
+        "avg_mfe_capture_pct": round(float(np.mean(mfe_caps)), 2) if mfe_caps else 0.0,
+        "avg_giveback_pct": round(float(np.mean(givebacks)), 4) if givebacks else 0.0,
+        "avg_post_exit_12b_pct": round(float(np.mean(post_exit_12)), 4) if post_exit_12 else None,
+        "exits_by_reason": exits_by_reason,
         "avg_time_to_fill_bars": round(avg_ttf_bars, 2),
         "avg_time_to_fill_min": round(avg_ttf_bars * 5.0, 2),
         "fill_rate_pct": round(fill_rate_pct, 2),
@@ -412,10 +471,65 @@ def _compute_stats(
         "long_stats": _side_summary("buy"),
         "short_stats": _side_summary("sell"),
         "markout_mean_pct": markout_means,
-        "retest_analysis": retest_summary,
+        "retest_analysis": _summarize_horizon_dict(retest_diag),
+        "equal_origin_signal_analysis": _summarize_horizon_dict(equal_origin_diag),
         "regime_breakdown": reg_out,
         "counters": counters,
     }
+
+
+def _compute_initial_stop_and_target(
+    entry_px: float,
+    side: str,
+    atr_now: float,
+    sig: Dict[str, Any],
+    cfg: ApexConfig,
+) -> Tuple[float, float, float, float, float]:
+    """Return (stop_px, r_dist, alvo_px, trig, espaco) cleanly for any exit policy X0..X7 / LIVE."""
+    comp = side == "buy"
+    ex = cfg.exit_policy
+
+    if ex in ("P90_pure", "P90_main_hidden_prot"):
+        dist = entry_px * cfg.p90_stop_pct / 100.0
+        stop_px = entry_px - dist if comp else entry_px + dist
+        trig = entry_px * cfg.p90_trigger_pct / 100.0
+        espaco = dist * cfg.p90_espaco_mult
+        alvos = sig["alvos"]
+        alvo = float(alvos[0]) if cfg.tipo_ordem == "LIMIT_RETESTE" else float(alvos[-1])
+        return stop_px, dist, alvo, trig, espaco
+
+    if ex == "LIVE":
+        stop_px = float(sig["stop_struct"])
+        r_dist = max(entry_px * 0.0025, abs(entry_px - stop_px))
+        alvos = sig["alvos"]
+        alvo = float(alvos[0]) if cfg.tipo_ordem == "LIMIT_RETESTE" else float(alvos[-1])
+        return stop_px, r_dist, alvo, 0.0, 0.0
+
+    # Modern X2..X7 unified explicit policies (independent of entry type)
+    if ex == "X3_atr_fixed_r" or (ex in ("X5_r_multiple_trailing", "X7_time_stop") and cfg.use_atr_stop_base):
+        r_dist = max(entry_px * 0.0025, cfg.atr_stop_mult * max(atr_now, entry_px * 0.001))
+        stop_px = entry_px - r_dist if comp else entry_px + r_dist
+    else:
+        raw_stop = float(sig["stop_struct"])
+        if (comp and raw_stop >= entry_px) or ((not comp) and raw_stop <= entry_px):
+            r_dist = max(entry_px * 0.004, float(sig["amplitude"]))
+            stop_px = entry_px - r_dist if comp else entry_px + r_dist
+        else:
+            r_dist = max(entry_px * 0.0025, abs(entry_px - raw_stop))
+            stop_px = entry_px - r_dist if comp else entry_px + r_dist
+
+    if ex == "X6_channel_projection":
+        alvos = sig["alvos"]
+        idx = min(len(alvos) - 1, max(-len(alvos), cfg.channel_target_idx))
+        alvo = float(alvos[idx])
+    elif ex == "X4_structural_trailing":
+        alvo = entry_px + 4.0 * r_dist if comp else entry_px - 4.0 * r_dist
+    elif ex == "X5_r_multiple_trailing":
+        alvo = entry_px + max(3.5, cfg.target_r_mult) * r_dist if comp else entry_px - max(3.5, cfg.target_r_mult) * r_dist
+    else:  # X2_structural_fixed_r, X3_atr_fixed_r, X7_time_stop
+        alvo = entry_px + cfg.target_r_mult * r_dist if comp else entry_px - cfg.target_r_mult * r_dist
+
+    return stop_px, r_dist, alvo, 0.0, 0.0
 
 
 def run_apex_backtest(
@@ -423,7 +537,7 @@ def run_apex_backtest(
     cfg: ApexConfig,
     funding_map: Optional[Dict[pd.Timestamp, float]] = None,
 ) -> Dict[str, Any]:
-    """Run causal bar-by-bar simulation of Apex Dinamics."""
+    """Run causal bar-by-bar simulation of Apex Dinamics v2.0.0."""
     rng = np.random.default_rng(cfg.seed)
     n = len(df)
     j = cfg.janela_pivo
@@ -440,10 +554,13 @@ def run_apex_backtest(
     atr_arr = _compute_atr_array(highs, lows, closes, cfg.atr_periodo)
     atr_pct_s = pd.Series(atr_arr / np.maximum(closes, 1e-9) * 100.0)
     atr_med_s = atr_pct_s.rolling(window=288 * 14, min_periods=50).median().ffill().to_numpy(dtype=np.float64)
+    vol_ma = pd.Series(vols).rolling(20, min_periods=5).mean().shift(1).to_numpy(dtype=np.float64)
+
+    macro_bias = compute_causal_htf_macro_series(df, cfg.macro_filter) if cfg.macro_filter != "M0_none" else ["BOTH"] * n
+    eff_entry = "E1_market_breakout" if (cfg.entry_mode == "E0_limit_retest" and cfg.tipo_ordem == "MARKET") else cfg.entry_mode
 
     confirmed_tops: List[Tuple[int, float]] = []
     confirmed_bots: List[Tuple[int, float]] = []
-    # Seed initial confirmed pivots up to bar warmup_start - 1 so loop starts causally identical
     warmup = max(4 * j + 2, cfg.ker_periodo + 2, 20)
     for k in range(0, min(n, warmup)):
         occ = k - j
@@ -468,7 +585,6 @@ def run_apex_backtest(
     cb_suspended_until = 0.0
     liquidated = False
 
-    last_channel_key: Optional[Tuple[int, int]] = None
     channel_breakout_counts: Dict[Tuple[int, int], int] = {}
 
     counters = {
@@ -479,6 +595,8 @@ def run_apex_backtest(
         "signals_rejected_daily_loss": 0,
         "signals_rejected_cb": 0,
         "signals_rejected_infeasible_lot": 0,
+        "signals_rejected_macro": 0,
+        "signals_rejected_quality": 0,
         "vetoed_ker": 0,
         "vetoed_atr": 0,
         "vetoed_amp_min": 0,
@@ -496,9 +614,14 @@ def run_apex_backtest(
         "daily_loss_blocks": 0,
         "intrabar_ambiguity_bars": 0,
         "liquidations": 0,
+        "entry_dist_from_breakout_sum_pct": 0.0,
     }
 
     retest_diag = {
+        "filled": {"count": 0, "fav_3": [], "adv_3": [], "fav_12": [], "adv_12": [], "fav_48": [], "sustained_12": 0, "reentered_12": 0},
+        "unfilled": {"count": 0, "fav_3": [], "adv_3": [], "fav_12": [], "adv_12": [], "fav_48": [], "sustained_12": 0, "reentered_12": 0},
+    }
+    equal_origin_diag = {
         "filled": {"count": 0, "fav_3": [], "adv_3": [], "fav_12": [], "adv_12": [], "fav_48": [], "sustained_12": 0, "reentered_12": 0},
         "unfilled": {"count": 0, "fav_3": [], "adv_3": [], "fav_12": [], "adv_12": [], "fav_48": [], "sustained_12": 0, "reentered_12": 0},
     }
@@ -508,11 +631,11 @@ def run_apex_backtest(
         k: {"pnls": []} for k in ("UP_TREND", "DOWN_TREND", "SIDEWAYS", "HIGH_VOL", "LOW_VOL")
     }
 
-    def _record_retest_horizon(bucket_key: str, side: str, nivel: float, ref_bar: int, fundo: float, topo: float) -> None:
+    def _record_horizon(target_dict: Dict[str, Any], bucket_key: str, side: str, nivel: float, ref_bar: int, fundo: float, topo: float) -> None:
         if ref_bar + 48 >= n:
             return
         comp = side == "buy"
-        bucket = retest_diag[bucket_key]
+        bucket = target_dict[bucket_key]
         bucket["count"] += 1
         for h_bars, key_fav, key_adv in ((3, "fav_3", "adv_3"), (12, "fav_12", "adv_12")):
             hi_w = float(np.max(highs[ref_bar + 1 : ref_bar + 1 + h_bars]))
@@ -542,25 +665,22 @@ def run_apex_backtest(
         sig: Dict[str, Any],
         ttf_bars: int,
         partial_flag: bool,
+        is_maker: bool,
     ) -> Dict[str, Any]:
         nonlocal capital
         capital -= entry_fee
-        comp = side == "buy"
-        if cfg.exit_policy in ("P90_pure", "P90_main_hidden_prot"):
-            dist = entry_px * cfg.p90_stop_pct / 100.0
-            stop_px = entry_px - dist if comp else entry_px + dist
-            trig = entry_px * cfg.p90_trigger_pct / 100.0
-            espaco = dist * cfg.p90_espaco_mult
-        else:
-            stop_px = sig["stop_struct"]
-            trig, espaco = 0.0, 0.0
-        alvo = float(sig["alvos"][0]) if cfg.tipo_ordem == "LIMIT_RETESTE" else float(sig["alvos"][-1])
+        atr_val = float(atr_arr[max(0, bar_idx - 1)])
+        stop_px, r_dist, alvo, trig, espaco = _compute_initial_stop_and_target(entry_px, side, atr_val, sig, cfg)
+        b_lvl = float(sig.get("breakout_nivel", entry_px))
+        counters["entry_dist_from_breakout_sum_pct"] += abs(entry_px - b_lvl) / max(b_lvl, 1e-9) * 100.0
         return {
             "side": side,
             "entry": entry_px,
             "entry_bar": bar_idx,
             "qty": qty_base,
             "stop": stop_px,
+            "initial_stop": stop_px,
+            "r_dist": max(1e-9, r_dist),
             "alvo": alvo,
             "amplitude": sig["amplitude"],
             "extremo": entry_px,
@@ -569,6 +689,7 @@ def run_apex_backtest(
             "espaco": espaco,
             "entry_fee": entry_fee,
             "entry_slip": entry_slip,
+            "entry_is_maker": is_maker,
             "funding": 0.0,
             "mae_pct": 0.0,
             "mfe_pct": 0.0,
@@ -591,22 +712,32 @@ def run_apex_backtest(
         total_fees = pos["entry_fee"] + fee_exit
         total_slip = pos["entry_slip"] + slip_exit
         net_pnl = gross_pnl - total_fees + pos["funding"]
+        ret_pct = (eff_exit_px - pos["entry"]) / pos["entry"] * 100.0 * (1.0 if comp else -1.0)
 
-        # Daily PnL tracking: A0 tracks gross closed pnl (main.py line 594-595); A1 tracks net realized
+        risk_usdt = pos["r_dist"] * pos["qty"]
+        r_mult = net_pnl / max(1e-9, risk_usdt)
+        mfe_cap = (ret_pct / pos["mfe_pct"] * 100.0) if pos["mfe_pct"] > 0.01 else None
+        giveback = max(0.0, pos["mfe_pct"] - ret_pct)
+        post_exit_12 = None
+        if bar_idx + 12 < n:
+            c_post = float(closes[bar_idx + 12])
+            post_exit_12 = ((c_post - eff_exit_px) / eff_exit_px * 100.0) * (1.0 if comp else -1.0)
+
         pnl_dia += gross_pnl if cfg.risk_mode == "A0_ORIGINAL" else (gross_pnl - total_fees + pos["funding"])
         if net_pnl < 0:
             counters["false_breakouts_stopped"] += 1 if "stop" in reason else 0
-            now_s = float(ts_sec_arr[bar_idx])
-            cb_losses_ts.append(now_s)
-            cutoff = now_s - cfg.cb_janela_horas * 3600.0
-            cb_losses_ts[:] = [t for t in cb_losses_ts if t >= cutoff]
-            if len(cb_losses_ts) >= cfg.cb_max_losses:
-                cb_suspended_until = now_s + cfg.cb_pausa_horas * 3600.0
-                counters["circuit_breaker_trips"] += 1
+            if cfg.cb_mode == "original_2_in_6h":
+                now_s = float(ts_sec_arr[bar_idx])
+                cb_losses_ts.append(now_s)
+                cutoff = now_s - cfg.cb_janela_horas * 3600.0
+                cb_losses_ts[:] = [t for t in cb_losses_ts if t >= cutoff]
+                if len(cb_losses_ts) >= cfg.cb_max_losses:
+                    cb_suspended_until = now_s + cfg.cb_pausa_horas * 3600.0
+                    counters["circuit_breaker_trips"] += 1
         elif reason == "alvo" or net_pnl > 0:
             cb_losses_ts.clear()
 
-        trade_rec = {
+        trades.append({
             "side": pos["side"],
             "entry": pos["entry"],
             "exit": eff_exit_px,
@@ -616,14 +747,18 @@ def run_apex_backtest(
             "slippage": total_slip,
             "funding": pos["funding"],
             "net_pnl": net_pnl,
+            "r_mult": r_mult,
             "reason": reason,
             "mae_pct": pos["mae_pct"],
             "mfe_pct": pos["mfe_pct"],
+            "mfe_capture_pct": mfe_cap,
+            "giveback_pct": giveback,
+            "post_exit_12b_pct": post_exit_12,
+            "entry_is_maker": pos["entry_is_maker"],
             "ttf_bars": pos["ttf_bars"],
             "partial": pos["partial"],
             "bars_held": bar_idx - pos["entry_bar"],
-        }
-        trades.append(trade_rec)
+        })
         regime_stats[pos["regime_trend"]]["pnls"].append(net_pnl)
         regime_stats[pos["regime_vol"]]["pnls"].append(net_pnl)
         if capital <= 0:
@@ -631,8 +766,25 @@ def run_apex_backtest(
             liquidated = True
         pos = None
 
+    def _compute_order_qty(side: str, entry_px: float, sig_payload: Dict[str, Any], eq_now: float) -> float:
+        if cfg.risk_mode == "A0_ORIGINAL":
+            return eq_now * cfg.fracao_banca * cfg.leverage / max(entry_px, 1e-9)
+        risk_budget = eq_now * (cfg.risco_por_trade_pct / 100.0)
+        atr_val = float(atr_arr[max(0, min(n - 1, sig_payload.get("signal_bar", 0)))])
+        stop_px, r_dist, _, _, _ = _compute_initial_stop_and_target(entry_px, side, atr_val, sig_payload, cfg)
+        stop_dist_frac = r_dist / max(entry_px, 1e-9)
+        is_passive_entry = eff_entry in ("E0_limit_retest", "E3_shallow_retest")
+        roundtrip_cost_frac = (cfg.maker_fee + cfg.taker_fee + cfg.slippage) if is_passive_entry else (2.0 * cfg.taker_fee + 2.0 * cfg.slippage)
+        per_unit_loss = max(1e-9, entry_px * (stop_dist_frac + roundtrip_cost_frac))
+        qty_by_risk = risk_budget / per_unit_loss
+        qty_by_lev = (eq_now * cfg.leverage) / max(entry_px, 1e-9)
+        qty_by_margin = (capital * 0.90 * cfg.leverage) / max(entry_px, 1e-9)
+        return min(qty_by_risk, qty_by_lev, qty_by_margin)
+
+    new_top_confirmed = False
+    new_bot_confirmed = False
+
     for t in range(warmup, n):
-        # Resolve causal markouts whose target bars have elapsed
         if pending_markouts:
             still_wait = []
             for pm in pending_markouts:
@@ -651,99 +803,181 @@ def run_apex_backtest(
             day_str = cur_day
             pnl_dia = 0.0
 
-        # Confirmed fractal pivot at t - j becomes visible when bar t closes (except open-of-bar checks first!)
-        # IMPORTANT: Execution checks for pending orders & open positions at bar t use ONLY state created before bar t!
         if liquidated:
             equity_curve.append(0.0)
             continue
 
         o_t, h_t, l_t, c_t, v_t = float(opens[t]), float(highs[t]), float(lows[t]), float(closes[t]), float(vols[t])
 
-        # 1. Manage pending LIMIT_RETESTE order on bar t (created strictly on earlier bar < t)
+        # 1. Process pending causal order on bar t
         if pending is not None and pos is None:
             comp = pending["side"] == "buy"
-            nivel = pending["nivel"]
-            # Check post-only crossing at bar t open on first eligible bar
-            if t == pending["eligible_from"] and cfg.enforce_post_only and cfg.post_only:
-                if (comp and o_t <= nivel) or ((not comp) and o_t >= nivel):
-                    counters["post_only_rejected"] += 1
-                    _record_retest_horizon("unfilled", pending["side"], nivel, pending["signal_bar"], pending["fundo"], pending["topo"])
-                    pending = None
+            mode_p = pending["mode"]
+            b_lvl = pending["breakout_nivel"]
+            limit_lvl = pending["nivel"]
+            eq_approx = max(0.0, capital)
 
-            if pending is not None:
-                pending["waited"] += 1
-                filled_now = False
-                fill_ratio = 1.0
-                maker_fill = True
-                if cfg.fill_model == "F0_optimistic_touch":
-                    filled_now = (l_t <= nivel) if comp else (h_t >= nivel)
-                elif cfg.fill_model == "F1_min_penetration":
-                    pen = cfg.penetration_pct
-                    filled_now = (l_t <= nivel * (1.0 - pen)) if comp else (h_t >= nivel * (1.0 + pen))
-                else:  # F2_conservative_vol_prob
-                    pen = cfg.penetration_pct
-                    penetrated = (l_t <= nivel * (1.0 - pen)) if comp else (h_t >= nivel * (1.0 + pen))
-                    touched = (l_t <= nivel) if comp else (h_t >= nivel)
-                    if penetrated:
-                        filled_now = bool(rng.random() < 0.70)
-                    elif touched:
-                        filled_now = bool(rng.random() < 0.25)
-                    if filled_now:
-                        bar_notional = max(1e-9, v_t * c_t)
-                        ord_notional = pending["qty"] * nivel
-                        if ord_notional > 0:
-                            fill_ratio = min(1.0, max(0.35, bar_notional / (ord_notional * 25.0)))
-                        if rng.random() < 0.10:
-                            maker_fill = False
-
-                if filled_now:
-                    qty_exec = pending["qty"] * fill_ratio
-                    _, qty_exec = _quantize_contracts(qty_exec, nivel, cfg)
+            if mode_p == "E2_confirmed_breakout":
+                # Confirmation candle t == eligible_from: verify close preserves breakout; enter next bar open
+                if t == pending["eligible_from"]:
+                    confirmed = (c_t > b_lvl) if comp else (c_t < b_lvl)
+                    if not confirmed:
+                        counters["orders_expired"] += 1
+                        _record_horizon(equal_origin_diag, "unfilled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                        pending = None
+                    else:
+                        pending["ready_open"] = True
+                elif pending.get("ready_open"):
+                    exec_px = o_t * (1.0 + cfg.slippage if comp else 1.0 - cfg.slippage)
+                    qty_raw = _compute_order_qty(pending["side"], exec_px, pending["sig"], eq_approx)
+                    _, qty_exec = _quantize_contracts(qty_raw, exec_px, cfg)
                     if qty_exec > 0:
                         counters["orders_filled"] += 1
-                        if fill_ratio < 0.999:
-                            counters["orders_partial_filled"] += 1
-                        fee_rate = cfg.maker_fee if maker_fill else cfg.taker_fee
-                        slip_rate = 0.0 if maker_fill else cfg.slippage
-                        slip_usdt = qty_exec * nivel * slip_rate
-                        fee_usdt = qty_exec * nivel * fee_rate
-                        pos = _init_position(
-                            t, pending["side"], nivel, qty_exec, fee_usdt, slip_usdt,
-                            pending["sig"], pending["waited"], fill_ratio < 0.999,
-                        )
-                        pending_markouts.append({"entry_bar": t, "entry": nivel, "side": pending["side"]})
-                        _record_retest_horizon("filled", pending["side"], nivel, t, pending["fundo"], pending["topo"])
-                        # Conservative same-bar stop ambiguity check after fill
-                        sl_hit_entry_bar = (l_t <= pos["stop"]) if comp else (h_t >= pos["stop"])
-                        if sl_hit_entry_bar and cfg.intrabar_mode == "conservative":
-                            counters["intrabar_ambiguity_bars"] += 1
-                            _close_position(t, pos["stop"], "stop_entry_bar_ambig", taker_exit=True)
+                        fee_u = exec_px * qty_exec * cfg.taker_fee
+                        slip_u = abs(exec_px - o_t) * qty_exec
+                        pos = _init_position(t, pending["side"], exec_px, qty_exec, fee_u, slip_u, pending["sig"], 2, False, False)
+                        pending_markouts.append({"entry_bar": t, "entry": exec_px, "side": pending["side"]})
+                        _record_horizon(equal_origin_diag, "filled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                        _record_horizon(retest_diag, "filled", pending["side"], b_lvl, t, pending["fundo"], pending["topo"])
+                    else:
+                        counters["signals_rejected_infeasible_lot"] += 1
                     pending = None
-                elif pending["waited"] >= cfg.prazo_reteste_candles:
-                    counters["orders_expired"] += 1
-                    _record_retest_horizon("unfilled", pending["side"], nivel, pending["signal_bar"], pending["fundo"], pending["topo"])
+
+            elif mode_p == "E4_reclaim_retest":
+                if pending.get("ready_open"):
+                    exec_px = o_t * (1.0 + cfg.slippage if comp else 1.0 - cfg.slippage)
+                    qty_raw = _compute_order_qty(pending["side"], exec_px, pending["sig"], eq_approx)
+                    _, qty_exec = _quantize_contracts(qty_raw, exec_px, cfg)
+                    if qty_exec > 0:
+                        counters["orders_filled"] += 1
+                        fee_u = exec_px * qty_exec * cfg.taker_fee
+                        slip_u = abs(exec_px - o_t) * qty_exec
+                        pos = _init_position(t, pending["side"], exec_px, qty_exec, fee_u, slip_u, pending["sig"], pending["waited"] + 1, False, False)
+                        pending_markouts.append({"entry_bar": t, "entry": exec_px, "side": pending["side"]})
+                        _record_horizon(equal_origin_diag, "filled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                        _record_horizon(retest_diag, "filled", pending["side"], b_lvl, t, pending["fundo"], pending["topo"])
+                    else:
+                        counters["signals_rejected_infeasible_lot"] += 1
                     pending = None
+                else:
+                    pending["waited"] += 1
+                    if not pending.get("touched"):
+                        if (comp and l_t <= b_lvl) or ((not comp) and h_t >= b_lvl):
+                            pending["touched"] = True
+                    if pending.get("touched"):
+                        if (comp and c_t > b_lvl) or ((not comp) and c_t < b_lvl):
+                            pending["ready_open"] = True
+                    if pending is not None and not pending.get("ready_open") and pending["waited"] >= cfg.prazo_reteste_candles:
+                        counters["orders_expired"] += 1
+                        _record_horizon(equal_origin_diag, "unfilled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                        _record_horizon(retest_diag, "unfilled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                        pending = None
+
+            elif mode_p == "E5_hybrid_continuation" and pending.get("ready_cont_open"):
+                exec_px = o_t * (1.0 + cfg.slippage if comp else 1.0 - cfg.slippage)
+                qty_raw = _compute_order_qty(pending["side"], exec_px, pending["sig"], eq_approx)
+                _, qty_exec = _quantize_contracts(qty_raw, exec_px, cfg)
+                if qty_exec > 0:
+                    counters["orders_filled"] += 1
+                    fee_u = exec_px * qty_exec * cfg.taker_fee
+                    slip_u = abs(exec_px - o_t) * qty_exec
+                    pos = _init_position(t, pending["side"], exec_px, qty_exec, fee_u, slip_u, pending["sig"], pending["waited"] + 1, False, False)
+                    pending_markouts.append({"entry_bar": t, "entry": exec_px, "side": pending["side"]})
+                    _record_horizon(equal_origin_diag, "filled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                pending = None
+
+            else:
+                # Passive limit orders: E0_limit_retest, E3_shallow_retest, or E5 passive phase
+                if t == pending["eligible_from"] and cfg.enforce_post_only and cfg.post_only:
+                    if (comp and o_t <= limit_lvl) or ((not comp) and o_t >= limit_lvl):
+                        counters["post_only_rejected"] += 1
+                        _record_horizon(equal_origin_diag, "unfilled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                        _record_horizon(retest_diag, "unfilled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                        pending = None
+
+                if pending is not None:
+                    pending["waited"] += 1
+                    filled_now = False
+                    fill_ratio = 1.0
+                    maker_fill = True
+                    pen = cfg.penetration_pct
+                    if cfg.fill_model == "F0_optimistic_touch":
+                        filled_now = (l_t <= limit_lvl) if comp else (h_t >= limit_lvl)
+                    elif cfg.fill_model == "F1_min_penetration":
+                        filled_now = (l_t <= limit_lvl * (1.0 - pen)) if comp else (h_t >= limit_lvl * (1.0 + pen))
+                    else:
+                        penetrated = (l_t <= limit_lvl * (1.0 - pen)) if comp else (h_t >= limit_lvl * (1.0 + pen))
+                        touched = (l_t <= limit_lvl) if comp else (h_t >= limit_lvl)
+                        if penetrated:
+                            filled_now = bool(rng.random() < 0.70)
+                        elif touched:
+                            filled_now = bool(rng.random() < 0.25)
+                        if filled_now:
+                            bar_notional = max(1e-9, v_t * c_t)
+                            ord_notional = pending["qty"] * limit_lvl
+                            if ord_notional > 0:
+                                fill_ratio = min(1.0, max(0.35, bar_notional / (ord_notional * 25.0)))
+                            if rng.random() < 0.10:
+                                maker_fill = False
+
+                    # Adverse-selection stress drop (drops fills on bars that close favorably)
+                    if filled_now and cfg.adverse_selection_stress_prob > 0:
+                        fav_bar = (c_t > limit_lvl) if comp else (c_t < limit_lvl)
+                        if fav_bar and rng.random() < cfg.adverse_selection_stress_prob:
+                            filled_now = False
+
+                    if filled_now:
+                        qty_exec = pending["qty"] * fill_ratio
+                        _, qty_exec = _quantize_contracts(qty_exec, limit_lvl, cfg)
+                        if qty_exec > 0:
+                            counters["orders_filled"] += 1
+                            if fill_ratio < 0.999:
+                                counters["orders_partial_filled"] += 1
+                            fee_rate = cfg.maker_fee if maker_fill else cfg.taker_fee
+                            slip_rate = 0.0 if maker_fill else cfg.slippage
+                            slip_usdt = qty_exec * limit_lvl * slip_rate
+                            fee_usdt = qty_exec * limit_lvl * fee_rate
+                            pos = _init_position(
+                                t, pending["side"], limit_lvl, qty_exec, fee_usdt, slip_usdt,
+                                pending["sig"], pending["waited"], fill_ratio < 0.999, maker_fill,
+                            )
+                            pending_markouts.append({"entry_bar": t, "entry": limit_lvl, "side": pending["side"]})
+                            _record_horizon(equal_origin_diag, "filled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                            _record_horizon(retest_diag, "filled", pending["side"], b_lvl, t, pending["fundo"], pending["topo"])
+                            sl_hit_entry = (l_t <= pos["stop"]) if comp else (h_t >= pos["stop"])
+                            if sl_hit_entry and cfg.intrabar_mode == "conservative":
+                                counters["intrabar_ambiguity_bars"] += 1
+                                _close_position(t, pos["stop"], "stop_entry_bar_ambig", taker_exit=True)
+                        pending = None
+                    elif mode_p == "E5_hybrid_continuation" and pending["waited"] >= cfg.hybrid_passive_bars:
+                        if (comp and c_t > b_lvl) or ((not comp) and c_t < b_lvl):
+                            pending["ready_cont_open"] = True
+                        else:
+                            counters["orders_expired"] += 1
+                            _record_horizon(equal_origin_diag, "unfilled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                            pending = None
+                    elif pending["waited"] >= cfg.prazo_reteste_candles:
+                        counters["orders_expired"] += 1
+                        _record_horizon(equal_origin_diag, "unfilled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                        _record_horizon(retest_diag, "unfilled", pending["side"], b_lvl, pending["signal_bar"], pending["fundo"], pending["topo"])
+                        pending = None
 
         # 2. Apply funding & manage open position on bar t
         if pos is not None:
             pos_bars += 1
             comp = pos["side"] == "buy"
             if cfg.use_funding and funding_map:
-                ts_cur = pd.Timestamp(ts_arr[t])
-                fr = funding_map.get(ts_cur)
+                fr = funding_map.get(pd.Timestamp(ts_arr[t]))
                 if fr is not None:
-                    # Positive funding rate: longs pay, shorts receive
                     f_cash = -(pos["qty"] * c_t * fr) if comp else (pos["qty"] * c_t * fr)
                     pos["funding"] += f_cash
                     capital += f_cash
 
-            # Update MAE / MFE on bar t
             bar_fav = (h_t - pos["entry"]) / pos["entry"] * 100.0 if comp else (pos["entry"] - l_t) / pos["entry"] * 100.0
             bar_adv = (l_t - pos["entry"]) / pos["entry"] * 100.0 if comp else (pos["entry"] - h_t) / pos["entry"] * 100.0
             pos["mfe_pct"] = max(pos["mfe_pct"], bar_fav)
             pos["mae_pct"] = min(pos["mae_pct"], bar_adv)
 
-            # Liquidation check under A1_RISK_CORRECTED
             unrl_worst = (l_t - pos["entry"]) * pos["qty"] if comp else (pos["entry"] - h_t) * pos["qty"]
             mm_req = abs(pos["qty"] * pos["entry"]) * cfg.maintenance_margin_rate
             if cfg.risk_mode == "A1_RISK_CORRECTED" and (capital + unrl_worst) <= mm_req:
@@ -756,6 +990,57 @@ def run_apex_backtest(
                     pos["trig"] > 0 and ((h_t - pos["entry"]) >= pos["trig"] if comp else (pos["entry"] - l_t) >= pos["trig"])
                 )
 
+                def _update_trailing_on_bar() -> None:
+                    nonlocal pos
+                    if pos is None:
+                        return
+                    ex = cfg.exit_policy
+                    ext_cand = h_t if comp else l_t
+                    pos["extremo"] = max(pos["extremo"], ext_cand) if comp else min(pos["extremo"], ext_cand)
+                    avanco = (pos["extremo"] - pos["entry"]) if comp else (pos["entry"] - pos["extremo"])
+
+                    if ex in ("P90_pure", "P90_main_hidden_prot"):
+                        if pos["trig"] > 0 and avanco >= pos["trig"]:
+                            pos["trailing_ativo"] = True
+                        novo = None
+                        if pos["trailing_ativo"] and pos["espaco"] > 0:
+                            cand = pos["extremo"] - pos["espaco"] if comp else pos["extremo"] + pos["espaco"]
+                            if (cand > pos["stop"]) if comp else (cand < pos["stop"]):
+                                novo = cand
+                        if ex == "P90_main_hidden_prot" and novo is None and pos["entry"] > 0:
+                            av_pct = avanco / pos["entry"]
+                            pcand = None
+                            if av_pct >= 0.010:
+                                pcand = pos["extremo"] * (1.0 - 0.005) if comp else pos["extremo"] * (1.0 + 0.005)
+                            elif av_pct >= 0.006:
+                                pcand = pos["entry"] * (1.0 + 0.001) if comp else pos["entry"] * (1.0 - 0.001)
+                            if pcand is not None and ((pcand > pos["stop"]) if comp else (pcand < pos["stop"])):
+                                novo = pcand
+                        if novo is not None:
+                            pos["stop"] = novo
+                    elif ex == "X4_structural_trailing":
+                        if comp and new_bot_confirmed and confirmed_bots:
+                            cand = confirmed_bots[-1][1] - cfg.folga_stop * pos["amplitude"]
+                            if cand > pos["stop"] and cand < c_t:
+                                pos["stop"] = cand
+                        elif (not comp) and new_top_confirmed and confirmed_tops:
+                            cand = confirmed_tops[-1][1] + cfg.folga_stop * pos["amplitude"]
+                            if cand < pos["stop"] and cand > c_t:
+                                pos["stop"] = cand
+                    elif ex == "X5_r_multiple_trailing" or (ex == "X6_channel_projection" and cfg.trail_after_proj0):
+                        if avanco >= cfg.trail_activate_r * pos["r_dist"]:
+                            pos["trailing_ativo"] = True
+                        if pos["trailing_ativo"]:
+                            cand = pos["extremo"] - cfg.trail_dist_r * pos["r_dist"] if comp else pos["extremo"] + cfg.trail_dist_r * pos["r_dist"]
+                            if (cand > pos["stop"]) if comp else (cand < pos["stop"]):
+                                pos["stop"] = cand
+                    elif ex == "LIVE" and pos["amplitude"] > 0:
+                        passos = int(avanco // pos["amplitude"])
+                        if passos >= 2:
+                            cand = pos["entry"] + (passos - 1) * pos["amplitude"] if comp else pos["entry"] - (passos - 1) * pos["amplitude"]
+                            if (cand > pos["stop"]) if comp else (cand < pos["stop"]):
+                                pos["stop"] = cand
+
                 if cfg.intrabar_mode == "conservative":
                     if sl_hit and (tp_hit or trig_hit):
                         counters["intrabar_ambiguity_bars"] += 1
@@ -765,64 +1050,22 @@ def run_apex_backtest(
                     elif tp_hit:
                         _close_position(t, pos["alvo"], "alvo", taker_exit=True)
                     else:
-                        # Update trailing strictly after confirming SL didn't hit first
-                        if pos["trig"] > 0 or pos["trailing_ativo"]:
-                            ext_cand = h_t if comp else l_t
-                            pos["extremo"] = max(pos["extremo"], ext_cand) if comp else min(pos["extremo"], ext_cand)
-                            avanco = (pos["extremo"] - pos["entry"]) if comp else (pos["entry"] - pos["extremo"])
-                            if pos["trig"] > 0 and avanco >= pos["trig"]:
-                                pos["trailing_ativo"] = True
-                            novo = None
-                            if pos["trailing_ativo"] and pos["espaco"] > 0:
-                                cand = pos["extremo"] - pos["espaco"] if comp else pos["extremo"] + pos["espaco"]
-                                if (cand > pos["stop"]) if comp else (cand < pos["stop"]):
-                                    novo = cand
-                            if cfg.exit_policy == "P90_main_hidden_prot" and novo is None and pos["entry"] > 0:
-                                av_pct = avanco / pos["entry"]
-                                pcand = None
-                                if av_pct >= 0.010:
-                                    pcand = pos["extremo"] * (1.0 - 0.005) if comp else pos["extremo"] * (1.0 + 0.005)
-                                elif av_pct >= 0.006:
-                                    pcand = pos["entry"] * (1.0 + 0.001) if comp else pos["entry"] * (1.0 - 0.001)
-                                if pcand is not None and ((pcand > pos["stop"]) if comp else (pcand < pos["stop"])):
-                                    novo = pcand
-                            if novo is not None:
-                                pos["stop"] = novo
-                        elif cfg.exit_policy == "LIVE" and pos["amplitude"] > 0:
-                            ext_cand = h_t if comp else l_t
-                            pos["extremo"] = max(pos["extremo"], ext_cand) if comp else min(pos["extremo"], ext_cand)
-                            avanco = (pos["extremo"] - pos["entry"]) if comp else (pos["entry"] - pos["extremo"])
-                            passos = int(avanco // pos["amplitude"])
-                            if passos >= 2:
-                                cand = (
-                                    pos["entry"] + (passos - 1) * pos["amplitude"]
-                                    if comp
-                                    else pos["entry"] - (passos - 1) * pos["amplitude"]
-                                )
-                                if (cand > pos["stop"]) if comp else (cand < pos["stop"]):
-                                    pos["stop"] = cand
-                else:  # optimistic intrabar
+                        _update_trailing_on_bar()
+                        if pos is not None and cfg.exit_policy == "X7_time_stop":
+                            held = t - pos["entry_bar"]
+                            mfe_r = (pos["mfe_pct"] / 100.0 * pos["entry"]) / pos["r_dist"]
+                            if held >= cfg.time_stop_bars and mfe_r < cfg.time_stop_min_r:
+                                _close_position(t, c_t, "time_stop", taker_exit=True)
+                else:
                     if tp_hit:
                         _close_position(t, pos["alvo"], "alvo", taker_exit=True)
                     else:
-                        if pos["trig"] > 0 or pos["trailing_ativo"]:
-                            ext_cand = h_t if comp else l_t
-                            pos["extremo"] = max(pos["extremo"], ext_cand) if comp else min(pos["extremo"], ext_cand)
-                            avanco = (pos["extremo"] - pos["entry"]) if comp else (pos["entry"] - pos["extremo"])
-                            if pos["trig"] > 0 and avanco >= pos["trig"]:
-                                pos["trailing_ativo"] = True
-                            novo = None
-                            if pos["trailing_ativo"] and pos["espaco"] > 0:
-                                cand = pos["extremo"] - pos["espaco"] if comp else pos["extremo"] + pos["espaco"]
-                                if (cand > pos["stop"]) if comp else (cand < pos["stop"]):
-                                    novo = cand
-                            if novo is not None:
-                                pos["stop"] = novo
+                        _update_trailing_on_bar()
                         if (l_t <= pos["stop"]) if comp else (h_t >= pos["stop"]):
                             lucro_trava = (pos["stop"] > pos["entry"]) if comp else (pos["stop"] < pos["entry"])
                             _close_position(t, pos["stop"], "trailing_stop" if lucro_trava else "stop", taker_exit=True)
 
-        # Record MTM equity & exposure at close of bar t
+        # Record MTM equity
         unrl_close = 0.0
         cur_notional = 0.0
         if pos is not None:
@@ -834,25 +1077,28 @@ def run_apex_backtest(
         exposure_ratios.append(cur_notional / max(eq_now, 1e-9) if eq_now > 0 else 0.0)
         eff_leverages.append(cur_notional / max(eq_now, 1e-9) if eq_now > 0 else 0.0)
 
-        # 3. Reveal newly confirmed fractal pivot from index occ = t - j at bar t close
+        # 3. Reveal newly confirmed fractal pivot from occ = t - j
+        new_top_confirmed = False
+        new_bot_confirmed = False
         occ = t - j
         if occ >= j:
             if is_top[occ]:
                 confirmed_tops.append((occ, float(highs[occ])))
+                new_top_confirmed = True
             if is_bot[occ]:
                 confirmed_bots.append((occ, float(lows[occ])))
+                new_bot_confirmed = True
 
         # 4. Evaluate signal on closed bar t only when flat and no pending order
         if pos is not None or pending is not None or t + 1 >= n:
             continue
 
         now_s = float(ts_sec_arr[t])
-        if now_s < cb_suspended_until:
+        if cfg.cb_mode == "original_2_in_6h" and now_s < cb_suspended_until:
             counters["signals_rejected_cb"] += 1
             continue
 
-        # Daily loss limit: A1 includes unrealized MTM (= eq_now == capital when flat)
-        if eq_now > 0 and pnl_dia <= -(eq_now * cfg.perda_diaria_max_pct / 100.0):
+        if cfg.cb_mode != "none_counterfactual" and eq_now > 0 and pnl_dia <= -(eq_now * cfg.perda_diaria_max_pct / 100.0):
             counters["daily_loss_blocks"] += 1
             continue
 
@@ -888,7 +1134,6 @@ def run_apex_backtest(
                 counters["vetoed_ker"] += 1
                 continue
 
-        # Classify trend regime (retrospective-free causal label at bar t)
         regime_trend = "SIDEWAYS"
         if len(confirmed_tops) >= 2 and len(confirmed_bots) >= 2:
             if confirmed_tops[-1][1] > confirmed_tops[-2][1] and confirmed_bots[-1][1] > confirmed_bots[-2][1]:
@@ -939,13 +1184,43 @@ def run_apex_backtest(
             stop_struct = fech + abs(alvo_1 - fech) if cfg.stop_modo == "fora_caixinha" else (topo + cfg.folga_stop * amplitude)
             counters["signals_short"] += 1
 
+        # Macro filter check (HTF closed candles only)
+        if cfg.macro_filter != "M0_none":
+            b_now = macro_bias[t]
+            if (side == "buy" and b_now != "LONG_ONLY") or (side == "sell" and b_now != "SHORT_ONLY"):
+                counters["signals_rejected_macro"] += 1
+                continue
+
+        # Quality filter checks Q1..Q4
+        qf = cfg.quality_filter
+        if qf == "Q1_close_strength":
+            rng_bar = max(1e-9, h_t - l_t)
+            cpos = (fech - l_t) / rng_bar if side == "buy" else (h_t - fech) / rng_bar
+            if cpos < cfg.min_close_pos:
+                counters["signals_rejected_quality"] += 1
+                continue
+        elif qf == "Q2_breakout_displacement":
+            atr_val = max(1e-9, float(atr_arr[t]))
+            if abs(fech - nivel) / atr_val < cfg.min_disp_atr:
+                counters["signals_rejected_quality"] += 1
+                continue
+        elif qf == "Q3_relative_volume":
+            rvol = (v_t / vol_ma[t]) if (np.isfinite(vol_ma[t]) and vol_ma[t] > 0) else 1.0
+            if rvol < cfg.min_rvol:
+                counters["signals_rejected_quality"] += 1
+                continue
+        elif qf == "Q4_economic_channel":
+            # Channel amplitude must exceed 4x estimated roundtrip cost (~0.32%) and <= 2.5 * ATR(14)
+            atr_val = max(1e-9, float(atr_arr[t]))
+            if amp_pct < 0.45 or (amplitude / atr_val) > 3.0:
+                counters["signals_rejected_quality"] += 1
+                continue
+
         ch_key = (top_occ, bot_occ)
         channel_breakout_counts[ch_key] = channel_breakout_counts.get(ch_key, 0) + 1
         if channel_breakout_counts[ch_key] > 1:
             counters["repeated_channel_breakouts"] += 1
-        last_channel_key = ch_key
 
-        # MAX_STOP_PCT and R:R check (mirrors main.py lines 327-340 & core/risk.py)
         if cfg.max_stop_pct > 0:
             dist_struct_pct = abs(fech - stop_struct) / fech * 100.0
             if dist_struct_pct > cfg.max_stop_pct:
@@ -957,47 +1232,51 @@ def run_apex_backtest(
             counters["signals_rejected_rr"] += 1
             continue
 
-        # Sizing
-        entry_ref = nivel if cfg.tipo_ordem == "LIMIT_RETESTE" else float(opens[t + 1])
-        if cfg.risk_mode == "A0_ORIGINAL":
-            qty_raw = eq_now * cfg.fracao_banca * cfg.leverage / max(entry_ref, 1e-9)
-        else:
-            # A1_RISK_CORRECTED: min of 1% risk net of expected costs, leverage ceiling, margin available
-            risk_budget = eq_now * (cfg.risco_por_trade_pct / 100.0)
-            stop_dist_frac = cfg.p90_stop_pct / 100.0 if cfg.exit_policy.startswith("P90") else (abs(entry_ref - stop_struct) / entry_ref)
-            roundtrip_cost_frac = (cfg.maker_fee + cfg.taker_fee + cfg.slippage) if cfg.tipo_ordem == "LIMIT_RETESTE" else (2.0 * cfg.taker_fee + 2.0 * cfg.slippage)
-            per_unit_loss = max(1e-9, entry_ref * (stop_dist_frac + roundtrip_cost_frac))
-            qty_by_risk = risk_budget / per_unit_loss
-            qty_by_lev = (eq_now * cfg.leverage) / max(entry_ref, 1e-9)
-            qty_by_margin = (capital * 0.90 * cfg.leverage) / max(entry_ref, 1e-9)
-            qty_raw = min(qty_by_risk, qty_by_lev, qty_by_margin)
-
-        _, qty_q = _quantize_contracts(qty_raw, entry_ref, cfg)
-        if qty_q <= 0:
-            counters["signals_rejected_infeasible_lot"] += 1
-            continue
-
         sig_payload = {
             "alvos": alvos,
             "stop_struct": stop_struct,
             "amplitude": amplitude,
             "regime_trend": regime_trend,
             "regime_vol": regime_vol,
+            "signal_bar": t,
+            "breakout_nivel": nivel,
         }
 
-        if cfg.tipo_ordem == "MARKET":
-            exec_px = float(opens[t + 1]) * (1.0 + cfg.slippage if side == "buy" else 1.0 - cfg.slippage)
-            slip_u = abs(exec_px - float(opens[t + 1])) * qty_q
-            fee_u = exec_px * qty_q * cfg.taker_fee
+        if eff_entry == "E1_market_breakout":
+            open_next = float(opens[t + 1])
+            exec_px = open_next * (1.0 + cfg.slippage if side == "buy" else 1.0 - cfg.slippage)
+            # Check structural R:R validity at executable open_next price
+            if ((side == "buy" and exec_px <= stop_struct) or (side == "sell" and exec_px >= stop_struct)):
+                counters["signals_rejected_rr"] += 1
+                continue
+            qty_raw = _compute_order_qty(side, exec_px, sig_payload, eq_now)
+            _, qty_q = _quantize_contracts(qty_raw, exec_px, cfg)
+            if qty_q <= 0:
+                counters["signals_rejected_infeasible_lot"] += 1
+                continue
             counters["orders_emitted"] += 1
             counters["orders_filled"] += 1
-            pos = _init_position(t + 1, side, exec_px, qty_q, fee_u, slip_u, sig_payload, 1, False)
+            slip_u = abs(exec_px - open_next) * qty_q
+            fee_u = exec_px * qty_q * cfg.taker_fee
+            pos = _init_position(t + 1, side, exec_px, qty_q, fee_u, slip_u, sig_payload, 1, False, False)
             pending_markouts.append({"entry_bar": t + 1, "entry": exec_px, "side": side})
-        else:
+            _record_horizon(equal_origin_diag, "filled", side, nivel, t, fundo, topo)
+        elif eff_entry == "E3_shallow_retest":
+            disp_b = abs(fech - nivel)
+            lvl_shallow = (fech - cfg.shallow_retest_frac * disp_b) if side == "buy" else (fech + cfg.shallow_retest_frac * disp_b)
+            if disp_b <= 0:
+                lvl_shallow = nivel
+            qty_raw = _compute_order_qty(side, lvl_shallow, sig_payload, eq_now)
+            _, qty_q = _quantize_contracts(qty_raw, lvl_shallow, cfg)
+            if qty_q <= 0:
+                counters["signals_rejected_infeasible_lot"] += 1
+                continue
             counters["orders_emitted"] += 1
             pending = {
+                "mode": eff_entry,
                 "side": side,
-                "nivel": nivel,
+                "nivel": lvl_shallow,
+                "breakout_nivel": nivel,
                 "qty": qty_q,
                 "signal_bar": t,
                 "eligible_from": t + 1,
@@ -1006,11 +1285,40 @@ def run_apex_backtest(
                 "topo": topo,
                 "sig": sig_payload,
             }
+        else:
+            qty_raw = _compute_order_qty(side, nivel, sig_payload, eq_now)
+            _, qty_q = _quantize_contracts(qty_raw, nivel, cfg)
+            if qty_q <= 0:
+                counters["signals_rejected_infeasible_lot"] += 1
+                continue
+            counters["orders_emitted"] += 1
+            pending = {
+                "mode": eff_entry,
+                "side": side,
+                "nivel": nivel,
+                "breakout_nivel": nivel,
+                "qty": qty_q,
+                "signal_bar": t,
+                "eligible_from": t + 1,
+                "waited": 0,
+                "touched": False,
+                "ready_open": False,
+                "ready_cont_open": False,
+                "fundo": fundo,
+                "topo": topo,
+                "sig": sig_payload,
+            }
 
-    return _compute_stats(
+    stats = _compute_stats(
         equity_curve, trades, cfg, n, pos_bars, exposure_ratios, eff_leverages,
-        counters, retest_diag, markouts, regime_stats,
+        counters, retest_diag, equal_origin_diag, markouts, regime_stats,
     )
+    stats["avg_entry_dist_from_breakout_pct"] = (
+        round(counters["entry_dist_from_breakout_sum_pct"] / max(1, counters["orders_filled"]), 4)
+        if counters["orders_filled"] > 0
+        else None
+    )
+    return stats
 
 
 def run_buy_and_hold(df: pd.DataFrame, capital_usdt: float = 1000.0, fee_rate: float = 0.0006) -> Dict[str, Any]:

@@ -1,12 +1,9 @@
-# Estado Atual — Apex Dinamics (Fase 1 Concluída)
+# Estado Atual — Apex Dinamics (Fase 2 Concluída — Diagnóstico Negativo Fundamentado)
 
-- **Fase Atual:** Fase 1 (Auditoria Quantitativa, Reconstrução Causal & Baseline Reproduzível) **concluída** (`v1.0.0`).
-- **Grid Expert Preservado:** `grid-paper-runner.service` intacto na Oracle VM (`f2b8df4`); zero regressões na suíte Grid Expert (`23 passed`).
-- **Evidência Preliminar na Baseline Atual (`Lite-3.8` em SOL 5m, 24m):** **negativa / sem vantagem estatística líquida positiva consolidada** tanto em `A0_ORIGINAL` (`-79.52%`, `DD -88.48%` em `F1`) quanto em `A1_RISK_CORRECTED` (`-32.44%`, `DD -43.07%` em `F1`, `PF 0.89`).
-- **Principais Defeitos Identificados na Implementação Original:**
-  1. `RISCO_POR_TRADE_PCT=1.0` anulado por `APEX`/`FRACAO_BANCA=0.333 * 5x` (`3.4166%` de risco teórico por trade).
-  2. `PERDA_DIARIA_MAX_PCT=30.0%` no `.env` da VM (vs `3.0%` seguro).
-  3. Seleção adversa estrutural na entrada `LIMIT_RETESTE` (`channel_return_60m=93.84%` nos preenchidos vs `76.58%` de rompimentos sustentados perdidos nos não preenchidos).
-  4. `stop_modo=fora_caixinha` ignorado após filtro e substituído por `P90_STOP_PCT=2.052%` + proteção oculta `+0.6%/+1.0%` que corta o payoff (`0.255–0.263`).
-  5. Divergência de alvos (`alvos[0]` no `LIMIT_RETESTE` vs `alvos[-1]` no `MARKET`) e parâmetros inertes (`LAYA_VETO_ATIVO`, `amplitude_max_pct`).
-- **Capital Real:** **Não autorizado** (bot na Oracle VM permanece **offline**).
+- **Fase Atual:** Fase 2 concluída (`backtester v2.0.0`, 48 experimentos ordenados + Event Study + OOS + Estresse).
+- **Conclusão Objetiva:** **Não foi encontrada evidência estatística convincente de vantagem econômica sustentável nos rompimentos Fimathe de 5m em `SOL/USDT:USDT`.**
+  - O **Event Study causal (`1.935` sinais em 70%)** mostrou expectativa bruta estatisticamente indistinguível de zero em todos os horizontes (`5m` a `240m`, ICs de 95% cruzando zero) e estritamente negativa após custos taker (`-0.12%` a `-0.16%`, `p = 0.000`).
+  - Embora `CAND_PRIMARY` (`E0 + X6_chan_proj_last + M3_ema200_4h_slope + Q4_economic_channel`, hash `9ec85ffdbca61c93`) tenha alcançado `+73.31%` (`PF 1.421`) no desenvolvimento (`Dev 50%`), **falhou fora da amostra em `Val (20%)`: `-15.94%`, `PF 0.596`, `expR -0.4275` (`46` trades)**, falhou em `2/4` janelas Walk-Forward e ficou negativo sob `fees 2x` (`-7.73%`) e seleção adversa (`-13.12%`).
+- **Isolamento do Grid Expert:** `grid-paper-runner.service` intacto na Oracle VM (`PID 1805537`), 0 alterações no Grid Expert e 23/23 testes Grid passando.
+- **Segurança & Capital Real:** **Não autorizado.** Instância legada da Apex permanece desligada (`MODO=live` não reiniciado).
+- **Recomendação para Fase 3:** **Não avançar para paper trading nem otimização de parâmetros no setup atual `5m Fimathe`.** Eventual Fase 3 só se justifica se mudar estruturalmente o horizonte (ex.: Event Study comparativo em `15m / 1h / 4h` para reduzir ruído microestrutural) **ou** decidir formalmente pelo arquivamento/encerramento da linha Apex Dinamics priorizando o Grid Expert.

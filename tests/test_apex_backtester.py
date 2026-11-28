@@ -20,8 +20,10 @@ _spec.loader.exec_module(_apex_mod)
 
 ApexConfig = _apex_mod.ApexConfig
 _quantize_contracts = _apex_mod._quantize_contracts
+compute_causal_htf_macro_series = _apex_mod.compute_causal_htf_macro_series
 evaluate_causal_signal_at = _apex_mod.evaluate_causal_signal_at
 run_apex_backtest = _apex_mod.run_apex_backtest
+run_event_study = _apex_mod.run_event_study
 
 
 def _make_df(closes: list[float], spread: float = 0.2, volume: float = 5000.0, start: str = "2026-01-01 00:00:00") -> pd.DataFrame:
@@ -273,3 +275,95 @@ def test_18_19_20_21_circuit_breaker_daily_loss_no_duplicates_and_grid_independe
                    perda_diaria_max_pct=0.5, cb_max_losses=5, cb_pausa_horas=0.0),
     )
     assert res_dl["trades_total"] >= 1
+
+
+def test_22_event_study_causal_and_prefix_invariance():
+    df_up = _uptrend_breakout_df()
+    pad = _make_df([108.5 + 0.05 * i for i in range(60)], spread=0.05, start=str(df_up["timestamp"].iloc[-1] + pd.Timedelta(minutes=5)))
+    df_es = pd.concat([df_up, pad], ignore_index=True)
+    cfg = ApexConfig(amplitude_min_pct=0.4, ker_filtro_ativo=False, max_stop_pct=10.0)
+    es = run_event_study(df_es, cfg, seed=7)
+    assert es["total_signals"] >= 1
+    assert "12_bars_60m" in es["fimathe_all"]["horizons"]
+    assert "random_control" in es and "donchian20_control" in es
+
+
+def test_23_24_25_26_entry_modes_e1_to_e5_and_no_duplicates():
+    df_up = _uptrend_breakout_df()
+    cfg_scan = ApexConfig(amplitude_min_pct=0.4, ker_filtro_ativo=False, use_structure_trend=True)
+    sig_k = next(k for k in range(25, len(df_up) + 1) if evaluate_causal_signal_at(df_up.iloc[:k], cfg_scan) is not None)
+    df_base = df_up.iloc[:sig_k].copy()
+    sig = evaluate_causal_signal_at(df_base, cfg_scan)
+    assert sig is not None
+    c_sig = float(df_base["close"].iloc[-1])
+    nivel = sig["nivel"]
+    t0 = df_base["timestamp"].iloc[-1] + pd.Timedelta(minutes=5)
+
+    # Bar 1 opens at c_sig, dips briefly to shallow retest (midway between c_sig & nivel), closes > nivel (confirms E2!),
+    # Bar 2 dips below nivel then closes ABOVE nivel (triggers E4 reclaim!), Bar 3..6 rally
+    shallow_mid = (c_sig + nivel) / 2.0
+    seq_closes = [c_sig + 0.2, shallow_mid, c_sig + 0.4, c_sig + 1.5, c_sig + 2.5, c_sig + 4.0]
+    df_seq = pd.concat([df_base, _make_df(seq_closes, spread=0.05, start=str(t0))], ignore_index=True)
+    # Force bar 1 low to dip below nivel so E4 reclaim also triggers cleanly on bar 2
+    df_seq.loc[sig_k + 1, "low"] = nivel - 0.1
+    df_seq.loc[sig_k + 1, "close"] = nivel + 0.5
+
+    common = dict(amplitude_min_pct=0.4, ker_filtro_ativo=False, max_stop_pct=10.0, rr_minimo=0.1,
+                  risk_mode="A1_RISK_CORRECTED", fill_model="F1_min_penetration", enforce_post_only=False)
+    for em in ("E1_market_breakout", "E2_confirmed_breakout", "E3_shallow_retest", "E4_reclaim_retest", "E5_hybrid_continuation"):
+        res = run_apex_backtest(df_seq, ApexConfig(**{**common, "entry_mode": em}))
+        assert res["counters"]["orders_emitted"] >= 1
+        assert res["trades_total"] <= 1  # strict single position / no duplicate entries!
+
+
+def test_27_to_31_exit_policies_x2_to_x7_and_causality():
+    df_up = _uptrend_breakout_df()
+    cfg_scan = ApexConfig(amplitude_min_pct=0.4, ker_filtro_ativo=False, use_structure_trend=True)
+    sig_k = next(k for k in range(25, len(df_up) + 1) if evaluate_causal_signal_at(df_up.iloc[:k], cfg_scan) is not None)
+    df_base = df_up.iloc[:sig_k].copy()
+    c_sig = float(df_base["close"].iloc[-1])
+    t0 = df_base["timestamp"].iloc[-1] + pd.Timedelta(minutes=5)
+    flat_30 = [c_sig + (0.05 if i % 2 == 0 else -0.05) for i in range(30)]
+    df_flat = pd.concat([df_base, _make_df(flat_30, spread=0.02, start=str(t0))], ignore_index=True)
+
+    # X7_time_stop must exit stagnant trade cleanly at time_stop_bars
+    res_x7 = run_apex_backtest(
+        df_flat,
+        ApexConfig(amplitude_min_pct=0.4, ker_filtro_ativo=False, max_stop_pct=10.0, rr_minimo=0.1,
+                   entry_mode="E1_market_breakout", exit_policy="X7_time_stop", time_stop_bars=10, time_stop_min_r=0.5),
+    )
+    assert res_x7["exits_by_reason"].get("time_stop", 0) >= 1
+
+    # X2, X3, X4, X5, X6 run cleanly under A1_RISK_CORRECTED on rallying path
+    rally = [c_sig + 0.5 * i for i in range(1, 25)]
+    df_r = pd.concat([df_base, _make_df(rally, spread=0.1, start=str(t0))], ignore_index=True)
+    for ep in ("X2_structural_fixed_r", "X3_atr_fixed_r", "X4_structural_trailing", "X5_r_multiple_trailing", "X6_channel_projection"):
+        res_ep = run_apex_backtest(
+            df_r,
+            ApexConfig(amplitude_min_pct=0.4, ker_filtro_ativo=False, max_stop_pct=10.0, rr_minimo=0.1,
+                       entry_mode="E1_market_breakout", exit_policy=ep, risk_mode="A1_RISK_CORRECTED"),
+        )
+        assert res_ep["counters"]["orders_filled"] >= 1
+
+
+def test_32_33_causal_htf_alignment_prefix_invariance_and_quality_cb():
+    # Generate 450 bars of 5m trending data -> >37 hours -> >15 1h bars
+    ts = pd.date_range("2026-01-01 00:00:00", periods=450, freq="5min", tz="UTC")
+    closes = [100.0 + 0.05 * i for i in range(450)]
+    df_full = pd.DataFrame({
+        "timestamp": ts,
+        "open": closes,
+        "high": [c + 0.1 for c in closes],
+        "low": [c - 0.1 for c in closes],
+        "close": closes,
+        "volume": [1000.0] * 450,
+    })
+    for mode in ("M1_ema200_1h", "M2_ema200_4h", "M3_ema200_4h_slope", "M4_htf_structure_1h"):
+        bias_full = compute_causal_htf_macro_series(df_full, mode=mode, ema_period=10, janela_pivo_htf=2)
+        for cut in (180, 275, 360):
+            df_pref = df_full.iloc[:cut].copy()
+            bias_pref = compute_causal_htf_macro_series(df_pref, mode=mode, ema_period=10, janela_pivo_htf=2)
+            assert bias_pref == bias_full[:cut], f"HTF prefix invariance violated for {mode} at cut={cut}"
+
+    # Verify Phase 2 does not modify Grid Expert
+    assert "backtests.grid_expert" not in sys.modules

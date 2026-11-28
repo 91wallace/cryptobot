@@ -1,17 +1,7 @@
-# Metodologia de Validação Causal — Apex Dinamics (Fase 1, `v1.0.0`)
+# Metodologia de Validação Causal — Apex Dinamics (Fase 2, `v2.0.0`)
 
-- **Motor Independente:** `backtests/apex_dinamics/engine.py` (`v1.0.0`), completamente desacoplado do motor do Grid Expert (`backtests/grid_expert/engine.py` e serviço `grid-paper-runner.service`).
-- **Causalidade de Pivôs Fractais:** pivô no índice `i` confirmado apenas após o fechamento de `i + janela_pivo` (`t >= i + 4`); validada **invariância por prefixo** exata (`0/30` divergências em amostragem histórica + teste automatizado alterando barras futuras).
-- **Modelos de Execução Contrafactuais (`LIMIT_RETESTE`):**
-  - Criação estritamente no fechamento da barra de sinal (`t`), elegível somente a partir de `t + 1` até `t + 4`.
-  - **`F0_optimistic_touch`:** toque OHLC otimista no nível, sem checagem de cruzamento `postOnly`.
-  - **`F1_min_penetration`:** penetração mínima de `0.01%` além do nível e rejeição `post_only` quando `open[t+1]` cruza o nível.
-  - **`F2_conservative_vol_prob`:** preenchimento probabilístico condicionado (`70%` em penetração / `25%` em toque), preenchimentos parciais proporcionais ao volume da barra e contingência taker (`10%`).
-- **Ambiguidade Intrabar:** modo `conservative` testa stop antes de alvo/trailing na mesma barra e contabiliza `intrabar_ambiguity_bars`; comparado ao modo `optimistic`.
-- **Auditoria Laya BM25:** classificada como **não reproduzível historicamente** (`laya_trade_feedback.jsonl` com 1.230 linhas e corpus mutável em `.system1-reflexive/data/default_memory.json` sem *snapshots* pontuais no tempo — risco severo de look-ahead se aplicado retrospectivamente).
-- **Dataset Auditado (`24m` SOL/USDT:USDT 5m):** `210.240` candles (`2024-11-28 19:35Z` a `2026-11-28 19:30Z`), `0` duplicatas, `0` lacunas, `0` NaNs, `2.189/2.189` eventos de funding 8h (`100.0%` de cobertura), proxy histórico `binanceusdm` para KuCoin Futures.
-- **Protocolo Cronológico de Divisão (sem otimização na Fase 1):**
-  - **Desenvolvimento (50%):** `105.120` barras (`2024-11-28 19:35Z` a `2025-11-28 19:30Z`).
-  - **Validação (20%):** `42.048` barras (`2025-11-28 19:35Z` a `2026-04-23 19:30Z`).
-  - **Walk-Forward:** 4 janelas rolantes/ancoradas dentro dos primeiros 70% (`Dev + Val`).
-  - **Holdout Final (30%):** `63.072` barras (`2026-04-23 19:35Z` a `2026-11-28 19:30Z`), intocado para seleção de parâmetros (com registro explícito de exposição prévia ao período recente `2026-10-29..2026-11-25` em live).
+- **Motor Independente:** [`backtests/apex_dinamics/engine.py`](file:///C:/Users/USER/Projects/cryptobot/backtests/apex_dinamics/engine.py) (`v2.0.0`) + [`backtests/apex_dinamics/event_study.py`](file:///C:/Users/USER/Projects/cryptobot/backtests/apex_dinamics/event_study.py). Preserva integralmente os hashes da Fase 1 e mantém isolamento total do Grid Expert.
+- **Reconciliação de Holdout (Seção 2.1):** Os últimos 30% (`63.072` barras, `2026-04-23 19:35Z .. 2026-11-28 19:30Z`) já tiveram métricas agregadas expostas nos benchmarks da Fase 1, não sendo um holdout inédito puro. Na Fase 2, **100% da seleção** ocorreu exclusivamente nos primeiros **70%** (`Dev 50%` = `105.120` barras; `Val 20%` = `42.048` barras); os últimos 30% permaneceram intocados.
+- **Event Study & Bootstrap em Blocos (`Dev+Val 70%`):** Escaneamento de todos os `1.935` sinais causais Fimathe independentemente de posições abertas nos horizontes `5, 10, 15, 30, 60, 120, 240 min`, comparados a controle aleatório pareado (`1.935` entradas) e rompimento Donchian(20) causal (`10.798` eventos), com intervalos de confiança de 95% via **block bootstrap** (`block=12`, `500` amostras).
+- **Invariância HTF Causal (`M0..M4`):** Candles HTF (`1h`/`4h`) somente são propagados aos candles `5m` após fechamento integral do respectivo período (`cnt == tf_min // 5`) via `merge_asof(..., direction="backward")`, testada contra truncamento de prefixo.
+- **Comparação de Igual Origem Temporal:** Diferenciação estrita entre análise condicionada ao sinal original (`t -> t+12`) e análise condicionada ao preenchimento (`fill -> fill+12`).
