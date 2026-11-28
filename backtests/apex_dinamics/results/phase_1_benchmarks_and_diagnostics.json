@@ -1,0 +1,1626 @@
+{
+  "dataset": {
+    "source": "binanceusdm_historical_proxy_for_kucoinfutures",
+    "symbol": "SOL/USDT:USDT",
+    "contract_type": "linear_usdt_perpetual",
+    "timeframe": "5m",
+    "timezone": "UTC",
+    "rows": 210240,
+    "start_utc": "2024-11-28 19:35:00+00:00",
+    "end_utc": "2026-11-28 19:30:00+00:00",
+    "span_days": 730.0,
+    "is_monotonic": true,
+    "duplicates": 0,
+    "gap_events": 0,
+    "missing_bars": 0,
+    "nan_ohlcv": 0,
+    "funding_points_in_window": 2189,
+    "expected_8h_funding_events": 2189,
+    "funding_coverage_pct": 100.0,
+    "gaps_filled_artificially": false,
+    "valid": true,
+    "ohlcv_cache_path": "backtests/apex_dinamics/datasets/binanceusdm_SOL_USDT_USDT_5m_730d.csv",
+    "funding_cache_path": "backtests/apex_dinamics/datasets/binanceusdm_SOL_USDT_USDT_funding_730d.csv"
+  },
+  "validation_protocol": {
+    "total_bars": 210240,
+    "development": {
+      "bars": 105120,
+      "start_utc": "2024-11-28 19:35:00+00:00",
+      "end_utc": "2025-11-28 19:30:00+00:00",
+      "pct": 50.0
+    },
+    "validation": {
+      "bars": 42048,
+      "start_utc": "2025-11-28 19:35:00+00:00",
+      "end_utc": "2026-04-23 19:30:00+00:00",
+      "pct": 20.0
+    },
+    "walk_forward_dev_val": {
+      "windows": 4,
+      "span_start_utc": "2024-11-28 19:35:00+00:00",
+      "span_end_utc": "2026-04-23 19:30:00+00:00",
+      "scheme": "anchored/rolling causal windows inside first 70% only"
+    },
+    "final_holdout": {
+      "bars": 63072,
+      "start_utc": "2026-04-23 19:35:00+00:00",
+      "end_utc": "2026-11-28 19:30:00+00:00",
+      "pct": 30.0,
+      "untouched_for_param_selection": true,
+      "prior_exposure_note": "Live VM operated SOL/USDT:USDT 5m during 2026-10-29..2026-11-25; holdout overlaps recent regime and must not be claimed as unseen for manual ideas already tested in live."
+    }
+  },
+  "benchmarks": {
+    "B0_buy_hold_spot_1x": {
+      "equity_initial": 1000.0,
+      "equity_final": 299.623,
+      "net_return_pct": -70.04,
+      "max_drawdown_pct": -79.5,
+      "sharpe": -0.365,
+      "leverage": 1.0,
+      "funding_applicable": false,
+      "exposure_pct": 100.0
+    },
+    "B1_breakout_market_p90_a0": {
+      "config_hash": "b57f8dfdad15e01c",
+      "equity_initial": 1000.0,
+      "equity_final": 9.259,
+      "net_return_pct": -99.07,
+      "max_drawdown_pct": -99.2,
+      "sharpe": -2.288,
+      "sortino": -2.369,
+      "calmar": -0.911,
+      "profit_factor": 0.838,
+      "expectancy_usdt": -0.5888,
+      "win_rate_pct": 37.97,
+      "avg_win_usdt": 8.0243,
+      "avg_loss_usdt": -5.8606,
+      "payoff": 1.369,
+      "trades_total": 1683,
+      "fees_total_usdt": 811.5529,
+      "funding_net_usdt": 2.5321,
+      "slippage_total_usdt": 135.2588,
+      "avg_exposure_pct": 112.93,
+      "avg_effective_leverage": 1.129,
+      "max_effective_leverage": 1.757,
+      "time_in_market_pct": 75.51,
+      "avg_mae_pct": -1.3058,
+      "avg_mfe_pct": 1.7653,
+      "avg_time_to_fill_bars": 1.0,
+      "avg_time_to_fill_min": 5.0,
+      "fill_rate_pct": 100.0,
+      "max_losing_streak": 12,
+      "long_stats": {
+        "trades": 873,
+        "net_pnl_usdt": -817.5077,
+        "win_rate_pct": 36.54,
+        "expectancy_usdt": -0.9364,
+        "profit_factor": 0.748
+      },
+      "short_stats": {
+        "trades": 810,
+        "net_pnl_usdt": -173.4989,
+        "win_rate_pct": 39.51,
+        "expectancy_usdt": -0.2142,
+        "profit_factor": 0.94
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": -0.0246,
+        "15m": -0.0099,
+        "60m": -0.0099
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 0,
+          "avg_fav_15m_pct": null,
+          "avg_adv_15m_pct": null,
+          "avg_fav_60m_pct": null,
+          "avg_adv_60m_pct": null,
+          "avg_fav_240m_pct": null,
+          "sustained_breakout_60m_pct": null,
+          "channel_return_60m_pct": null
+        },
+        "unfilled": {
+          "count": 0,
+          "avg_fav_15m_pct": null,
+          "avg_adv_15m_pct": null,
+          "avg_fav_60m_pct": null,
+          "avg_adv_60m_pct": null,
+          "avg_fav_240m_pct": null,
+          "sustained_breakout_60m_pct": null,
+          "channel_return_60m_pct": null
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 417,
+          "net_pnl_usdt": -234.4029,
+          "win_rate_pct": 35.25,
+          "expectancy_usdt": -0.5621
+        },
+        "DOWN_TREND": {
+          "trades": 440,
+          "net_pnl_usdt": -340.6148,
+          "win_rate_pct": 38.18,
+          "expectancy_usdt": -0.7741
+        },
+        "SIDEWAYS": {
+          "trades": 826,
+          "net_pnl_usdt": -415.9889,
+          "win_rate_pct": 39.23,
+          "expectancy_usdt": -0.5036
+        },
+        "HIGH_VOL": {
+          "trades": 1126,
+          "net_pnl_usdt": -510.7363,
+          "win_rate_pct": 37.74,
+          "expectancy_usdt": -0.4536
+        },
+        "LOW_VOL": {
+          "trades": 557,
+          "net_pnl_usdt": -480.2703,
+          "win_rate_pct": 38.42,
+          "expectancy_usdt": -0.8622
+        }
+      },
+      "counters": {
+        "signals_long": 1215,
+        "signals_short": 1123,
+        "signals_rejected_max_stop": 654,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 16992,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 0,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 2296,
+        "vetoed_amp_max": 0,
+        "invalid_channels_inverted": 333,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 111,
+        "orders_emitted": 1684,
+        "orders_filled": 1684,
+        "orders_partial_filled": 0,
+        "orders_expired": 0,
+        "post_only_rejected": 0,
+        "false_breakouts_stopped": 1044,
+        "circuit_breaker_trips": 236,
+        "daily_loss_blocks": 0,
+        "intrabar_ambiguity_bars": 204,
+        "liquidations": 0
+      }
+    },
+    "B2_structure_market_p90_a0": {
+      "config_hash": "af32ff64734429d1",
+      "equity_initial": 1000.0,
+      "equity_final": 56.1262,
+      "net_return_pct": -94.39,
+      "max_drawdown_pct": -95.89,
+      "sharpe": -1.55,
+      "sortino": -1.588,
+      "calmar": -0.796,
+      "profit_factor": 0.883,
+      "expectancy_usdt": -0.8236,
+      "win_rate_pct": 40.23,
+      "avg_win_usdt": 15.3849,
+      "avg_loss_usdt": -11.7319,
+      "payoff": 1.311,
+      "trades_total": 1146,
+      "fees_total_usdt": 1088.1485,
+      "funding_net_usdt": -3.8321,
+      "slippage_total_usdt": 181.3581,
+      "avg_exposure_pct": 88.49,
+      "avg_effective_leverage": 0.885,
+      "max_effective_leverage": 1.759,
+      "time_in_market_pct": 54.88,
+      "avg_mae_pct": -1.3042,
+      "avg_mfe_pct": 1.7316,
+      "avg_time_to_fill_bars": 1.0,
+      "avg_time_to_fill_min": 5.0,
+      "fill_rate_pct": 100.0,
+      "max_losing_streak": 10,
+      "long_stats": {
+        "trades": 591,
+        "net_pnl_usdt": -1216.9466,
+        "win_rate_pct": 38.24,
+        "expectancy_usdt": -2.0591,
+        "profit_factor": 0.735
+      },
+      "short_stats": {
+        "trades": 555,
+        "net_pnl_usdt": 273.0728,
+        "win_rate_pct": 42.34,
+        "expectancy_usdt": 0.492,
+        "profit_factor": 1.079
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": -0.0437,
+        "15m": -0.0199,
+        "60m": -0.0549
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 0,
+          "avg_fav_15m_pct": null,
+          "avg_adv_15m_pct": null,
+          "avg_fav_60m_pct": null,
+          "avg_adv_60m_pct": null,
+          "avg_fav_240m_pct": null,
+          "sustained_breakout_60m_pct": null,
+          "channel_return_60m_pct": null
+        },
+        "unfilled": {
+          "count": 0,
+          "avg_fav_15m_pct": null,
+          "avg_adv_15m_pct": null,
+          "avg_fav_60m_pct": null,
+          "avg_adv_60m_pct": null,
+          "avg_fav_240m_pct": null,
+          "sustained_breakout_60m_pct": null,
+          "channel_return_60m_pct": null
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 591,
+          "net_pnl_usdt": -1216.9466,
+          "win_rate_pct": 38.24,
+          "expectancy_usdt": -2.0591
+        },
+        "DOWN_TREND": {
+          "trades": 555,
+          "net_pnl_usdt": 273.0728,
+          "win_rate_pct": 42.34,
+          "expectancy_usdt": 0.492
+        },
+        "SIDEWAYS": {
+          "trades": 0,
+          "net_pnl_usdt": 0,
+          "win_rate_pct": 0.0,
+          "expectancy_usdt": 0.0
+        },
+        "HIGH_VOL": {
+          "trades": 674,
+          "net_pnl_usdt": -871.7486,
+          "win_rate_pct": 38.58,
+          "expectancy_usdt": -1.2934
+        },
+        "LOW_VOL": {
+          "trades": 472,
+          "net_pnl_usdt": -72.1252,
+          "win_rate_pct": 42.58,
+          "expectancy_usdt": -0.1528
+        }
+      },
+      "counters": {
+        "signals_long": 736,
+        "signals_short": 719,
+        "signals_rejected_max_stop": 309,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 6552,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 0,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 7664,
+        "vetoed_amp_max": 0,
+        "invalid_channels_inverted": 547,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 54,
+        "orders_emitted": 1146,
+        "orders_filled": 1146,
+        "orders_partial_filled": 0,
+        "orders_expired": 0,
+        "post_only_rejected": 0,
+        "false_breakouts_stopped": 685,
+        "circuit_breaker_trips": 91,
+        "daily_loss_blocks": 0,
+        "intrabar_ambiguity_bars": 128,
+        "liquidations": 0
+      }
+    },
+    "B3_ker_market_p90_a0": {
+      "config_hash": "9e6c07ff33f2d453",
+      "equity_initial": 1000.0,
+      "equity_final": 79.6746,
+      "net_return_pct": -92.03,
+      "max_drawdown_pct": -94.24,
+      "sharpe": -1.375,
+      "sortino": -1.416,
+      "calmar": -0.762,
+      "profit_factor": 0.882,
+      "expectancy_usdt": -0.8748,
+      "win_rate_pct": 40.4,
+      "avg_win_usdt": 16.2495,
+      "avg_loss_usdt": -12.4822,
+      "payoff": 1.302,
+      "trades_total": 1052,
+      "fees_total_usdt": 1083.5427,
+      "funding_net_usdt": -6.4081,
+      "slippage_total_usdt": 180.5905,
+      "avg_exposure_pct": 82.24,
+      "avg_effective_leverage": 0.822,
+      "max_effective_leverage": 1.755,
+      "time_in_market_pct": 50.76,
+      "avg_mae_pct": -1.2953,
+      "avg_mfe_pct": 1.739,
+      "avg_time_to_fill_bars": 1.0,
+      "avg_time_to_fill_min": 5.0,
+      "fill_rate_pct": 100.0,
+      "max_losing_streak": 10,
+      "long_stats": {
+        "trades": 548,
+        "net_pnl_usdt": -999.1071,
+        "win_rate_pct": 38.87,
+        "expectancy_usdt": -1.8232,
+        "profit_factor": 0.775
+      },
+      "short_stats": {
+        "trades": 504,
+        "net_pnl_usdt": 78.7817,
+        "win_rate_pct": 42.06,
+        "expectancy_usdt": 0.1563,
+        "profit_factor": 1.023
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": -0.0277,
+        "15m": 0.0018,
+        "60m": -0.0222
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 0,
+          "avg_fav_15m_pct": null,
+          "avg_adv_15m_pct": null,
+          "avg_fav_60m_pct": null,
+          "avg_adv_60m_pct": null,
+          "avg_fav_240m_pct": null,
+          "sustained_breakout_60m_pct": null,
+          "channel_return_60m_pct": null
+        },
+        "unfilled": {
+          "count": 0,
+          "avg_fav_15m_pct": null,
+          "avg_adv_15m_pct": null,
+          "avg_fav_60m_pct": null,
+          "avg_adv_60m_pct": null,
+          "avg_fav_240m_pct": null,
+          "sustained_breakout_60m_pct": null,
+          "channel_return_60m_pct": null
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 548,
+          "net_pnl_usdt": -999.1071,
+          "win_rate_pct": 38.87,
+          "expectancy_usdt": -1.8232
+        },
+        "DOWN_TREND": {
+          "trades": 504,
+          "net_pnl_usdt": 78.7817,
+          "win_rate_pct": 42.06,
+          "expectancy_usdt": 0.1563
+        },
+        "SIDEWAYS": {
+          "trades": 0,
+          "net_pnl_usdt": 0,
+          "win_rate_pct": 0.0,
+          "expectancy_usdt": 0.0
+        },
+        "HIGH_VOL": {
+          "trades": 597,
+          "net_pnl_usdt": -941.4041,
+          "win_rate_pct": 38.86,
+          "expectancy_usdt": -1.5769
+        },
+        "LOW_VOL": {
+          "trades": 455,
+          "net_pnl_usdt": 21.0787,
+          "win_rate_pct": 42.42,
+          "expectancy_usdt": 0.0463
+        }
+      },
+      "counters": {
+        "signals_long": 678,
+        "signals_short": 649,
+        "signals_rejected_max_stop": 275,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 5184,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 43741,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 8939,
+        "vetoed_amp_max": 0,
+        "invalid_channels_inverted": 551,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 37,
+        "orders_emitted": 1052,
+        "orders_filled": 1052,
+        "orders_partial_filled": 0,
+        "orders_expired": 0,
+        "post_only_rejected": 0,
+        "false_breakouts_stopped": 627,
+        "circuit_breaker_trips": 72,
+        "daily_loss_blocks": 0,
+        "intrabar_ambiguity_bars": 120,
+        "liquidations": 0
+      }
+    },
+    "B4_retest_F0_pure_a0": {
+      "config_hash": "cd26c45d0b7b4938",
+      "equity_initial": 1000.0,
+      "equity_final": 224.4143,
+      "net_return_pct": -77.56,
+      "max_drawdown_pct": -87.86,
+      "sharpe": -1.096,
+      "sortino": -0.923,
+      "calmar": -0.599,
+      "profit_factor": 0.918,
+      "expectancy_usdt": -0.6523,
+      "win_rate_pct": 70.23,
+      "avg_win_usdt": 10.3448,
+      "avg_loss_usdt": -26.5919,
+      "payoff": 0.389,
+      "trades_total": 1189,
+      "fees_total_usdt": 1279.3482,
+      "funding_net_usdt": -6.6046,
+      "slippage_total_usdt": 159.8947,
+      "avg_exposure_pct": 46.04,
+      "avg_effective_leverage": 0.46,
+      "max_effective_leverage": 1.756,
+      "time_in_market_pct": 28.27,
+      "avg_mae_pct": -1.0473,
+      "avg_mfe_pct": 0.8886,
+      "avg_time_to_fill_bars": 1.45,
+      "avg_time_to_fill_min": 7.23,
+      "fill_rate_pct": 72.99,
+      "max_losing_streak": 4,
+      "long_stats": {
+        "trades": 637,
+        "net_pnl_usdt": -965.863,
+        "win_rate_pct": 68.29,
+        "expectancy_usdt": -1.5163,
+        "profit_factor": 0.825
+      },
+      "short_stats": {
+        "trades": 552,
+        "net_pnl_usdt": 190.2773,
+        "win_rate_pct": 72.46,
+        "expectancy_usdt": 0.3447,
+        "profit_factor": 1.049
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": 0.0014,
+        "15m": 0.0042,
+        "60m": 0.0022
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 1189,
+          "avg_fav_15m_pct": 0.3005,
+          "avg_adv_15m_pct": -0.2772,
+          "avg_fav_60m_pct": 0.6227,
+          "avg_adv_60m_pct": -0.5628,
+          "avg_fav_240m_pct": 1.3068,
+          "sustained_breakout_60m_pct": 47.69,
+          "channel_return_60m_pct": 93.19
+        },
+        "unfilled": {
+          "count": 440,
+          "avg_fav_15m_pct": 1.0381,
+          "avg_adv_15m_pct": 0.2028,
+          "avg_fav_60m_pct": 1.5011,
+          "avg_adv_60m_pct": -0.0493,
+          "avg_fav_240m_pct": 2.0907,
+          "sustained_breakout_60m_pct": 78.64,
+          "channel_return_60m_pct": 40.68
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 637,
+          "net_pnl_usdt": -965.863,
+          "win_rate_pct": 68.29,
+          "expectancy_usdt": -1.5163
+        },
+        "DOWN_TREND": {
+          "trades": 552,
+          "net_pnl_usdt": 190.2773,
+          "win_rate_pct": 72.46,
+          "expectancy_usdt": 0.3447
+        },
+        "SIDEWAYS": {
+          "trades": 0,
+          "net_pnl_usdt": 0,
+          "win_rate_pct": 0.0,
+          "expectancy_usdt": 0.0
+        },
+        "HIGH_VOL": {
+          "trades": 608,
+          "net_pnl_usdt": -201.8954,
+          "win_rate_pct": 66.78,
+          "expectancy_usdt": -0.3321
+        },
+        "LOW_VOL": {
+          "trades": 581,
+          "net_pnl_usdt": -573.6903,
+          "win_rate_pct": 73.84,
+          "expectancy_usdt": -0.9874
+        }
+      },
+      "counters": {
+        "signals_long": 1028,
+        "signals_short": 964,
+        "signals_rejected_max_stop": 363,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 1512,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 63567,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 17249,
+        "vetoed_amp_max": 0,
+        "invalid_channels_inverted": 894,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 57,
+        "orders_emitted": 1629,
+        "orders_filled": 1189,
+        "orders_partial_filled": 0,
+        "orders_expired": 440,
+        "post_only_rejected": 0,
+        "false_breakouts_stopped": 354,
+        "circuit_breaker_trips": 21,
+        "daily_loss_blocks": 0,
+        "intrabar_ambiguity_bars": 2,
+        "liquidations": 0
+      }
+    },
+    "B5_original_lite38_F0_main_hidden": {
+      "config_hash": "8f04d81f3f15b258",
+      "equity_initial": 1000.0,
+      "equity_final": 181.4356,
+      "net_return_pct": -81.86,
+      "max_drawdown_pct": -90.16,
+      "sharpe": -1.521,
+      "sortino": -1.172,
+      "calmar": -0.637,
+      "profit_factor": 0.896,
+      "expectancy_usdt": -0.6538,
+      "win_rate_pct": 77.32,
+      "avg_win_usdt": 7.3067,
+      "avg_loss_usdt": -27.7868,
+      "payoff": 0.263,
+      "trades_total": 1252,
+      "fees_total_usdt": 1427.8262,
+      "funding_net_usdt": -6.0871,
+      "slippage_total_usdt": 178.4511,
+      "avg_exposure_pct": 39.6,
+      "avg_effective_leverage": 0.396,
+      "max_effective_leverage": 1.757,
+      "time_in_market_pct": 24.41,
+      "avg_mae_pct": -0.9187,
+      "avg_mfe_pct": 0.7919,
+      "avg_time_to_fill_bars": 1.44,
+      "avg_time_to_fill_min": 7.2,
+      "fill_rate_pct": 73.26,
+      "max_losing_streak": 4,
+      "long_stats": {
+        "trades": 672,
+        "net_pnl_usdt": -1069.6378,
+        "win_rate_pct": 74.4,
+        "expectancy_usdt": -1.5917,
+        "profit_factor": 0.777
+      },
+      "short_stats": {
+        "trades": 580,
+        "net_pnl_usdt": 251.0734,
+        "win_rate_pct": 80.69,
+        "expectancy_usdt": 0.4329,
+        "profit_factor": 1.081
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": 0.0022,
+        "15m": 0.0067,
+        "60m": 0.01
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 1252,
+          "avg_fav_15m_pct": 0.3,
+          "avg_adv_15m_pct": -0.2759,
+          "avg_fav_60m_pct": 0.6252,
+          "avg_adv_60m_pct": -0.5595,
+          "avg_fav_240m_pct": 1.3124,
+          "sustained_breakout_60m_pct": 48.08,
+          "channel_return_60m_pct": 93.05
+        },
+        "unfilled": {
+          "count": 457,
+          "avg_fav_15m_pct": 1.0367,
+          "avg_adv_15m_pct": 0.2018,
+          "avg_fav_60m_pct": 1.4956,
+          "avg_adv_60m_pct": -0.0487,
+          "avg_fav_240m_pct": 2.0843,
+          "sustained_breakout_60m_pct": 78.99,
+          "channel_return_60m_pct": 40.48
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 672,
+          "net_pnl_usdt": -1069.6378,
+          "win_rate_pct": 74.4,
+          "expectancy_usdt": -1.5917
+        },
+        "DOWN_TREND": {
+          "trades": 580,
+          "net_pnl_usdt": 251.0734,
+          "win_rate_pct": 80.69,
+          "expectancy_usdt": 0.4329
+        },
+        "SIDEWAYS": {
+          "trades": 0,
+          "net_pnl_usdt": 0,
+          "win_rate_pct": 0.0,
+          "expectancy_usdt": 0.0
+        },
+        "HIGH_VOL": {
+          "trades": 635,
+          "net_pnl_usdt": 20.541,
+          "win_rate_pct": 78.58,
+          "expectancy_usdt": 0.0323
+        },
+        "LOW_VOL": {
+          "trades": 617,
+          "net_pnl_usdt": -839.1054,
+          "win_rate_pct": 76.01,
+          "expectancy_usdt": -1.36
+        }
+      },
+      "counters": {
+        "signals_long": 1074,
+        "signals_short": 1007,
+        "signals_rejected_max_stop": 372,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 864,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 67909,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 18029,
+        "vetoed_amp_max": 0,
+        "invalid_channels_inverted": 935,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 62,
+        "orders_emitted": 1709,
+        "orders_filled": 1252,
+        "orders_partial_filled": 0,
+        "orders_expired": 457,
+        "post_only_rejected": 0,
+        "false_breakouts_stopped": 284,
+        "circuit_breaker_trips": 12,
+        "daily_loss_blocks": 0,
+        "intrabar_ambiguity_bars": 41,
+        "liquidations": 0
+      }
+    },
+    "B5_original_F1_penetration_postonly_a0": {
+      "config_hash": "8602cb0b7fb6f73c",
+      "equity_initial": 1000.0,
+      "equity_final": 204.8064,
+      "net_return_pct": -79.52,
+      "max_drawdown_pct": -88.48,
+      "sharpe": -1.206,
+      "sortino": -1.001,
+      "calmar": -0.619,
+      "profit_factor": 0.913,
+      "expectancy_usdt": -0.6897,
+      "win_rate_pct": 69.82,
+      "avg_win_usdt": 10.4056,
+      "avg_loss_usdt": -26.3555,
+      "payoff": 0.395,
+      "trades_total": 1153,
+      "fees_total_usdt": 1236.8849,
+      "funding_net_usdt": -6.0083,
+      "slippage_total_usdt": 154.5832,
+      "avg_exposure_pct": 45.11,
+      "avg_effective_leverage": 0.451,
+      "max_effective_leverage": 1.757,
+      "time_in_market_pct": 27.67,
+      "avg_mae_pct": -1.063,
+      "avg_mfe_pct": 0.8901,
+      "avg_time_to_fill_bars": 1.49,
+      "avg_time_to_fill_min": 7.45,
+      "fill_rate_pct": 70.13,
+      "max_losing_streak": 4,
+      "long_stats": {
+        "trades": 614,
+        "net_pnl_usdt": -1030.5676,
+        "win_rate_pct": 67.59,
+        "expectancy_usdt": -1.6784,
+        "profit_factor": 0.808
+      },
+      "short_stats": {
+        "trades": 539,
+        "net_pnl_usdt": 235.374,
+        "win_rate_pct": 72.36,
+        "expectancy_usdt": 0.4367,
+        "profit_factor": 1.062
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": -0.0095,
+        "15m": -0.0052,
+        "60m": -0.0041
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 1153,
+          "avg_fav_15m_pct": 0.2883,
+          "avg_adv_15m_pct": -0.289,
+          "avg_fav_60m_pct": 0.6184,
+          "avg_adv_60m_pct": -0.5731,
+          "avg_fav_240m_pct": 1.3116,
+          "sustained_breakout_60m_pct": 47.35,
+          "channel_return_60m_pct": 93.84
+        },
+        "unfilled": {
+          "count": 491,
+          "avg_fav_15m_pct": 0.9774,
+          "avg_adv_15m_pct": 0.1757,
+          "avg_fav_60m_pct": 1.4106,
+          "avg_adv_60m_pct": -0.0755,
+          "avg_fav_240m_pct": 1.999,
+          "sustained_breakout_60m_pct": 76.58,
+          "channel_return_60m_pct": 44.81
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 614,
+          "net_pnl_usdt": -1030.5676,
+          "win_rate_pct": 67.59,
+          "expectancy_usdt": -1.6784
+        },
+        "DOWN_TREND": {
+          "trades": 539,
+          "net_pnl_usdt": 235.374,
+          "win_rate_pct": 72.36,
+          "expectancy_usdt": 0.4367
+        },
+        "SIDEWAYS": {
+          "trades": 0,
+          "net_pnl_usdt": 0,
+          "win_rate_pct": 0.0,
+          "expectancy_usdt": 0.0
+        },
+        "HIGH_VOL": {
+          "trades": 594,
+          "net_pnl_usdt": -250.5767,
+          "win_rate_pct": 66.33,
+          "expectancy_usdt": -0.4218
+        },
+        "LOW_VOL": {
+          "trades": 559,
+          "net_pnl_usdt": -544.6169,
+          "win_rate_pct": 73.52,
+          "expectancy_usdt": -0.9743
+        }
+      },
+      "counters": {
+        "signals_long": 1041,
+        "signals_short": 967,
+        "signals_rejected_max_stop": 364,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 1440,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 64110,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 17318,
+        "vetoed_amp_max": 0,
+        "invalid_channels_inverted": 890,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 60,
+        "orders_emitted": 1644,
+        "orders_filled": 1153,
+        "orders_partial_filled": 0,
+        "orders_expired": 477,
+        "post_only_rejected": 14,
+        "false_breakouts_stopped": 348,
+        "circuit_breaker_trips": 20,
+        "daily_loss_blocks": 0,
+        "intrabar_ambiguity_bars": 2,
+        "liquidations": 0
+      }
+    },
+    "B5_original_F2_conservative_a0": {
+      "config_hash": "e952620d45b8c9b2",
+      "equity_initial": 1000.0,
+      "equity_final": 129.4662,
+      "net_return_pct": -87.05,
+      "max_drawdown_pct": -92.25,
+      "sharpe": -1.717,
+      "sortino": -1.371,
+      "calmar": -0.694,
+      "profit_factor": 0.884,
+      "expectancy_usdt": -0.809,
+      "win_rate_pct": 69.05,
+      "avg_win_usdt": 8.937,
+      "avg_loss_usdt": -22.5547,
+      "payoff": 0.396,
+      "trades_total": 1076,
+      "fees_total_usdt": 1033.9843,
+      "funding_net_usdt": -5.3793,
+      "slippage_total_usdt": 134.4394,
+      "avg_exposure_pct": 43.09,
+      "avg_effective_leverage": 0.431,
+      "max_effective_leverage": 1.757,
+      "time_in_market_pct": 26.49,
+      "avg_mae_pct": -1.0909,
+      "avg_mfe_pct": 0.8764,
+      "avg_time_to_fill_bars": 1.73,
+      "avg_time_to_fill_min": 8.65,
+      "fill_rate_pct": 64.59,
+      "max_losing_streak": 5,
+      "long_stats": {
+        "trades": 571,
+        "net_pnl_usdt": -862.0166,
+        "win_rate_pct": 67.08,
+        "expectancy_usdt": -1.5097,
+        "profit_factor": 0.801
+      },
+      "short_stats": {
+        "trades": 505,
+        "net_pnl_usdt": -8.5172,
+        "win_rate_pct": 71.29,
+        "expectancy_usdt": -0.0169,
+        "profit_factor": 0.997
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": -0.0261,
+        "15m": -0.0226,
+        "60m": -0.0145
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 1076,
+          "avg_fav_15m_pct": 0.2721,
+          "avg_adv_15m_pct": -0.3076,
+          "avg_fav_60m_pct": 0.5973,
+          "avg_adv_60m_pct": -0.5821,
+          "avg_fav_240m_pct": 1.287,
+          "sustained_breakout_60m_pct": 46.93,
+          "channel_return_60m_pct": 93.96
+        },
+        "unfilled": {
+          "count": 590,
+          "avg_fav_15m_pct": 0.9134,
+          "avg_adv_15m_pct": 0.1334,
+          "avg_fav_60m_pct": 1.3243,
+          "avg_adv_60m_pct": -0.1313,
+          "avg_fav_240m_pct": 1.9292,
+          "sustained_breakout_60m_pct": 72.71,
+          "channel_return_60m_pct": 53.9
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 571,
+          "net_pnl_usdt": -862.0166,
+          "win_rate_pct": 67.08,
+          "expectancy_usdt": -1.5097
+        },
+        "DOWN_TREND": {
+          "trades": 505,
+          "net_pnl_usdt": -8.5172,
+          "win_rate_pct": 71.29,
+          "expectancy_usdt": -0.0169
+        },
+        "SIDEWAYS": {
+          "trades": 0,
+          "net_pnl_usdt": 0,
+          "win_rate_pct": 0.0,
+          "expectancy_usdt": 0.0
+        },
+        "HIGH_VOL": {
+          "trades": 551,
+          "net_pnl_usdt": -253.6975,
+          "win_rate_pct": 65.52,
+          "expectancy_usdt": -0.4604
+        },
+        "LOW_VOL": {
+          "trades": 525,
+          "net_pnl_usdt": -616.8362,
+          "win_rate_pct": 72.76,
+          "expectancy_usdt": -1.1749
+        }
+      },
+      "counters": {
+        "signals_long": 1047,
+        "signals_short": 984,
+        "signals_rejected_max_stop": 365,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 1152,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 65238,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 17430,
+        "vetoed_amp_max": 0,
+        "invalid_channels_inverted": 907,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 60,
+        "orders_emitted": 1666,
+        "orders_filled": 1076,
+        "orders_partial_filled": 0,
+        "orders_expired": 576,
+        "post_only_rejected": 14,
+        "false_breakouts_stopped": 333,
+        "circuit_breaker_trips": 16,
+        "daily_loss_blocks": 0,
+        "intrabar_ambiguity_bars": 2,
+        "liquidations": 0
+      }
+    },
+    "B5_sensitivity_F1_intrabar_optimistic": {
+      "config_hash": "55a1ae9bb1f9abf2",
+      "equity_initial": 1000.0,
+      "equity_final": 204.8064,
+      "net_return_pct": -79.52,
+      "max_drawdown_pct": -88.48,
+      "sharpe": -1.206,
+      "sortino": -1.001,
+      "calmar": -0.619,
+      "profit_factor": 0.913,
+      "expectancy_usdt": -0.6897,
+      "win_rate_pct": 69.82,
+      "avg_win_usdt": 10.4056,
+      "avg_loss_usdt": -26.3555,
+      "payoff": 0.395,
+      "trades_total": 1153,
+      "fees_total_usdt": 1236.8849,
+      "funding_net_usdt": -6.0083,
+      "slippage_total_usdt": 154.5832,
+      "avg_exposure_pct": 45.11,
+      "avg_effective_leverage": 0.451,
+      "max_effective_leverage": 1.757,
+      "time_in_market_pct": 27.67,
+      "avg_mae_pct": -1.0648,
+      "avg_mfe_pct": 0.8902,
+      "avg_time_to_fill_bars": 1.49,
+      "avg_time_to_fill_min": 7.45,
+      "fill_rate_pct": 70.13,
+      "max_losing_streak": 4,
+      "long_stats": {
+        "trades": 614,
+        "net_pnl_usdt": -1030.5676,
+        "win_rate_pct": 67.59,
+        "expectancy_usdt": -1.6784,
+        "profit_factor": 0.808
+      },
+      "short_stats": {
+        "trades": 539,
+        "net_pnl_usdt": 235.374,
+        "win_rate_pct": 72.36,
+        "expectancy_usdt": 0.4367,
+        "profit_factor": 1.062
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": -0.0095,
+        "15m": -0.0052,
+        "60m": -0.0041
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 1153,
+          "avg_fav_15m_pct": 0.2883,
+          "avg_adv_15m_pct": -0.289,
+          "avg_fav_60m_pct": 0.6184,
+          "avg_adv_60m_pct": -0.5731,
+          "avg_fav_240m_pct": 1.3116,
+          "sustained_breakout_60m_pct": 47.35,
+          "channel_return_60m_pct": 93.84
+        },
+        "unfilled": {
+          "count": 491,
+          "avg_fav_15m_pct": 0.9774,
+          "avg_adv_15m_pct": 0.1757,
+          "avg_fav_60m_pct": 1.4106,
+          "avg_adv_60m_pct": -0.0755,
+          "avg_fav_240m_pct": 1.999,
+          "sustained_breakout_60m_pct": 76.58,
+          "channel_return_60m_pct": 44.81
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 614,
+          "net_pnl_usdt": -1030.5676,
+          "win_rate_pct": 67.59,
+          "expectancy_usdt": -1.6784
+        },
+        "DOWN_TREND": {
+          "trades": 539,
+          "net_pnl_usdt": 235.374,
+          "win_rate_pct": 72.36,
+          "expectancy_usdt": 0.4367
+        },
+        "SIDEWAYS": {
+          "trades": 0,
+          "net_pnl_usdt": 0,
+          "win_rate_pct": 0.0,
+          "expectancy_usdt": 0.0
+        },
+        "HIGH_VOL": {
+          "trades": 594,
+          "net_pnl_usdt": -250.5767,
+          "win_rate_pct": 66.33,
+          "expectancy_usdt": -0.4218
+        },
+        "LOW_VOL": {
+          "trades": 559,
+          "net_pnl_usdt": -544.6169,
+          "win_rate_pct": 73.52,
+          "expectancy_usdt": -0.9743
+        }
+      },
+      "counters": {
+        "signals_long": 1041,
+        "signals_short": 967,
+        "signals_rejected_max_stop": 364,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 1440,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 64110,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 17318,
+        "vetoed_amp_max": 0,
+        "invalid_channels_inverted": 890,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 60,
+        "orders_emitted": 1644,
+        "orders_filled": 1153,
+        "orders_partial_filled": 0,
+        "orders_expired": 477,
+        "post_only_rejected": 14,
+        "false_breakouts_stopped": 348,
+        "circuit_breaker_trips": 20,
+        "daily_loss_blocks": 0,
+        "intrabar_ambiguity_bars": 0,
+        "liquidations": 0
+      }
+    },
+    "B6_risk_corrected_A1_F1_pure": {
+      "config_hash": "3f54f8c6261173f9",
+      "equity_initial": 1000.0,
+      "equity_final": 675.6111,
+      "net_return_pct": -32.44,
+      "max_drawdown_pct": -43.07,
+      "sharpe": -1.232,
+      "sortino": -1.015,
+      "calmar": -0.413,
+      "profit_factor": 0.89,
+      "expectancy_usdt": -0.2816,
+      "win_rate_pct": 69.79,
+      "avg_win_usdt": 3.2567,
+      "avg_loss_usdt": -8.4562,
+      "payoff": 0.385,
+      "trades_total": 1152,
+      "fees_total_usdt": 395.0015,
+      "funding_net_usdt": -1.6665,
+      "slippage_total_usdt": 49.3655,
+      "avg_exposure_pct": 12.45,
+      "avg_effective_leverage": 0.125,
+      "max_effective_leverage": 0.479,
+      "time_in_market_pct": 27.67,
+      "avg_mae_pct": -1.0637,
+      "avg_mfe_pct": 0.8893,
+      "avg_time_to_fill_bars": 1.49,
+      "avg_time_to_fill_min": 7.45,
+      "fill_rate_pct": 70.12,
+      "max_losing_streak": 4,
+      "long_stats": {
+        "trades": 614,
+        "net_pnl_usdt": -379.1038,
+        "win_rate_pct": 67.59,
+        "expectancy_usdt": -0.6174,
+        "profit_factor": 0.778
+      },
+      "short_stats": {
+        "trades": 538,
+        "net_pnl_usdt": 54.7149,
+        "win_rate_pct": 72.3,
+        "expectancy_usdt": 0.1017,
+        "profit_factor": 1.044
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": -0.0096,
+        "15m": -0.0058,
+        "60m": -0.0046
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 1152,
+          "avg_fav_15m_pct": 0.2879,
+          "avg_adv_15m_pct": -0.2891,
+          "avg_fav_60m_pct": 0.6174,
+          "avg_adv_60m_pct": -0.5735,
+          "avg_fav_240m_pct": 1.3112,
+          "sustained_breakout_60m_pct": 47.31,
+          "channel_return_60m_pct": 93.84
+        },
+        "unfilled": {
+          "count": 491,
+          "avg_fav_15m_pct": 0.9774,
+          "avg_adv_15m_pct": 0.1757,
+          "avg_fav_60m_pct": 1.4106,
+          "avg_adv_60m_pct": -0.0755,
+          "avg_fav_240m_pct": 1.999,
+          "sustained_breakout_60m_pct": 76.58,
+          "channel_return_60m_pct": 44.81
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 614,
+          "net_pnl_usdt": -379.1038,
+          "win_rate_pct": 67.59,
+          "expectancy_usdt": -0.6174
+        },
+        "DOWN_TREND": {
+          "trades": 538,
+          "net_pnl_usdt": 54.7149,
+          "win_rate_pct": 72.3,
+          "expectancy_usdt": 0.1017
+        },
+        "SIDEWAYS": {
+          "trades": 0,
+          "net_pnl_usdt": 0,
+          "win_rate_pct": 0.0,
+          "expectancy_usdt": 0.0
+        },
+        "HIGH_VOL": {
+          "trades": 593,
+          "net_pnl_usdt": -129.8186,
+          "win_rate_pct": 66.27,
+          "expectancy_usdt": -0.2189
+        },
+        "LOW_VOL": {
+          "trades": 559,
+          "net_pnl_usdt": -194.5704,
+          "win_rate_pct": 73.52,
+          "expectancy_usdt": -0.3481
+        }
+      },
+      "counters": {
+        "signals_long": 1041,
+        "signals_short": 966,
+        "signals_rejected_max_stop": 364,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 1440,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 64063,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 17315,
+        "vetoed_amp_max": 0,
+        "invalid_channels_inverted": 890,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 60,
+        "orders_emitted": 1643,
+        "orders_filled": 1152,
+        "orders_partial_filled": 0,
+        "orders_expired": 477,
+        "post_only_rejected": 14,
+        "false_breakouts_stopped": 348,
+        "circuit_breaker_trips": 20,
+        "daily_loss_blocks": 117,
+        "intrabar_ambiguity_bars": 2,
+        "liquidations": 0
+      }
+    },
+    "B6_risk_corrected_A1_F1_main_hidden": {
+      "config_hash": "47fb63f8851ec353",
+      "equity_initial": 1000.0,
+      "equity_final": 642.4331,
+      "net_return_pct": -35.76,
+      "max_drawdown_pct": -45.87,
+      "sharpe": -1.598,
+      "sortino": -1.216,
+      "calmar": -0.433,
+      "profit_factor": 0.852,
+      "expectancy_usdt": -0.295,
+      "win_rate_pct": 76.98,
+      "avg_win_usdt": 2.2069,
+      "avg_loss_usdt": -8.6616,
+      "payoff": 0.255,
+      "trades_total": 1212,
+      "fees_total_usdt": 416.4466,
+      "funding_net_usdt": -1.4214,
+      "slippage_total_usdt": 52.0461,
+      "avg_exposure_pct": 10.75,
+      "avg_effective_leverage": 0.108,
+      "max_effective_leverage": 0.48,
+      "time_in_market_pct": 23.97,
+      "avg_mae_pct": -0.9338,
+      "avg_mfe_pct": 0.7927,
+      "avg_time_to_fill_bars": 1.48,
+      "avg_time_to_fill_min": 7.4,
+      "fill_rate_pct": 70.42,
+      "max_losing_streak": 4,
+      "long_stats": {
+        "trades": 648,
+        "net_pnl_usdt": -397.5242,
+        "win_rate_pct": 73.77,
+        "expectancy_usdt": -0.6135,
+        "profit_factor": 0.725
+      },
+      "short_stats": {
+        "trades": 564,
+        "net_pnl_usdt": 39.9573,
+        "win_rate_pct": 80.67,
+        "expectancy_usdt": 0.0708,
+        "profit_factor": 1.041
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": -0.0068,
+        "15m": -0.002,
+        "60m": 0.0034
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 1212,
+          "avg_fav_15m_pct": 0.2899,
+          "avg_adv_15m_pct": -0.2869,
+          "avg_fav_60m_pct": 0.6205,
+          "avg_adv_60m_pct": -0.5698,
+          "avg_fav_240m_pct": 1.3154,
+          "sustained_breakout_60m_pct": 47.61,
+          "channel_return_60m_pct": 93.56
+        },
+        "unfilled": {
+          "count": 509,
+          "avg_fav_15m_pct": 0.9771,
+          "avg_adv_15m_pct": 0.1754,
+          "avg_fav_60m_pct": 1.4071,
+          "avg_adv_60m_pct": -0.074,
+          "avg_fav_240m_pct": 1.9935,
+          "sustained_breakout_60m_pct": 77.01,
+          "channel_return_60m_pct": 44.6
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 648,
+          "net_pnl_usdt": -397.5242,
+          "win_rate_pct": 73.77,
+          "expectancy_usdt": -0.6135
+        },
+        "DOWN_TREND": {
+          "trades": 564,
+          "net_pnl_usdt": 39.9573,
+          "win_rate_pct": 80.67,
+          "expectancy_usdt": 0.0708
+        },
+        "SIDEWAYS": {
+          "trades": 0,
+          "net_pnl_usdt": 0,
+          "win_rate_pct": 0.0,
+          "expectancy_usdt": 0.0
+        },
+        "HIGH_VOL": {
+          "trades": 619,
+          "net_pnl_usdt": -82.5485,
+          "win_rate_pct": 78.19,
+          "expectancy_usdt": -0.1334
+        },
+        "LOW_VOL": {
+          "trades": 593,
+          "net_pnl_usdt": -275.0183,
+          "win_rate_pct": 75.72,
+          "expectancy_usdt": -0.4638
+        }
+      },
+      "counters": {
+        "signals_long": 1086,
+        "signals_short": 1008,
+        "signals_rejected_max_stop": 373,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 792,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 68267,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 18036,
+        "vetoed_amp_max": 0,
+        "invalid_channels_inverted": 931,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 65,
+        "orders_emitted": 1721,
+        "orders_filled": 1212,
+        "orders_partial_filled": 0,
+        "orders_expired": 495,
+        "post_only_rejected": 14,
+        "false_breakouts_stopped": 279,
+        "circuit_breaker_trips": 11,
+        "daily_loss_blocks": 117,
+        "intrabar_ambiguity_bars": 40,
+        "liquidations": 0
+      }
+    },
+    "B6_risk_corrected_A1_F2_pure": {
+      "config_hash": "ad0010a908cbbc0b",
+      "equity_initial": 1000.0,
+      "equity_final": 597.4079,
+      "net_return_pct": -40.26,
+      "max_drawdown_pct": -48.71,
+      "sharpe": -1.72,
+      "sortino": -1.365,
+      "calmar": -0.466,
+      "profit_factor": 0.849,
+      "expectancy_usdt": -0.3742,
+      "win_rate_pct": 69.05,
+      "avg_win_usdt": 3.036,
+      "avg_loss_usdt": -7.9831,
+      "payoff": 0.38,
+      "trades_total": 1076,
+      "fees_total_usdt": 362.3838,
+      "funding_net_usdt": -1.6056,
+      "slippage_total_usdt": 47.1979,
+      "avg_exposure_pct": 11.93,
+      "avg_effective_leverage": 0.119,
+      "max_effective_leverage": 0.48,
+      "time_in_market_pct": 26.49,
+      "avg_mae_pct": -1.0909,
+      "avg_mfe_pct": 0.8764,
+      "avg_time_to_fill_bars": 1.73,
+      "avg_time_to_fill_min": 8.65,
+      "fill_rate_pct": 64.59,
+      "max_losing_streak": 5,
+      "long_stats": {
+        "trades": 571,
+        "net_pnl_usdt": -374.477,
+        "win_rate_pct": 67.08,
+        "expectancy_usdt": -0.6558,
+        "profit_factor": 0.754
+      },
+      "short_stats": {
+        "trades": 505,
+        "net_pnl_usdt": -28.1152,
+        "win_rate_pct": 71.29,
+        "expectancy_usdt": -0.0557,
+        "profit_factor": 0.975
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": -0.0261,
+        "15m": -0.0226,
+        "60m": -0.0145
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 1076,
+          "avg_fav_15m_pct": 0.2721,
+          "avg_adv_15m_pct": -0.3076,
+          "avg_fav_60m_pct": 0.5973,
+          "avg_adv_60m_pct": -0.5821,
+          "avg_fav_240m_pct": 1.287,
+          "sustained_breakout_60m_pct": 46.93,
+          "channel_return_60m_pct": 93.96
+        },
+        "unfilled": {
+          "count": 590,
+          "avg_fav_15m_pct": 0.9134,
+          "avg_adv_15m_pct": 0.1334,
+          "avg_fav_60m_pct": 1.3243,
+          "avg_adv_60m_pct": -0.1313,
+          "avg_fav_240m_pct": 1.9292,
+          "sustained_breakout_60m_pct": 72.71,
+          "channel_return_60m_pct": 53.9
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 571,
+          "net_pnl_usdt": -374.477,
+          "win_rate_pct": 67.08,
+          "expectancy_usdt": -0.6558
+        },
+        "DOWN_TREND": {
+          "trades": 505,
+          "net_pnl_usdt": -28.1152,
+          "win_rate_pct": 71.29,
+          "expectancy_usdt": -0.0557
+        },
+        "SIDEWAYS": {
+          "trades": 0,
+          "net_pnl_usdt": 0,
+          "win_rate_pct": 0.0,
+          "expectancy_usdt": 0.0
+        },
+        "HIGH_VOL": {
+          "trades": 551,
+          "net_pnl_usdt": -167.1014,
+          "win_rate_pct": 65.52,
+          "expectancy_usdt": -0.3033
+        },
+        "LOW_VOL": {
+          "trades": 525,
+          "net_pnl_usdt": -235.4907,
+          "win_rate_pct": 72.76,
+          "expectancy_usdt": -0.4486
+        }
+      },
+      "counters": {
+        "signals_long": 1047,
+        "signals_short": 984,
+        "signals_rejected_max_stop": 365,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 1152,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 65231,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 17430,
+        "vetoed_amp_max": 0,
+        "invalid_channels_inverted": 907,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 60,
+        "orders_emitted": 1666,
+        "orders_filled": 1076,
+        "orders_partial_filled": 0,
+        "orders_expired": 576,
+        "post_only_rejected": 14,
+        "false_breakouts_stopped": 333,
+        "circuit_breaker_trips": 16,
+        "daily_loss_blocks": 19,
+        "intrabar_ambiguity_bars": 2,
+        "liquidations": 0
+      }
+    },
+    "B6_risk_corrected_A1_F1_with_amp_max": {
+      "config_hash": "264a06f6dad1672e",
+      "equity_initial": 1000.0,
+      "equity_final": 656.56,
+      "net_return_pct": -34.34,
+      "max_drawdown_pct": -40.38,
+      "sharpe": -1.658,
+      "sortino": -1.096,
+      "calmar": -0.47,
+      "profit_factor": 0.816,
+      "expectancy_usdt": -0.3939,
+      "win_rate_pct": 74.66,
+      "avg_win_usdt": 2.3407,
+      "avg_loss_usdt": -8.4489,
+      "payoff": 0.277,
+      "trades_total": 872,
+      "fees_total_usdt": 277.1526,
+      "funding_net_usdt": -0.8439,
+      "slippage_total_usdt": 34.6363,
+      "avg_exposure_pct": 9.2,
+      "avg_effective_leverage": 0.092,
+      "max_effective_leverage": 0.48,
+      "time_in_market_pct": 20.45,
+      "avg_mae_pct": -1.0122,
+      "avg_mfe_pct": 0.7439,
+      "avg_time_to_fill_bars": 1.49,
+      "avg_time_to_fill_min": 7.47,
+      "fill_rate_pct": 70.15,
+      "max_losing_streak": 4,
+      "long_stats": {
+        "trades": 473,
+        "net_pnl_usdt": -346.7453,
+        "win_rate_pct": 71.88,
+        "expectancy_usdt": -0.7331,
+        "profit_factor": 0.691
+      },
+      "short_stats": {
+        "trades": 399,
+        "net_pnl_usdt": 3.3052,
+        "win_rate_pct": 77.94,
+        "expectancy_usdt": 0.0083,
+        "profit_factor": 1.004
+      },
+      "markout_mean_pct": {
+        "1m": null,
+        "5m": -0.0136,
+        "15m": 0.0014,
+        "60m": 0.0059
+      },
+      "retest_analysis": {
+        "filled": {
+          "count": 872,
+          "avg_fav_15m_pct": 0.2525,
+          "avg_adv_15m_pct": -0.2555,
+          "avg_fav_60m_pct": 0.5572,
+          "avg_adv_60m_pct": -0.5137,
+          "avg_fav_240m_pct": 1.193,
+          "sustained_breakout_60m_pct": 47.48,
+          "channel_return_60m_pct": 94.61
+        },
+        "unfilled": {
+          "count": 371,
+          "avg_fav_15m_pct": 0.844,
+          "avg_adv_15m_pct": 0.1419,
+          "avg_fav_60m_pct": 1.1664,
+          "avg_adv_60m_pct": -0.071,
+          "avg_fav_240m_pct": 1.7659,
+          "sustained_breakout_60m_pct": 77.36,
+          "channel_return_60m_pct": 46.36
+        }
+      },
+      "regime_breakdown": {
+        "UP_TREND": {
+          "trades": 473,
+          "net_pnl_usdt": -346.7453,
+          "win_rate_pct": 71.88,
+          "expectancy_usdt": -0.7331
+        },
+        "DOWN_TREND": {
+          "trades": 399,
+          "net_pnl_usdt": 3.3052,
+          "win_rate_pct": 77.94,
+          "expectancy_usdt": 0.0083
+        },
+        "SIDEWAYS": {
+          "trades": 0,
+          "net_pnl_usdt": 0,
+          "win_rate_pct": 0.0,
+          "expectancy_usdt": 0.0
+        },
+        "HIGH_VOL": {
+          "trades": 346,
+          "net_pnl_usdt": -97.8681,
+          "win_rate_pct": 74.28,
+          "expectancy_usdt": -0.2829
+        },
+        "LOW_VOL": {
+          "trades": 526,
+          "net_pnl_usdt": -245.5719,
+          "win_rate_pct": 74.9,
+          "expectancy_usdt": -0.4669
+        }
+      },
+      "counters": {
+        "signals_long": 664,
+        "signals_short": 579,
+        "signals_rejected_max_stop": 0,
+        "signals_rejected_rr": 0,
+        "signals_rejected_daily_loss": 0,
+        "signals_rejected_cb": 432,
+        "signals_rejected_infeasible_lot": 0,
+        "vetoed_ker": 36716,
+        "vetoed_atr": 0,
+        "vetoed_amp_min": 18604,
+        "vetoed_amp_max": 74901,
+        "invalid_channels_inverted": 941,
+        "tied_pivots_seen": 1554,
+        "repeated_channel_breakouts": 13,
+        "orders_emitted": 1243,
+        "orders_filled": 872,
+        "orders_partial_filled": 0,
+        "orders_expired": 358,
+        "post_only_rejected": 13,
+        "false_breakouts_stopped": 221,
+        "circuit_breaker_trips": 6,
+        "daily_loss_blocks": 33,
+        "intrabar_ambiguity_bars": 0,
+        "liquidations": 0
+      }
+    }
+  }
+}
