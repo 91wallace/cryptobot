@@ -1,0 +1,94 @@
+{
+  "generated_at_utc": "2026-11-29T18:51:37.197295+00:00",
+  "source": "Binance Vision UM Futures daily aggTrades (https://data.binance.vision)",
+  "holdout_cutoff_utc": "2025-05-30T00:00:00+00:00",
+  "expanded_window": {
+    "start_date": "2024-12-01",
+    "end_date": "2025-05-29",
+    "days": 180
+  },
+  "window_partitioning": {
+    "pre_pilot_new": {
+      "start": "2024-12-01",
+      "end": "2025-03-31",
+      "days": 121
+    },
+    "pilot_previously_exposed": {
+      "start": "2025-04-01",
+      "end": "2025-04-30",
+      "days": 30
+    },
+    "post_pilot_new_pre_holdout": {
+      "start": "2025-05-01",
+      "end": "2025-05-29",
+      "days": 29
+    },
+    "non_pilot_independent_days": 150
+  },
+  "prior_laboratory_exposure_audit": {
+    "ohlcv_dev_val_window": "2021-11-29 to 2025-05-29 (exposed in Grid Expert, Apex Dinamics, Fimathe, TSMOM OHLCV discovery)",
+    "trade_flow_pilot_window": "2025-04-01 to 2025-04-30 (exposed in Phase 5 Q08-A discovery of 210 hypotheses)",
+    "clean_non_pilot_trade_flow_window": "2024-12-01..2025-03-31 + 2025-05-01..2025-05-29 (150 days never inspected at tick/trade-flow resolution)",
+    "pilot_separated_from_confirmatory": true
+  },
+  "pre_registered_confirmatory_criteria": {
+    "frozen_direction_immutable": true,
+    "require_same_sign_non_pilot": true,
+    "max_non_pilot_hac_p_value": 0.05,
+    "max_non_pilot_by_fdr_q": 0.1,
+    "min_abs_partial_ic_vs_ohlcv": 0.015,
+    "min_non_pilot_expectancy_per_signal_bps": 0.0,
+    "include_unfilled_signals_in_expectancy": true,
+    "never_convert_e4_unfilled_to_taker": true
+  },
+  "assets": {
+    "BTCUSDT": {
+      "symbol": "BTCUSDT",
+      "days": 180,
+      "parquet_path": "quant_lab\\datasets\\microstructure\\BTCUSDT_1m_20241201_20250529.parquet",
+      "parquet_sha256": "54f2e248e70b8d0993db3d7994e30eb36b5406503e99f5273900512391fbd253",
+      "parquet_size_mb": 22.03,
+      "total_1m_bars": 259200,
+      "start_utc": "2024-12-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 23:59:00+00:00",
+      "total_agg_trades": 297577496,
+      "total_individual_trades": 690215257,
+      "checksum_verified_days": 180,
+      "resumed_from_cache_days": 179,
+      "newly_downloaded_days": 1,
+      "zero_trade_minutes": 0
+    },
+    "ETHUSDT": {
+      "symbol": "ETHUSDT",
+      "days": 180,
+      "parquet_path": "quant_lab\\datasets\\microstructure\\ETHUSDT_1m_20241201_20250529.parquet",
+      "parquet_sha256": "43c046e19d9229e22c90c9fc206abc49ec473613e0898cd25ca02075b0a2aca2",
+      "parquet_size_mb": 25.509,
+      "total_1m_bars": 259200,
+      "start_utc": "2024-12-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 23:59:00+00:00",
+      "total_agg_trades": 338595206,
+      "total_individual_trades": 980170180,
+      "checksum_verified_days": 180,
+      "resumed_from_cache_days": 178,
+      "newly_downloaded_days": 2,
+      "zero_trade_minutes": 0
+    },
+    "SOLUSDT": {
+      "symbol": "SOLUSDT",
+      "days": 180,
+      "parquet_path": "quant_lab\\datasets\\microstructure\\SOLUSDT_1m_20241201_20250529.parquet",
+      "parquet_sha256": "87ca079f4d2fa5724271bd4f67c8a9bee53502ccd26e668c20ee4b40b908fc0f",
+      "parquet_size_mb": 18.682,
+      "total_1m_bars": 259200,
+      "start_utc": "2024-12-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 23:59:00+00:00",
+      "total_agg_trades": 87131616,
+      "total_individual_trades": 439155644,
+      "checksum_verified_days": 180,
+      "resumed_from_cache_days": 169,
+      "newly_downloaded_days": 11,
+      "zero_trade_minutes": 0
+    }
+  }
+}

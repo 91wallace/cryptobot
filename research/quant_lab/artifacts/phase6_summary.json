@@ -1,0 +1,37 @@
+{
+  "generated_at_utc": "2026-11-29T19:00:50.880258+00:00",
+  "project": "CryptoBot Quant Research Lab",
+  "phase": 6,
+  "baseline_commit": "e5493f7",
+  "status": "COMPLETED_ALL_FRONTS_VERIFIED",
+  "trade_flow_summary": {
+    "matching_frozen_direction_count": 16,
+    "hac_p_lt_0_05_count": 11,
+    "bh_fdr_q_le_0_10_count": 11,
+    "by_fdr_q_le_0_10_count": 9,
+    "statistical_confirmed_count": 2,
+    "taker_net_positive_count": 0
+  },
+  "execution_alpha_verdict": {
+    "verdict": "CLOSE_Q08_A_NO_ECONOMIC_EDGE",
+    "reason": "0 of 17 frozen Trade Flow hypotheses achieved positive expectancy_per_signal_bps on the 150-day non-pilot pre-holdout window even under optimistic passive maker assumptions."
+  },
+  "l2_collector_ok": true,
+  "order_book_classification": "DATA_INSUFFICIENT",
+  "tsmom_status": "INCONCLUSIVE (0 prospective observations; awaiting first eligible 1d candle close 2026-12-01T00:00:00Z)",
+  "governance_ledger_entries": 808,
+  "governance_active_denominator": 657,
+  "operations": {
+    "grid_expert_modified": false,
+    "grid_expert_interrupted": false,
+    "persistent_l2_daemon_started": false,
+    "real_capital_authorized": false
+  },
+  "report_paths": {
+    "governance": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase6-governance.md",
+    "trade_flow": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase6-trade-flow-confirmatory.md",
+    "execution_alpha": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase6-execution-alpha.md",
+    "l2_collector": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase6-l2-collector.md",
+    "handoff": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase6-handoff.md"
+  }
+}

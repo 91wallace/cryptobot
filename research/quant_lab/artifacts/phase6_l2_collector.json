@@ -1,0 +1,229 @@
+{
+  "generated_at_utc": "2026-11-29T18:43:33.167970+00:00",
+  "baseline_commit": "e5493f7",
+  "reuses_ws_engine": "tools/kucoin_ws_engine.py",
+  "reuses_hft_bridge": "tools/hft_bridge.py",
+  "hft_bridge_smoke": {
+    "status": "OPERACIONAL",
+    "version": "2.4.4",
+    "asset_class": "BacktestAsset",
+    "live_feature": false,
+    "available_symbols": [
+      "BacktestAsset",
+      "HashMapMarketDepthBacktest",
+      "ROIVectorMarketDepthBacktest",
+      "Recorder"
+    ]
+  },
+  "c1_phase5_npz_inversion_forensics": {
+    "present": true,
+    "path": "data\\hft_capture\\solusdtm_2min.npz",
+    "events_count": 120668,
+    "both_exch_and_local_rows": 120470,
+    "exch_only_split_rows": 99,
+    "local_only_split_rows": 99,
+    "naive_unfiltered_exch_ts_inversions": 23,
+    "naive_unfiltered_local_ts_inversions": 43,
+    "stream_filtered_exch_event_inversions": 0,
+    "stream_filtered_local_event_inversions": 0,
+    "hftbacktest_validate_event_order_ok": true,
+    "hftbacktest_validate_error": null,
+    "root_cause": "HftBacktest correct_event_order() splits events whose exchange-clock order differs from local-arrival order (cross-channel skew between KuCoin level2 and execution streams) into separate EXCH_EVENT-only (99) and LOCAL_EVENT-only (99) rows. Checking np.diff() without masking by EXCH_EVENT/LOCAL_EVENT flags creates the apparent 23 exch_ts and 43 local_ts inversions; per-clock filtered streams have 0 inversions."
+  },
+  "c1_offline_reconstruction_smoke": {
+    "ws_engine_available": true,
+    "snapshot_delta_ok": true,
+    "gap_triggers_resync": true,
+    "crossed_book_triggers_resync": true,
+    "sequence_gaps": 1,
+    "messages_lost_estimated": 3,
+    "crossed_events": 1,
+    "resync_count": 2
+  },
+  "c4_live_diagnostic_capture_ok": true,
+  "c4_live_diagnostic_capture": {
+    "capture_dir": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_diagnostic_phase6",
+    "diagnostic_metrics": {
+      "capture_duration_sec": 45.6,
+      "cpu_utilization_pct": 70.66,
+      "peak_python_ram_mb": 13.15,
+      "bandwidth_kbps": 1307.37,
+      "total_messages": 39925,
+      "aggregate_msgs_per_sec": 875.55,
+      "ws_rtt_median_ms": 7239.66,
+      "disconnects": 0,
+      "disk_written_bytes": 1236303,
+      "empirical_zstd_mb_per_day": 2233.96,
+      "empirical_zstd_gb_90d": 196.34,
+      "per_asset": {
+        "XBTUSDTM": {
+          "l2_msgs": 8621,
+          "exec_msgs": 14,
+          "bbo_msgs": 470,
+          "total_msgs": 9105,
+          "msgs_per_sec": 199.67,
+          "snapshots_fetched": 1,
+          "deltas_applied": 8554,
+          "sequence_gaps": 0,
+          "messages_lost_estimated": 0,
+          "crossed_events": 0,
+          "resync_count": 1,
+          "book_consistent": true,
+          "final_bbo": [
+            60638.4,
+            603.0,
+            60638.5,
+            280.0
+          ],
+          "raw_exch_ts_inversions": 0,
+          "raw_recv_ts_inversions": 0
+        },
+        "ETHUSDTM": {
+          "l2_msgs": 6542,
+          "exec_msgs": 26,
+          "bbo_msgs": 733,
+          "total_msgs": 7301,
+          "msgs_per_sec": 160.11,
+          "snapshots_fetched": 2,
+          "deltas_applied": 6311,
+          "sequence_gaps": 1,
+          "messages_lost_estimated": 1,
+          "crossed_events": 0,
+          "resync_count": 2,
+          "book_consistent": true,
+          "final_bbo": [
+            1671.62,
+            1.0,
+            1671.63,
+            218.0
+          ],
+          "raw_exch_ts_inversions": 0,
+          "raw_recv_ts_inversions": 0
+        },
+        "SOLUSDTM": {
+          "l2_msgs": 23264,
+          "exec_msgs": 7,
+          "bbo_msgs": 248,
+          "total_msgs": 23519,
+          "msgs_per_sec": 515.77,
+          "snapshots_fetched": 2,
+          "deltas_applied": 22885,
+          "sequence_gaps": 1,
+          "messages_lost_estimated": 46,
+          "crossed_events": 0,
+          "resync_count": 2,
+          "book_consistent": true,
+          "final_bbo": [
+            72.455,
+            12.0,
+            72.456,
+            83.0
+          ],
+          "raw_exch_ts_inversions": 0,
+          "raw_recv_ts_inversions": 0
+        }
+      }
+    },
+    "hftbacktest_validations": {
+      "XBTUSDTM": {
+        "stream_npz": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_diagnostic_phase6\\hft_npz\\xbtusdtm_stream.npz",
+        "snapshot_npz": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_diagnostic_phase6\\hft_npz\\xbtusdtm_snap.npz",
+        "stream_events": 8590,
+        "snapshot_levels": 200,
+        "trade_events": 14,
+        "depth_events": 8554,
+        "import_ok": true,
+        "steps_1s": 33,
+        "valid_bbo_steps": 33,
+        "crossed_steps": 0
+      },
+      "ETHUSDTM": {
+        "stream_npz": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_diagnostic_phase6\\hft_npz\\ethusdtm_stream.npz",
+        "snapshot_npz": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_diagnostic_phase6\\hft_npz\\ethusdtm_snap.npz",
+        "stream_events": 6622,
+        "snapshot_levels": 200,
+        "trade_events": 26,
+        "depth_events": 6542,
+        "import_ok": true,
+        "steps_1s": 34,
+        "valid_bbo_steps": 34,
+        "crossed_steps": 0
+      },
+      "SOLUSDTM": {
+        "stream_npz": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_diagnostic_phase6\\hft_npz\\solusdtm_stream.npz",
+        "snapshot_npz": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_diagnostic_phase6\\hft_npz\\solusdtm_snap.npz",
+        "stream_events": 23317,
+        "snapshot_levels": 200,
+        "trade_events": 7,
+        "depth_events": 23264,
+        "import_ok": true,
+        "steps_1s": 34,
+        "valid_bbo_steps": 34,
+        "crossed_steps": 0
+      }
+    }
+  },
+  "c5_90d_deployment_plan": {
+    "target_environment": "Standalone isolated collector host or dedicated local volume (NEVER Oracle Grid Expert VM)",
+    "persistent_l2_daemon_started": false,
+    "touches_grid_expert": false,
+    "universe": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT",
+      "SOL/USDT:USDT"
+    ],
+    "native_symbols": [
+      "XBTUSDTM",
+      "ETHUSDTM",
+      "SOLUSDTM"
+    ],
+    "retention_days": 90,
+    "storage_layout": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_90d_archive\\exchange=kucoinfutures\\symbol=<NATIVE>\\date=YYYY-MM-DD\\part_HH_NNNN.parquet",
+    "compression": "zstd",
+    "cli_commands": {
+      "status": ".\\.venv_tools\\Scripts\\python.exe -m research.quant_lab.phase5.l2_collector status --output-dir C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_90d_archive",
+      "diagnostic_capture_40s": ".\\.venv_tools\\Scripts\\python.exe -m research.quant_lab.phase5.l2_collector capture --duration-sec 40 --output-dir C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_90d_archive",
+      "start_daemon_requires_explicit_auth": ".\\.venv_tools\\Scripts\\python.exe -m research.quant_lab.phase5.l2_collector start --authorize-daemon --days 90 --output-dir C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_90d_archive",
+      "stop": ".\\.venv_tools\\Scripts\\python.exe -m research.quant_lab.phase5.l2_collector stop --output-dir C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_90d_archive",
+      "resume": ".\\.venv_tools\\Scripts\\python.exe -m research.quant_lab.phase5.l2_collector resume --authorize-daemon --output-dir C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\microstructure\\l2_90d_archive"
+    },
+    "capacity_estimate": {
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT"
+      ],
+      "per_asset_estimates": {
+        "BTCUSDT": {
+          "avg_msgs_per_sec": 35.0,
+          "bandwidth_kbps": 110.0,
+          "raw_mb_per_day": 950.0,
+          "parquet_zstd_mb_per_day": 140.0
+        },
+        "ETHUSDT": {
+          "avg_msgs_per_sec": 30.0,
+          "bandwidth_kbps": 95.0,
+          "raw_mb_per_day": 820.0,
+          "parquet_zstd_mb_per_day": 120.0
+        },
+        "SOLUSDT": {
+          "avg_msgs_per_sec": 22.0,
+          "bandwidth_kbps": 70.0,
+          "raw_mb_per_day": 600.0,
+          "parquet_zstd_mb_per_day": 90.0
+        }
+      },
+      "aggregate_bandwidth_kbps": 275.0,
+      "estimated_cpu_cores_single_async_loop": "0.15 - 0.35 cores (1 Python asyncio process)",
+      "estimated_ram_mb": 256,
+      "daily_compressed_zstd_mb": 350.0,
+      "monthly_compressed_zstd_gb": 10.25,
+      "ninety_day_compressed_zstd_gb": 30.76,
+      "rotation_policy": "Hourly Parquet shards with zstd compression (flush every 5,000 events or 60s)",
+      "retention_policy": "Keep compressed hourly Parquet shards up to 90 days; never commit to Git",
+      "reconnect_and_resync_protocol": "1) Buffer WS deltas during snapshot REST fetch; 2) Anchor L2 state at snapshot sequence S; 3) Replay deltas with seqEnd > S without gaps; 4) On gap or crossed book, clear book and re-fetch snapshot."
+    }
+  },
+  "persistent_l2_daemon_started": false,
+  "oracle_grid_expert_vm_used": false
+}

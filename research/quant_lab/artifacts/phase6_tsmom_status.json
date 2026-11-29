@@ -1,0 +1,33 @@
+{
+  "generated_at_utc": "2026-11-29T19:00:50.879528+00:00",
+  "baseline_commit": "e5493f7",
+  "frozen_candidates": {
+    "TSM-A": {
+      "expected_hash": "246074d1fdd93670",
+      "actual_hash": "246074d1fdd93670",
+      "preserved": true
+    },
+    "TSM-B": {
+      "expected_hash": "a17e135e4f334065",
+      "actual_hash": "a17e135e4f334065",
+      "preserved": true
+    },
+    "TSM-C": {
+      "expected_hash": "654e280fa939d4e3",
+      "actual_hash": "654e280fa939d4e3",
+      "preserved": true
+    }
+  },
+  "all_frozen_hashes_intact": true,
+  "cohorts_count": 15,
+  "observations_count": 0,
+  "last_processed_candle_close_utc": null,
+  "first_eligible_candle_utc": "2026-12-01T00:00:00+00:00",
+  "eligible_candle_available_now": false,
+  "cli_update_invoked": false,
+  "observations_fabricated": false,
+  "integrity_all_valid": true,
+  "manifest_lock_hash": "d65bba8d5c6cd4a5a8c6ebf55082fc3ecd126bd34d0d7b4e8d92559d71665c87",
+  "phase5_native_nt_reconciliation_preserved": true,
+  "statistical_status": "INCONCLUSIVE (0 prospective observations; awaiting first eligible 1d candle close 2026-12-01T00:00:00Z)"
+}
