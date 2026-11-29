@@ -1,22 +1,22 @@
 {
-  "total_experiments": 361,
+  "total_experiments": 367,
   "by_family": {
     "Q03_CSMOM": 8,
     "Q02_MEAN_REVERSION": 36,
-    "Q01_TSMOM": 267,
+    "Q01_TSMOM": 270,
     "Q04_STAT_ARB": 8,
     "Q05_FUNDING_CARRY": 20,
-    "Q06_VOL_RISK_PREMIUM": 1,
-    "Q08_OFI": 1,
+    "Q06_VOL_RISK_PREMIUM": 2,
+    "Q08_OFI": 3,
     "Q07_LIQUIDITY_SWEEP": 16,
     "Q01_ALPHA_DISCOVERY_P4": 4
   },
   "by_classification": {
-    "EDGE_NOT_DEMONSTRATED": 238,
+    "EDGE_NOT_DEMONSTRATED": 239,
     "INCONCLUSIVE": 71,
     "CONTROL": 40,
-    "PROMISING_RESEARCH": 5,
-    "DATA_INSUFFICIENT": 2,
+    "PROMISING_RESEARCH": 8,
+    "DATA_INSUFFICIENT": 4,
     "ECONOMICALLY_UNATTRACTIVE_UNDER_TESTED_CONDITIONS": 5
   }
 }

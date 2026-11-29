@@ -1,0 +1,1085 @@
+{
+  "generated_at_utc": "2026-11-29T14:40:48.477800+00:00",
+  "baseline_commit": "2750d77",
+  "registry_before": 361,
+  "registry_after": 367,
+  "frente_a": {
+    "generated_at_utc": "2026-11-29T14:39:42.604904+00:00",
+    "baseline_commit": "2750d77",
+    "a1_nautilus_reconciliation": {
+      "nautilus_execution_mode": "Native QuoteTick(open[t+1] fill with half-spread slippage) + QuoteTick(close[t] MTM) + Bar(close[t] signal) + NativeFundingSimulationModule",
+      "shared_external_ledger": false,
+      "candidates": {
+        "TSM-A": {
+          "asset": "SOL",
+          "market": "spot",
+          "config_hash": "246074d1fdd93670",
+          "exec_lf": {
+            "net_return_pct": 897.7073,
+            "sharpe": 1.3377,
+            "max_drawdown_pct": -50.439,
+            "trades": 36,
+            "funding_usdt": 0.0
+          },
+          "exec_quant": {
+            "net_return_pct": 897.4572,
+            "sharpe": 1.3383,
+            "max_drawdown_pct": -50.4172,
+            "trades": 36,
+            "funding_usdt": 0.0
+          },
+          "vectorbt": {
+            "net_return_pct": 895.9048,
+            "trades": 37
+          },
+          "native_nt_lot_free": {
+            "engine": "NativeNT(lot_free)",
+            "lot_free": true,
+            "final_equity_usdt": 9976.2427,
+            "native_realized_balance_usdt": 8370.9524,
+            "native_unrealized_pnl_usdt": 1605.2903,
+            "net_return_pct": 897.6243,
+            "sharpe": 1.3377,
+            "max_drawdown_pct": -50.4388,
+            "native_fills_count": 73,
+            "denied_or_rejected_orders": 0,
+            "funding_cashflow_usdt": 0.0,
+            "funding_events_settled": 0
+          },
+          "native_nt_quantized": {
+            "engine": "NativeNT(quantized)",
+            "lot_free": false,
+            "final_equity_usdt": 9974.4665,
+            "native_realized_balance_usdt": 8369.5059,
+            "native_unrealized_pnl_usdt": 1604.9606,
+            "net_return_pct": 897.4466,
+            "sharpe": 1.3383,
+            "max_drawdown_pct": -50.4173,
+            "native_fills_count": 73,
+            "denied_or_rejected_orders": 0,
+            "funding_cashflow_usdt": 0.0,
+            "funding_events_settled": 0
+          },
+          "reconciliation": {
+            "daily_corr_exec_lf_vs_native_nt": 1.0,
+            "daily_corr_exec_quant_vs_native_nt_q": 1.0,
+            "daily_corr_exec_lf_vs_vbt": 1.0,
+            "lot_free_gap_pp": -0.083,
+            "quantized_gap_pp": -0.0106,
+            "max_bar_rel_equity_diff_pct": 0.0104,
+            "shared_python_ledger_used": false,
+            "explanation": "Phase 4 bar_execution=True filled orders at bar[t].close and omitted open[t+1] spread ticks, 8h funding cashflows and venue leverage headroom. Replacing bar_execution with QuoteTick open[t+1] fills, close[t] MTM ticks, and NativeFundingSimulationModule resolves engine-level timing discrepancy natively."
+          }
+        },
+        "TSM-B": {
+          "asset": "BTC",
+          "market": "spot",
+          "config_hash": "a17e135e4f334065",
+          "exec_lf": {
+            "net_return_pct": 307.0242,
+            "sharpe": 1.2796,
+            "max_drawdown_pct": -28.1035,
+            "trades": 0,
+            "funding_usdt": 0.0
+          },
+          "exec_quant": {
+            "net_return_pct": 302.5727,
+            "sharpe": 1.2772,
+            "max_drawdown_pct": -28.0028,
+            "trades": 0,
+            "funding_usdt": 0.0
+          },
+          "vectorbt": {
+            "net_return_pct": 306.6562,
+            "trades": 1
+          },
+          "native_nt_lot_free": {
+            "engine": "NativeNT(lot_free)",
+            "lot_free": true,
+            "final_equity_usdt": 4070.2365,
+            "native_realized_balance_usdt": 998.9998,
+            "native_unrealized_pnl_usdt": 3071.2367,
+            "net_return_pct": 307.0236,
+            "sharpe": 1.2796,
+            "max_drawdown_pct": -28.1035,
+            "native_fills_count": 1,
+            "denied_or_rejected_orders": 0,
+            "funding_cashflow_usdt": 0.0,
+            "funding_events_settled": 0
+          },
+          "native_nt_quantized": {
+            "engine": "NativeNT(quantized)",
+            "lot_free": false,
+            "final_equity_usdt": 4025.7265,
+            "native_realized_balance_usdt": 999.0143,
+            "native_unrealized_pnl_usdt": 3026.7122,
+            "net_return_pct": 302.5726,
+            "sharpe": 1.2772,
+            "max_drawdown_pct": -28.0028,
+            "native_fills_count": 1,
+            "denied_or_rejected_orders": 0,
+            "funding_cashflow_usdt": 0.0,
+            "funding_events_settled": 0
+          },
+          "reconciliation": {
+            "daily_corr_exec_lf_vs_native_nt": 1.0,
+            "daily_corr_exec_quant_vs_native_nt_q": 1.0,
+            "daily_corr_exec_lf_vs_vbt": 1.0,
+            "lot_free_gap_pp": -0.0006,
+            "quantized_gap_pp": -0.0001,
+            "max_bar_rel_equity_diff_pct": 0.0001,
+            "shared_python_ledger_used": false,
+            "explanation": "Phase 4 bar_execution=True filled orders at bar[t].close and omitted open[t+1] spread ticks, 8h funding cashflows and venue leverage headroom. Replacing bar_execution with QuoteTick open[t+1] fills, close[t] MTM ticks, and NativeFundingSimulationModule resolves engine-level timing discrepancy natively."
+          }
+        },
+        "TSM-C": {
+          "asset": "SOL",
+          "market": "perp",
+          "config_hash": "654e280fa939d4e3",
+          "exec_lf": {
+            "net_return_pct": 51.7925,
+            "sharpe": 1.1917,
+            "max_drawdown_pct": -13.457,
+            "trades": 73,
+            "funding_usdt": -44.8083
+          },
+          "exec_quant": {
+            "net_return_pct": 49.5787,
+            "sharpe": 1.1778,
+            "max_drawdown_pct": -13.3587,
+            "trades": 73,
+            "funding_usdt": -42.9889
+          },
+          "vectorbt": {
+            "net_return_pct": 56.8288,
+            "trades": 429
+          },
+          "native_nt_lot_free": {
+            "engine": "NativeNT(lot_free)",
+            "lot_free": true,
+            "final_equity_usdt": 1517.6922,
+            "native_realized_balance_usdt": 1491.7405,
+            "native_unrealized_pnl_usdt": 25.9517,
+            "net_return_pct": 51.7692,
+            "sharpe": 1.1909,
+            "max_drawdown_pct": -13.4516,
+            "native_fills_count": 660,
+            "denied_or_rejected_orders": 0,
+            "funding_cashflow_usdt": -44.9652,
+            "funding_events_settled": 1246
+          },
+          "native_nt_quantized": {
+            "engine": "NativeNT(quantized)",
+            "lot_free": false,
+            "final_equity_usdt": 1495.6343,
+            "native_realized_balance_usdt": 1478.9926,
+            "native_unrealized_pnl_usdt": 16.6417,
+            "net_return_pct": 49.5634,
+            "sharpe": 1.1771,
+            "max_drawdown_pct": -13.3538,
+            "native_fills_count": 660,
+            "denied_or_rejected_orders": 0,
+            "funding_cashflow_usdt": -43.1355,
+            "funding_events_settled": 1246
+          },
+          "reconciliation": {
+            "daily_corr_exec_lf_vs_native_nt": 0.999993,
+            "daily_corr_exec_quant_vs_native_nt_q": 0.999988,
+            "daily_corr_exec_lf_vs_vbt": 0.999507,
+            "lot_free_gap_pp": -0.0233,
+            "quantized_gap_pp": -0.0153,
+            "max_bar_rel_equity_diff_pct": 0.0348,
+            "shared_python_ledger_used": false,
+            "explanation": "Phase 4 bar_execution=True filled orders at bar[t].close and omitted open[t+1] spread ticks, 8h funding cashflows and venue leverage headroom. Replacing bar_execution with QuoteTick open[t+1] fills, close[t] MTM ticks, and NativeFundingSimulationModule resolves engine-level timing discrepancy natively."
+          }
+        }
+      }
+    },
+    "a2_hypothesis_ledger_summary": {
+      "generated_at_utc": "2026-11-29T14:39:42.589367+00:00",
+      "central_registry_records": 361,
+      "phase4_factor_evaluations": 132,
+      "phase4_reported_count": 132,
+      "total_ledger_entries": 493,
+      "taxonomy_breakdown": {
+        "INDIVIDUAL_CONFIG": 311,
+        "CONTROL": 40,
+        "STATISTICAL_HYPOTHESIS": 138,
+        "AGGREGATE_EXPERIMENT": 4
+      },
+      "controls_excluded_from_active_fdr": 40,
+      "active_fdr_cumulative_denominator_prior_to_phase5": 447,
+      "active_fdr_significant_at_0_10_count": 34,
+      "fdr_reset_occurred": false,
+      "notes": "All 361 central registry records + 132 Phase 4 individual factor evaluations are indexed with unique IDs. Controls (40 benchmark/matched random runs), data-insufficient placeholders (2), and non-independent cross-engine reconciliations/archival records are explicitly separated from the active BH-FDR denominator without resetting FDR."
+    },
+    "a3_governance_audit": {
+      "audited_at_utc": "2026-11-29T14:42:25.539586+00:00",
+      "baseline_commit": "2750d77",
+      "holdout_isolation": {
+        "holdout_start_utc": "2025-05-30T00:00:00+00:00",
+        "dev_val_cutoff_utc": "2025-05-29T23:59:59+00:00",
+        "holdout_accessed_in_discovery_or_phase5": false,
+        "agent_guard_blocks_holdout_and_prospective": true,
+        "full_5y_datasets_indexed": 36,
+        "boundary_verified": false
+      },
+      "config_immutability": {
+        "prospective_freeze_utc": "2026-11-29T13:27:27+00:00",
+        "frozen_candidates": {
+          "TSM-A": {
+            "config_hash": "246074d1fdd93670",
+            "asset": "SOL",
+            "market": "spot",
+            "lookback": 30,
+            "preserved": true
+          },
+          "TSM-B": {
+            "config_hash": "a17e135e4f334065",
+            "asset": "BTC",
+            "market": "spot",
+            "lookback": 365,
+            "preserved": true
+          },
+          "TSM-C": {
+            "config_hash": "654e280fa939d4e3",
+            "asset": "SOL",
+            "market": "perp",
+            "lookback": 30,
+            "preserved": true
+          }
+        },
+        "manifest_lock_hash": "d65bba8d5c6cd4a5a8c6ebf55082fc3ecd126bd34d0d7b4e8d92559d71665c87",
+        "manifest_lock_intact": true,
+        "external_anchor_present": true,
+        "external_anchor_chain_head": "0000000000000000000000000000000000000000000000000000000000000000",
+        "prospective_integrity_all_valid": true,
+        "observations_count": 0
+      },
+      "qlib_and_rd_agent_honesty": {
+        "qlib_native_installed_in_venv_tools": false,
+        "qlib_status": "ADAPTER_ONLY_QLIB_COMPATIBLE (CryptoQlibDataProvider serves MultiIndex panels over Parquet; native Microsoft Qlib requires Python <=3.12)",
+        "rd_agent_native_operational": false,
+        "rd_agent_status": "GOVERNANCE_ONLY_NO_DOCKER_OR_PAID_LLM_KEY",
+        "reproducibility_seeds_fixed": true,
+        "discovery_vs_confirmation_strictly_separated": true
+      }
+    }
+  },
+  "frente_b": {
+    "generated_at_utc": "2026-11-29T14:40:12.128541+00:00",
+    "family": "Q08_A_TRADE_FLOW",
+    "pilot_window": {
+      "start_date": "2025-04-01",
+      "end_date": "2025-04-30",
+      "pilot_dev_end": "2025-04-20",
+      "pilot_val_start": "2025-04-21"
+    },
+    "pre_registered_budget": {
+      "factors": 10,
+      "symbols": 3,
+      "tf_horizon_pairs": 7,
+      "total_active_hypotheses": 210,
+      "total_control_runs_excluded_from_fdr": 105,
+      "prior_cumulative_fdr_denominator": 447,
+      "new_cumulative_fdr_denominator": 657
+    },
+    "causality_prefix_invariance": {
+      "BTCUSDT_15m": {
+        "checked_factors": 10,
+        "leaked_factors": [],
+        "all_causal": true
+      },
+      "ETHUSDT_15m": {
+        "checked_factors": 10,
+        "leaked_factors": [],
+        "all_causal": true
+      },
+      "SOLUSDT_15m": {
+        "checked_factors": 10,
+        "leaked_factors": [],
+        "all_causal": true
+      }
+    },
+    "fdr_summary": {
+      "family_significant_q_le_0_10": 17,
+      "cumulative_significant_q_le_0_10": 17,
+      "positive_net_expectancy_count": 23,
+      "qualified_fdr_and_positive_net_count": 0,
+      "continuation_ic_gt_0_count": 50,
+      "reversal_ic_lt_0_count": 160
+    },
+    "overall_classification": "EDGE_NOT_DEMONSTRATED",
+    "factor_max_summary": {
+      "F01_TFI": {
+        "count": 21,
+        "max_abs_ic_s": 0.04437,
+        "max_abs_partial_ic": 0.04139
+      },
+      "F02_CVD": {
+        "count": 21,
+        "max_abs_ic_s": 0.07235,
+        "max_abs_partial_ic": 0.05552
+      },
+      "F03_REL_AGGR_VOL": {
+        "count": 21,
+        "max_abs_ic_s": 0.04472,
+        "max_abs_partial_ic": 0.03735
+      },
+      "F04_TRADE_INTENSITY": {
+        "count": 21,
+        "max_abs_ic_s": 0.03384,
+        "max_abs_partial_ic": 0.04878
+      },
+      "F05_SIZE_IMBALANCE": {
+        "count": 21,
+        "max_abs_ic_s": 0.03266,
+        "max_abs_partial_ic": 0.03766
+      },
+      "F06_AGGR_PERSISTENCE": {
+        "count": 21,
+        "max_abs_ic_s": 0.06188,
+        "max_abs_partial_ic": 0.07306
+      },
+      "F07_PRICE_FLOW_DIV": {
+        "count": 21,
+        "max_abs_ic_s": 0.05608,
+        "max_abs_partial_ic": 0.05933
+      },
+      "F08_FLOW_PRICE_IMPACT": {
+        "count": 21,
+        "max_abs_ic_s": 0.10139,
+        "max_abs_partial_ic": 0.1407
+      },
+      "F09_APPARENT_ABSORPTION_PROXY": {
+        "count": 21,
+        "max_abs_ic_s": 0.04799,
+        "max_abs_partial_ic": 0.04544
+      },
+      "F10_EXTREME_FLOW_REV": {
+        "count": 21,
+        "max_abs_ic_s": 0.02103,
+        "max_abs_partial_ic": 0.03573
+      }
+    },
+    "top_15_by_abs_ic": [
+      {
+        "hypothesis_id": "H_P5_TF_ETHUSDT_1h_F08_FLOW_PRICE_IMPACT_h4",
+        "symbol": "ETHUSDT",
+        "timeframe": "1h",
+        "horizon_bars": 4,
+        "factor_id": "F08_FLOW_PRICE_IMPACT",
+        "is_control": false,
+        "n_obs": 704,
+        "ic_pearson": -0.07938,
+        "ic_spearman": -0.10139,
+        "partial_ic_spearman_vs_ohlcv": -0.12809,
+        "delta_r2_vs_ohlcv": 0.009699,
+        "hac_t_stat": -1.2616,
+        "p_value": 0.207092,
+        "ic_pilot_dev": -0.06998,
+        "ic_pilot_val": -0.0387,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -23.5,
+        "gross_trade_bps": 14.65,
+        "conservative_cost_bps": 14.5,
+        "net_trade_bps": 13.5,
+        "turnover_rate": 0.0795,
+        "decay_profile": {
+          "half_h": -0.0839,
+          "target_h": -0.10127,
+          "double_h": -0.11646
+        },
+        "q_fdr_family": 0.671612,
+        "q_fdr_cumulative": 0.730359,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_15m_F02_CVD_h16",
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "horizon_bars": 16,
+        "factor_id": "F02_CVD",
+        "is_control": false,
+        "n_obs": 2852,
+        "ic_pearson": -0.05636,
+        "ic_spearman": -0.07235,
+        "partial_ic_spearman_vs_ohlcv": -0.05333,
+        "delta_r2_vs_ohlcv": 0.003218,
+        "hac_t_stat": -1.3467,
+        "p_value": 0.178074,
+        "ic_pilot_dev": -0.059,
+        "ic_pilot_val": -0.10439,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -25.96,
+        "gross_trade_bps": 11.5,
+        "conservative_cost_bps": 13.5,
+        "net_trade_bps": 4.34,
+        "turnover_rate": 0.5307,
+        "decay_profile": {
+          "half_h": -0.05612,
+          "target_h": -0.07523,
+          "double_h": 0.00391
+        },
+        "q_fdr_family": 0.626117,
+        "q_fdr_cumulative": 0.683096,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_ETHUSDT_1h_F06_AGGR_PERSISTENCE_h4",
+        "symbol": "ETHUSDT",
+        "timeframe": "1h",
+        "horizon_bars": 4,
+        "factor_id": "F06_AGGR_PERSISTENCE",
+        "is_control": false,
+        "n_obs": 704,
+        "ic_pearson": -0.02284,
+        "ic_spearman": -0.06188,
+        "partial_ic_spearman_vs_ohlcv": -0.07306,
+        "delta_r2_vs_ohlcv": 0.002136,
+        "hac_t_stat": -0.5551,
+        "p_value": 0.578857,
+        "ic_pilot_dev": -0.00881,
+        "ic_pilot_val": -0.15517,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -4.62,
+        "gross_trade_bps": 15.08,
+        "conservative_cost_bps": 14.5,
+        "net_trade_bps": 9.56,
+        "turnover_rate": 0.3807,
+        "decay_profile": {
+          "half_h": -0.02159,
+          "target_h": -0.04818,
+          "double_h": -0.03369
+        },
+        "q_fdr_family": 0.853089,
+        "q_fdr_cumulative": 0.941359,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_1h_F07_PRICE_FLOW_DIV_h4",
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "horizon_bars": 4,
+        "factor_id": "F07_PRICE_FLOW_DIV",
+        "is_control": false,
+        "n_obs": 697,
+        "ic_pearson": -0.1116,
+        "ic_spearman": -0.05608,
+        "partial_ic_spearman_vs_ohlcv": -0.05161,
+        "delta_r2_vs_ohlcv": 0.010004,
+        "hac_t_stat": -1.5878,
+        "p_value": 0.112326,
+        "ic_pilot_dev": -0.10254,
+        "ic_pilot_val": 0.04646,
+        "sign_consistent_dev_val": false,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -41.85,
+        "gross_trade_bps": 8.73,
+        "conservative_cost_bps": 13.5,
+        "net_trade_bps": 4.8,
+        "turnover_rate": 0.2914,
+        "decay_profile": {
+          "half_h": -0.0495,
+          "target_h": -0.05608,
+          "double_h": -0.05084
+        },
+        "q_fdr_family": 0.491426,
+        "q_fdr_cumulative": 0.52713,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_SOLUSDT_5m_F08_FLOW_PRICE_IMPACT_h12",
+        "symbol": "SOLUSDT",
+        "timeframe": "5m",
+        "horizon_bars": 12,
+        "factor_id": "F08_FLOW_PRICE_IMPACT",
+        "is_control": false,
+        "n_obs": 8616,
+        "ic_pearson": 0.07451,
+        "ic_spearman": 0.05526,
+        "partial_ic_spearman_vs_ohlcv": 0.0633,
+        "delta_r2_vs_ohlcv": 0.005388,
+        "hac_t_stat": 2.1374,
+        "p_value": 0.032564,
+        "ic_pilot_dev": 0.06058,
+        "ic_pilot_val": 0.06765,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "CONTINUATION",
+        "q5_minus_q1_bps": 20.09,
+        "gross_trade_bps": 3.85,
+        "conservative_cost_bps": 18.52,
+        "net_trade_bps": -1.1,
+        "turnover_rate": 0.2674,
+        "decay_profile": {
+          "half_h": 0.03629,
+          "target_h": 0.05534,
+          "double_h": 0.09213
+        },
+        "q_fdr_family": 0.220595,
+        "q_fdr_cumulative": 0.24312,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_SOLUSDT_15m_F02_CVD_h4",
+        "symbol": "SOLUSDT",
+        "timeframe": "15m",
+        "horizon_bars": 4,
+        "factor_id": "F02_CVD",
+        "is_control": false,
+        "n_obs": 2864,
+        "ic_pearson": -0.01999,
+        "ic_spearman": -0.0492,
+        "partial_ic_spearman_vs_ohlcv": -0.04344,
+        "delta_r2_vs_ohlcv": 0.001365,
+        "hac_t_stat": -0.8124,
+        "p_value": 0.416537,
+        "ic_pilot_dev": -0.01286,
+        "ic_pilot_val": -0.12564,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -2.91,
+        "gross_trade_bps": 0.94,
+        "conservative_cost_bps": 18.52,
+        "net_trade_bps": -4.52,
+        "turnover_rate": 0.2947,
+        "decay_profile": {
+          "half_h": -0.02844,
+          "target_h": -0.0496,
+          "double_h": -0.05613
+        },
+        "q_fdr_family": 0.834655,
+        "q_fdr_cumulative": 0.873605,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_5m_F06_AGGR_PERSISTENCE_h3",
+        "symbol": "BTCUSDT",
+        "timeframe": "5m",
+        "horizon_bars": 3,
+        "factor_id": "F06_AGGR_PERSISTENCE",
+        "is_control": false,
+        "n_obs": 8625,
+        "ic_pearson": -0.04085,
+        "ic_spearman": -0.04859,
+        "partial_ic_spearman_vs_ohlcv": -0.04231,
+        "delta_r2_vs_ohlcv": 0.0015,
+        "hac_t_stat": -3.4436,
+        "p_value": 0.000574,
+        "ic_pilot_dev": -0.05617,
+        "ic_pilot_val": -0.03308,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -3.1,
+        "gross_trade_bps": 1.19,
+        "conservative_cost_bps": 13.03,
+        "net_trade_bps": -2.71,
+        "turnover_rate": 0.2998,
+        "decay_profile": {
+          "half_h": -0.0356,
+          "target_h": -0.04864,
+          "double_h": -0.07138
+        },
+        "q_fdr_family": 0.041454,
+        "q_fdr_cumulative": 0.016396,
+        "status": "FDR_ONLY_NEGATIVE_NET"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_15m_F09_APPARENT_ABSORPTION_PROXY_h4",
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "horizon_bars": 4,
+        "factor_id": "F09_APPARENT_ABSORPTION_PROXY",
+        "is_control": false,
+        "n_obs": 2864,
+        "ic_pearson": -0.04171,
+        "ic_spearman": -0.04799,
+        "partial_ic_spearman_vs_ohlcv": -0.04241,
+        "delta_r2_vs_ohlcv": 0.001487,
+        "hac_t_stat": -2.8866,
+        "p_value": 0.003894,
+        "ic_pilot_dev": -0.0475,
+        "ic_pilot_val": -0.05051,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -4.83,
+        "gross_trade_bps": 2.68,
+        "conservative_cost_bps": 13.12,
+        "net_trade_bps": -3.94,
+        "turnover_rate": 0.5042,
+        "decay_profile": {
+          "half_h": -0.04794,
+          "target_h": -0.04731,
+          "double_h": -0.03467
+        },
+        "q_fdr_family": 0.086376,
+        "q_fdr_cumulative": 0.067325,
+        "status": "FDR_ONLY_NEGATIVE_NET"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_5m_F07_PRICE_FLOW_DIV_h12",
+        "symbol": "BTCUSDT",
+        "timeframe": "5m",
+        "horizon_bars": 12,
+        "factor_id": "F07_PRICE_FLOW_DIV",
+        "is_control": false,
+        "n_obs": 8609,
+        "ic_pearson": -0.03192,
+        "ic_spearman": -0.0479,
+        "partial_ic_spearman_vs_ohlcv": -0.05933,
+        "delta_r2_vs_ohlcv": 0.000804,
+        "hac_t_stat": -1.0671,
+        "p_value": 0.285932,
+        "ic_pilot_dev": -0.05186,
+        "ic_pilot_val": -0.03906,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -5.91,
+        "gross_trade_bps": 1.38,
+        "conservative_cost_bps": 13.12,
+        "net_trade_bps": -6.17,
+        "turnover_rate": 0.5752,
+        "decay_profile": {
+          "half_h": -0.04339,
+          "target_h": -0.0479,
+          "double_h": -0.04448
+        },
+        "q_fdr_family": 0.769884,
+        "q_fdr_cumulative": 0.809801,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_5m_F06_AGGR_PERSISTENCE_h12",
+        "symbol": "BTCUSDT",
+        "timeframe": "5m",
+        "horizon_bars": 12,
+        "factor_id": "F06_AGGR_PERSISTENCE",
+        "is_control": false,
+        "n_obs": 8616,
+        "ic_pearson": -0.03077,
+        "ic_spearman": -0.04585,
+        "partial_ic_spearman_vs_ohlcv": -0.04177,
+        "delta_r2_vs_ohlcv": 0.001047,
+        "hac_t_stat": -1.9641,
+        "p_value": 0.049514,
+        "ic_pilot_dev": -0.03488,
+        "ic_pilot_val": -0.06912,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -4.03,
+        "gross_trade_bps": 0.57,
+        "conservative_cost_bps": 13.12,
+        "net_trade_bps": -5.45,
+        "turnover_rate": 0.4582,
+        "decay_profile": {
+          "half_h": -0.07138,
+          "target_h": -0.04579,
+          "double_h": -0.03539
+        },
+        "q_fdr_family": 0.297084,
+        "q_fdr_cumulative": 0.319708,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_SOLUSDT_15m_F06_AGGR_PERSISTENCE_h16",
+        "symbol": "SOLUSDT",
+        "timeframe": "15m",
+        "horizon_bars": 16,
+        "factor_id": "F06_AGGR_PERSISTENCE",
+        "is_control": false,
+        "n_obs": 2852,
+        "ic_pearson": -0.04579,
+        "ic_spearman": -0.04474,
+        "partial_ic_spearman_vs_ohlcv": -0.04272,
+        "delta_r2_vs_ohlcv": 0.002537,
+        "hac_t_stat": -1.3784,
+        "p_value": 0.168093,
+        "ic_pilot_dev": -0.0844,
+        "ic_pilot_val": 0.04065,
+        "sign_consistent_dev_val": false,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -44.96,
+        "gross_trade_bps": 18.26,
+        "conservative_cost_bps": 18.9,
+        "net_trade_bps": 9.71,
+        "turnover_rate": 0.4525,
+        "decay_profile": {
+          "half_h": -0.01779,
+          "target_h": -0.04635,
+          "double_h": -0.00597
+        },
+        "q_fdr_family": 0.626117,
+        "q_fdr_cumulative": 0.670793,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_1h_F03_REL_AGGR_VOL_h4",
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "horizon_bars": 4,
+        "factor_id": "F03_REL_AGGR_VOL",
+        "is_control": false,
+        "n_obs": 704,
+        "ic_pearson": 0.01122,
+        "ic_spearman": -0.04472,
+        "partial_ic_spearman_vs_ohlcv": -0.02542,
+        "delta_r2_vs_ohlcv": 0.000223,
+        "hac_t_stat": 0.2632,
+        "p_value": 0.792374,
+        "ic_pilot_dev": -0.00268,
+        "ic_pilot_val": -0.13782,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -18.26,
+        "gross_trade_bps": -4.39,
+        "conservative_cost_bps": 13.5,
+        "net_trade_bps": -10.99,
+        "turnover_rate": 0.4886,
+        "decay_profile": {
+          "half_h": -0.05291,
+          "target_h": -0.04954,
+          "double_h": -0.0212
+        },
+        "q_fdr_family": 0.943803,
+        "q_fdr_cumulative": 0.997937,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_15m_F01_TFI_h4",
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "horizon_bars": 4,
+        "factor_id": "F01_TFI",
+        "is_control": false,
+        "n_obs": 2864,
+        "ic_pearson": -0.03134,
+        "ic_spearman": -0.04437,
+        "partial_ic_spearman_vs_ohlcv": -0.02599,
+        "delta_r2_vs_ohlcv": 0.000669,
+        "hac_t_stat": -2.1765,
+        "p_value": 0.029522,
+        "ic_pilot_dev": -0.04115,
+        "ic_pilot_val": -0.05401,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -2.46,
+        "gross_trade_bps": 2.66,
+        "conservative_cost_bps": 13.12,
+        "net_trade_bps": -3.92,
+        "turnover_rate": 0.5014,
+        "decay_profile": {
+          "half_h": -0.0515,
+          "target_h": -0.04438,
+          "double_h": -0.02969
+        },
+        "q_fdr_family": 0.206654,
+        "q_fdr_cumulative": 0.233686,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_ETHUSDT_15m_F08_FLOW_PRICE_IMPACT_h16",
+        "symbol": "ETHUSDT",
+        "timeframe": "15m",
+        "horizon_bars": 16,
+        "factor_id": "F08_FLOW_PRICE_IMPACT",
+        "is_control": false,
+        "n_obs": 2852,
+        "ic_pearson": 0.00278,
+        "ic_spearman": -0.04425,
+        "partial_ic_spearman_vs_ohlcv": -0.1407,
+        "delta_r2_vs_ohlcv": 0.004746,
+        "hac_t_stat": 0.0427,
+        "p_value": 0.96598,
+        "ic_pilot_dev": 0.01616,
+        "ic_pilot_val": -0.04363,
+        "sign_consistent_dev_val": false,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": 6.37,
+        "gross_trade_bps": 2.55,
+        "conservative_cost_bps": 14.5,
+        "net_trade_bps": -2.55,
+        "turnover_rate": 0.352,
+        "decay_profile": {
+          "half_h": -0.02788,
+          "target_h": -0.04543,
+          "double_h": 0.01961
+        },
+        "q_fdr_family": 0.98954,
+        "q_fdr_cumulative": 0.999802,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      },
+      {
+        "hypothesis_id": "H_P5_TF_SOLUSDT_15m_F02_CVD_h16",
+        "symbol": "SOLUSDT",
+        "timeframe": "15m",
+        "horizon_bars": 16,
+        "factor_id": "F02_CVD",
+        "is_control": false,
+        "n_obs": 2852,
+        "ic_pearson": -0.05688,
+        "ic_spearman": -0.04369,
+        "partial_ic_spearman_vs_ohlcv": -0.04474,
+        "delta_r2_vs_ohlcv": 0.004258,
+        "hac_t_stat": -1.6464,
+        "p_value": 0.099683,
+        "ic_pilot_dev": -0.01815,
+        "ic_pilot_val": -0.10273,
+        "sign_consistent_dev_val": true,
+        "regime_observed": "REVERSAL",
+        "q5_minus_q1_bps": -37.45,
+        "gross_trade_bps": 25.91,
+        "conservative_cost_bps": 18.9,
+        "net_trade_bps": 15.14,
+        "turnover_rate": 0.5698,
+        "decay_profile": {
+          "half_h": -0.05613,
+          "target_h": -0.04398,
+          "double_h": -0.00474
+        },
+        "q_fdr_family": 0.47576,
+        "q_fdr_cumulative": 0.507568,
+        "status": "EDGE_NOT_DEMONSTRATED"
+      }
+    ],
+    "qualified_candidates": [],
+    "vectorbt_top5_screening": [
+      {
+        "hypothesis_id": "H_P5_TF_ETHUSDT_15m_F08_FLOW_PRICE_IMPACT_h16",
+        "symbol": "ETHUSDT",
+        "timeframe": "15m",
+        "factor_id": "F08_FLOW_PRICE_IMPACT",
+        "direction": "CONTINUATION",
+        "ic_spearman": -0.04425,
+        "q_fdr_cumulative": 0.999802,
+        "vectorbt_screen": {
+          "net_return_pct": -32.1441,
+          "max_drawdown_pct": -35.2187,
+          "trades": 553
+        }
+      },
+      {
+        "hypothesis_id": "H_P5_TF_ETHUSDT_1h_F08_FLOW_PRICE_IMPACT_h4",
+        "symbol": "ETHUSDT",
+        "timeframe": "1h",
+        "factor_id": "F08_FLOW_PRICE_IMPACT",
+        "direction": "REVERSAL",
+        "ic_spearman": -0.10139,
+        "q_fdr_cumulative": 0.730359,
+        "vectorbt_screen": {
+          "net_return_pct": -11.7479,
+          "max_drawdown_pct": -24.4146,
+          "trades": 151
+        }
+      },
+      {
+        "hypothesis_id": "H_P5_TF_ETHUSDT_1h_F06_AGGR_PERSISTENCE_h4",
+        "symbol": "ETHUSDT",
+        "timeframe": "1h",
+        "factor_id": "F06_AGGR_PERSISTENCE",
+        "direction": "REVERSAL",
+        "ic_spearman": -0.06188,
+        "q_fdr_cumulative": 0.941359,
+        "vectorbt_screen": {
+          "net_return_pct": -19.6639,
+          "max_drawdown_pct": -23.7321,
+          "trades": 125
+        }
+      },
+      {
+        "hypothesis_id": "H_P5_TF_SOLUSDT_5m_F08_FLOW_PRICE_IMPACT_h12",
+        "symbol": "SOLUSDT",
+        "timeframe": "5m",
+        "factor_id": "F08_FLOW_PRICE_IMPACT",
+        "direction": "CONTINUATION",
+        "ic_spearman": 0.05526,
+        "q_fdr_cumulative": 0.24312,
+        "vectorbt_screen": {
+          "net_return_pct": -77.2323,
+          "max_drawdown_pct": -77.5757,
+          "trades": 1660
+        }
+      },
+      {
+        "hypothesis_id": "H_P5_TF_ETHUSDT_15m_F08_FLOW_PRICE_IMPACT_h4",
+        "symbol": "ETHUSDT",
+        "timeframe": "15m",
+        "factor_id": "F08_FLOW_PRICE_IMPACT",
+        "direction": "CONTINUATION",
+        "ic_spearman": -0.02284,
+        "q_fdr_cumulative": 0.998455,
+        "vectorbt_screen": {
+          "net_return_pct": -32.1441,
+          "max_drawdown_pct": -35.2187,
+          "trades": 553
+        }
+      }
+    ],
+    "nautilus_validations": [],
+    "control_benchmarks_summary": {
+      "random_matched_max_abs_ic": 0.02925,
+      "ohlcv_max_abs_ic": 0.09574
+    }
+  },
+  "frente_c": {
+    "generated_at_utc": "2026-11-29T14:35:05.380084+00:00",
+    "family": "Q08_B_ORDER_BOOK_IMBALANCE",
+    "classification": "DATA_INSUFFICIENT",
+    "multi_week_tick_l2_available_for_free": false,
+    "multi_week_pct_depth_available_for_free": true,
+    "public_historical_l2_audit": {
+      "probes": {
+        "binance_vision_um_bookTicker_2025_04_01": {
+          "url": "https://data.binance.vision/data/futures/um/daily/bookTicker/SOLUSDT/SOLUSDT-bookTicker-2025-04-01.zip",
+          "http_status": 404,
+          "available": false
+        },
+        "binance_vision_um_bookDepth_2025_04_01": {
+          "url": "https://data.binance.vision/data/futures/um/daily/bookDepth/SOLUSDT/SOLUSDT-bookDepth-2025-04-01.zip",
+          "http_status": 200,
+          "available": true,
+          "schema_type": "percentage_depth_snapshots_only (-5%..+5%, columns: timestamp,percentage,depth,notional; NOT tick L2 deltas)"
+        }
+      },
+      "kucoin_public_rest_depth": "Live snapshot only (depth20/depth100); no multi-week historical L2 delta archive",
+      "bybit_public_orderbook": "Historical L2 archives require institutional/commercial portal or live WebSocket capture",
+      "synthetic_l2_from_ohlcv_forbidden": true
+    },
+    "local_hft_capture_validation": {
+      "bbo_rows": 1708,
+      "trades_rows": 48,
+      "capture_duration_sec": 121.12,
+      "raw_bbo_monotonic": true,
+      "raw_trades_monotonic": true,
+      "crossed_book_count": 0,
+      "zero_or_neg_qty_count": 0,
+      "bbo_gaps_gt_2s": 1,
+      "mean_spread_bps": 0.57,
+      "median_spread_bps": 0.2808,
+      "mean_abs_obi_l1": 0.62,
+      "microprice_minus_mid_abs_mean": 0.001357,
+      "trades_aligned_to_prior_bbo": 48,
+      "trades_inside_or_at_touch": 48,
+      "trades_matching_touch_aggressor_side": 40,
+      "short_diagnostic_obi_lag10_corr": 0.224,
+      "statistically_inferential": false,
+      "diagnostic_caveat": "Sample spans ~2 minutes only; validates mechanics and alignment, NOT alpha/strategy viability."
+    },
+    "hftbacktest_npz_validation": {
+      "present": true,
+      "events_count": 120668,
+      "dtype_fields": [
+        "ev",
+        "exch_ts",
+        "local_ts",
+        "px",
+        "qty",
+        "order_id",
+        "ival",
+        "fval"
+      ],
+      "exch_ts_monotonic": false,
+      "local_ts_monotonic": false,
+      "min_exch_ts": 1795718464685000000,
+      "max_exch_ts": 1795718586046000000
+    },
+    "hft_bridge_smoke": {
+      "status": "OPERACIONAL",
+      "version": "2.4.4",
+      "asset_class": "BacktestAsset",
+      "live_feature": false,
+      "available_symbols": [
+        "BacktestAsset",
+        "HashMapMarketDepthBacktest",
+        "ROIVectorMarketDepthBacktest",
+        "Recorder"
+      ]
+    },
+    "independent_l2_collector": {
+      "module": "research/quant_lab/phase5/l2_collector.py",
+      "reuses_ws_engine": "tools/kucoin_ws_engine.py",
+      "persistent_daemon_started": false,
+      "touches_grid_expert": false,
+      "offline_reconstruction_smoke": {
+        "ws_engine_available": true,
+        "snapshot_delta_ok": true,
+        "gap_triggers_resync": true,
+        "crossed_book_triggers_resync": true,
+        "sequence_gaps": 1,
+        "crossed_events": 1,
+        "resync_count": 2
+      },
+      "capacity_estimates": {
+        "symbols": [
+          "BTCUSDT",
+          "ETHUSDT",
+          "SOLUSDT"
+        ],
+        "per_asset_estimates": {
+          "BTCUSDT": {
+            "avg_msgs_per_sec": 35.0,
+            "bandwidth_kbps": 110.0,
+            "raw_mb_per_day": 950.0,
+            "parquet_zstd_mb_per_day": 140.0
+          },
+          "ETHUSDT": {
+            "avg_msgs_per_sec": 30.0,
+            "bandwidth_kbps": 95.0,
+            "raw_mb_per_day": 820.0,
+            "parquet_zstd_mb_per_day": 120.0
+          },
+          "SOLUSDT": {
+            "avg_msgs_per_sec": 22.0,
+            "bandwidth_kbps": 70.0,
+            "raw_mb_per_day": 600.0,
+            "parquet_zstd_mb_per_day": 90.0
+          }
+        },
+        "aggregate_bandwidth_kbps": 275.0,
+        "estimated_cpu_cores_single_async_loop": "0.15 - 0.35 cores (1 Python asyncio process)",
+        "estimated_ram_mb": 256,
+        "daily_compressed_zstd_mb": 350.0,
+        "monthly_compressed_zstd_gb": 10.25,
+        "rotation_policy": "Hourly Parquet shards with zstd compression (flush every 5,000 events or 60s)",
+        "retention_policy": "Keep compressed hourly Parquet shards up to 90 days; never commit to Git",
+        "reconnect_and_resync_protocol": "1) Buffer WS deltas during snapshot REST fetch; 2) Anchor L2 state at snapshot sequence S; 3) Replay deltas with seqEnd > S without gaps; 4) On gap or crossed book, clear book and re-fetch snapshot."
+      }
+    }
+  },
+  "frente_d": {
+    "audited_at_utc": "2026-11-29T14:42:26.022629+00:00",
+    "tsmom_prospective": {
+      "status": "INCONCLUSIVE",
+      "cohorts_count": 15,
+      "observations_rows": 0,
+      "first_eligible_candle_utc": "2026-12-01T00:00:00+00:00",
+      "manifest_lock_intact": true,
+      "hash_chain_valid": true,
+      "frozen_hashes_intact": true
+    },
+    "q06_vol_risk_premium_audit": {
+      "family": "Q06_VOL_RISK_PREMIUM",
+      "classification": "DATA_INSUFFICIENT",
+      "api_endpoint": "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option",
+      "snapshot_only": true,
+      "historical_iv_surface_available_for_free": false,
+      "options_contracts_in_live_snapshot": 952,
+      "sample_mark_iv_min": 42.68,
+      "sample_mark_iv_max": 156.43,
+      "note": "Public Deribit API provides live option chain mark_iv snapshots without fees or keys, but multi-year historical IV surfaces and Greeks required for VRP backtesting remain unavailable without paid archives."
+    },
+    "qlib_rd_agent_isolated_env_guide": {
+      "python_target": "3.10 - 3.12 (isolated .venv_qlib; do NOT overwrite .venv_tools Python 3.13.17)",
+      "docker_required": false,
+      "paid_api_key_required_for_qlib": false,
+      "setup_commands": [
+        "py -3.11 -m venv .venv_qlib",
+        ".\\.venv_qlib\\Scripts\\python.exe -m pip install -e .\\ferramentas\\qlib",
+        ".\\.venv_qlib\\Scripts\\python.exe -m pip install rdagent  # optional loop without Docker via local LiteLLM/Ollama or BYOK"
+      ],
+      "current_runtime_classification": "ADAPTER_ONLY_QLIB_COMPATIBLE (native Microsoft Qlib & RD-Agent not installed in .venv_tools)"
+    }
+  }
+}

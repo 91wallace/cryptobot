@@ -36,3 +36,9 @@
 {"timestamp_utc": "2026-11-29T14:09:41.087470+00:00", "wave": 4, "family_id": "FRENTE_A", "action": "COMPLETE", "reason": "Phase 4 FRENTE_A complete", "details": {}}
 {"timestamp_utc": "2026-11-29T14:09:51.577267+00:00", "wave": 4, "family_id": "FRENTE_BC", "action": "COMPLETE", "reason": "Phase 4 FRENTE_BC complete", "details": {}}
 {"timestamp_utc": "2026-11-29T14:09:51.583675+00:00", "wave": 4, "family_id": "PHASE4_COMPLETE", "action": "COMPLETE", "reason": "Phase 4 complete. Registry: 356 -> 361", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:47.991549+00:00", "wave": 5, "family_id": "PHASE5_START", "action": "START", "reason": "Phase 5 Market Microstructure Research: Frente A, B (Q08-A), C (Q08-B), D", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:47.992666+00:00", "wave": 5, "family_id": "FRENTE_A_INTEGRITY", "action": "COMPLETE", "reason": "Native Nautilus QuoteTick + SimulationModule reconciliation & hypothesis ledger complete", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:47.997945+00:00", "wave": 5, "family_id": "Q08_A_TRADE_FLOW", "action": "EDGE_NOT_DEMONSTRATED", "reason": "30d pilot (2025-04-01..2025-04-30), 210 pre-registered tests; cumulative BH-FDR qual=0", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:47.998808+00:00", "wave": 5, "family_id": "Q08_B_ORDER_BOOK", "action": "DATA_INSUFFICIENT", "reason": "Local HFT L2 mechanics validated; free multi-week tick L2 deltas unavailable -> DATA_INSUFFICIENT", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:48.472104+00:00", "wave": 5, "family_id": "FRENTE_D_CONTINUITY", "action": "COMPLETE", "reason": "TSMOM prospective (0 obs, 15 cohorts intact), Deribit IV snapshot audit & Qlib <=3.12 spec", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:48.477376+00:00", "wave": 5, "family_id": "PHASE5_COMPLETE", "action": "COMPLETE", "reason": "Phase 5 complete. Registry: 361 -> 367", "details": {}}

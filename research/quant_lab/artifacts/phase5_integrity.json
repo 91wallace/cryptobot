@@ -1,0 +1,263 @@
+{
+  "generated_at_utc": "2026-11-29T14:39:42.604904+00:00",
+  "baseline_commit": "2750d77",
+  "a1_nautilus_reconciliation": {
+    "nautilus_execution_mode": "Native QuoteTick(open[t+1] fill with half-spread slippage) + QuoteTick(close[t] MTM) + Bar(close[t] signal) + NativeFundingSimulationModule",
+    "shared_external_ledger": false,
+    "candidates": {
+      "TSM-A": {
+        "asset": "SOL",
+        "market": "spot",
+        "config_hash": "246074d1fdd93670",
+        "exec_lf": {
+          "net_return_pct": 897.7073,
+          "sharpe": 1.3377,
+          "max_drawdown_pct": -50.439,
+          "trades": 36,
+          "funding_usdt": 0.0
+        },
+        "exec_quant": {
+          "net_return_pct": 897.4572,
+          "sharpe": 1.3383,
+          "max_drawdown_pct": -50.4172,
+          "trades": 36,
+          "funding_usdt": 0.0
+        },
+        "vectorbt": {
+          "net_return_pct": 895.9048,
+          "trades": 37
+        },
+        "native_nt_lot_free": {
+          "engine": "NativeNT(lot_free)",
+          "lot_free": true,
+          "final_equity_usdt": 9976.2427,
+          "native_realized_balance_usdt": 8370.9524,
+          "native_unrealized_pnl_usdt": 1605.2903,
+          "net_return_pct": 897.6243,
+          "sharpe": 1.3377,
+          "max_drawdown_pct": -50.4388,
+          "native_fills_count": 73,
+          "denied_or_rejected_orders": 0,
+          "funding_cashflow_usdt": 0.0,
+          "funding_events_settled": 0
+        },
+        "native_nt_quantized": {
+          "engine": "NativeNT(quantized)",
+          "lot_free": false,
+          "final_equity_usdt": 9974.4665,
+          "native_realized_balance_usdt": 8369.5059,
+          "native_unrealized_pnl_usdt": 1604.9606,
+          "net_return_pct": 897.4466,
+          "sharpe": 1.3383,
+          "max_drawdown_pct": -50.4173,
+          "native_fills_count": 73,
+          "denied_or_rejected_orders": 0,
+          "funding_cashflow_usdt": 0.0,
+          "funding_events_settled": 0
+        },
+        "reconciliation": {
+          "daily_corr_exec_lf_vs_native_nt": 1.0,
+          "daily_corr_exec_quant_vs_native_nt_q": 1.0,
+          "daily_corr_exec_lf_vs_vbt": 1.0,
+          "lot_free_gap_pp": -0.083,
+          "quantized_gap_pp": -0.0106,
+          "max_bar_rel_equity_diff_pct": 0.0104,
+          "shared_python_ledger_used": false,
+          "explanation": "Phase 4 bar_execution=True filled orders at bar[t].close and omitted open[t+1] spread ticks, 8h funding cashflows and venue leverage headroom. Replacing bar_execution with QuoteTick open[t+1] fills, close[t] MTM ticks, and NativeFundingSimulationModule resolves engine-level timing discrepancy natively."
+        }
+      },
+      "TSM-B": {
+        "asset": "BTC",
+        "market": "spot",
+        "config_hash": "a17e135e4f334065",
+        "exec_lf": {
+          "net_return_pct": 307.0242,
+          "sharpe": 1.2796,
+          "max_drawdown_pct": -28.1035,
+          "trades": 0,
+          "funding_usdt": 0.0
+        },
+        "exec_quant": {
+          "net_return_pct": 302.5727,
+          "sharpe": 1.2772,
+          "max_drawdown_pct": -28.0028,
+          "trades": 0,
+          "funding_usdt": 0.0
+        },
+        "vectorbt": {
+          "net_return_pct": 306.6562,
+          "trades": 1
+        },
+        "native_nt_lot_free": {
+          "engine": "NativeNT(lot_free)",
+          "lot_free": true,
+          "final_equity_usdt": 4070.2365,
+          "native_realized_balance_usdt": 998.9998,
+          "native_unrealized_pnl_usdt": 3071.2367,
+          "net_return_pct": 307.0236,
+          "sharpe": 1.2796,
+          "max_drawdown_pct": -28.1035,
+          "native_fills_count": 1,
+          "denied_or_rejected_orders": 0,
+          "funding_cashflow_usdt": 0.0,
+          "funding_events_settled": 0
+        },
+        "native_nt_quantized": {
+          "engine": "NativeNT(quantized)",
+          "lot_free": false,
+          "final_equity_usdt": 4025.7265,
+          "native_realized_balance_usdt": 999.0143,
+          "native_unrealized_pnl_usdt": 3026.7122,
+          "net_return_pct": 302.5726,
+          "sharpe": 1.2772,
+          "max_drawdown_pct": -28.0028,
+          "native_fills_count": 1,
+          "denied_or_rejected_orders": 0,
+          "funding_cashflow_usdt": 0.0,
+          "funding_events_settled": 0
+        },
+        "reconciliation": {
+          "daily_corr_exec_lf_vs_native_nt": 1.0,
+          "daily_corr_exec_quant_vs_native_nt_q": 1.0,
+          "daily_corr_exec_lf_vs_vbt": 1.0,
+          "lot_free_gap_pp": -0.0006,
+          "quantized_gap_pp": -0.0001,
+          "max_bar_rel_equity_diff_pct": 0.0001,
+          "shared_python_ledger_used": false,
+          "explanation": "Phase 4 bar_execution=True filled orders at bar[t].close and omitted open[t+1] spread ticks, 8h funding cashflows and venue leverage headroom. Replacing bar_execution with QuoteTick open[t+1] fills, close[t] MTM ticks, and NativeFundingSimulationModule resolves engine-level timing discrepancy natively."
+        }
+      },
+      "TSM-C": {
+        "asset": "SOL",
+        "market": "perp",
+        "config_hash": "654e280fa939d4e3",
+        "exec_lf": {
+          "net_return_pct": 51.7925,
+          "sharpe": 1.1917,
+          "max_drawdown_pct": -13.457,
+          "trades": 73,
+          "funding_usdt": -44.8083
+        },
+        "exec_quant": {
+          "net_return_pct": 49.5787,
+          "sharpe": 1.1778,
+          "max_drawdown_pct": -13.3587,
+          "trades": 73,
+          "funding_usdt": -42.9889
+        },
+        "vectorbt": {
+          "net_return_pct": 56.8288,
+          "trades": 429
+        },
+        "native_nt_lot_free": {
+          "engine": "NativeNT(lot_free)",
+          "lot_free": true,
+          "final_equity_usdt": 1517.6922,
+          "native_realized_balance_usdt": 1491.7405,
+          "native_unrealized_pnl_usdt": 25.9517,
+          "net_return_pct": 51.7692,
+          "sharpe": 1.1909,
+          "max_drawdown_pct": -13.4516,
+          "native_fills_count": 660,
+          "denied_or_rejected_orders": 0,
+          "funding_cashflow_usdt": -44.9652,
+          "funding_events_settled": 1246
+        },
+        "native_nt_quantized": {
+          "engine": "NativeNT(quantized)",
+          "lot_free": false,
+          "final_equity_usdt": 1495.6343,
+          "native_realized_balance_usdt": 1478.9926,
+          "native_unrealized_pnl_usdt": 16.6417,
+          "net_return_pct": 49.5634,
+          "sharpe": 1.1771,
+          "max_drawdown_pct": -13.3538,
+          "native_fills_count": 660,
+          "denied_or_rejected_orders": 0,
+          "funding_cashflow_usdt": -43.1355,
+          "funding_events_settled": 1246
+        },
+        "reconciliation": {
+          "daily_corr_exec_lf_vs_native_nt": 0.999993,
+          "daily_corr_exec_quant_vs_native_nt_q": 0.999988,
+          "daily_corr_exec_lf_vs_vbt": 0.999507,
+          "lot_free_gap_pp": -0.0233,
+          "quantized_gap_pp": -0.0153,
+          "max_bar_rel_equity_diff_pct": 0.0348,
+          "shared_python_ledger_used": false,
+          "explanation": "Phase 4 bar_execution=True filled orders at bar[t].close and omitted open[t+1] spread ticks, 8h funding cashflows and venue leverage headroom. Replacing bar_execution with QuoteTick open[t+1] fills, close[t] MTM ticks, and NativeFundingSimulationModule resolves engine-level timing discrepancy natively."
+        }
+      }
+    }
+  },
+  "a2_hypothesis_ledger_summary": {
+    "generated_at_utc": "2026-11-29T14:39:42.589367+00:00",
+    "central_registry_records": 361,
+    "phase4_factor_evaluations": 132,
+    "phase4_reported_count": 132,
+    "total_ledger_entries": 493,
+    "taxonomy_breakdown": {
+      "INDIVIDUAL_CONFIG": 311,
+      "CONTROL": 40,
+      "STATISTICAL_HYPOTHESIS": 138,
+      "AGGREGATE_EXPERIMENT": 4
+    },
+    "controls_excluded_from_active_fdr": 40,
+    "active_fdr_cumulative_denominator_prior_to_phase5": 447,
+    "active_fdr_significant_at_0_10_count": 34,
+    "fdr_reset_occurred": false,
+    "notes": "All 361 central registry records + 132 Phase 4 individual factor evaluations are indexed with unique IDs. Controls (40 benchmark/matched random runs), data-insufficient placeholders (2), and non-independent cross-engine reconciliations/archival records are explicitly separated from the active BH-FDR denominator without resetting FDR."
+  },
+  "a3_governance_audit": {
+    "audited_at_utc": "2026-11-29T14:42:25.539586+00:00",
+    "baseline_commit": "2750d77",
+    "holdout_isolation": {
+      "holdout_start_utc": "2025-05-30T00:00:00+00:00",
+      "dev_val_cutoff_utc": "2025-05-29T23:59:59+00:00",
+      "holdout_accessed_in_discovery_or_phase5": false,
+      "agent_guard_blocks_holdout_and_prospective": true,
+      "full_5y_datasets_indexed": 36,
+      "boundary_verified": false
+    },
+    "config_immutability": {
+      "prospective_freeze_utc": "2026-11-29T13:27:27+00:00",
+      "frozen_candidates": {
+        "TSM-A": {
+          "config_hash": "246074d1fdd93670",
+          "asset": "SOL",
+          "market": "spot",
+          "lookback": 30,
+          "preserved": true
+        },
+        "TSM-B": {
+          "config_hash": "a17e135e4f334065",
+          "asset": "BTC",
+          "market": "spot",
+          "lookback": 365,
+          "preserved": true
+        },
+        "TSM-C": {
+          "config_hash": "654e280fa939d4e3",
+          "asset": "SOL",
+          "market": "perp",
+          "lookback": 30,
+          "preserved": true
+        }
+      },
+      "manifest_lock_hash": "d65bba8d5c6cd4a5a8c6ebf55082fc3ecd126bd34d0d7b4e8d92559d71665c87",
+      "manifest_lock_intact": true,
+      "external_anchor_present": true,
+      "external_anchor_chain_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "prospective_integrity_all_valid": true,
+      "observations_count": 0
+    },
+    "qlib_and_rd_agent_honesty": {
+      "qlib_native_installed_in_venv_tools": false,
+      "qlib_status": "ADAPTER_ONLY_QLIB_COMPATIBLE (CryptoQlibDataProvider serves MultiIndex panels over Parquet; native Microsoft Qlib requires Python <=3.12)",
+      "rd_agent_native_operational": false,
+      "rd_agent_status": "GOVERNANCE_ONLY_NO_DOCKER_OR_PAID_LLM_KEY",
+      "reproducibility_seeds_fixed": true,
+      "discovery_vs_confirmation_strictly_separated": true
+    }
+  }
+}
