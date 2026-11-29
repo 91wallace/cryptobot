@@ -1,0 +1,33 @@
+{
+  "audited_at_utc": "2026-11-29T14:09:36.150919+00:00",
+  "repo_present": true,
+  "license": "MIT",
+  "operational": false,
+  "docker_available": false,
+  "llm_keys_configured": false,
+  "blockers": [
+    "Docker CLI/Daemon not installed in local environment.",
+    "No external LLM API key (OPENAI_API_KEY / GEMINI_API_KEY) configured for RD-Agent loop.",
+    "ferramentas/RD-Agent targets Python 3.10-3.11 and requires installed Qlib backend."
+  ],
+  "governed_workflow_ready": true,
+  "governance_rules": {
+    "static_ast_guard": true,
+    "prefix_invariance_guard": true,
+    "authorized_splits_only": [
+      "dev",
+      "dev_val",
+      "val"
+    ],
+    "prospective_tsmom_isolated": true,
+    "holdout_30pct_isolated": true,
+    "budget": {
+      "max_classical_factors": 30,
+      "max_rd_agent_hypotheses": 20,
+      "max_factor_combinations": 5,
+      "max_model_classes": 3
+    }
+  },
+  "hypotheses_generated": 0,
+  "hypotheses_validated": 0
+}

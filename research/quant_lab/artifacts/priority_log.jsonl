@@ -29,3 +29,10 @@
 {"timestamp_utc": "2026-11-29T13:54:08.603895+00:00", "wave": 3, "family_id": "GRID_COMP", "action": "COMPLETE", "reason": "Phase 3 GRID_COMP complete", "details": {}}
 {"timestamp_utc": "2026-11-29T13:54:22.913603+00:00", "wave": 3, "family_id": "CARRY_EFF", "action": "COMPLETE", "reason": "Phase 3 CARRY_EFF complete", "details": {}}
 {"timestamp_utc": "2026-11-29T13:54:22.920945+00:00", "wave": 3, "family_id": "PHASE3_COMPLETE", "action": "COMPLETE", "reason": "Phase 3 complete. Registry: 353 -> 356", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:00.759431+00:00", "wave": 4, "family_id": "PHASE4_START", "action": "START", "reason": "Run Frente A (TSMOM Native Audit), Frente B/C (Qlib+Alpha+RD-Agent), Frente D (Specialized Data) in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:00.772378+00:00", "wave": 4, "family_id": "FRENTE_D", "action": "COMPLETE", "reason": "Phase 4 FRENTE_D complete", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:33.539571+00:00", "wave": 4, "family_id": "PHASE4_START", "action": "START", "reason": "Run Frente A (TSMOM Native Audit), Frente B/C (Qlib+Alpha+RD-Agent), Frente D (Specialized Data) in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:33.547669+00:00", "wave": 4, "family_id": "FRENTE_D", "action": "COMPLETE", "reason": "Phase 4 FRENTE_D complete", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:41.087470+00:00", "wave": 4, "family_id": "FRENTE_A", "action": "COMPLETE", "reason": "Phase 4 FRENTE_A complete", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:51.577267+00:00", "wave": 4, "family_id": "FRENTE_BC", "action": "COMPLETE", "reason": "Phase 4 FRENTE_BC complete", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:51.583675+00:00", "wave": 4, "family_id": "PHASE4_COMPLETE", "action": "COMPLETE", "reason": "Phase 4 complete. Registry: 356 -> 361", "details": {}}

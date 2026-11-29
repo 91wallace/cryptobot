@@ -249,7 +249,8 @@ def cmd_grid_paper_status(args: argparse.Namespace) -> int:
 
 
 def cmd_quant_lab(args: argparse.Namespace) -> int:
-    """Manage Quant Research Lab frozen candidates, prospective observations & reports."""
+    """Manage Quant Research Lab frozen candidates, prospective observations & Alpha Discovery."""
+    from research.quant_lab import ARTIFACTS_DIR
     from research.quant_lab.phase3 import FROZEN_CARRY_CANDIDATES, FROZEN_TSMOM_CANDIDATES, PROSPECTIVE_FREEZE_UTC
     from research.quant_lab.phase3.report_generator import generate_phase3_reports
     from research.quant_lab.phase3.tsmom_prospective_tracker import (
@@ -259,6 +260,13 @@ def cmd_quant_lab(args: argparse.Namespace) -> int:
         init_cohorts,
         update_prospective,
     )
+    from research.quant_lab.phase4.alpha_discovery import (
+        FACTOR_CATALOG,
+        run_alpha_discovery_pipeline,
+        verify_factor_prefix_invariance,
+    )
+    from research.quant_lab.phase4.qlib_crypto_provider import CryptoQlibDataProvider
+    from research.quant_lab.phase4.report_generator import generate_phase4_reports
 
     act = args.action
     if act == "candidates":
@@ -281,8 +289,26 @@ def cmd_quant_lab(args: argparse.Namespace) -> int:
     elif act == "audit":
         _print_json(audit_integrity())
     elif act == "report":
-        paths = generate_phase3_reports()
+        paths = generate_phase3_reports() + generate_phase4_reports()
         _print_json({"generated": [str(p) for p in paths]})
+    elif act == "factors":
+        _print_json({"count": len(FACTOR_CATALOG), "factors": [f.__dict__ for f in FACTOR_CATALOG]})
+    elif act == "discover":
+        res = run_alpha_discovery_pipeline()
+        _print_json({"budget": res["budget_consumed"], "promising": res["promising_factors_count"], "rejected": res["rejected_factors_count"]})
+    elif act == "models":
+        p4 = ARTIFACTS_DIR / "phase4_alpha_discovery.json"
+        if p4.exists():
+            d = json.loads(p4.read_text(encoding="utf-8"))
+            _print_json({"models": d.get("model_comparisons_val_oos", [])})
+        else:
+            _print_json({"error": "Run 'quant-lab discover' first."})
+    elif act == "causality-audit":
+        prov = CryptoQlibDataProvider("dev_val")
+        panel = prov.load_features_panel("1d", "perp")
+        sol = panel.xs("SOL", level="instrument").copy()
+        sol["timestamp"] = sol.index
+        _print_json(verify_factor_prefix_invariance(sol, panel.xs("BTC", level="instrument")["close"], "1d"))
     return 0
 
 
@@ -382,10 +408,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_gps.add_argument("--report", action="store_true")
     p_gps.set_defaults(func=cmd_grid_paper_status)
 
-    p_ql = sub.add_parser("quant-lab", help="Gerencia e consulta o Quant Research Lab (TSMOM prospectivo & relatorios).")
+    p_ql = sub.add_parser("quant-lab", help="Gerencia e consulta o Quant Research Lab (TSMOM prospectivo & Alpha Discovery).")
     p_ql.add_argument(
         "action",
-        choices=["candidates", "update", "status", "compare", "audit", "report"],
+        choices=["candidates", "update", "status", "compare", "audit", "report", "factors", "discover", "models", "causality-audit"],
         help="Acao do Quant Research Lab.",
     )
     p_ql.set_defaults(func=cmd_quant_lab)

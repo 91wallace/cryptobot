@@ -1,0 +1,92 @@
+{
+  "audited_at_utc": "2026-11-29T14:09:41.085997+00:00",
+  "baseline_commit": "c56bdda",
+  "funding_carry_archival_and_liquidation": {
+    "archived_status": "ECONOMICALLY_UNATTRACTIVE_UNDER_TESTED_CONDITIONS",
+    "sol_perm_isolated_reported_pct": -100.0,
+    "sol_perm_cross_net_pct": -24.4134,
+    "liquidation_timestamp_utc": "2024-11-06 03:00:00+00:00",
+    "spot_price_at_entry": 207.18,
+    "spot_price_at_liquidation": 184.94,
+    "perp_price_at_liquidation": 184.91,
+    "accounting_clarification": "The -100.0% value in simulate_two_leg_carry_ledger (phase2/funding_carry_ledger.py:335) was a conservative global halt triggered when the ISOLATED Perpetual Short wallet (500 USDT initial margin) breached maintenance margin at 2024-11-06 03:00:00+00:00 (SOL price 207.18 -> 184.94 USDT). It represents total loss of the isolated Perp margin wallet, NOT physical loss of the Spot SOL wallet (which appreciated proportionally and remained intact under cross-margin, where consolidated Spot+Perp equity finished at -24.41% rather than -100%)."
+  },
+  "tsmom_native_reconciliation": {
+    "TSM-A": {
+      "exec_lf_net_pct": 897.7073,
+      "exec_quant_net_pct": 897.4572,
+      "vectorbt_net_pct": 895.9048,
+      "native_nt_net_pct": 591.5583,
+      "native_nt_realized_usdt": 6181.783,
+      "native_nt_unrealized_usdt": 733.8004,
+      "native_nt_fills": 300,
+      "exec_trades": 36,
+      "first_material_divergence_gt_50bps": {
+        "bar_index": 89,
+        "date_utc": "2022-02-26",
+        "exec_lf_equity": 971.64,
+        "native_nt_equity": 1000.0,
+        "rel_diff_pct": 2.9188,
+        "bar_open": 92.73,
+        "bar_close": 90.23
+      },
+      "daily_corr_exec_vs_native_nt": 0.907136,
+      "daily_corr_exec_vs_vbt": 1.0
+    },
+    "TSM-B": {
+      "exec_lf_net_pct": 307.0242,
+      "exec_quant_net_pct": 302.5727,
+      "vectorbt_net_pct": 306.6562,
+      "native_nt_net_pct": 301.3235,
+      "native_nt_realized_usdt": 3181.9123,
+      "native_nt_unrealized_usdt": 831.3231,
+      "native_nt_fills": 118,
+      "exec_trades": 0,
+      "first_material_divergence_gt_50bps": {
+        "bar_index": 562,
+        "date_utc": "2023-06-14",
+        "exec_lf_equity": 967.7353,
+        "native_nt_equity": 1000.0,
+        "rel_diff_pct": 3.334,
+        "bar_open": 25934.24,
+        "bar_close": 25128.6
+      },
+      "daily_corr_exec_vs_native_nt": 0.998357,
+      "daily_corr_exec_vs_vbt": 1.0
+    },
+    "TSM-C": {
+      "exec_lf_net_pct": 51.7925,
+      "exec_quant_net_pct": 49.5787,
+      "vectorbt_net_pct": 56.8288,
+      "native_nt_net_pct": 42.6923,
+      "native_nt_realized_usdt": 1403.5248,
+      "native_nt_unrealized_usdt": 23.398,
+      "native_nt_fills": 650,
+      "exec_trades": 73,
+      "first_material_divergence_gt_50bps": {
+        "bar_index": 89,
+        "date_utc": "2022-02-26",
+        "exec_lf_equity": 1056.9761,
+        "native_nt_equity": 1064.1381,
+        "rel_diff_pct": 0.6776,
+        "bar_open": 92.69,
+        "bar_close": 90.21
+      },
+      "daily_corr_exec_vs_native_nt": 0.822651,
+      "daily_corr_exec_vs_vbt": 0.999507
+    }
+  },
+  "prospective_protocol_audit": {
+    "milestones_vs_neff_consistency": {
+      "rule": "Calendar milestones (60/120/180/365d) are gated by N_eff >= 120 (TSM-A/C) and N_eff >= 250 (TSM-B); no statistical approval before N_eff is satisfied.",
+      "obrien_fleming_plus_fdr": "Interim alpha spends (0.001, 0.015, 0.045) govern early stopping while final decision requires cumulative BH-FDR q <= 0.10 across all cohorts & prior 356 trials."
+    },
+    "prospective_controls_causality": {
+      "CTRL_EXP_MATCHED_BH_SOL": "Constant 0.4648x exposure fixed strictly from Dev+Val historical mean exposure prior to 2026-11-29T13:27:27Z (zero future exposure leakage).",
+      "CTRL_EMA50_SOL_and_EMA200_BTC": "Strictly closed-candle causal EMA signals."
+    },
+    "external_anchor_written": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\prospective\\external_anchor.json"
+  },
+  "frozen_candidates_intact": true,
+  "material_signal_defect_found": false
+}
