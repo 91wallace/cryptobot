@@ -1,0 +1,34 @@
+{
+  "family": "Q08_OFI",
+  "status": "DATA_INSUFFICIENT",
+  "record": {
+    "experiment_id": "04a91fd5c05c0b74",
+    "timestamp_utc": "2026-11-29T12:55:35.822333+00:00",
+    "family": "Q08_OFI",
+    "variant": "OFI_L2_AUDIT",
+    "asset": "SOLUSDTM",
+    "market": "perp_l2",
+    "timeframe": "tick_l2",
+    "split": "audit_only",
+    "dataset_hash": "hft_capture_2min",
+    "config_hash": "ba6fdc62e61807fe",
+    "adaptive_attempt": 1,
+    "params": {
+      "stream_duration_s": 121.12
+    },
+    "cost_model": "kucoin_perp_l2",
+    "prior_exposure": {},
+    "metrics": {
+      "stream_duration_s": 121.12,
+      "bbo_updates": 1708,
+      "raw_trades": 48,
+      "oracle_vm_rtt_ms": 300.0
+    },
+    "failures": [
+      "Available L2 capture covers only 121.12s (48 trades) on SOLUSDTM; statistically insufficient for OFI edge inference across regimes and assets."
+    ],
+    "classification": "DATA_INSUFFICIENT",
+    "decision": "BLOCKED_DATA_INSUFFICIENT",
+    "notes": "Requires continuous multi-week L2 BBO+trade capture across BTC/ETH/SOL/BNB before testing."
+  }
+}

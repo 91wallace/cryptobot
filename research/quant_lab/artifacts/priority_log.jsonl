@@ -1,0 +1,12 @@
+{"timestamp_utc": "2026-11-29T12:52:36.365045+00:00", "wave": 0, "family_id": "SHARED_INFRA", "action": "START", "reason": "Build immutable datasets, KuCoin specs & manifest", "details": {}}
+{"timestamp_utc": "2026-11-29T12:52:38.098346+00:00", "wave": 1, "family_id": "WAVE_1", "action": "START", "reason": "Launch Q01_TSMOM, Q02_MEAN_REVERSION, Q03_CSMOM in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T12:53:28.443809+00:00", "wave": 1, "family_id": "Q03_CSMOM", "action": "COMPLETE", "reason": "Q03_CSMOM finished Wave 1 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:53:32.568884+00:00", "wave": 1, "family_id": "Q02_MEAN_REVERSION", "action": "COMPLETE", "reason": "Q02_MEAN_REVERSION finished Wave 1 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:33.488555+00:00", "wave": 1, "family_id": "Q01_TSMOM", "action": "COMPLETE", "reason": "Q01_TSMOM finished Wave 1 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:33.492388+00:00", "wave": 2, "family_id": "WAVE_2", "action": "START", "reason": "Launch Q04_STAT_ARB and Q05_FUNDING_CARRY in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:35.754610+00:00", "wave": 2, "family_id": "Q04_STAT_ARB", "action": "COMPLETE", "reason": "Q04_STAT_ARB finished Wave 2 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:35.817083+00:00", "wave": 2, "family_id": "Q05_FUNDING_CARRY", "action": "COMPLETE", "reason": "Q05_FUNDING_CARRY finished Wave 2 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:35.819064+00:00", "wave": 3, "family_id": "WAVE_3", "action": "START", "reason": "Launch Q06_VOL_RISK_PREMIUM, Q07_LIQUIDITY_SWEEP, Q08_OFI in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:35.822005+00:00", "wave": 3, "family_id": "Q06_VOL_RISK_PREMIUM", "action": "COMPLETE", "reason": "Q06_VOL_RISK_PREMIUM finished Wave 3 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:35.823676+00:00", "wave": 3, "family_id": "Q08_OFI", "action": "COMPLETE", "reason": "Q08_OFI finished Wave 3 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:39.738076+00:00", "wave": 3, "family_id": "Q07_LIQUIDITY_SWEEP", "action": "COMPLETE", "reason": "Q07_LIQUIDITY_SWEEP finished Wave 3 execution", "details": {}}
