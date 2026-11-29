@@ -1,0 +1,106 @@
+{
+  "strategy_id": "STRAT_FIMATHE_CA_C1_V1",
+  "backtester_version": "1.0.0",
+  "baseline_hash": "a525ccc4dd5afe8e",
+  "dataset_rows_5m": 210240,
+  "baselines_dev_val_70pct": {
+    "F0_ABERTURA": {
+      "trades": 480,
+      "net_return_pct": -60.881,
+      "expectancy_r": -0.1954,
+      "win_rate_pct": 50.62,
+      "profit_factor": 0.624,
+      "max_drawdown_pct": 61.8135
+    },
+    "F1_SESSOES": {
+      "trades": 1439,
+      "net_return_pct": -84.0279,
+      "expectancy_r": -0.1281,
+      "win_rate_pct": 55.73,
+      "profit_factor": 0.737,
+      "max_drawdown_pct": 85.0508
+    },
+    "F2_PCM": {
+      "trades": 634,
+      "net_return_pct": -13.1581,
+      "expectancy_r": -0.0186,
+      "win_rate_pct": 60.09,
+      "profit_factor": 0.9409,
+      "max_drawdown_pct": 22.2007
+    },
+    "F3_ABERTURA_NO_KID": {
+      "trades": 481,
+      "net_return_pct": -59.6881,
+      "expectancy_r": -0.1904,
+      "win_rate_pct": 51.56,
+      "profit_factor": 0.6264,
+      "max_drawdown_pct": 60.5301
+    },
+    "F4_SESSOES_NO_KID": {
+      "trades": 1463,
+      "net_return_pct": -85.643,
+      "expectancy_r": -0.1343,
+      "win_rate_pct": 56.05,
+      "profit_factor": 0.7179,
+      "max_drawdown_pct": 86.5241
+    },
+    "F5_PCM_NO_KID": {
+      "trades": 476,
+      "net_return_pct": -27.5327,
+      "expectancy_r": -0.066,
+      "win_rate_pct": 56.72,
+      "profit_factor": 0.8232,
+      "max_drawdown_pct": 34.259
+    }
+  },
+  "baselines_frozen_test_30pct": {
+    "F0_ABERTURA": {
+      "trades": 200,
+      "net_return_pct": -27.9828,
+      "expectancy_r": -0.1625,
+      "win_rate_pct": 56.5,
+      "profit_factor": 0.6196,
+      "max_drawdown_pct": 30.1294
+    },
+    "F1_SESSOES": {
+      "trades": 597,
+      "net_return_pct": -63.2693,
+      "expectancy_r": -0.1664,
+      "win_rate_pct": 56.62,
+      "profit_factor": 0.6087,
+      "max_drawdown_pct": 63.4466
+    },
+    "F2_PCM": {
+      "trades": 186,
+      "net_return_pct": -8.4207,
+      "expectancy_r": -0.0441,
+      "win_rate_pct": 60.22,
+      "profit_factor": 0.8831,
+      "max_drawdown_pct": 14.2137
+    },
+    "F3_ABERTURA_NO_KID": {
+      "trades": 191,
+      "net_return_pct": -17.5694,
+      "expectancy_r": -0.1001,
+      "win_rate_pct": 60.21,
+      "profit_factor": 0.7382,
+      "max_drawdown_pct": 22.4294
+    },
+    "F4_SESSOES_NO_KID": {
+      "trades": 597,
+      "net_return_pct": -57.7556,
+      "expectancy_r": -0.1427,
+      "win_rate_pct": 58.12,
+      "profit_factor": 0.6364,
+      "max_drawdown_pct": 58.4553
+    },
+    "F5_PCM_NO_KID": {
+      "trades": 164,
+      "net_return_pct": -18.9945,
+      "expectancy_r": -0.1271,
+      "win_rate_pct": 54.27,
+      "profit_factor": 0.7203,
+      "max_drawdown_pct": 21.9262
+    }
+  }
+}
