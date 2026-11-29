@@ -76,3 +76,27 @@ Verificadas via [`tests/test_fimathe_ca_c1.py`](file:///C:/Users/USER/Projects/c
   - Correção **Benjamini-Hochberg FDR** (`alpha = 0.10`) aplicada conjuntamente sobre toda a família pré-registrada de `16` células (`4` ativos × `2` timeframes × `2` modelos de custo `C1/C3`).
 - **Atribuição de Fronteira no Walk-Forward (`4` janelas em `Dev+Val`):**
   - Janelas reiniciadas (`reset`) e contínuas (`continuous`, preservando máquina de estados, posição aberta e ordens pendentes sem excluir perdas anteriores da fronteira) foram reportadas lado a lado.
+
+---
+
+## 7. Protocolo da Fase 3 (`v3.0.0`, Ouro e Forex, `2021–2025`)
+
+- **Fonte Canônica dos Dados (`HistData`):**
+  - `datafeed.dukascopy.com` apresentou falha de timeout SSL/TCP a partir do ambiente local; a coleta foi executada integralmente via `https://www.histdata.com` (HTTP 200 direto, sem CAPTCHA).
+  - Séries `M1` Bid (`2021-01-03` a `2025-12-31`, `5` anos completos):
+    - `XAUUSD`: `1.726.249` barras `M1`, `344.958` barras `M5` (`393` bins incompletos rejeitados), `114.763` barras `M15` (`361` bins incompletos rejeitados).
+    - `EURUSD`: `1.809.228` barras `M1`, `356.706` barras `M5` (`7.173` bins incompletos rejeitados), `115.876` barras `M15` (`5.453` bins incompletos rejeitados).
+    - `GBPUSD`: `1.808.257` barras `M1`, `357.051` barras `M5` (`6.558` bins incompletos rejeitados), `116.353` barras `M15` (`4.906` bins incompletos rejeitados).
+  - Todos os datasets registraram `duplicates=0`, `nan_ohlc=0`, `price_anomalies=0`, `is_monotonic=True`, `weekend_closures=260` e `gaps_filled_artificially=False`.
+- **Spreads Reais Observados (Ticks Bid/Ask HistData):**
+  - `XAUUSD` (`2025-01`..`2025-03`): `17.049.249` ticks (`0` spreads não positivos), mediana `0.53`, média `0.5412`, p90 `0.64` USD.
+  - `EURUSD` (`2025-01`..`2025-02`): `4.336.496` ticks (`0` spreads não positivos), mediana `0.00004` (`0.4 pip`), média `0.000043`, p90 `0.00007`.
+  - `GBPUSD` (`2025-01`..`2025-02`): `4.853.370` ticks (`0` spreads não positivos), mediana `0.00009` (`0.9 pip`), média `0.000098`, p90 `0.00012`.
+- **Particionamento Cronológico (`50% / 20% / 30%`) e Regra do Holdout Congelado:**
+  - Apenas `Dev+Val` (`70%`, índice `0 .. val_end`) foi utilizado nos experimentos `3.2`–`3.5`.
+  - **Proteção estrita dos `30%` finais:** o segmento `frozen_test` (`XAUUSD`, `EURUSD`, `GBPUSD`, bem como os `30%` de `BTC/ETH/BNB`) somente poderia ser consultado se pelo menos uma configuração atingisse `PROMISING_RESEARCH` (`expectancy_r > 0`, `profit_factor > 1.0`, `q_fdr <= 0.10` e `N_eff >= 30`). Como nenhuma das `66` configurações únicas qualificou (`0/66`), `frozen_30pct_consulted = False`.
+- **Experimentos Controlados e Múltiplas Hipóteses:**
+  - `3.2`: Event study com comparação `DST real (IANA)` vs `Fixed UTC Control`, decomposição por sessão, `continuity` vs `opposite` e **controle sequencial aleatório** (`5` sementes).
+  - `3.3` & `3.4`: `30` baselines (`3` ativos × `[ABERTURA_DIA M5/M15, TRES_SESSOES M5/M15, PCM_K0 M1/M5/M15, PCM_K3_12 M1/M5/M15]`) + `36` configurações exclusivas de viradas (`V1..V3`, total `66` configurações únicas), cada família ajustada por **BH-FDR (`alpha=0.10`)** + bootstrap estacionário (`avg_block_len=12`, `500` réplicas).
+  - `3.4 (Microestrutura)`: Simulação causal tick-a-tick em `17.049.249` ticks de `XAUUSD` (`Q1 2025`) comparando `TOQUE_PRECO` vs `FECHAMENTO_CANDLE`.
+  - `3.5`: Walk-Forward contínuo em `4` janelas dentro de `Dev+Val` + bateria de `6` testes de estresse (`spread 1.5x/2.0x`, `comm 1.5x/2.0x`, `slippage 3 ticks`, `risk 0.5%`) nos `4` melhores candidatos ranqueados.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +21,15 @@ from fimathe_ca_c1.engine import (
     config_for_asset,
     replay_fixed_trades_under_costs,
     run_fimathe_backtest,
+    run_fx_backtest,
+)
+from fimathe_ca_c1.event_study import run_tick_touch_vs_close_study
+from fimathe_ca_c1.forex_data import aggregate_fx_ohlcv_causal
+from fimathe_ca_c1.markets import (
+    FX_METAL_SPECS,
+    lot_value_per_price_unit,
+    precompute_rollover_flags,
+    precompute_session_triggers,
 )
 from fimathe_ca_c1.state_machine import (
     Candle,
@@ -668,3 +678,193 @@ def test_c4_stress_cost_to_box_filter_multiasset_m15_and_fixed_replay():
         b = run_fimathe_backtest(df_shock, c_test, eval_start_idx=0, eval_end_idx=cutoff)
         assert a["metrics"] == b["metrics"]
         assert a["trades"] == b["trades"]
+
+
+def test_fx_pip_tick_lot_sizing_currency_conversion_and_bid_ask_execution():
+    # Specs & currency conversion check
+    xau = FX_METAL_SPECS["XAUUSD"]
+    eur = FX_METAL_SPECS["EURUSD"]
+    assert math.isclose(lot_value_per_price_unit(xau), 100.0)
+    assert math.isclose(lot_value_per_price_unit(eur), 100000.0)
+    assert math.isclose(lot_value_per_price_unit(eur, quote_to_account_fx=1.2), 120000.0)
+
+    # EURUSD M5 starting at 17:00 NY winter (22:00 UTC): CA [1.1000, 1.1020] H=0.0020 -> box [1.1000, 1.1040]
+    # Variable spread = 0.0002 (2 pips) at entry hour -> LONG enters at Ask = Bid_open + 0.0002 (1x spread, no double count!)
+    rows = [
+        (1.1010, 1.1020, 1.1000, 1.1010), # 0: 22:00 UTC (17:00 NY) CA1
+        (1.1010, 1.1020, 1.1000, 1.1010), # 1: CA2
+        (1.1010, 1.1020, 1.1000, 1.1010), # 2: CA3
+        (1.1010, 1.1020, 1.1000, 1.1010), # 3: CA4
+        (1.1010, 1.1028, 1.1008, 1.1025), # 4: C1 UP -> box [1.1000, 1.1040], SL=1.0999, TP1=1.1078
+        (1.1025, 1.1045, 1.1022, 1.1042), # 5: Breakout LONG
+        (1.1042, 1.1046, 1.1038, 1.1044), # 6: Entry LONG at Ask = 1.1042 + 0.0002 = 1.1044
+        (1.1044, 1.1082, 1.1040, 1.1080), # 7: Bid hits TP1 (1.1078)
+    ]
+    df = _make_df(rows, start_ts="2025-01-06 22:00:00+00:00")
+    sp_hr = {22: 0.0002, 23: 0.0002}
+    cfg = FimatheConfig(backtester_version="3.0.0", symbol="EURUSD", timeframe="5m", mode="ABERTURA_DIA", kid_bengala_enabled=False)
+    res = run_fx_backtest(df, cfg, eur, spread_by_hour=sp_hr, swap_enabled=False)
+    assert res["metrics"]["operational"]["trades"] == 1
+    tr = res["trades"][0]
+    assert math.isclose(tr["entry_exec_px"], 1.1044, abs_tol=1e-6)
+    assert math.isclose(tr["exit_exec_px"], 1.1078, abs_tol=1e-6)
+    # Verify exact 1x spread cost (not 2x!) and $7/lot commission
+    expected_sp = 0.0002 * tr["contracts"] * 100000.0
+    assert math.isclose(tr["spread_usdt"], expected_sp, rel_tol=1e-5)
+    assert math.isclose(tr["fees_usdt"], 7.0 * tr["contracts"], rel_tol=1e-5)
+    assert tr["planned_risk_usdt"] <= 10.0 + 1e-6
+
+    # Min-lot rejection: tiny capital ($5 -> $0.05 risk) must NOT force 0.01 lot
+    res_tiny = run_fx_backtest(df, replace(cfg, initial_capital_usdt=5.0), eur, spread_by_hour=sp_hr)
+    assert res_tiny["metrics"]["operational"]["trades"] == 0
+    assert res_tiny["metrics"]["operational"]["rejeicoes_lote_minimo"] == 1
+
+
+def test_fx_swap_triple_wednesday_weekend_gap_and_iana_dst_sessions():
+    eur = FX_METAL_SPECS["EURUSD"]
+    # DST calendar check: Winter (Jan) vs Summer (Jul)
+    ts_winter = pd.date_range("2025-01-15 00:00:00+00:00", periods=288, freq="5min", tz="UTC")
+    ts_summer = pd.date_range("2025-07-15 00:00:00+00:00", periods=288, freq="5min", tz="UTC")
+    tr_w = precompute_session_triggers(ts_winter, eur, "TRES_SESSOES")
+    tr_s = precompute_session_triggers(ts_summer, eur, "TRES_SESSOES")
+    # London 08:00 local = 08:00 UTC in Jan, 07:00 UTC in Jul
+    lon_w = ts_winter[tr_w["LONDRES"]][0]
+    lon_s = ts_summer[tr_s["LONDRES"]][0]
+    assert lon_w.hour == 8 and lon_s.hour == 7
+    # NY 08:00 local = 13:00 UTC in Jan, 12:00 UTC in Jul
+    ny_w = ts_winter[tr_w["NOVA_YORK"]][0]
+    ny_s = ts_summer[tr_s["NOVA_YORK"]][0]
+    assert ny_w.hour == 13 and ny_s.hour == 12
+
+    # Rollover triple Wednesday swap check (2025-01-15 is Wednesday -> 17:00 NY = 22:00 UTC)
+    is_roll, is_trip = precompute_rollover_flags(ts_winter, eur)
+    roll_ts = ts_winter[is_roll]
+    assert len(roll_ts) == 1 and roll_ts[0].hour == 22
+    assert bool(is_trip[is_roll][0]) is True
+
+    # Weekend gap guard: 2 candles before weekend, 48h jump, 2 candles after -> must NOT form a 4-candle CA!
+    ts_gap = list(pd.date_range("2025-01-17 21:45:00+00:00", periods=3, freq="5min", tz="UTC")) + list(
+        pd.date_range("2025-01-19 22:00:00+00:00", periods=6, freq="5min", tz="UTC")
+    )
+    df_gap = pd.DataFrame({
+        "timestamp": ts_gap,
+        "open": [1.10] * 9,
+        "high": [1.11] * 9,
+        "low": [1.09] * 9,
+        "close": [1.10] * 9,
+        "volume": [10.0] * 9,
+    })
+    cfg_gap = FimatheConfig(backtester_version="3.0.0", symbol="EURUSD", timeframe="5m", mode="PCM", kid_bengala_enabled=False)
+    r_gap = run_fx_backtest(df_gap, cfg_gap, eur)
+    assert r_gap["metrics"]["structural"]["canais_invalidos_gap"] >= 1
+
+
+def test_fx_flips_v1_v2_v3_max_flips_and_consolidated_risk():
+    xau = FX_METAL_SPECS["XAUUSD"]
+    # XAUUSD 18:00 NY winter = 23:00 UTC: CA [2000, 2010] H=10, C1 UP [2000, 2020]
+    # SL_LONG=1999.5, TP1_LONG=2039.0; Opp SHORT: SL_SHORT=2020.5, TP1_SHORT=1981.0, TP2_SHORT=1961.0
+    base_rows = [
+        (2005, 2010, 2000, 2005), # 0: 23:00 UTC (18:00 NY)
+        (2005, 2010, 2000, 2005), # 1
+        (2005, 2010, 2000, 2005), # 2
+        (2005, 2010, 2000, 2005), # 3
+        (2005, 2014, 2004, 2012), # 4: C1 UP -> box [2000, 2020]
+        (2012, 2023, 2011, 2021), # 5: Breakout LONG
+        (2021, 2022, 2019, 2020), # 6: Entry LONG
+    ]
+
+    # V1_STOP_TAKE1 & V2_STOP_TAKE2 (after LONG SL hit at bar 7)
+    rows_stop = base_rows + [
+        (2020, 2020, 1998, 1999), # 7: LONG hits SL (1999.5)!
+        (1999, 2000, 1995, 1996), # 8: Flip SHORT opens at Bid 1999
+        (1996, 1997, 1980, 1980), # 9: Hits TP1_SHORT (1981.0)!
+        (1980, 1999, 1979, 1998), # 10: Wait/pullback for V2 (no premature BE before TP1; BE triggered if hits 1999!)
+        (1998, 1999, 1960, 1960), # 11: Hits TP2_SHORT (1961.0)
+    ]
+    df_stop = _make_df(rows_stop, start_ts="2025-01-05 23:00:00+00:00")
+    cfg_v1 = FimatheConfig(backtester_version="3.0.0", symbol="XAUUSD", mode="ABERTURA_DIA", kid_bengala_enabled=False, flip_on_stop="ATIVO_TAKE_1_EMPATE", max_flips=1, initial_capital_usdt=5000.0)
+    r_v1 = run_fx_backtest(df_stop, cfg_v1, xau, spread_by_hour={h: 0.20 for h in range(24)}, swap_enabled=False)
+    assert len(r_v1["trades"]) == 2
+    assert r_v1["trades"][1]["is_flip"] is True and r_v1["trades"][1]["exit_reason"] == "TP1"
+    assert r_v1["metrics"]["flips"]["flip_trades"] == 1
+
+    cfg_v2 = FimatheConfig(backtester_version="3.0.0", symbol="XAUUSD", mode="ABERTURA_DIA", kid_bengala_enabled=False, flip_on_stop="ATIVO_TAKE_2", max_flips=1, initial_capital_usdt=5000.0)
+    r_v2 = run_fx_backtest(df_stop, cfg_v2, xau, spread_by_hour={h: 0.20 for h in range(24)}, swap_enabled=False)
+    assert len(r_v2["trades"]) == 2
+    assert r_v2["trades"][1]["exit_reason"] == "BE"  # Hit TP1 at bar 9 -> moved SL to 1999 -> hit BE at bar 10!
+
+    # V3_POST_TAKE1 (ATIVO_ROMPIMENTO_OPOSTO): LONG hits TP1 (2039), then breaks below box_bottom (2000) -> 1 flip SHORT!
+    rows_post = base_rows + [
+        (2020, 2042, 2019, 2040), # 7: LONG hits TP1 (2039)
+        (2040, 2045, 2035, 2042), # 8: Breaks top again -> MUST ignore (only opposite side allowed!)
+        (2042, 2042, 1995, 1997), # 9: Breaks below box_bottom (2000) -> queues flip SHORT!
+        (1997, 1998, 1980, 1980), # 10: Enters SHORT & hits TP1 (1981)!
+        (1980, 2025, 1979, 2023), # 11: Breaks top again -> MUST ignore (max_flips=1)
+    ]
+    df_post = _make_df(rows_post, start_ts="2025-01-05 23:00:00+00:00")
+    cfg_v3 = FimatheConfig(backtester_version="3.0.0", symbol="XAUUSD", mode="ABERTURA_DIA", kid_bengala_enabled=False, flip_on_post_take="ATIVO_ROMPIMENTO_OPOSTO", max_flips=1, initial_capital_usdt=5000.0)
+    r_v3 = run_fx_backtest(df_post, cfg_v3, xau, spread_by_hour={h: 0.20 for h in range(24)}, swap_enabled=False)
+    assert len(r_v3["trades"]) == 2
+    assert r_v3["trades"][0]["exit_reason"] == "TP1"
+    assert r_v3["trades"][1]["side"] == "SHORT" and r_v3["trades"][1]["flip_mode"] == "ATIVO_ROMPIMENTO_OPOSTO"
+
+
+def test_fx_pcm_m1_aggregation_tick_touch_causality_and_prefix_invariance():
+    # M1 -> M5 & M15 aggregation dropping incomplete bins
+    df_m1 = _make_df([(2000.0, 2001.0, 1999.0, 2000.5)] * 17, start_ts="2025-01-06 00:00:00+00:00")
+    # Fix timestamps to 1min frequency
+    df_m1["timestamp"] = pd.date_range("2025-01-06 00:00:00+00:00", periods=17, freq="1min", tz="UTC")
+    df_m5, rep5 = aggregate_fx_ohlcv_causal(df_m1, "5m", "XAUUSD")
+    df_m15, rep15 = aggregate_fx_ohlcv_causal(df_m1, "15m", "XAUUSD")
+    assert len(df_m5) == 3 and rep5["incomplete_bins_dropped"] == 1
+    assert len(df_m15) == 1 and rep15["incomplete_bins_dropped"] == 1
+
+    # Causal tick-level TOQUE_PRECO inside same M5 bar:
+    # M5 bars 0..3 form CA [2000, 2010] (H=10). In M5 bar 4:
+    # Tick sequence A (C1 UP first @ 2011 -> then box_top touch @ 2021) MUST trigger LONG entry inside bar 4!
+    xau = FX_METAL_SPECS["XAUUSD"]
+    m5_rows = [
+        (2005, 2010, 2000, 2005), # 0: 23:00 UTC (18:00 NY)
+        (2005, 2010, 2000, 2005), # 1
+        (2005, 2010, 2000, 2005), # 2
+        (2005, 2010, 2000, 2005), # 3 -> CA complete
+        (2005, 2022, 2004, 2021), # 4 -> C1 + box touch inside bar 4
+        (2021, 2042, 2020, 2041), # 5 -> hits TP1 (2039)
+    ]
+    df_m5_tk = _make_df(m5_rows, start_ts="2025-01-05 23:00:00+00:00")
+    t4 = pd.Timestamp("2025-01-05 23:20:00+00:00")
+    t5 = pd.Timestamp("2025-01-05 23:25:00+00:00")
+    ticks_seq = pd.DataFrame({
+        "timestamp": [
+            pd.Timestamp("2025-01-05 23:00:10+00:00"),
+            t4 + pd.Timedelta(seconds=10), # tick 1: bid=2011 > 2010 -> C1 UP -> box [2000, 2020]
+            t4 + pd.Timedelta(seconds=30), # tick 2: ask=2021.2 > 2020 -> LONG entry!
+            t5 + pd.Timedelta(seconds=10), # tick 3: bid=2040 >= TP1 (2039) -> TP1!
+        ],
+        "bid": [2005.0, 2011.0, 2021.0, 2040.0],
+        "ask": [2005.2, 2011.2, 2021.2, 2040.2],
+    })
+    cfg_tk = FimatheConfig(backtester_version="3.0.0", symbol="XAUUSD", timeframe="5m", mode="ABERTURA_DIA", kid_bengala_enabled=False, initial_capital_usdt=5000.0)
+    tk_res = run_tick_touch_vs_close_study(ticks_seq, df_m5_tk, cfg_tk, xau)
+    assert tk_res["toque_preco_tick_causal"]["same_m5_bar_c1_and_entry"] == 1
+    assert tk_res["toque_preco_tick_causal"]["trades"] == 1
+
+    # Prefix invariance for run_fx_backtest + PCM M1 + preservation of crypto hashes
+    assert FimatheConfig().config_hash() == "a525ccc4dd5afe8e"
+    assert FimatheConfig(backtester_version="2.0.0", mode="PCM", kid_bengala_enabled=True, breakout_action="ESPERAR_RETORNO_CAIXA", wait_return_max_bars=12).config_hash() == "ad8d269f90609574"
+
+    rng = np.random.default_rng(99)
+    n = 400
+    ts = pd.date_range("2025-01-06 00:00:00+00:00", periods=n, freq="1min", tz="UTC")
+    cl = 2000.0 + np.cumsum(rng.normal(0, 0.8, size=n))
+    op = np.roll(cl, 1); op[0] = 2000.0
+    hi = np.maximum(op, cl) + rng.uniform(0.2, 1.0, size=n)
+    lo = np.minimum(op, cl) - rng.uniform(0.2, 1.0, size=n)
+    df_m1_fx = pd.DataFrame({"timestamp": ts, "open": op, "high": hi, "low": lo, "close": cl, "volume": np.full(n, 10.0)})
+    df_m1_shock = df_m1_fx.copy()
+    df_m1_shock.loc[250:, ["open", "high", "low", "close"]] *= 10.0
+    cfg_pcm_m1 = FimatheConfig(backtester_version="3.0.0", symbol="XAUUSD", timeframe="1m", mode="PCM", wait_return_max_bars=12)
+    r_a = run_fx_backtest(df_m1_fx.iloc[:250].copy(), cfg_pcm_m1, xau, eval_start_idx=0, eval_end_idx=250)
+    r_b = run_fx_backtest(df_m1_shock, cfg_pcm_m1, xau, eval_start_idx=0, eval_end_idx=250)
+    assert r_a["metrics"] == r_b["metrics"]
+    assert r_a["trades"] == r_b["trades"]

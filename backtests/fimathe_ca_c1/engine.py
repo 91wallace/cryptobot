@@ -9,6 +9,13 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
+from .markets import (
+    InstrumentSpec,
+    detect_non_trading_gaps,
+    lot_value_per_price_unit,
+    precompute_rollover_flags,
+    precompute_session_triggers,
+)
 from .state_machine import (
     Candle,
     CycleState,
@@ -1318,4 +1325,606 @@ def replay_fixed_trades_under_costs(
         "win_rate_pct": round((len(wins) / n * 100.0), 2) if n else 0.0,
         "expectancy_r": round(float(np.mean(r_list)), 4) if r_list else 0.0,
         "max_drawdown_pct": round(max_dd_pct, 4),
+    }
+
+
+def _compute_flip_summary(trades: List[TradeRecord]) -> Dict[str, Any]:
+    init_t = [t for t in trades if not t.is_flip]
+    flip_t = [t for t in trades if t.is_flip]
+    post_stop_flips = [t for t in flip_t if t.flip_mode in ("ATIVO_TAKE_1_EMPATE", "ATIVO_TAKE_2", "ATIVO")]
+    post_take_flips = [t for t in flip_t if t.flip_mode == "ATIVO_ROMPIMENTO_OPOSTO"]
+
+    # Group by (session_id, cycle_id) for consolidated cycle PnL & R
+    cycles: Dict[Tuple[str, int], List[TradeRecord]] = {}
+    for t in trades:
+        cycles.setdefault((t.session_id, t.cycle_id), []).append(t)
+
+    cycle_net_pnls = [sum(x.net_pnl_usdt for x in grp) for grp in cycles.values()]
+    cycle_r_vals = [sum(x.net_pnl_usdt for x in grp) / grp[0].planned_risk_usdt for grp in cycles.values() if grp[0].planned_risk_usdt > 0]
+    consec_stop_cycles = sum(1 for grp in cycles.values() if len(grp) >= 2 and all(x.exit_reason == "SL" for x in grp))
+
+    return {
+        "initial_trades": len(init_t),
+        "flip_trades": len(flip_t),
+        "post_stop_flip_trades": len(post_stop_flips),
+        "post_take_flip_trades": len(post_take_flips),
+        "initial_net_pnl_usd": round(sum(t.net_pnl_usdt for t in init_t), 4),
+        "flip_net_pnl_usd": round(sum(t.net_pnl_usdt for t in flip_t), 4),
+        "initial_expectancy_r": round(float(np.mean([t.r_multiple for t in init_t])), 4) if init_t else 0.0,
+        "flip_expectancy_r": round(float(np.mean([t.r_multiple for t in flip_t])), 4) if flip_t else 0.0,
+        "post_stop_flip_expectancy_r": round(float(np.mean([t.r_multiple for t in post_stop_flips])), 4) if post_stop_flips else 0.0,
+        "post_take_flip_expectancy_r": round(float(np.mean([t.r_multiple for t in post_take_flips])), 4) if post_take_flips else 0.0,
+        "total_cycles_traded": len(cycles),
+        "cycles_with_flip": sum(1 for grp in cycles.values() if len(grp) > 1),
+        "consecutive_stop_cycles": consec_stop_cycles,
+        "consolidated_cycle_net_pnl_usd": round(sum(cycle_net_pnls), 4),
+        "consolidated_cycle_expectancy_r": round(float(np.mean(cycle_r_vals)), 4) if cycle_r_vals else 0.0,
+    }
+
+
+def run_fx_backtest(
+    df: pd.DataFrame,
+    cfg: FimatheConfig,
+    spec: InstrumentSpec,
+    spread_by_hour: Optional[Dict[int, float]] = None,
+    eval_start_idx: int = 0,
+    eval_end_idx: Optional[int] = None,
+    continuous_state: bool = False,
+    use_fixed_utc_anchors: bool = False,
+    spread_mult: float = 1.0,
+    commission_mult: float = 1.0,
+    slippage_ticks: float = 0.0,
+    swap_enabled: bool = True,
+    quote_to_account_fx: Optional[float] = None,
+    side_override_fn: Optional[Callable[[PendingOrder], str]] = None,
+    entry_delay_bars: int = 0,
+) -> Dict[str, Any]:
+    """Causal Forex & Metals Bid/Ask backtester reusing FimatheCycleMachine (v3.0.0)."""
+    end_idx = len(df) if eval_end_idx is None else min(len(df), eval_end_idx)
+    if end_idx <= 0 or eval_start_idx >= end_idx:
+        raise ValueError(f"Invalid evaluation slice [{eval_start_idx}, {end_idx})")
+
+    tf_min = {"1m": 1, "5m": 5, "15m": 15, "30m": 30, "1h": 60}.get(cfg.timeframe, 5)
+    df_slice = df.iloc[:end_idx].reset_index(drop=True)
+    ts_series = pd.to_datetime(df_slice["timestamp"], utc=True)
+    ts_list = ts_series.tolist()
+    hours = ts_series.dt.hour.to_numpy(dtype=np.int32)
+
+    opens = df_slice["open"].to_numpy(dtype=np.float64)
+    highs = df_slice["high"].to_numpy(dtype=np.float64)
+    lows = df_slice["low"].to_numpy(dtype=np.float64)
+    closes = df_slice["close"].to_numpy(dtype=np.float64)
+    volumes = df_slice["volume"].to_numpy(dtype=np.float64)
+
+    atr_arr = compute_causal_atr(highs, lows, closes, period=cfg.atr_period)
+    trigger_masks = precompute_session_triggers(ts_series, spec, cfg.mode, use_fixed_utc_anchors=use_fixed_utc_anchors)
+    is_rollover, is_triple_wed = precompute_rollover_flags(ts_series, spec)
+    gap_mask = detect_non_trading_gaps(ts_series, tf_min)
+
+    if cfg.mode == "ABERTURA_DIA":
+        machines = {"DIA": FimatheCycleMachine(cfg, session_id="DIA")}
+    elif cfg.mode == "TRES_SESSOES":
+        machines = {name: FimatheCycleMachine(cfg, session_id=name) for name in cfg.session_names}
+    else:
+        machines = {"PCM": FimatheCycleMachine(cfg, session_id="PCM")}
+
+    sim_start = 0 if continuous_state else eval_start_idx
+    equity = float(cfg.initial_capital_usdt)
+    window_start_equity = float(cfg.initial_capital_usdt)
+    positions: Dict[str, OpenPosition] = {}
+    trades: List[TradeRecord] = []
+    equity_curve: List[float] = []
+    eval_timestamps: List[pd.Timestamp] = []
+
+    lot_val = lot_value_per_price_unit(spec, quote_to_account_fx=quote_to_account_fx)
+    fx_conv = spec.quote_to_account_fx if quote_to_account_fx is None else quote_to_account_fx
+    comm_rt_per_lot = spec.commission_per_lot_rt_usd * commission_mult
+    slip_px = slippage_ticks * spec.tick_size
+
+    # Precompute hourly spread vector for fast O(1) lookup inside loop
+    spread_vec = np.array(
+        [
+            (spread_by_hour.get(int(h), spec.fallback_spread_price) if spread_by_hour else spec.fallback_spread_price)
+            * spread_mult
+            for h in hours
+        ],
+        dtype=np.float64,
+    )
+
+    op_stats: Dict[str, Any] = {
+        "fills": 0,
+        "partial_fills": 0,
+        "missed_tp_touches": 0,
+        "post_only_gap_events": 0,
+        "ordens_rejeitadas": 0,
+        "rejeicoes_margem": 0,
+        "rejeicoes_lote_minimo": 0,
+        "ambiguidades_intrabar": 0,
+        "stop_outs": 0,
+        "bars_with_position": 0,
+        "peak_gross_notional": 0.0,
+        "peak_concurrent_positions": 0,
+        "overlap_bars": 0,
+        "opposite_overlap_bars": 0,
+        "last_bar_idx": end_idx - 1,
+    }
+
+    def _try_fill_fx(bar_idx: int, order: PendingOrder) -> None:
+        if bar_idx < order.executable_bar_idx + entry_delay_bars:
+            return
+        bid_open = float(opens[bar_idx])
+        sp_t = float(spread_vec[bar_idx])
+        if not math.isfinite(bid_open) or bid_open <= 0.0:
+            op_stats["ordens_rejeitadas"] += 1
+            machines[order.session_id].on_entry_rejected()
+            return
+
+        if order.side == "LONG":
+            entry_exec = bid_open + sp_t + slip_px  # Buy at Ask + slippage
+            target_px = order.tp1_price if order.target_mode == "TP_1" else order.tp2_price
+            if entry_exec <= order.sl_price or target_px <= entry_exec:
+                op_stats["ordens_rejeitadas"] += 1
+                machines[order.session_id].on_entry_rejected()
+                return
+        else:
+            entry_exec = bid_open - slip_px  # Sell at Bid - slippage
+            target_px = order.tp1_price if order.target_mode == "TP_1" else order.tp2_price
+            if entry_exec >= order.sl_price or target_px >= entry_exec:
+                op_stats["ordens_rejeitadas"] += 1
+                machines[order.session_id].on_entry_rejected()
+                return
+
+        stop_dist = abs(entry_exec - order.sl_price)
+        if stop_dist < spec.min_stop_distance_ticks * spec.tick_size:
+            op_stats["ordens_rejeitadas"] += 1
+            machines[order.session_id].on_entry_rejected()
+            return
+
+        if len(positions) >= cfg.max_concurrent_positions or equity <= 0.0:
+            op_stats["ordens_rejeitadas"] += 1
+            op_stats["rejeicoes_margem"] += 1
+            machines[order.session_id].on_entry_rejected()
+            return
+
+        risk_budget = equity * cfg.risk_pct
+        risk_per_lot = stop_dist * lot_val + comm_rt_per_lot + (2.0 * slip_px * lot_val)
+        if risk_per_lot <= 0.0:
+            op_stats["ordens_rejeitadas"] += 1
+            machines[order.session_id].on_entry_rejected()
+            return
+
+        raw_lots = risk_budget / risk_per_lot
+        lots = math.floor((raw_lots / spec.lot_step) + 1e-12) * spec.lot_step
+        lots = round(lots, 6)
+        if lots < spec.min_lot:
+            op_stats["ordens_rejeitadas"] += 1
+            op_stats["rejeicoes_lote_minimo"] += 1
+            machines[order.session_id].on_entry_rejected()
+            return
+
+        qty_units = lots * spec.contract_size
+        notional_usd = qty_units * entry_exec * fx_conv
+        req_margin = notional_usd / spec.max_leverage
+        used_margin = sum(p.notional_usdt / spec.max_leverage for p in positions.values())
+        if used_margin + req_margin > equity:
+            op_stats["ordens_rejeitadas"] += 1
+            op_stats["rejeicoes_margem"] += 1
+            machines[order.session_id].on_entry_rejected()
+            return
+
+        planned_risk = lots * risk_per_lot
+        open_risk = sum(p.planned_risk_usdt for p in positions.values())
+        other_pending_risk = sum(
+            equity * cfg.risk_pct
+            for sid, m in machines.items()
+            if sid != order.session_id and m.state == CycleState.ORDEM_PENDENTE_ENTRADA
+        )
+        if open_risk + other_pending_risk + planned_risk > equity * cfg.max_concurrent_risk_pct + 1e-9:
+            op_stats["ordens_rejeitadas"] += 1
+            op_stats["rejeicoes_margem"] += 1
+            machines[order.session_id].on_entry_rejected()
+            return
+
+        pos = OpenPosition(
+            session_id=order.session_id,
+            cycle_id=order.cycle_id,
+            side=order.side,
+            entry_bar_idx=bar_idx,
+            entry_ts=ts_list[bar_idx],
+            entry_mid_px=bid_open,  # reference chart BID open at fill
+            entry_exec_px=entry_exec,
+            contracts=lots,
+            qty_base=qty_units,
+            notional_usdt=notional_usd,
+            initial_sl=order.sl_price,
+            current_sl=order.sl_price,
+            tp1_price=order.tp1_price,
+            tp2_price=order.tp2_price,
+            target_mode=order.target_mode,
+            active_tp=target_px,
+            tp1_hit=False,
+            planned_risk_usdt=planned_risk,
+            effective_risk_pct=(planned_risk / equity) * 100.0,
+            entry_fee_usdt=lots * comm_rt_per_lot,  # RT commission stored cleanly
+            entry_spread_usdt=sp_t * lots * lot_val,  # exact 1x entry Bid/Ask spread
+            entry_slip_usdt=slip_px * lots * lot_val,
+            is_continuity=order.is_continuity,
+            is_flip=order.is_flip,
+            flip_mode=order.flip_mode,
+            box_h=order.box.h if order.box else 0.0,
+            c1_dir=order.box.c1_dir if order.box else "",
+            trigger_ts=machines[order.session_id].trigger_ts,
+            initial_contracts=lots,
+            initial_notional_usdt=notional_usd,
+            initial_planned_risk_usdt=planned_risk,
+        )
+        positions[order.session_id] = pos
+        machines[order.session_id].on_entry_filled()
+        if bar_idx >= eval_start_idx:
+            op_stats["fills"] += 1
+
+    def _close_fx_pos(
+        bar_idx: int,
+        pos: OpenPosition,
+        exit_trigger_px: float,
+        exit_reason: str,
+        spread_at_exit: float,
+    ) -> None:
+        nonlocal equity
+        lots = pos.contracts
+        if pos.side == "LONG":
+            # LONG exits on Bid: exit_trigger_px is Bid price
+            exit_exec_px = exit_trigger_px - slip_px
+            net_price_pnl = (exit_exec_px - pos.entry_exec_px) * lots * lot_val
+            # Decompose: entry_exec = entry_bid + entry_sp + slip, exit_exec = exit_bid - slip
+            # => net_price_pnl = (exit_bid - entry_bid)*lots*lot_val - entry_spread - 2*slip_usd
+            gross_pnl = (exit_trigger_px - pos.entry_mid_px) * lots * lot_val
+            spread_cost = pos.entry_spread_usdt
+        else:
+            # SHORT exits on Ask: exit_trigger_px is Ask price
+            exit_exec_px = exit_trigger_px + slip_px
+            net_price_pnl = (pos.entry_exec_px - exit_exec_px) * lots * lot_val
+            # Decompose: entry_exec = entry_bid - slip, exit_exec = (exit_bid_equiv + spread_at_exit) + slip
+            exit_bid_equiv = exit_trigger_px - spread_at_exit
+            gross_pnl = (pos.entry_mid_px - exit_bid_equiv) * lots * lot_val
+            spread_cost = spread_at_exit * lots * lot_val
+
+        slip_cost = 2.0 * slip_px * lots * lot_val
+        comm_cost = pos.entry_fee_usdt
+        swap_pnl = pos.funding_pnl_usdt
+        net_pnl = net_price_pnl - comm_cost + swap_pnl
+
+        eq_before = equity
+        equity += net_pnl
+        r_mult = (net_pnl / pos.planned_risk_usdt) if pos.planned_risk_usdt > 0 else 0.0
+        eff_lev = (pos.notional_usdt / eq_before) if eq_before > 0 else 0.0
+
+        sl_dist = abs(pos.entry_exec_px - pos.initial_sl)
+        tp_dist = abs(pos.active_tp - pos.entry_exec_px)
+        sl_dist_pct = (sl_dist / pos.entry_exec_px * 100.0) if pos.entry_exec_px > 0 else 0.0
+        tp_dist_pct = (tp_dist / pos.entry_exec_px * 100.0) if pos.entry_exec_px > 0 else 0.0
+        gross_rr = (tp_dist / sl_dist) if sl_dist > 0 else 0.0
+        total_cost = comm_cost + spread_cost + slip_cost
+        cost_in_r = (total_cost / pos.planned_risk_usdt) if pos.planned_risk_usdt > 0 else 0.0
+
+        if bar_idx >= eval_start_idx:
+            trades.append(
+                TradeRecord(
+                    session_id=pos.session_id,
+                    cycle_id=pos.cycle_id,
+                    side=pos.side,
+                    entry_bar_idx=pos.entry_bar_idx,
+                    exit_bar_idx=bar_idx,
+                    entry_ts=str(pos.entry_ts),
+                    exit_ts=str(ts_list[bar_idx]),
+                    entry_mid_px=round(pos.entry_mid_px, 6),
+                    entry_exec_px=round(pos.entry_exec_px, 6),
+                    exit_mid_px=round(exit_trigger_px, 6),
+                    exit_exec_px=round(exit_exec_px, 6),
+                    contracts=lots,
+                    qty_base=round(pos.qty_base, 4),
+                    notional_usdt=round(pos.notional_usdt, 4),
+                    initial_sl=round(pos.initial_sl, 6),
+                    active_tp=round(pos.active_tp, 6),
+                    exit_reason=exit_reason,
+                    gross_pnl_usdt=round(gross_pnl, 6),
+                    fees_usdt=round(comm_cost, 6),
+                    spread_usdt=round(spread_cost, 6),
+                    slippage_usdt=round(slip_cost, 6),
+                    funding_pnl_usdt=round(swap_pnl, 6),
+                    net_pnl_usdt=round(net_pnl, 6),
+                    planned_risk_usdt=round(pos.planned_risk_usdt, 6),
+                    r_multiple=round(r_mult, 6),
+                    effective_risk_pct=round(pos.effective_risk_pct, 4),
+                    effective_leverage=round(eff_lev, 4),
+                    bars_held=max(1, bar_idx - pos.entry_bar_idx + 1),
+                    is_continuity=pos.is_continuity,
+                    is_flip=pos.is_flip,
+                    flip_mode=pos.flip_mode,
+                    box_h=round(pos.box_h, 6),
+                    c1_dir=pos.c1_dir,
+                    sl_dist_pct=round(sl_dist_pct, 4),
+                    tp_dist_pct=round(tp_dist_pct, 4),
+                    gross_rr=round(gross_rr, 4),
+                    net_rr=round(max(0.0, gross_rr - cost_in_r), 4),
+                    cost_in_r=round(cost_in_r, 4),
+                    partial_fills=0,
+                )
+            )
+        del positions[pos.session_id]
+
+    for t in range(sim_start, end_idx):
+        # 0. Invalidate incomplete CA across non-trading gaps
+        if gap_mask[t]:
+            for m in machines.values():
+                m.on_market_gap(t)
+
+        # 1. Fill pending orders at bar t open
+        for sid, machine in machines.items():
+            if machine.state == CycleState.ORDEM_PENDENTE_ENTRADA and machine.pending_order is not None:
+                _try_fill_fx(t, machine.pending_order)
+
+        # 2. Apply daily rollover swap at 17:00 America/New_York (3x Wednesday)
+        if swap_enabled and is_rollover[t] and positions:
+            mult = 3.0 if is_triple_wed[t] else 1.0
+            for pos in positions.values():
+                if pos.entry_bar_idx < t:
+                    rate_day = spec.swap_long_usd_per_lot_day if pos.side == "LONG" else spec.swap_short_usd_per_lot_day
+                    pos.funding_pnl_usdt += pos.contracts * mult * rate_day
+
+        if t >= eval_start_idx and positions:
+            op_stats["bars_with_position"] += 1
+            gross_not = sum(p.notional_usdt for p in positions.values())
+            if gross_not > op_stats["peak_gross_notional"]:
+                op_stats["peak_gross_notional"] = gross_not
+            n_pos = len(positions)
+            if n_pos > op_stats["peak_concurrent_positions"]:
+                op_stats["peak_concurrent_positions"] = n_pos
+            if n_pos > 1:
+                op_stats["overlap_bars"] += 1
+                if len({p.side for p in positions.values()}) > 1:
+                    op_stats["opposite_overlap_bars"] += 1
+
+        # 3. Evaluate stops, targets, and stop-out on bar t
+        bid_open = float(opens[t])
+        bid_high = float(highs[t])
+        bid_low = float(lows[t])
+        sp_t = float(spread_vec[t])
+        closed_sessions: List[Tuple[str, str, str]] = []
+
+        # Margin stop-out check on worst intrabar floating equity
+        if positions:
+            used_margin = sum(p.notional_usdt / spec.max_leverage for p in positions.values())
+            if used_margin > 0.0:
+                worst_unreal = 0.0
+                for p in positions.values():
+                    if p.side == "LONG":
+                        worst_unreal += (bid_low - p.entry_exec_px) * p.contracts * lot_val
+                    else:
+                        worst_unreal += (p.entry_exec_px - (bid_high + sp_t)) * p.contracts * lot_val
+                if ((equity + worst_unreal) / used_margin) * 100.0 < spec.stop_out_level_pct:
+                    for sid in list(positions.keys()):
+                        pos = positions[sid]
+                        c_px = bid_low if pos.side == "LONG" else (bid_high + sp_t)
+                        _close_fx_pos(t, pos, c_px, "SL", sp_t)
+                        closed_sessions.append((sid, pos.side, "SL"))
+                    if t >= eval_start_idx:
+                        op_stats["stop_outs"] += 1
+
+        for sid in list(positions.keys()):
+            pos = positions[sid]
+            exit_px: Optional[float] = None
+            exit_reason: Optional[str] = None
+
+            if pos.side == "LONG":
+                # Triggers strictly on BID
+                if bid_open <= pos.current_sl:
+                    exit_px, exit_reason = bid_open, ("BE" if pos.tp1_hit else "SL")
+                elif bid_open >= pos.active_tp:
+                    exit_px, exit_reason = bid_open, ("TP2" if pos.target_mode == "TP_2" else "TP1")
+                elif pos.target_mode == "TP_2" and not pos.tp1_hit:
+                    sl_hit = bid_low <= pos.current_sl
+                    tp1_hit_now = bid_high >= pos.tp1_price
+                    if tp1_hit_now and sl_hit:
+                        if t >= eval_start_idx:
+                            op_stats["ambiguidades_intrabar"] += 1
+                        exit_px, exit_reason = pos.current_sl, "SL"
+                    elif sl_hit:
+                        exit_px, exit_reason = pos.current_sl, "SL"
+                    elif tp1_hit_now:
+                        pos.tp1_hit = True
+                        pos.current_sl = pos.entry_exec_px
+                        tp2_hit_now = bid_high >= pos.tp2_price
+                        be_hit_now = bid_low <= pos.current_sl
+                        if tp2_hit_now and be_hit_now:
+                            if t >= eval_start_idx:
+                                op_stats["ambiguidades_intrabar"] += 1
+                            exit_px, exit_reason = pos.current_sl, "BE"
+                        elif tp2_hit_now:
+                            exit_px, exit_reason = pos.tp2_price, "TP2"
+                else:
+                    sl_hit = bid_low <= pos.current_sl
+                    tp_hit = bid_high >= pos.active_tp
+                    if sl_hit and tp_hit:
+                        if t >= eval_start_idx:
+                            op_stats["ambiguidades_intrabar"] += 1
+                        exit_px = pos.current_sl
+                        exit_reason = "BE" if pos.tp1_hit else "SL"
+                    elif sl_hit:
+                        exit_px = pos.current_sl
+                        exit_reason = "BE" if pos.tp1_hit else "SL"
+                    elif tp_hit:
+                        exit_px = pos.active_tp
+                        exit_reason = "TP2" if pos.target_mode == "TP_2" else "TP1"
+            else:  # SHORT triggers strictly on ASK = BID + sp_t
+                ask_open = bid_open + sp_t
+                ask_high = bid_high + sp_t
+                ask_low = bid_low + sp_t
+                if ask_open >= pos.current_sl:
+                    exit_px, exit_reason = ask_open, ("BE" if pos.tp1_hit else "SL")
+                elif ask_open <= pos.active_tp:
+                    exit_px, exit_reason = ask_open, ("TP2" if pos.target_mode == "TP_2" else "TP1")
+                elif pos.target_mode == "TP_2" and not pos.tp1_hit:
+                    sl_hit = ask_high >= pos.current_sl
+                    tp1_hit_now = ask_low <= pos.tp1_price
+                    if tp1_hit_now and sl_hit:
+                        if t >= eval_start_idx:
+                            op_stats["ambiguidades_intrabar"] += 1
+                        exit_px, exit_reason = pos.current_sl, "SL"
+                    elif sl_hit:
+                        exit_px, exit_reason = pos.current_sl, "SL"
+                    elif tp1_hit_now:
+                        pos.tp1_hit = True
+                        pos.current_sl = pos.entry_exec_px
+                        tp2_hit_now = ask_low <= pos.tp2_price
+                        be_hit_now = ask_high >= pos.current_sl
+                        if tp2_hit_now and be_hit_now:
+                            if t >= eval_start_idx:
+                                op_stats["ambiguidades_intrabar"] += 1
+                            exit_px, exit_reason = pos.current_sl, "BE"
+                        elif tp2_hit_now:
+                            exit_px, exit_reason = pos.tp2_price, "TP2"
+                else:
+                    sl_hit = ask_high >= pos.current_sl
+                    tp_hit = ask_low <= pos.active_tp
+                    if sl_hit and tp_hit:
+                        if t >= eval_start_idx:
+                            op_stats["ambiguidades_intrabar"] += 1
+                        exit_px = pos.current_sl
+                        exit_reason = "BE" if pos.tp1_hit else "SL"
+                    elif sl_hit:
+                        exit_px = pos.current_sl
+                        exit_reason = "BE" if pos.tp1_hit else "SL"
+                    elif tp_hit:
+                        exit_px = pos.active_tp
+                        exit_reason = "TP2" if pos.target_mode == "TP_2" else "TP1"
+
+            if exit_px is not None and exit_reason is not None:
+                closed_side = pos.side
+                _close_fx_pos(t, pos, exit_px, exit_reason, sp_t)
+                closed_sessions.append((sid, closed_side, exit_reason))
+
+        # 4. At bar t close, advance state machines
+        atr_prev = float(atr_arr[t - 1]) if (t > 0 and math.isfinite(atr_arr[t - 1])) else None
+        candle_t = Candle(
+            bar_idx=t,
+            timestamp=ts_list[t],
+            open=bid_open,
+            high=bid_high,
+            low=bid_low,
+            close=float(closes[t]),
+            volume=float(volumes[t]),
+        )
+
+        pcm_handled_close = set()
+        for sid, closed_side, exit_reason in closed_sessions:
+            machines[sid].on_position_closed_with_side(
+                closed_side=closed_side,
+                exit_candle=candle_t,
+                exit_reason=exit_reason,
+                atr_prev=atr_prev,
+            )
+            if cfg.mode == "PCM":
+                pcm_handled_close.add(sid)
+
+        for sid, machine in machines.items():
+            if sid in pcm_handled_close:
+                continue
+            if cfg.mode == "PCM":
+                if machine.state == CycleState.AGUARDANDO_GATILHO_INICIAL:
+                    machine.on_trigger(t, ts_list[t])
+            else:
+                mask = trigger_masks.get(sid)
+                if mask is not None and bool(mask[t]):
+                    machine.on_trigger(t, ts_list[t])
+            maybe_order = machine.on_bar_close(candle_t, atr_prev)
+            if maybe_order is not None and side_override_fn is not None and maybe_order.box is not None:
+                new_side = side_override_fn(maybe_order)
+                if new_side != maybe_order.side:
+                    sl, tp1, tp2 = machine._compute_sl_tp(new_side, maybe_order.box)
+                    machine.pending_order = PendingOrder(
+                        session_id=maybe_order.session_id,
+                        cycle_id=maybe_order.cycle_id,
+                        side=new_side,
+                        signal_bar_idx=maybe_order.signal_bar_idx,
+                        signal_ts=maybe_order.signal_ts,
+                        sl_price=sl,
+                        tp1_price=tp1,
+                        tp2_price=tp2,
+                        target_mode=maybe_order.target_mode,
+                        box=maybe_order.box,
+                        is_continuity=None,
+                        extension_frac=maybe_order.extension_frac,
+                        is_flip=maybe_order.is_flip,
+                        flip_mode=maybe_order.flip_mode,
+                        executable_bar_idx=maybe_order.executable_bar_idx,
+                    )
+
+        if t >= eval_start_idx:
+            equity_curve.append(equity)
+            eval_timestamps.append(ts_list[t])
+
+        if continuous_state and t == eval_start_idx - 1:
+            window_start_equity = equity
+            for m in machines.values():
+                m.canais_formados = 0
+                m.canais_invalidos = 0
+                m.canais_invalidos_gap = 0
+                m.c1_superior = 0
+                m.c1_inferior = 0
+                m.rompimento_continuidade = 0
+                m.rompimento_contrario = 0
+                m.ciclos_sem_entrada = 0
+                m.retornos_caixa = 0
+                m.kid_bengala_formacao = 0
+                m.kid_bengala_entrada = 0
+                m.ciclos_iniciados = 0
+                m.ciclos_encerrados = 0
+                m.ciclos_abandonados = 0
+                m.ciclos_reconstruidos = 0
+                m.expiracoes_retorno = 0
+                m.inviable_cost_to_box_rejected = 0
+                m.bars_to_c1_list.clear()
+                m.bars_to_entry_list.clear()
+                m.ca_h_list.clear()
+                m.ca_h_pct_list.clear()
+                m.cycle_durations.clear()
+
+    total_eval_bars = end_idx - eval_start_idx
+    metrics = _compute_metrics(
+        cfg=cfg,
+        trades=trades,
+        equity_curve=equity_curve,
+        timestamps=eval_timestamps,
+        machines=machines,
+        op_stats=op_stats,
+        total_eval_bars=total_eval_bars,
+        window_start_equity=window_start_equity,
+    )
+    metrics["operational"]["stop_outs"] = op_stats["stop_outs"]
+    metrics["structural"]["canais_invalidos_gap"] = sum(m.canais_invalidos_gap for m in machines.values())
+    metrics["flips"] = _compute_flip_summary(trades)
+
+    return {
+        "config": cfg.to_manifest_dict(),
+        "config_hash": cfg.config_hash(),
+        "instrument": asdict(spec),
+        "eval_window": {
+            "eval_start_idx": eval_start_idx,
+            "eval_end_idx": end_idx,
+            "bars": total_eval_bars,
+            "start_utc": str(ts_list[eval_start_idx]),
+            "end_utc": str(ts_list[end_idx - 1]),
+            "continuous_state": continuous_state,
+            "use_fixed_utc_anchors": use_fixed_utc_anchors,
+        },
+        "metrics": metrics,
+        "trades": [asdict(tr) for tr in trades],
+        "equity_curve_summary": {
+            "start": round(window_start_equity, 4),
+            "end": round(equity_curve[-1], 4) if equity_curve else window_start_equity,
+            "min": round(min(equity_curve), 4) if equity_curve else window_start_equity,
+            "max": round(max(equity_curve), 4) if equity_curve else window_start_equity,
+        },
+        "r_multiples": [tr.r_multiple for tr in trades],
     }

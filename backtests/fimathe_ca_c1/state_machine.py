@@ -148,9 +148,9 @@ class FimatheConfig:
             raise ValueError(f"Unsupported opening_action: {self.opening_action}")
         if self.breakout_action not in ("ESPERAR_RETORNO_CAIXA", "CRIAR_NOVO_CANAL", "ABORTAR_CICLO"):
             raise ValueError(f"Unsupported breakout_action: {self.breakout_action}")
-        if self.flip_on_stop not in ("DESATIVADO", "ATIVO", "ATIVO_TAKE_1_EMPATE"):
+        if self.flip_on_stop not in ("DESATIVADO", "ATIVO", "ATIVO_TAKE_1_EMPATE", "ATIVO_TAKE_2"):
             raise ValueError(f"Unsupported flip_on_stop: {self.flip_on_stop}")
-        if self.flip_on_post_take not in ("DESATIVADO", "ATIVO"):
+        if self.flip_on_post_take not in ("DESATIVADO", "ATIVO", "ATIVO_ROMPIMENTO_OPOSTO"):
             raise ValueError(f"Unsupported flip_on_post_take: {self.flip_on_post_take}")
         if self.classic_50_percent != "DESATIVADO":
             raise ValueError("classic_50_percent must remain DESATIVADO.")
@@ -361,6 +361,9 @@ class FimatheCycleMachine:
         self.max_bars_in_waiting_entry: int = 0
         self.cycle_start_bar_idx: Optional[int] = None
         self.cycle_durations: List[int] = []
+        self.allowed_flip_side: Optional[str] = None
+        self._active_flip_mode: str = "DESATIVADO"
+        self.canais_invalidos_gap: int = 0
 
     def _reset_cycle_geometry(self) -> None:
         self.ca_buffer = []
@@ -370,6 +373,8 @@ class FimatheCycleMachine:
         self.box = None
         self.pending_order = None
         self.flips_used = 0
+        self.allowed_flip_side = None
+        self._active_flip_mode = "DESATIVADO"
         self._ca_done_bar_idx = None
         self.wait_return_bars_current = 0
         self.wait_return_start_ts = None
@@ -377,6 +382,12 @@ class FimatheCycleMachine:
         self._cur_forming_ca_bars = 0
         self._cur_waiting_c1_bars = 0
         self._cur_waiting_entry_bars = 0
+
+    def on_market_gap(self, bar_idx: int) -> None:
+        """Reset an incomplete 4-candle CA if a non-trading gap (weekend/holiday/daily break) occurred."""
+        if self.state == CycleState.FORMANDO_CA and len(self.ca_buffer) > 0:
+            self.canais_invalidos_gap += 1
+            self.ca_buffer = []
 
     def _close_cycle_duration(self, bar_idx: int) -> None:
         if self.cycle_start_bar_idx is not None and bar_idx >= self.cycle_start_bar_idx:
@@ -629,6 +640,9 @@ class FimatheCycleMachine:
             else:
                 return None
 
+            if self.allowed_flip_side is not None and side != self.allowed_flip_side:
+                return None
+
             atr_anom = self._is_atr_anomalous(candle, atr_prev)
             ext_anom = self.cfg.kid_bengala_enabled and (extension_frac > self.cfg.max_breakout_extension)
             if atr_anom or ext_anom:
@@ -695,6 +709,11 @@ class FimatheCycleMachine:
             self.bars_to_entry_list.append(candle.bar_idx - self.box.c1_bar_idx)
 
             sl, tp1, tp2 = self._compute_sl_tp(side, self.box)
+            is_flip_entry = self.allowed_flip_side is not None
+            flip_mode_entry = self._active_flip_mode if is_flip_entry else "DESATIVADO"
+            tgt_mode = "TP_1" if flip_mode_entry == "ATIVO_ROMPIMENTO_OPOSTO" else self.cfg.initial_target
+            self.allowed_flip_side = None
+            self._active_flip_mode = "DESATIVADO"
             order = PendingOrder(
                 session_id=self.session_id,
                 cycle_id=self.cycle_id,
@@ -704,12 +723,12 @@ class FimatheCycleMachine:
                 sl_price=sl,
                 tp1_price=tp1,
                 tp2_price=tp2,
-                target_mode=self.cfg.initial_target,
+                target_mode=tgt_mode,
                 box=self.box,
                 is_continuity=is_cont,
                 extension_frac=extension_frac,
-                is_flip=False,
-                flip_mode="DESATIVADO",
+                is_flip=is_flip_entry,
+                flip_mode=flip_mode_entry,
                 executable_bar_idx=candle.bar_idx + 1 + self.cfg.entry_delay_bars,
             )
             self.pending_order = order
@@ -763,7 +782,15 @@ class FimatheCycleMachine:
             flip_mode = self.cfg.flip_on_stop
             if flip_mode == "ATIVO_TAKE_1_EMPATE":
                 target_mode = "TP_1"
-        elif exit_reason in ("TP1", "TP2") and self.cfg.flip_on_post_take == "ATIVO" and self.flips_used < self.cfg.max_flips:
+            elif flip_mode == "ATIVO_TAKE_2":
+                target_mode = "TP_2"
+        elif exit_reason in ("TP1", "TP2", "TP1_GAP_TAKER") and self.cfg.flip_on_post_take != "DESATIVADO" and self.flips_used < self.cfg.max_flips:
+            if self.cfg.flip_on_post_take == "ATIVO_ROMPIMENTO_OPOSTO" and self.box is not None:
+                self.flips_used += 1
+                self.allowed_flip_side = "SHORT" if closed_side == "LONG" else "LONG"
+                self._active_flip_mode = "ATIVO_ROMPIMENTO_OPOSTO"
+                self.state = CycleState.AGUARDANDO_ENTRADA
+                return None
             should_flip = True
             flip_mode = "ATIVO"
 

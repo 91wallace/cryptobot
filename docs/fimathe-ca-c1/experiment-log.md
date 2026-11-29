@@ -218,3 +218,101 @@
 18. **O controle FDR preserva alguma evidência positiva?** Não — `q_fdr = 1.000` em todas as `16` células pré-registradas.
 19. **Existe uma candidata justificável para continuar?** Não para implantação em paper ou capital real (`0` `PROMISING_RESEARCH`, `0` `ROBUST_CANDIDATE`, `16/16` `EDGE_NOT_DEMONSTRATED`).
 20. **Qual deve ser o escopo da Fase 3?** Arquivamento formal de pesquisa (`NO_ECONOMIC_EDGE_DEMONSTRATED`) preservando os `30%` finais intocados de `BTC/ETH/BNB`, ou encerramento do ciclo Fimathe CA+C1 sem promover filtros ad-hoc; eventual investigação futura só se justifica com nova hipótese estrutural (ex.: ordem limitada na borda da caixa/reteste microestrutural para corrigir o payoff `0.58–0.72`), não re-otimização dos parâmetros atuais.
+
+---
+
+## 10. Fase 3 (`v3.0.0`, 2026-11-29) — Ouro e Forex (`XAUUSD`, `EURUSD`, `GBPUSD`, `2021–2025`)
+
+Todos os resultados desta seção referem-se exclusivamente ao intervalo `Dev+Val` (`70%` iniciais dos `5` anos HistData, `2021`–`2024`), preservando estritamente intocados os `30%` finais (`frozen_30pct_consulted = false`), com artefatos completos em [`phase_3_summary.json`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/results/phase_3_summary.json) e arquivos `phase_3_1`–`phase_3_5`.
+
+### 10.1 Estudo de Eventos, DST vs. UTC Fixo e Controle Aleatório (`phase_3_2_event_study.json`)
+
+| Ativo | Configuração | `n` | TP1 % | Gross R | Net R | IC 95% Net R | Rand Gross R | Rand Net R | CA-only Net R |
+|---|---|---:|---:|---:|---:|---|---:|---:|---:|
+| `XAUUSD` | `M5 ABERTURA_DIA (DST)` | 844 | 49.17% | -0.0308 | -0.2221 | `[-0.2775, -0.1746]` | +0.0007 | -0.1904 | -0.3995 |
+| `XAUUSD` | `M5 ABERTURA_DIA (Fixed UTC)` | 881 | 50.17% | -0.0254 | -0.2272 | `[-0.2798, -0.1737]` | — | — | — |
+| `XAUUSD` | `M5 TRES_SESSOES (DST)` | 2588 | 51.74% | -0.0261 | -0.1620 | `[-0.1921, -0.1304]` | -0.0148 | -0.1509 | -0.2482 |
+| `XAUUSD` | `M15 TRES_SESSOES (DST)` | 2303 | 54.28% | -0.0081 | -0.0898 | `[-0.1302, -0.0509]` | -0.0273 | -0.1090 | -0.1305 |
+| `EURUSD` | `M5 ABERTURA_DIA (DST)` | 870 | 51.95% | -0.0398 | -0.1899 | `[-0.2376, -0.1372]` | +0.0229 | -0.1262 | -0.3856 |
+| `EURUSD` | `M5 ABERTURA_DIA (Fixed UTC)` | 901 | 56.71% | +0.0112 | -0.1114 | `[-0.1675, -0.0576]` | — | — | — |
+| `EURUSD` | `M5 TRES_SESSOES (DST)` | 2627 | 56.49% | +0.0047 | -0.0755 | `[-0.1095, -0.0460]` | -0.0000 | -0.0804 | -0.1433 |
+| `EURUSD` | `M15 ABERTURA_DIA (DST)` | 832 | 56.73% | -0.0018 | -0.0746 | `[-0.1299, -0.0231]` | -0.0397 | -0.1134 | -0.1590 |
+| `EURUSD` | `M15 TRES_SESSOES (DST)` | 2412 | 55.22% | -0.0233 | -0.0668 | `[-0.1055, -0.0325]` | -0.0039 | -0.0477 | -0.0836 |
+| `GBPUSD` | `M5 ABERTURA_DIA (DST)` | 878 | 49.20% | -0.0639 | -0.2537 | `[-0.3074, -0.1992]` | -0.0271 | -0.2163 | -0.5470 |
+| `GBPUSD` | `M15 ABERTURA_DIA (DST)` | 850 | 58.24% | +0.0266 | -0.0552 | `[-0.1140, +0.0010]` | +0.0200 | -0.0632 | — |
+| `GBPUSD` | `M15 TRES_SESSOES (DST)` | 2441 | 55.26% | -0.0160 | -0.0647 | `[-0.1000, -0.0290]` | +0.0117 | -0.0376 | — |
+
+### 10.2 Baselines Completos FX & Ouro (`phase_3_3_baselines_fx_metals.json`, `30` Células em `Dev+Val`)
+
+| Ativo | Estratégia / TF | Trades | `N_eff` | Win % | Gross R | Net R | PF | Net % | Max DD % | Cost (R) | Swap ($) | Rej. (Lote/Mrg) | `q_FDR` |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| `XAUUSD` | `ABERTURA_DIA M5` | 630 | 495.4 | 48.2% | -0.0278 | -0.2481 | 0.564 | -69.71% | 70.06% | 0.220 | -0.4 | `212 / 1` | 1.0 |
+| `XAUUSD` | `TRES_SESSOES M5` | 745 | 727.8 | 47.6% | -0.0379 | -0.2473 | 0.538 | -76.74% | 76.99% | 0.210 | +0.5 | `1839 / 2` | 1.0 |
+| `XAUUSD` | `ABERTURA_DIA M15` | 463 | 358.0 | 49.9% | -0.0604 | -0.2093 | 0.574 | -53.40% | 54.14% | 0.149 | -0.3 | `334 / 0` | 1.0 |
+| `XAUUSD` | `TRES_SESSOES M15` | 675 | 574.4 | 52.0% | -0.0193 | -0.1510 | 0.698 | -55.38% | 57.01% | 0.131 | -3.2 | `1615 / 0` | 1.0 |
+| `XAUUSD` | `PCM_K0 M1` | 694 | 522.9 | 47.0% | -0.0445 | -0.2682 | 0.538 | -76.85% | 76.95% | 0.222 | -5.1 | `214 / 6` | 1.0 |
+| `XAUUSD` | `PCM_K3_12 M1` | 964 | 668.0 | 43.0% | -0.0289 | -0.3192 | 0.518 | -91.20% | 91.23% | 0.289 | -4.1 | `3027 / 12` | 1.0 |
+| `XAUUSD` | `PCM_K0 M5` | 324 | 292.6 | 53.7% | -0.0021 | -0.1264 | 0.698 | -29.04% | 30.72% | 0.122 | -3.5 | `281 / 0` | 1.0 |
+| `XAUUSD` | `PCM_K3_12 M5` | 880 | 625.3 | 47.8% | -0.0485 | -0.2189 | 0.620 | -79.77% | 79.97% | 0.169 | -5.4 | `4656 / 1` | 1.0 |
+| `XAUUSD` | `PCM_K0 M15` | 32 | 17.8 | 59.4% | +0.0945 | +0.0149 | 0.965 | -0.38% | 3.65% | 0.079 | -0.2 | `117 / 0` | 1.0 |
+| `XAUUSD` | `PCM_K3_12 M15` | 399 | 326.4 | 51.4% | -0.0373 | -0.1435 | 0.701 | -37.63% | 41.20% | 0.105 | -4.1 | `1213 / 0` | 1.0 |
+| `EURUSD` | `ABERTURA_DIA M5` | 845 | 677.0 | 52.0% | -0.0426 | -0.1873 | 0.573 | -77.26% | 77.89% | 0.145 | +0.9 | `5 / 15` | 1.0 |
+| `EURUSD` | `TRES_SESSOES M5` | 2409 | 2071.2 | 56.4% | +0.0031 | -0.0802 | 0.808 | -81.19% | 82.33% | 0.083 | -5.2 | `163 / 12` | 1.0 |
+| `EURUSD` | `ABERTURA_DIA M15` | 800 | 687.5 | 56.6% | -0.0033 | -0.0764 | 0.821 | -42.94% | 45.31% | 0.073 | -2.0 | `1 / 0` | 1.0 |
+| `EURUSD` | `TRES_SESSOES M15` | 1761 | 1577.5 | 55.5% | -0.0176 | -0.0698 | 0.825 | -66.72% | 69.25% | 0.049 | -27.6 | `324 / 0` | 1.0 |
+| `EURUSD` | `PCM_K0 M1` | 1046 | 850.0 | 51.2% | -0.0515 | -0.1932 | 0.605 | -83.20% | 83.20% | 0.139 | -8.2 | `19 / 86` | 1.0 |
+| `EURUSD` | `PCM_K3_12 M1` | 1749 | 1561.6 | 51.5% | -0.0499 | -0.2187 | 0.616 | -96.08% | 96.08% | 0.166 | -9.4 | `1381 / 308` | 1.0 |
+| `EURUSD` | `PCM_K0 M5` | 407 | 338.0 | 49.6% | -0.0953 | -0.1619 | 0.656 | -44.88% | 45.23% | 0.062 | -11.3 | `1 / 0` | 1.0 |
+| `EURUSD` | `PCM_K3_12 M5` | 2044 | 1844.2 | 52.6% | -0.0486 | -0.1342 | 0.672 | -90.04% | 90.10% | 0.083 | -20.1 | `2127 / 1` | 1.0 |
+| `EURUSD` | `PCM_K0 M15` | 74 | 43.3 | 56.8% | +0.0253 | -0.0156 | 0.983 | -0.43% | 6.79% | 0.031 | -6.0 | `1 / 0` | 1.0 |
+| `EURUSD` | `PCM_K3_12 M15` | 687 | 550.5 | 56.3% | +0.0044 | -0.0341 | 0.919 | -18.37% | 24.74% | 0.033 | -26.9 | `46 / 1` | 1.0 |
+| `GBPUSD` | `ABERTURA_DIA M5` | 847 | 702.6 | 48.6% | -0.0598 | -0.2427 | 0.516 | -83.26% | 83.44% | 0.183 | +0.7 | `21 / 7` | 1.0 |
+| `GBPUSD` | `TRES_SESSOES M5` | 1712 | 1502.1 | 52.8% | -0.0396 | -0.1486 | 0.735 | -87.85% | 88.85% | 0.109 | -4.7 | `890 / 4` | 1.0 |
+| `GBPUSD` | `ABERTURA_DIA M15` | 822 | 670.9 | 58.5% | +0.0314 | -0.0508 | 0.870 | -31.66% | 37.21% | 0.082 | -0.5 | `5 / 0` | 1.0 |
+| `GBPUSD` | `TRES_SESSOES M15` | 1499 | 1313.7 | 54.2% | -0.0297 | -0.0910 | 0.797 | -69.73% | 73.98% | 0.060 | -11.1 | `728 / 0` | 1.0 |
+| `GBPUSD` | `PCM_K0 M1` | 405 | 277.3 | 51.1% | -0.0525 | -0.1884 | 0.614 | -49.62% | 49.76% | 0.134 | -6.1 | `0 / 10` | 1.0 |
+| `GBPUSD` | `PCM_K3_12 M1` | 1525 | 1183.3 | 50.8% | -0.0358 | -0.2079 | 0.611 | -93.02% | 93.07% | 0.171 | -7.4 | `590 / 41` | 1.0 |
+| `GBPUSD` | `PCM_K0 M5` | 433 | 361.5 | 54.5% | -0.0103 | -0.0768 | 0.827 | -23.36% | 26.72% | 0.064 | -5.8 | `5 / 0` | 1.0 |
+| `GBPUSD` | `PCM_K3_12 M5` | 2334 | 2280.6 | 55.1% | +0.0015 | -0.0736 | 0.832 | -74.71% | 75.41% | 0.073 | -20.8 | `635 / 0` | 1.0 |
+| `GBPUSD` | `PCM_K0 M15` | 97 | 83.8 | 44.3% | -0.1998 | -0.2393 | 0.566 | -16.15% | 17.63% | 0.037 | -1.4 | `9 / 0` | 1.0 |
+| `GBPUSD` | `PCM_K3_12 M15` | 759 | 611.9 | 55.1% | -0.0170 | -0.0600 | 0.872 | -27.85% | 29.23% | 0.040 | -13.6 | `192 / 0` | 1.0 |
+
+### 10.3 Viradas de Mão (`V0`–`V3`), Simulação Causal de Ticks e Walk-Forward (`phase_3_4` e `phase_3_5`)
+
+- **Viradas de Mão (`36` novas configurações, `V1`–`V3`):**
+  - `0/36` alcançaram retorno líquido ou expectativa líquida positiva (`q_fdr = 1.0` em todas).
+  - Em `XAUUSD ABERTURA_DIA M5`: `V0` `-69.71%` (`DD 70.06%`, `-0.2481 R`) -> `V1_STOP_TAKE1` `-77.50%` (`DD 78.70%`, `257` viradas, `149` duplos stops consecutivos, consolidado `-0.3845 R`) -> `V2_STOP_TAKE2` `-77.81%` (`DD 79.21%`, `233` viradas, `132` duplos stops, consolidado `-0.4279 R`) -> `V3_POST_TAKE1` `-73.08%` (`146` viradas pós-TP1, consolidado `-0.2844 R`).
+  - Melhor célula com virada em todo o universo: `GBPUSD ABERTURA_DIA M15 V3_POST_TAKE1` com `-35.46%` (`PF 0.864`, `-0.0507 R`, `q_fdr = 1.0`).
+- **Simulação Causal por Ticks (`TOQUE_PRECO` vs `FECHAMENTO_CANDLE` em `XAUUSD Q1 2025`, `17.049.249` ticks reais):**
+  - `FECHAMENTO_CANDLE M5`: `53` trades, `43.4%` acerto, `56.6%` falsos rompimentos (SL), payoff `0.6298`, `-0.1628 R` bruto / `-0.2899 R` líquido, retorno `-11.32%`, `PF 0.4829`.
+  - `TOQUE_PRECO` (tick causal): `57` trades (`5` entradas no mesmo candle `M5` de `C1` em tick posterior), `38.6%` acerto, `61.4%` falsos rompimentos (SL), payoff `0.8385`, `-0.2779 R` líquido, retorno `-12.04%`, `PF 0.5270`.
+- **Walk-Forward (`4` janelas em `Dev+Val`) e Estresse das Top 4 Células (`phase_3_5`):**
+  - `XAUUSD PCM_K0_M15` (`32` trades, `N_eff=17.8`, `INCONCLUSIVE`): janelas WF `1/25/5/1` trades (`-0.93%`, `+1.40%`, `-1.18%`, `+0.35%`); sob `spread 1.5x/2.0x` cai para `-3.82%` / `-10.48%` e sob `risk 0.5%` cai para `-2.44%`.
+  - `EURUSD PCM_K0_M15` (`74` trades, `N_eff=43.3`): todas as `74` operações ocorrem na janela 1 (`-0.43%`, depois `0` trades nas janelas 2–4); piora para `-1.26% .. -5.23%` em todos os cenários de estresse de spread/comissão/slippage (ruído de quantização `0.01` lote gera `+4.44%` apenas com `risk=0.5%`).
+  - `EURUSD PCM_K3_12_M15` (`687` trades): `2/4` janelas positivas (`W1 -10.05%`, `W2 +1.34%`, `W3 +3.39%`, `W4 -13.39%`), negativo em todos os 6 estresses (`-11.32%` a `-29.10%`).
+  - `GBPUSD ABERTURA_DIA M15 V3` (`944` trades): `0/4` janelas positivas (`-12.96%`, `-6.22%`, `-19.74%`, `-1.49%`), negativo em todos os 6 estresses (`-19.02%` a `-57.59%`).
+
+---
+
+## 11. Respostas às 20 Perguntas Obrigatórias da Fase 3 (Seção 17)
+
+1. **A estratégia Fimathe CA+C1 possui vantagem econômica em Ouro (`XAUUSD`)?** Não — todas as `22` configurações de `XAUUSD` tiveram retorno líquido negativo (`-0.38%` a `-91.20%`); `0` `PROMISING_RESEARCH` (`q_fdr = 1.0`).
+2. **Possui vantagem econômica em Forex (`EURUSD`/`GBPUSD`)?** Não — todas as `44` configurações Forex tiveram retorno líquido e expectativa líquida negativos (`-0.43%` a `-96.08%`, `PF <= 0.983`).
+3. **O PCM no M1 funciona melhor ou pior que em M5/M15?** Muito pior — em `M1`, `H` estreito amplia o arrasto `cost_in_r` para `0.134–0.289 R` por trade, levando a perdas líquidas entre `-49.62%` e `-96.08%` (`PF 0.518–0.616`).
+4. **Qual o impacto real das aberturas de sessão com horário de verão (IANA DST) versus UTC fixo?** O ajuste IANA não cria edge nem reverte expectativas: em `EURUSD M5 ABERTURA_DIA`, DST foi até inferior ao controle UTC fixo (`-0.1899 R` vs `-0.1114 R`), e ambos permaneceram negativos em `XAUUSD`, `EURUSD` e `GBPUSD`.
+5. **Qual sessão (`ASIA`, `LONDRES`, `NOVA_YORK`) apresenta melhor desempenho relativo e é suficiente para viabilidade?** `LONDRES` apresentou menor prejuízo relativo em `EURUSD`/`GBPUSD` (`-0.0228 R` e `-0.0410 R` em `M15`), e `NOVA_YORK` em `XAUUSD M5` (`-0.1114 R`), mas todas as sessões em todos os ativos/TFs foram líquidas negativas — insuficiente para viabilidade.
+6. **Qual o custo real observado do spread Bid/Ask histórico (HistData) em relação ao tamanho das caixinhas?** Em `XAUUSD`, o spread mediano real é `0.53` USD (`~0.21–0.22 R` em `M5` e `0.10–0.15 R` em `M15`, totalizando `0.220 R` com comissão); em `EURUSD` (`0.4 pip`) e `GBPUSD` (`0.9 pip`), soma `0.031–0.183 R` com comissão `$7/lote`.
+7. **O swap diário (`17:00 NY`, quádruplo/triplo às quartas) compromete operações em `M15` ou `PCM`?** Tem impacto secundário negativo (até `-27.6` USD acumulados em `EURUSD TRES_SESSOES M15`), mas mesmo sem swap o retorno bruto (`gross_expectancy_r <= +0.032 R` na amostra válida) já não cobre spread e comissão.
+8. **`TOQUE_PRECO` causal (por ticks reais) é superior ou inferior a `FECHAMENTO_CANDLE`?** Inferior no retorno líquido e taxa de acerto em `XAUUSD Q1 2025` (`17,05M` ticks): aumentou falsos rompimentos de `56.6%` para `61.4%` (`win rate 38.6% vs 43.4%`), com retorno líquido de `-12.04%` (`-0.2779 R`) vs `-11.32%` (`-0.2899 R`).
+9. **Qual o efeito da entrada no mesmo candle `M5` em `TOQUE_PRECO` após `C1`?** Ocorreu em `5` de `57` trades (`8.8%`), mantendo causalidade tick-a-tick (`C1` antes da entrada), sem melhorar a expectativa econômica líquida.
+10. **As viradas após stop (`V1 ATIVO_TAKE_1_EMPATE` e `V2 ATIVO_TAKE_2`) recuperam prejuízos ou amplificam o risco?** Amplificam fortemente o risco: produziram `132` a `258` duplos stops consecutivos por série, agravando o drawdown (ex.: `XAUUSD M5 ABERTURA_DIA`: DD de `70.06%` em `V0` para `78.70%` em `V1` e `79.21%` em `V2`).
+11. **A virada após take (`V3 ATIVO_ROMPIMENTO_OPOSTO`) melhora o retorno líquido?** Não — adicionou custos sem edge direcional adicional (`XAUUSD M5`: `-73.08%` vs `-69.71%`; `EURUSD M15 ABERTURA_DIA`: `-48.99%` vs `-42.94%`; `GBPUSD M15 ABERTURA_DIA`: `-35.46%` vs `-31.66%`).
+12. **O risco consolidado do ciclo respeita `1%` por operação e evita alavancagem excessiva?** Cada operação isolada respeita `<= 1.0%` (`max_effective_risk_pct <= 0.9997%`) e `max_leverage <= 20x/30x`, mas ciclos com virada após stop dobram a perda acumulada do ciclo para `~1.8–2.0 R` consolidados.
+13. **O limite mínimo de `0.01` lote e o arredondamento inviabilizam caixinhas largas em `XAUUSD` com capital de `$1.000`?** Sim, frequentemente em `M5`: com `100 oz/lote` (`$1` por USD de movimento em `0.01` lote), caixas largas em `XAUUSD` geraram `212` a `4.656` rejeições por lote mínimo (`risk > 1%` sobre `$1.000`).
+14. **A metodologia supera o controle aleatório sequencial com a mesma frequência/geométrica/custo?** Não — em `9` de `12` estudos de eventos (`CA+C1` vs `random_control`), a direção aleatória igualou ou superou o sinal `CA+C1`.
+15. **Qual o comportamento nas janelas Walk-Forward (`Dev+Val`)?** Instável e predominantemente negativo mesmo nos 4 melhores colocados (`EURUSD PCM_K3_12 M15`: `2/4` positivas, acumulado `-18.37%`; `GBPUSD ABERTURA M15 V3`: `0/4` positivas; `XAUUSD/EURUSD PCM_K0 M15`: amostras minúsculas `32/74` trades antes de estagnação).
+16. **Algum candidato sobrevive aos testes de estresse (`spread 1.5x/2x`, `comm 1.5x/2x`, `slippage 3 ticks`)?** Não — `4/4` top candidatos foram negativos em todos os cenários de estresse de custos.
+17. **A correção múltipla `BH-FDR` (`alpha=0.10`) preserva alguma descoberta positiva?** Não — `q_fdr = 1.0` em todas as `66` configurações únicas (`0` descobertas).
+18. **Os períodos reservados finais de `30%` permanecem integralmente preservados?** Sim — `frozen_30pct_consulted = False` em `XAUUSD`, `EURUSD` e `GBPUSD` (além da preservação intacta dos `30%` de `BTC/ETH/BNB`).
+19. **Existe evidência suficiente para operar Fimathe CA+C1 em paper ou capital real em Cripto, Ouro ou Forex?** Não (`paper_trading_authorized = False`, `real_capital_authorized = False`).
+20. **Qual a recomendação final definitiva?** **Arquivamento definitivo de pesquisa (`ARCHIVED_NO_ECONOMIC_EDGE_DEMONSTRATED`)** para `STRAT_FIMATHE_CA_C1_V1`, encerrando a investigação empírica após falha consistente nas Fases 1 (SOL), 2 (Crypto multiativo) e 3 (Ouro & Forex `2021–2025` com ticks reais Bid/Ask).

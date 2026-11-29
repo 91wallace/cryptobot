@@ -135,3 +135,32 @@ Classificadas explicitamente como **extensões experimentais externas ou complem
 7. **5.7 Fallback M15->M5:** Implementado como flag configurável, mantido `False` sem limiar arbitrário.
 8. **5.8 Filtro 50%:** Mantido `DESATIVADO` até especificação algorítmica completa.
 9. **5.9 Virada e Risco:** Cada virada recalcula risco percentual no open seguinte; `ATIVO_TAKE_1_EMPATE` não garante empate financeiro líquido.
+
+---
+
+## 8. Adaptação de Mercado e Execução da Fase 3 (`v3.0.0` — Ouro e Forex)
+
+Implementada em [`markets.py`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/markets.py), [`forex_data.py`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/forex_data.py), [`state_machine.py`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/state_machine.py), [`engine.py`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/engine.py) e [`event_study.py`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/event_study.py), preservando integralmente os hashes congelados da Fase 1 (`a525ccc4dd5afe8e`) e Fase 2 (`ad8d269f90609574`):
+
+1. **Modelo Contratual e Preço de Execução (`IC_MARKETS_RAW_ECN_REF`):**
+   - **Séries de Gráfico:** OHLC baseado em preço **Bid** (`M1` HistData em EST fixo `UTC-5` convertido para `UTC`).
+   - **Execução Bid/Ask sem dupla contagem de spread:**
+     - `LONG` entra em `Ask = Bid + spread_t` e encerra em `Bid` (SL/TP avaliados no Bid).
+     - `SHORT` entra em `Bid` e encerra em `Ask = Bid + spread_t` (SL/TP disparados no Ask `Bid_bar + spread_t`).
+     - Spread observado por hora UTC derivado diretamente dos ticks reais Bid/Ask da HistData (`0.53` USD mediano em `XAUUSD`, `0.4 pip` em `EURUSD`, `0.9 pip` em `GBPUSD`).
+   - **Especificação dos Instrumentos (`FX_METAL_SPECS`):**
+     - `XAUUSD` (`METAL`): `100 oz/lote`, `tick=0.01`, `pip=0.10`, `min_lot=0.01`, `lot_step=0.01`, `max_leverage=20x`, `stop_out=50%`, comissão `$7.00/lote RT`, swap longo `-18.0` / curto `+6.0` USD/lote-dia.
+     - `EURUSD` (`FOREX`): `100.000/lote`, `tick=1e-5`, `pip=1e-4`, `min_lot=0.01`, `lot_step=0.01`, `max_leverage=30x`, `stop_out=50%`, comissão `$7.00/lote RT`, swap longo `-7.5` / curto `+2.5` USD/lote-dia.
+     - `GBPUSD` (`FOREX`): `100.000/lote`, `tick=1e-5`, `pip=1e-4`, `min_lot=0.01`, `lot_step=0.01`, `max_leverage=30x`, `stop_out=50%`, comissão `$7.00/lote RT`, swap longo `-6.5` / curto `+1.5` USD/lote-dia.
+   - **Rollover Diário:** `17:00 America/New_York` (com cobrança tripla às quartas-feiras).
+2. **Aberturas Reais de Sessões com Horário de Verão (IANA DST):**
+   - `ABERTURA_DIA`: `18:00 America/New_York` (`23:00 UTC` inverno / `22:00 UTC` verão para `XAUUSD`, `17:00` / abertura de sessão diária Forex em `EURUSD`/`GBPUSD`).
+   - `TRES_SESSOES`: `ASIA` (`09:00 Asia/Tokyo`), `LONDRES` (`08:00 Europe/London`), `NOVA_YORK` (`08:00 America/New_York`).
+3. **Viradas de Mão Completas (`V0`–`V3`) e Proteção de Lacunas:**
+   - `V0_NO_FLIP`: sem virada (`DESATIVADO`).
+   - `V1_STOP_TAKE1` (`flip_on_stop="ATIVO_TAKE_1_EMPATE"`): após stop inicial, inverte até `max_flips=1` visando `TP1` oposto da mesma caixinha.
+   - `V2_STOP_TAKE2` (`flip_on_stop="ATIVO_TAKE_2"`): após stop inicial, inverte até `max_flips=1` visando `TP2` estendido (`ca_width = 3H` / nível simétrico além de `TP1`) com BE após cruzar `TP1`.
+   - `V3_POST_TAKE1` (`flip_on_post_take="ATIVO_ROMPIMENTO_OPOSTO"`): após `TP1`, permanece pronto para operar rompimento válido da borda oposta da **mesma caixinha** (`max_flips=1`).
+   - **Proteção de Gaps de Fim de Semana/Rollover (`on_market_gap`):** invalida ciclos ativos não posicionados quando ocorre lacuna não operacional (`canais_invalidos_gap`), evitando construção de CA distorcido entre fechamento de sexta e abertura de domingo.
+4. **Simulação Causal por Ticks (`TOQUE_PRECO` vs `FECHAMENTO_CANDLE`):**
+   - Implementada em `run_tick_touch_vs_close_study` sobre ticks reais Bid/Ask em ordem cronológica estrita (`CA` continua formado por 4 candles `M5` fechados; `C1` e ruptura da borda da caixa são avaliados tick-a-tick em `Bid`/`Ask` sem jamais fabricar ticks a partir de OHLC).
