@@ -1,0 +1,206 @@
+{
+  "generated_at_utc": "2026-11-29T13:26:16.278050+00:00",
+  "baseline_commit": "437d402",
+  "prospective_start_gate_utc": "2026-11-29T00:00:00+00:00",
+  "holdout_30pct_status": "SEALED_AND_UNTOUCHED (2025-05-30..2026-11-29 overlaps Grid/Apex/Fimathe; NOT treated as independent prospective data)",
+  "cumulative_multiplicity_budget": {
+    "phase1_total_trials": 346,
+    "fdr_reset_prohibited": true,
+    "rule": "All future prospective p-values must be evaluated against cumulative discovery family size without resetting BH-FDR."
+  },
+  "secondary_families_status": {
+    "suspended": [
+      "Q02_MEAN_REVERSION",
+      "Q03_CSMOM",
+      "Q04_STAT_ARB",
+      "Q07_LIQUIDITY_SWEEP"
+    ],
+    "data_insufficient": {
+      "Q06_VOL_RISK_PREMIUM": "Requires historical options IV surface & Greeks (e.g., Deribit options chain).",
+      "Q08_OFI": "Requires continuous multi-week synchronized L2 orderbook + trade tape across BTC/ETH/SOL/BNB (current capture is 121.12s on SOLUSDTM)."
+    }
+  },
+  "carry_protocols": [
+    {
+      "candidate_id": "CARRY_ETH",
+      "role": "PRIMARY",
+      "frozen_config": {
+        "variant": "CARRY_MA21_THR1.0bps",
+        "ma_steps_8h": 21,
+        "threshold_bps": 1.0,
+        "primary_assets": [
+          "ETH",
+          "SOL"
+        ],
+        "secondary_assets": [
+          "BTC"
+        ]
+      },
+      "primary_metric": "Full-calendar consolidated net return & Sharpe after Spot+Perp fees, slippage & basis MtM",
+      "null_hypothesis": "H0: Net consolidated carry return <= 0 or <= 4% APY risk-free cash benchmark.",
+      "min_prospective_settlements": 270,
+      "min_prospective_window_days": 90,
+      "pass_criteria": [
+        "Consolidated net PnL > 0 over >= 90 days (>= 270 8h settlements) with real Spot+Perp fills",
+        "Intraday MaxDD <= 3.0% and zero single-leg unhedged blowups",
+        "Exceeds stylized cash benchmark (4% APY prorated) when active >= 25% of window"
+      ],
+      "fail_criteria": [
+        "Consolidated net PnL < 0 due to negative basis drift or negative funding flip",
+        "Operational min-lot/margin rejection or single-leg failure loss > 2% equity"
+      ],
+      "phase2_ledger_net_pct": 2.1327
+    },
+    {
+      "candidate_id": "CARRY_SOL",
+      "role": "PRIMARY",
+      "frozen_config": {
+        "variant": "CARRY_MA21_THR1.0bps",
+        "ma_steps_8h": 21,
+        "threshold_bps": 1.0,
+        "primary_assets": [
+          "ETH",
+          "SOL"
+        ],
+        "secondary_assets": [
+          "BTC"
+        ]
+      },
+      "primary_metric": "Full-calendar consolidated net return & Sharpe after Spot+Perp fees, slippage & basis MtM",
+      "null_hypothesis": "H0: Net consolidated carry return <= 0 or <= 4% APY risk-free cash benchmark.",
+      "min_prospective_settlements": 270,
+      "min_prospective_window_days": 90,
+      "pass_criteria": [
+        "Consolidated net PnL > 0 over >= 90 days (>= 270 8h settlements) with real Spot+Perp fills",
+        "Intraday MaxDD <= 3.0% and zero single-leg unhedged blowups",
+        "Exceeds stylized cash benchmark (4% APY prorated) when active >= 25% of window"
+      ],
+      "fail_criteria": [
+        "Consolidated net PnL < 0 due to negative basis drift or negative funding flip",
+        "Operational min-lot/margin rejection or single-leg failure loss > 2% equity"
+      ],
+      "phase2_ledger_net_pct": 3.0264
+    },
+    {
+      "candidate_id": "CARRY_BTC",
+      "role": "EXPLORATORY_SECONDARY",
+      "frozen_config": {
+        "variant": "CARRY_MA21_THR1.0bps",
+        "ma_steps_8h": 21,
+        "threshold_bps": 1.0,
+        "primary_assets": [
+          "ETH",
+          "SOL"
+        ],
+        "secondary_assets": [
+          "BTC"
+        ]
+      },
+      "primary_metric": "Full-calendar consolidated net return & Sharpe after Spot+Perp fees, slippage & basis MtM",
+      "null_hypothesis": "H0: Net consolidated carry return <= 0 or <= 4% APY risk-free cash benchmark.",
+      "min_prospective_settlements": 270,
+      "min_prospective_window_days": 90,
+      "pass_criteria": [
+        "Consolidated net PnL > 0 over >= 90 days (>= 270 8h settlements) with real Spot+Perp fills",
+        "Intraday MaxDD <= 3.0% and zero single-leg unhedged blowups",
+        "Exceeds stylized cash benchmark (4% APY prorated) when active >= 25% of window"
+      ],
+      "fail_criteria": [
+        "Consolidated net PnL < 0 due to negative basis drift or negative funding flip",
+        "Operational min-lot/margin rejection or single-leg failure loss > 2% equity"
+      ],
+      "phase2_ledger_net_pct": 1.956
+    }
+  ],
+  "tsmom_protocols": [
+    {
+      "candidate_id": "TSM-A",
+      "phase1_experiment_id": "246074d1fdd93670",
+      "config": {
+        "phase1_experiment_id": "246074d1fdd93670",
+        "variant": "TSM01_CLASSIC",
+        "asset": "SOL",
+        "market": "spot",
+        "timeframe": "1d",
+        "lookback": 30,
+        "allow_short": false,
+        "exposure": 1.0
+      },
+      "primary_metric": "Annualized Sharpe (full 365d calendar) & Timing Alpha vs Exposure-Matched B&H",
+      "null_hypothesis": "H0: Net prospective timing alpha <= 0 and Sharpe <= matched random/B&H control.",
+      "observed_trades_per_year_dev_val": 10.29,
+      "min_prospective_window_days": 180,
+      "days_needed_for_30_independent_signals": 1065,
+      "sample_limitation_note": "Evaluate closed daily candles strictly > 2026-11-29T00:00:00Z.",
+      "pass_criteria": [
+        "Prospective Sharpe > 0.50 (full 365d calendar) over >= 180 closed daily candles",
+        "Beats exposure-matched Buy-and-Hold net return",
+        "Cumulative BH-FDR q <= 0.10 including Phase 1 multiplicity penalty"
+      ],
+      "fail_criteria": [
+        "Cumulative prospective net return <= 0 after 180d",
+        "Max drawdown exceeds 1.5x historical Dev+Val MaxDD"
+      ]
+    },
+    {
+      "candidate_id": "TSM-B",
+      "phase1_experiment_id": "a17e135e4f334065",
+      "config": {
+        "phase1_experiment_id": "a17e135e4f334065",
+        "variant": "TSM01_CLASSIC",
+        "asset": "BTC",
+        "market": "spot",
+        "timeframe": "1d",
+        "lookback": 365,
+        "allow_short": false,
+        "exposure": 1.0
+      },
+      "primary_metric": "Annualized Sharpe (full 365d calendar) & Timing Alpha vs Exposure-Matched B&H",
+      "null_hypothesis": "H0: Net prospective timing alpha <= 0 and Sharpe <= matched random/B&H control.",
+      "observed_trades_per_year_dev_val": 0.3,
+      "min_prospective_window_days": 365,
+      "days_needed_for_30_independent_signals": 36500,
+      "sample_limitation_note": "Low signal frequency (L=365 flips ~0.3-1x/yr) cannot accumulate 30 independent trades inside 180 days; must evaluate signal IC/conditional daily returns alongside multi-quarter observation.",
+      "pass_criteria": [
+        "Prospective Sharpe > 0.50 (full 365d calendar) over >= 180 closed daily candles",
+        "Beats exposure-matched Buy-and-Hold net return",
+        "Cumulative BH-FDR q <= 0.10 including Phase 1 multiplicity penalty"
+      ],
+      "fail_criteria": [
+        "Cumulative prospective net return <= 0 after 180d",
+        "Max drawdown exceeds 1.5x historical Dev+Val MaxDD"
+      ]
+    },
+    {
+      "candidate_id": "TSM-C",
+      "phase1_experiment_id": "654e280fa939d4e3",
+      "config": {
+        "phase1_experiment_id": "654e280fa939d4e3",
+        "variant": "TSM03_VOL_SCALING",
+        "asset": "SOL",
+        "market": "perp",
+        "timeframe": "1d",
+        "lookback": 30,
+        "allow_short": true,
+        "target_ann_vol": 0.1,
+        "vol_floor": 0.1,
+        "max_lev": 1.5
+      },
+      "primary_metric": "Annualized Sharpe (full 365d calendar) & Timing Alpha vs Exposure-Matched B&H",
+      "null_hypothesis": "H0: Net prospective timing alpha <= 0 and Sharpe <= matched random/B&H control.",
+      "observed_trades_per_year_dev_val": 20.86,
+      "min_prospective_window_days": 180,
+      "days_needed_for_30_independent_signals": 525,
+      "sample_limitation_note": "Evaluate closed daily candles strictly > 2026-11-29T00:00:00Z.",
+      "pass_criteria": [
+        "Prospective Sharpe > 0.50 (full 365d calendar) over >= 180 closed daily candles",
+        "Beats exposure-matched Buy-and-Hold net return",
+        "Cumulative BH-FDR q <= 0.10 including Phase 1 multiplicity penalty"
+      ],
+      "fail_criteria": [
+        "Cumulative prospective net return <= 0 after 180d",
+        "Max drawdown exceeds 1.5x historical Dev+Val MaxDD"
+      ]
+    }
+  ]
+}

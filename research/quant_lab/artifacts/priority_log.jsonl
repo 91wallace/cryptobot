@@ -10,3 +10,8 @@
 {"timestamp_utc": "2026-11-29T12:55:35.822005+00:00", "wave": 3, "family_id": "Q06_VOL_RISK_PREMIUM", "action": "COMPLETE", "reason": "Q06_VOL_RISK_PREMIUM finished Wave 3 execution", "details": {}}
 {"timestamp_utc": "2026-11-29T12:55:35.823676+00:00", "wave": 3, "family_id": "Q08_OFI", "action": "COMPLETE", "reason": "Q08_OFI finished Wave 3 execution", "details": {}}
 {"timestamp_utc": "2026-11-29T12:55:39.738076+00:00", "wave": 3, "family_id": "Q07_LIQUIDITY_SWEEP", "action": "COMPLETE", "reason": "Q07_LIQUIDITY_SWEEP finished Wave 3 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T13:24:53.803022+00:00", "wave": 2, "family_id": "PHASE2_AUDIT", "action": "START", "reason": "Audit Phase 1 (437d402) across 12 dimensions & synchronize 1h Mark/Index/Spot/Perp data", "details": {}}
+{"timestamp_utc": "2026-11-29T13:24:54.995926+00:00", "wave": 2, "family_id": "PHASE2_PARALLEL", "action": "START", "reason": "Run Frente A (Q05_FUNDING_CARRY) and Frente B (Q01_TSMOM) in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T13:25:27.149760+00:00", "wave": 2, "family_id": "FRENTE_B", "action": "COMPLETE", "reason": "FRENTE_B completed Phase 2 deep validation", "details": {}}
+{"timestamp_utc": "2026-11-29T13:26:16.272856+00:00", "wave": 2, "family_id": "FRENTE_A", "action": "COMPLETE", "reason": "FRENTE_A completed Phase 2 deep validation", "details": {}}
+{"timestamp_utc": "2026-11-29T13:26:16.284172+00:00", "wave": 2, "family_id": "PHASE2_COMPLETE", "action": "COMPLETE", "reason": "Phase 2 complete. Registry records: 346 -> 352", "details": {}}

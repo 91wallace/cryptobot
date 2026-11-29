@@ -1,0 +1,372 @@
+{
+  "frente": "B_TSMOM",
+  "frozen_candidates": {
+    "TSM-A": {
+      "phase1_experiment_id": "246074d1fdd93670",
+      "variant": "TSM01_CLASSIC",
+      "asset": "SOL",
+      "market": "spot",
+      "timeframe": "1d",
+      "lookback": 30,
+      "allow_short": false,
+      "exposure": 1.0
+    },
+    "TSM-B": {
+      "phase1_experiment_id": "a17e135e4f334065",
+      "variant": "TSM01_CLASSIC",
+      "asset": "BTC",
+      "market": "spot",
+      "timeframe": "1d",
+      "lookback": 365,
+      "allow_short": false,
+      "exposure": 1.0
+    },
+    "TSM-C": {
+      "phase1_experiment_id": "654e280fa939d4e3",
+      "variant": "TSM03_VOL_SCALING",
+      "asset": "SOL",
+      "market": "perp",
+      "timeframe": "1d",
+      "lookback": 30,
+      "allow_short": true,
+      "target_ann_vol": 0.1,
+      "vol_floor": 0.1,
+      "max_lev": 1.5
+    }
+  },
+  "engine_reconciliation": [
+    {
+      "candidate": "TSM-A",
+      "phase1_experiment_id": "246074d1fdd93670",
+      "phase1_exec_pct": 897.4572,
+      "phase1_vbt_pct": 928.8209,
+      "phase1_nt_pct": 713.9988,
+      "reconciled_exec_quant_pct": 897.4572,
+      "reconciled_exec_lotfree_pct": 897.7073,
+      "reconciled_vbt_pct": 895.9048,
+      "reconciled_nt_pct": 897.7073,
+      "exec_vs_nt_diff_pct": 0.0,
+      "daily_return_corr_exec_nt": 1.0,
+      "daily_return_corr_exec_vbt": 1.0,
+      "exec_trades": 36,
+      "nt_trade_events": 73,
+      "note_vbt_vs_exec": "VectorBT omits 8h funding (affects TSM-C) and uses fee-on-target-percent rather than fixed 5% vol rebalance deadband."
+    },
+    {
+      "candidate": "TSM-B",
+      "phase1_experiment_id": "a17e135e4f334065",
+      "phase1_exec_pct": 302.5727,
+      "phase1_vbt_pct": 315.0983,
+      "phase1_nt_pct": -0.0949,
+      "reconciled_exec_quant_pct": 302.5727,
+      "reconciled_exec_lotfree_pct": 307.0242,
+      "reconciled_vbt_pct": 306.6562,
+      "reconciled_nt_pct": 307.0242,
+      "exec_vs_nt_diff_pct": 0.0,
+      "daily_return_corr_exec_nt": 1.0,
+      "daily_return_corr_exec_vbt": 1.0,
+      "exec_trades": 0,
+      "nt_trade_events": 1,
+      "note_vbt_vs_exec": "VectorBT omits 8h funding (affects TSM-C) and uses fee-on-target-percent rather than fixed 5% vol rebalance deadband."
+    },
+    {
+      "candidate": "TSM-C",
+      "phase1_experiment_id": "654e280fa939d4e3",
+      "phase1_exec_pct": 49.5787,
+      "phase1_vbt_pct": 57.6364,
+      "phase1_nt_pct": 1545.3314,
+      "reconciled_exec_quant_pct": 49.5787,
+      "reconciled_exec_lotfree_pct": 51.7925,
+      "reconciled_vbt_pct": 56.8288,
+      "reconciled_nt_pct": 51.7925,
+      "exec_vs_nt_diff_pct": 0.0,
+      "daily_return_corr_exec_nt": 1.0,
+      "daily_return_corr_exec_vbt": 0.999507,
+      "exec_trades": 73,
+      "nt_trade_events": 660,
+      "note_vbt_vs_exec": "VectorBT omits 8h funding (affects TSM-C) and uses fee-on-target-percent rather than fixed 5% vol rebalance deadband."
+    }
+  ],
+  "return_attribution": [
+    {
+      "candidate": "TSM-A",
+      "strategy_net_pct": 897.4572,
+      "buy_and_hold_1x_net_pct": -14.9505,
+      "exposure_matched_bh_net_pct": 43.8307,
+      "vol_matched_bh_net_pct": 130.7126,
+      "avg_exposure": 0.4648,
+      "timing_and_cash_avoidance_alpha_pct": 853.6265,
+      "arithmetic_sum_daily_pct": 298.7438,
+      "compounding_effect_pct": 598.7134,
+      "long_pnl_usdt": 9173.5352,
+      "short_pnl_usdt": 0.0,
+      "fees_slip_usdt": 397.0656,
+      "funding_usdt": 0.0,
+      "unscaled_1x_perp_net_pct": null,
+      "concentration_ex_top_days": {
+        "ex_top_1": {
+          "net_return_pct": 652.4301,
+          "sharpe": 1.2393
+        },
+        "ex_top_3": {
+          "net_return_pct": 404.3828,
+          "sharpe": 1.0745
+        },
+        "ex_top_5": {
+          "net_return_pct": 256.933,
+          "sharpe": 0.9191
+        },
+        "ex_top_10": {
+          "net_return_pct": 89.3035,
+          "sharpe": 0.6069
+        }
+      }
+    },
+    {
+      "candidate": "TSM-B",
+      "strategy_net_pct": 302.5727,
+      "buy_and_hold_1x_net_pct": 90.1299,
+      "exposure_matched_bh_net_pct": 52.3206,
+      "vol_matched_bh_net_pct": 136.9554,
+      "avg_exposure": 0.5565,
+      "timing_and_cash_avoidance_alpha_pct": 250.2521,
+      "arithmetic_sum_daily_pct": 162.1489,
+      "compounding_effect_pct": 140.4238,
+      "long_pnl_usdt": 3026.9094,
+      "short_pnl_usdt": 0.0,
+      "fees_slip_usdt": 1.1826,
+      "funding_usdt": 0.0,
+      "unscaled_1x_perp_net_pct": null,
+      "concentration_ex_top_days": {
+        "ex_top_1": {
+          "net_return_pct": 260.0559,
+          "sharpe": 1.2026
+        },
+        "ex_top_3": {
+          "net_return_pct": 196.4942,
+          "sharpe": 1.0648
+        },
+        "ex_top_5": {
+          "net_return_pct": 147.3414,
+          "sharpe": 0.9295
+        },
+        "ex_top_10": {
+          "net_return_pct": 64.733,
+          "sharpe": 0.6026
+        }
+      }
+    },
+    {
+      "candidate": "TSM-C",
+      "strategy_net_pct": 49.5787,
+      "buy_and_hold_1x_net_pct": 7.0989,
+      "exposure_matched_bh_net_pct": 19.7697,
+      "vol_matched_bh_net_pct": 27.4826,
+      "avg_exposure": 0.1068,
+      "timing_and_cash_avoidance_alpha_pct": 29.8089,
+      "arithmetic_sum_daily_pct": 42.0906,
+      "compounding_effect_pct": 7.4881,
+      "long_pnl_usdt": 428.1243,
+      "short_pnl_usdt": 67.8961,
+      "fees_slip_usdt": 27.0384,
+      "funding_usdt": -42.9889,
+      "unscaled_1x_perp_net_pct": 425.9456,
+      "concentration_ex_top_days": {
+        "ex_top_1": {
+          "net_return_pct": 44.5883,
+          "sharpe": 1.0994
+        },
+        "ex_top_3": {
+          "net_return_pct": 36.8511,
+          "sharpe": 0.9626
+        },
+        "ex_top_5": {
+          "net_return_pct": 30.6919,
+          "sharpe": 0.841
+        },
+        "ex_top_10": {
+          "net_return_pct": 18.5983,
+          "sharpe": 0.5685
+        }
+      }
+    }
+  ],
+  "risk_characterization": [
+    {
+      "candidate": "TSM-A",
+      "exposure_mult": 1.0,
+      "cagr_pct": 92.979,
+      "net_return_pct": 897.4572,
+      "sharpe": 1.3383,
+      "calmar": 1.8442,
+      "max_drawdown_pct": -50.4172,
+      "max_recovery_days": 424,
+      "annual_turnover": 18.8931,
+      "cvar_95_daily_pct": -6.7261,
+      "worst_day_pct": -13.3305,
+      "worst_week_pct": -25.1889,
+      "worst_month_pct": -24.2473
+    },
+    {
+      "candidate": "TSM-A",
+      "exposure_mult": 0.5,
+      "cagr_pct": 45.6411,
+      "net_return_pct": 272.6234,
+      "sharpe": 1.3335,
+      "calmar": 1.6408,
+      "max_drawdown_pct": -27.8162,
+      "max_recovery_days": 292,
+      "annual_turnover": 10.4908,
+      "cvar_95_daily_pct": -3.352,
+      "worst_day_pct": -6.8554,
+      "worst_week_pct": -13.2388,
+      "worst_month_pct": -12.6504
+    },
+    {
+      "candidate": "TSM-A",
+      "exposure_mult": 0.25,
+      "cagr_pct": 22.1487,
+      "net_return_pct": 101.3687,
+      "sharpe": 1.3423,
+      "calmar": 1.5191,
+      "max_drawdown_pct": -14.58,
+      "max_recovery_days": 263,
+      "annual_turnover": 5.6316,
+      "cvar_95_daily_pct": -1.6638,
+      "worst_day_pct": -3.2311,
+      "worst_week_pct": -6.6837,
+      "worst_month_pct": -5.9699
+    },
+    {
+      "candidate": "TSM-B",
+      "exposure_mult": 1.0,
+      "cagr_pct": 48.8951,
+      "net_return_pct": 302.5727,
+      "sharpe": 1.2772,
+      "calmar": 1.7461,
+      "max_drawdown_pct": -28.0028,
+      "max_recovery_days": 237,
+      "annual_turnover": 0.1589,
+      "cvar_95_daily_pct": -4.423,
+      "worst_day_pct": -8.507,
+      "worst_week_pct": -14.7068,
+      "worst_month_pct": -14.0627
+    },
+    {
+      "candidate": "TSM-B",
+      "exposure_mult": 0.5,
+      "cagr_pct": 23.564,
+      "net_return_pct": 109.6502,
+      "sharpe": 1.2939,
+      "calmar": 1.6949,
+      "max_drawdown_pct": -13.9032,
+      "max_recovery_days": 228,
+      "annual_turnover": 1.5466,
+      "cvar_95_daily_pct": -2.1262,
+      "worst_day_pct": -4.1931,
+      "worst_week_pct": -7.3217,
+      "worst_month_pct": -6.6571
+    },
+    {
+      "candidate": "TSM-B",
+      "exposure_mult": 0.25,
+      "cagr_pct": 10.796,
+      "net_return_pct": 43.1439,
+      "sharpe": 1.2972,
+      "calmar": 1.7337,
+      "max_drawdown_pct": -6.2273,
+      "max_recovery_days": 148,
+      "annual_turnover": 0.7232,
+      "cvar_95_daily_pct": -0.9881,
+      "worst_day_pct": -1.8553,
+      "worst_week_pct": -3.4307,
+      "worst_month_pct": -2.9126
+    },
+    {
+      "candidate": "TSM-C",
+      "exposure_mult": 1.0,
+      "cagr_pct": 12.1973,
+      "net_return_pct": 49.5787,
+      "sharpe": 1.1778,
+      "calmar": 0.9131,
+      "max_drawdown_pct": -13.3587,
+      "max_recovery_days": 438,
+      "annual_turnover": 6.0741,
+      "cvar_95_daily_pct": -1.069,
+      "worst_day_pct": -2.3444,
+      "worst_week_pct": -4.7666,
+      "worst_month_pct": -3.5751
+    },
+    {
+      "candidate": "TSM-C",
+      "exposure_mult": 0.5,
+      "cagr_pct": 5.7517,
+      "net_return_pct": 21.6109,
+      "sharpe": 1.1616,
+      "calmar": 0.9268,
+      "max_drawdown_pct": -6.2062,
+      "max_recovery_days": 424,
+      "annual_turnover": 2.988,
+      "cvar_95_daily_pct": -0.5155,
+      "worst_day_pct": -1.1534,
+      "worst_week_pct": -2.3829,
+      "worst_month_pct": -1.7755
+    },
+    {
+      "candidate": "TSM-C",
+      "exposure_mult": 0.25,
+      "cagr_pct": 2.5389,
+      "net_return_pct": 9.168,
+      "sharpe": 1.1191,
+      "calmar": 0.8082,
+      "max_drawdown_pct": -3.1414,
+      "max_recovery_days": 438,
+      "annual_turnover": 1.3816,
+      "cvar_95_daily_pct": -0.2391,
+      "worst_day_pct": -0.4092,
+      "worst_week_pct": -1.1964,
+      "worst_month_pct": -0.9033
+    }
+  ],
+  "grid_expert_complementarity_historical_sim": [
+    {
+      "candidate": "TSM-A",
+      "aligned_days": 210,
+      "start_utc": "2024-11-01",
+      "end_utc": "2025-05-29",
+      "corr_overall": 0.2146,
+      "corr_bull_btc_above_ema200": 0.2176,
+      "corr_bear_btc_below_ema200": null,
+      "corr_during_grid_drawdown": 0.1738,
+      "corr_high_vol": 0.3304
+    },
+    {
+      "candidate": "TSM-B",
+      "aligned_days": 210,
+      "start_utc": "2024-11-01",
+      "end_utc": "2025-05-29",
+      "corr_overall": 0.1142,
+      "corr_bull_btc_above_ema200": 0.1314,
+      "corr_bear_btc_below_ema200": null,
+      "corr_during_grid_drawdown": 0.0574,
+      "corr_high_vol": 0.1785
+    },
+    {
+      "candidate": "TSM-C",
+      "aligned_days": 210,
+      "start_utc": "2024-11-01",
+      "end_utc": "2025-05-29",
+      "corr_overall": 0.1658,
+      "corr_bull_btc_above_ema200": 0.176,
+      "corr_bear_btc_below_ema200": null,
+      "corr_during_grid_drawdown": 0.1398,
+      "corr_high_vol": 0.2252
+    }
+  ],
+  "grid_expert_prospective_paper_snapshot": {
+    "source": "data/grid_paper_state.json (read-only prospective snapshot, NOT mixed with historical backtest)",
+    "symbol": "SOL/USDT:USDT",
+    "realized_pnl": 0.0,
+    "last_updated_utc": "2026-11-28T11:30:02.674436+00:00"
+  }
+}
