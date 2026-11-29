@@ -1,0 +1,68 @@
+{
+  "audited_at_utc": "2026-11-29T13:53:56.915591+00:00",
+  "baseline_commit": "a09fb82",
+  "engine_independence_audit": [
+    {
+      "candidate": "TSM-A",
+      "phase2_python_shadow_nt_pct": 897.7073,
+      "native_rust_nautilus_pct": 591.5583,
+      "native_realized_usdt": 6181.783,
+      "native_unrealized_usdt": 733.8004,
+      "native_fills": 300,
+      "exec_lotfree_pct": 897.7073,
+      "exec_quantized_pct": 897.4572,
+      "quantization_residual_pct": 0.2501,
+      "vectorbt_pct": 895.9048,
+      "daily_return_corr_exec_vs_native_nt": 0.907136,
+      "independence_finding": "Phase 2's 0.0% diff reflected _ReconciledTSMOMStrategy's internal Python cash/qty ledger. Native Rust/Cython Nautilus Account+Portfolio differs due to: (a) bar_execution=True filling at bar[i].close rather than bar[i].open, (b) native margin/lot rounding, and (c) omission of 8h funding in native BarData (TSM-C)."
+    },
+    {
+      "candidate": "TSM-B",
+      "phase2_python_shadow_nt_pct": 307.0242,
+      "native_rust_nautilus_pct": 301.3235,
+      "native_realized_usdt": 3181.9123,
+      "native_unrealized_usdt": 831.3231,
+      "native_fills": 118,
+      "exec_lotfree_pct": 307.0242,
+      "exec_quantized_pct": 302.5727,
+      "quantization_residual_pct": 4.4515,
+      "vectorbt_pct": 306.6562,
+      "daily_return_corr_exec_vs_native_nt": 0.998357,
+      "independence_finding": "Phase 2's 0.0% diff reflected _ReconciledTSMOMStrategy's internal Python cash/qty ledger. Native Rust/Cython Nautilus Account+Portfolio differs due to: (a) bar_execution=True filling at bar[i].close rather than bar[i].open, (b) native margin/lot rounding, and (c) omission of 8h funding in native BarData (TSM-C)."
+    },
+    {
+      "candidate": "TSM-C",
+      "phase2_python_shadow_nt_pct": 51.7925,
+      "native_rust_nautilus_pct": 42.6923,
+      "native_realized_usdt": 1403.5248,
+      "native_unrealized_usdt": 23.398,
+      "native_fills": 650,
+      "exec_lotfree_pct": 51.7925,
+      "exec_quantized_pct": 49.5787,
+      "quantization_residual_pct": 2.2138,
+      "vectorbt_pct": 56.8288,
+      "daily_return_corr_exec_vs_native_nt": 0.822651,
+      "independence_finding": "Phase 2's 0.0% diff reflected _ReconciledTSMOMStrategy's internal Python cash/qty ledger. Native Rust/Cython Nautilus Account+Portfolio differs due to: (a) bar_execution=True filling at bar[i].close rather than bar[i].open, (b) native margin/lot rounding, and (c) omission of 8h funding in native BarData (TSM-C)."
+    }
+  ],
+  "sol_permanent_carry_root_cause": {
+    "isolated_margin_net_pct": -100.0,
+    "isolated_margin_liquidated": true,
+    "isolated_liquidation_timestamp_utc": "2024-11-06 03:00:00+00:00",
+    "cross_margin_net_pct": -24.4134,
+    "cross_margin_sharpe": -0.7913,
+    "cross_margin_intraday_dd_pct": -30.2473,
+    "cross_margin_liquidated": false,
+    "root_cause": "Under isolated margin, the Perp Short wallet (initially 500 USDT) was liquidated at 2024-11-06 03:00:00+00:00 when SOL rallied >10x from its 2022/2023 lows to ~185 USDT while Spot wallet gains stayed locked in Spot (no automated Spot-to-Perp margin transfer occurred because permanent carry never returned to flat). Under cross-margin (shared Spot+Perp collateral), SOL Permanent Carry avoided liquidation (net=-24.4134%, intraday MaxDD=-30.2473%), though still suffered negative net PnL from prolonged negative funding & FTX-era basis shocks."
+  },
+  "annualization_and_fdr_audit": {
+    "sharpe_annualization": "Verified full 365-day calendar daily returns (idle days = 0.0%, sqrt(365)).",
+    "fdr_compliance": "352 total records preserved; Phase 1/2 BH-FDR penalties intact (no FDR reset).",
+    "independent_confirmation_rule": "Historical re-evaluation is NOT treated as independent prospective confirmation.",
+    "prospective_start_correction": {
+      "previous_phase2_value": "2026-11-29T00:00:00+00:00",
+      "corrected_verifiable_freeze_utc": "2026-11-29T13:27:27+00:00",
+      "reason": "Exact git commit timestamp of Phase 2 freeze (a09fb82) is 2026-11-29T10:27:27-03:00 = 2026-11-29T13:27:27+00:00. First eligible closed 1D UTC candle is >= 2026-11-30T00:00:00+00:00."
+    }
+  }
+}

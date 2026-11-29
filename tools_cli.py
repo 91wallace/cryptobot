@@ -248,6 +248,44 @@ def cmd_grid_paper_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_quant_lab(args: argparse.Namespace) -> int:
+    """Manage Quant Research Lab frozen candidates, prospective observations & reports."""
+    from research.quant_lab.phase3 import FROZEN_CARRY_CANDIDATES, FROZEN_TSMOM_CANDIDATES, PROSPECTIVE_FREEZE_UTC
+    from research.quant_lab.phase3.report_generator import generate_phase3_reports
+    from research.quant_lab.phase3.tsmom_prospective_tracker import (
+        audit_integrity,
+        compare_cohorts,
+        get_progress,
+        init_cohorts,
+        update_prospective,
+    )
+
+    act = args.action
+    if act == "candidates":
+        manifest = init_cohorts(force=False)
+        _print_json(
+            {
+                "prospective_freeze_utc": PROSPECTIVE_FREEZE_UTC,
+                "tsmom_frozen_candidates": FROZEN_TSMOM_CANDIDATES,
+                "carry_frozen_candidates": FROZEN_CARRY_CANDIDATES,
+                "manifest_lock_hash": manifest["manifest_lock_hash"],
+                "cohorts_count": len(manifest["cohorts"]),
+            }
+        )
+    elif act == "update":
+        _print_json(update_prospective())
+    elif act == "status":
+        _print_json(get_progress())
+    elif act == "compare":
+        _print_json({"cohorts": compare_cohorts()})
+    elif act == "audit":
+        _print_json(audit_integrity())
+    elif act == "report":
+        paths = generate_phase3_reports()
+        _print_json({"generated": [str(p) for p in paths]})
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="tools_cli.py",
@@ -343,6 +381,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_gps = sub.add_parser("grid-paper-status", help="Consulta status/relatorio prospectivo do Grid Paper Runner.")
     p_gps.add_argument("--report", action="store_true")
     p_gps.set_defaults(func=cmd_grid_paper_status)
+
+    p_ql = sub.add_parser("quant-lab", help="Gerencia e consulta o Quant Research Lab (TSMOM prospectivo & relatorios).")
+    p_ql.add_argument(
+        "action",
+        choices=["candidates", "update", "status", "compare", "audit", "report"],
+        help="Acao do Quant Research Lab.",
+    )
+    p_ql.set_defaults(func=cmd_quant_lab)
 
     return parser
 
