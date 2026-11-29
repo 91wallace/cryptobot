@@ -15,7 +15,12 @@ BACKTESTS_DIR = ROOT_DIR / "backtests"
 if str(BACKTESTS_DIR) not in sys.path:
     sys.path.insert(0, str(BACKTESTS_DIR))
 
-from fimathe_ca_c1.engine import run_fimathe_backtest
+from fimathe_ca_c1.engine import (
+    KUCOIN_CONTRACT_SPECS,
+    config_for_asset,
+    replay_fixed_trades_under_costs,
+    run_fimathe_backtest,
+)
 from fimathe_ca_c1.state_machine import (
     Candle,
     CycleState,
@@ -459,3 +464,207 @@ def test_strict_prefix_invariance_and_zero_lookahead():
         period=14,
     )
     assert np.allclose(atr_short[14:], atr_corrupt[14:cutoff], equal_nan=True)
+
+
+def test_phase1_baseline_hash_preserved():
+    assert FimatheConfig().config_hash() == "a525ccc4dd5afe8e"
+
+
+def test_pcm_deadlock_k0_and_k1_k2_k3_k4_continuity():
+    # Build synthetic dataset where cycle 1 forms CA [99, 101] H=2, C1 UP [99, 103],
+    # bar 5 breaks out massively to 108 (> 35% extension -> Kid Bengala!), and price keeps rising to 130
+    # then stabilizes at [129, 131] for 300 bars (spanning 00:00 UTC next day for K4!)
+    rows = [
+        (100.0, 101.0, 99.0, 100.0),  # 0: CA1
+        (100.0, 101.0, 99.0, 100.0),  # 1: CA2
+        (100.0, 101.0, 99.0, 100.0),  # 2: CA3
+        (100.0, 101.0, 99.0, 100.0),  # 3: CA4 -> [99, 101]
+        (100.0, 102.5, 99.5, 102.0),  # 4: C1 UP -> box [99, 103]
+        (102.0, 109.0, 101.5, 108.0), # 5: Kid Bengala breakout (+5 / 4 = 1.25 > 0.35), never returns!
+    ]
+    # Stay above box [99, 103] permanently and form new trending action later
+    for i in range(6, 310):
+        base = 115.0 + (0.0 if i < 20 else 5.0)
+        if i == 15:
+            rows.append((base, base + 3.0, base - 0.5, base + 2.5))  # breakout helper
+        elif i == 16:
+            rows.append((base + 2.5, base + 4.0, base + 2.0, base + 3.5))
+        elif i == 25:
+            rows.append((120.0, 130.0, 119.5, 128.0))
+        else:
+            rows.append((base, base + 1.0, base - 1.0, base))
+
+    df = _make_df(rows, start_ts="2025-01-01 23:00:00+00:00")
+
+    # K0 legacy stalls permanently in AGUARDANDO_RETORNO_CAIXA
+    r_k0 = run_fimathe_backtest(df, FimatheConfig(mode="PCM", kid_bengala_enabled=True))
+    assert r_k0["metrics"]["pcm"]["end_state"] == "AGUARDANDO_RETORNO_CAIXA"
+    assert r_k0["metrics"]["pcm"]["stalled_tail_bars"] > 200
+    assert r_k0["metrics"]["operational"]["trades"] == 0
+
+    # K1 CRIAR_NOVO_CANAL includes bar 5 without infinite recursion even with low ATR
+    r_k1 = run_fimathe_backtest(
+        df, FimatheConfig(backtester_version="2.0.0", mode="PCM", breakout_action="CRIAR_NOVO_CANAL")
+    )
+    assert r_k1["metrics"]["pcm"]["stalled_tail_bars"] == 0
+    assert r_k1["metrics"]["continuity"]["ciclos_reconstruidos"] >= 1
+    assert r_k1["metrics"]["structural"]["canais_formados"] >= 2
+
+    # K2 ABORTAR_CICLO + pcm_abort_restart_next_bar restarts cleanly on next bar
+    r_k2 = run_fimathe_backtest(
+        df,
+        FimatheConfig(
+            backtester_version="2.0.0",
+            mode="PCM",
+            breakout_action="ABORTAR_CICLO",
+            pcm_abort_restart_next_bar=True,
+        ),
+    )
+    assert r_k2["metrics"]["pcm"]["stalled_tail_bars"] == 0
+    assert r_k2["metrics"]["continuity"]["ciclos_reconstruidos"] >= 1
+
+    # K3 expiration (4 bars) expires AGUARDANDO_RETORNO_CAIXA cleanly without retroaction
+    r_k3 = run_fimathe_backtest(
+        df, FimatheConfig(backtester_version="2.0.0", mode="PCM", wait_return_max_bars=4)
+    )
+    assert r_k3["metrics"]["pcm"]["stalled_tail_bars"] == 0
+    assert r_k3["metrics"]["continuity"]["expiracoes_retorno"] >= 1
+
+    # K4 daily re-anchor (00:00 UTC) clears deadlock at next 00:00 UTC bar
+    r_k4 = run_fimathe_backtest(
+        df, FimatheConfig(backtester_version="2.0.0", mode="PCM", wait_return_reanchor_utc="00:00")
+    )
+    assert r_k4["metrics"]["pcm"]["stalled_tail_bars"] == 0
+    assert r_k4["metrics"]["continuity"]["expiracoes_retorno"] >= 1
+
+
+def test_c3_conservative_maker_tp_missed_touch_partial_fill_and_sl_remainder():
+    # CA [99, 101] H=2 -> C1 UP box [99, 103], SL=98.9, TP1=106.8 (tick_size=0.01)
+    base_rows = [
+        (100.0, 101.0, 99.0, 100.0),  # 0
+        (100.0, 101.0, 99.0, 100.0),  # 1
+        (100.0, 101.0, 99.0, 100.0),  # 2
+        (100.0, 101.0, 99.0, 100.0),  # 3
+        (100.0, 102.5, 99.5, 102.0),  # 4: C1 UP
+        (102.0, 104.0, 101.5, 103.5), # 5: Breakout LONG
+        (103.5, 104.0, 102.0, 103.8), # 6: Entry fill at 103.5
+    ]
+
+    # Case 1: Touch exact TP1 (106.80) without penetration (0 ticks < 1 tick min) -> missed! Then SL hit at bar 8!
+    rows_miss = base_rows + [
+        (103.8, 106.80, 103.0, 104.0), # 7: Exact touch, 0 penetration -> NOT filled!
+        (104.0, 104.0, 98.0, 98.5),    # 8: Hits SL (98.9)!
+    ]
+    cfg_c3 = FimatheConfig(
+        backtester_version="2.0.0",
+        mode="PCM",
+        kid_bengala_enabled=False,
+        tick_size=0.01,
+        execution_cost_model="C3_MAKER_TP_CONSERVATIVE",
+        maker_tp_min_penetration_ticks=1,
+        maker_tp_full_penetration_ticks=2,
+        maker_tp_partial_fill_frac=0.5,
+    )
+    r_miss = run_fimathe_backtest(_make_df(rows_miss), cfg_c3)
+    assert r_miss["metrics"]["operational"]["missed_tp_touches"] == 1
+    assert r_miss["metrics"]["operational"]["trades"] == 1
+    assert r_miss["trades"][0]["exit_reason"] == "SL"
+    assert r_miss["trades"][0]["exit_bar_idx"] == 8  # Did not exit or restart PCM on bar 7!
+
+    # Case 2: Shallow penetration (106.81 = 1 tick, < 2 ticks full) -> 50% partial maker fill on bar 7,
+    # position stays open and PCM does NOT restart until remaining 50% hits SL on bar 8!
+    rows_part = base_rows + [
+        (103.8, 106.81, 103.0, 104.0), # 7: Partial fill (1 tick penetration)
+        (104.0, 104.0, 98.0, 98.5),    # 8: Remaining qty hits SL!
+    ]
+    r_part = run_fimathe_backtest(_make_df(rows_part), cfg_c3)
+    assert r_part["metrics"]["operational"]["partial_fills"] == 1
+    assert r_part["metrics"]["operational"]["trades"] == 1
+    assert r_part["trades"][0]["partial_fills"] == 1
+    assert r_part["trades"][0]["exit_reason"] == "SL"
+    assert r_part["trades"][0]["exit_bar_idx"] == 8
+    # Combined PnL must be strictly greater than full SL (since 50% closed at TP1!)
+    assert r_part["trades"][0]["net_pnl_usdt"] > r_miss["trades"][0]["net_pnl_usdt"]
+
+
+def test_c4_stress_cost_to_box_filter_multiasset_m15_and_fixed_replay():
+    # Verify distinct KuCoin contract specs per asset
+    base = FimatheConfig(backtester_version="2.0.0", mode="PCM")
+    for sym in ("SOL/USDT:USDT", "BTC/USDT:USDT", "ETH/USDT:USDT", "BNB/USDT:USDT"):
+        ac = config_for_asset(base, sym, "15m")
+        assert ac.contract_size == KUCOIN_CONTRACT_SPECS[sym]["contract_size"]
+        assert ac.tick_size == KUCOIN_CONTRACT_SPECS[sym]["tick_size"]
+        assert ac.maintenance_margin_rate == KUCOIN_CONTRACT_SPECS[sym]["maintenance_margin_rate"]
+
+    # Verify M15 causal aggregation drops incomplete boundary bins
+    import importlib.util
+
+    _ds_spec = importlib.util.spec_from_file_location(
+        "apex_dinamics_datasets_for_fimathe_test",
+        str(ROOT_DIR / "backtests" / "apex_dinamics" / "datasets.py"),
+    )
+    assert _ds_spec is not None and _ds_spec.loader is not None
+    _ds_mod = importlib.util.module_from_spec(_ds_spec)
+    _ds_spec.loader.exec_module(_ds_mod)
+    aggregate_ohlcv_causal = _ds_mod.aggregate_ohlcv_causal
+
+    df_5m_10 = _make_df([(100.0, 101.0, 99.0, 100.5)] * 10, start_ts="2025-01-01 00:00:00+00:00")
+    df_15m, rep_15m = aggregate_ohlcv_causal(df_5m_10, target_tf="15m", source_tf="5m")
+    assert len(df_15m) == 3  # 00:00, 00:15, 00:30 (3 full bins); 00:45 (1 bar) dropped!
+    assert rep_15m["incomplete_bins_dropped"] == 1
+
+    # Verify cost_to_box filter + C4 stress + fixed-trade replay
+    rows = [
+        (100.0, 100.1, 100.0, 100.05), # 0: tiny H=0.1 -> box_h=0.2 (0.2% -> RT taker cost 0.15% = 75% of box!)
+        (100.0, 100.1, 100.0, 100.05), # 1
+        (100.0, 100.1, 100.0, 100.05), # 2
+        (100.0, 100.1, 100.0, 100.05), # 3
+        (100.05, 100.15, 100.02, 100.12), # 4: C1 UP -> box [100.0, 100.2]
+        (100.12, 100.25, 100.10, 100.22), # 5: breakout LONG -> cost_to_box ~ 0.75 > 0.20!
+        (100.22, 100.60, 100.20, 100.58), # 6: entry + TP1 (100.38)
+    ]
+    df_small = _make_df(rows)
+    r_nofilt = run_fimathe_backtest(
+        df_small, FimatheConfig(backtester_version="2.0.0", mode="ABERTURA_DIA", kid_bengala_enabled=False)
+    )
+    assert r_nofilt["metrics"]["operational"]["trades"] == 1
+
+    r_filt = run_fimathe_backtest(
+        df_small,
+        FimatheConfig(backtester_version="2.0.0", mode="ABERTURA_DIA", kid_bengala_enabled=False, max_cost_to_box_ratio=0.20),
+    )
+    assert r_filt["metrics"]["operational"]["trades"] == 0
+    assert r_filt["metrics"]["continuity"]["inviable_cost_to_box_rejected"] == 1
+
+    # Fixed-trade replay reconciliation
+    rep_c0 = replay_fixed_trades_under_costs(
+        r_nofilt["trades"], FimatheConfig(backtester_version="2.0.0", execution_cost_model="C0_ZERO_COST")
+    )
+    rep_c4 = replay_fixed_trades_under_costs(
+        r_nofilt["trades"],
+        FimatheConfig(backtester_version="2.0.0", execution_cost_model="C4_EXECUTION_STRESS", stress_fee_mult=2.0, stress_slip_mult=3.0),
+    )
+    assert rep_c0["net_pnl_usdt"] == rep_c0["gross_pnl_usdt"]
+    assert rep_c4["net_pnl_usdt"] < rep_c0["net_pnl_usdt"]
+
+    # Prefix invariance for Phase 2 extensions (K1, K3, K4, C3)
+    rng = np.random.default_rng(77)
+    n = 400
+    ts = pd.date_range("2025-01-01 00:00:00+00:00", periods=n, freq="5min", tz="UTC")
+    cl = 100.0 + np.cumsum(rng.normal(0, 0.4, size=n))
+    op = np.roll(cl, 1); op[0] = 100.0
+    hi = np.maximum(op, cl) + rng.uniform(0.1, 0.5, size=n)
+    lo = np.minimum(op, cl) - rng.uniform(0.1, 0.5, size=n)
+    df_rand = pd.DataFrame({"timestamp": ts, "open": op, "high": hi, "low": lo, "close": cl, "volume": np.full(n, 100.0)})
+    df_shock = df_rand.copy()
+    cutoff = 250
+    df_shock.loc[cutoff:, ["open", "high", "low", "close"]] *= 20.0
+    for c_test in (
+        FimatheConfig(backtester_version="2.0.0", mode="PCM", breakout_action="CRIAR_NOVO_CANAL"),
+        FimatheConfig(backtester_version="2.0.0", mode="PCM", wait_return_max_bars=12, execution_cost_model="C3_MAKER_TP_CONSERVATIVE"),
+        FimatheConfig(backtester_version="2.0.0", mode="PCM", wait_return_reanchor_utc="00:00"),
+    ):
+        a = run_fimathe_backtest(df_rand.iloc[:cutoff].copy(), c_test, eval_start_idx=0, eval_end_idx=cutoff)
+        b = run_fimathe_backtest(df_shock, c_test, eval_start_idx=0, eval_end_idx=cutoff)
+        assert a["metrics"] == b["metrics"]
+        assert a["trades"] == b["trades"]

@@ -91,13 +91,36 @@ stateDiagram-v2
 
 ---
 
-## 5. Especificação Contratual KuCoin Futures (`SOLUSDTM`) e Limitações Operacionais
+## 5. Especificação Contratual KuCoin Futures e Limitações Operacionais
 
-Consultada diretamente via `ccxt.kucoinfutures().load_markets()` em 2026-11-28:
-- **Contrato:** `SOLUSDTM` (`SOL/USDT:USDT`, perpétuo linear USDT).
-- **Multiplicador (`contractSize`):** `0.1` SOL por contrato; **step (`lotSize`):** `1` contrato; **mínimo (`min_contracts`):** `1` contrato (`0.1` SOL); **tick (`tickSize`):** `0.001` USDT; **alavancagem máx. exchange:** `75x` (limitada a `5.0x` na configuração de pesquisa); **`initialMargin` mínima:** `0.014`; **`maintainMargin`:** `0.007`; **taxas padrão:** `maker = 0.0002` (`0.02%`), `taker = 0.0006` (`0.06%`).
-- **Limitação Crítica de `TRES_SESSOES` na KuCoin Futures:** Em conta Classic one-way, a KuCoin consolida a posição em **uma única exposição líquida por símbolo**. As 3 sessões virtuais (`ASIA`, `LONDRES`, `NOVA_YORK`) do backtester **não** correspondem a 3 subposições isoladas independentes na exchange quando há sobreposição de horários (especialmente posições opostas simultâneas, que se neteiam na exchange ou exigem subcontas/hedge mode específico).
+Consultada diretamente via `ccxt.kucoinfutures().load_markets()` em 2026-11-28 para os 4 ativos de pesquisa (`KUCOIN_CONTRACT_SPECS` em [`engine.py`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/engine.py)):
+
+| Símbolo | Contrato KuCoin | `contractSize` | `tickSize` | `lotSize` / Mín. | `maxLeverage` | `initialMargin` | `maintainMargin` | Maker / Taker |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| `SOL/USDT:USDT` | `SOLUSDTM` | `0.1` SOL | `0.001` | `1` / `5 USDT` | `75x` | `0.014` | `0.007` | `0.02% / 0.06%` |
+| `BTC/USDT:USDT` | `XBTUSDTM` | `0.001` BTC | `0.1` | `1` / `5 USDT` | `125x` | `0.008` | `0.004` | `0.02% / 0.06%` |
+| `ETH/USDT:USDT` | `ETHUSDTM` | `0.01` ETH | `0.01` | `1` / `5 USDT` | `100x` | `0.010` | `0.005` | `0.02% / 0.06%` |
+| `BNB/USDT:USDT` | `BNBUSDTM` | `0.01` BNB | `0.01` | `1` / `5 USDT` | `75x` | `0.014` | `0.007` | `0.02% / 0.06%` |
+
+- **Limitação Crítica de `TRES_SESSOES` na KuCoin Futures:** Em conta Classic one-way, a KuCoin consolida a posição em **uma única exposição líquida por símbolo** (neteamento automático de pernas opostas). As 3 sessões virtuais (`ASIA`, `LONDRES`, `NOVA_YORK`) do backtester **não** são reproduzíveis como 3 posições independentes em modo one-way (`4.580` barras em `Dev+Val` e `1.932` no teste histórico têm `LONG` e `SHORT` simultâneos); mesmo em hedge mode exigiria gestão explícita de duas posições líquidas (`LONG` e `SHORT`), sem isolamento por sessão para posições do mesmo lado.
 - **Diferença entre Breakeven de Preço e Breakeven Financeiro:** Ao mover o stop para `entry_exec_px` após TP1 (em alvos `TP_2`), um encerramento nesse nível resulta em **prejuízo líquido** devido às taxas de entrada e saída (`2 * 0.06%`), spread e slippage.
+
+---
+
+## 7. Extensões Experimentais da Fase 2 (`v2.0.0`)
+
+Classificadas explicitamente como **extensões experimentais externas ou complementares** à especificação original (a baseline congelada `a525ccc4dd5afe8e` permanece intacta):
+
+1. **Políticas de Continuidade PCM (`K0`–`K4`):**
+   - `K0_WAIT_RETURN_LEGACY`: comportamento original congelado sem expiração (regressão/diagnóstico).
+   - `K1_CRIAR_NOVO_CANAL`: regra original que inclui a vela anômala diretamente como candle `1` de `4` do novo CA, **sem** re-aplicar Kid Bengala de abertura sobre essa mesma vela (prevenção de recursão infinita).
+   - `K2_ABORTAR_CICLO`: manobra original de aborto combinada à convenção experimental `pcm_abort_restart_next_bar=True` para reiniciar `FORMANDO_CA` no próximo candle fechado.
+   - `K3_WAIT_EXP_4 / 12 / 24`: extensão experimental que expira `AGUARDANDO_RETORNO_CAIXA` após `4`, `12` ou `24` barras fechadas sem retorno à caixa, descartando a caixa antiga e reiniciando `FORMANDO_CA` causalmente a partir do candle seguinte (sem retroagir barras anteriores).
+   - `K4_DAILY_REANCHOR`: extensão experimental que abandona `AGUARDANDO_RETORNO_CAIXA` no próximo fechamento `00:00 UTC` sem retorno, iniciando novo CA a partir desse candle âncora.
+2. **Modelos de Custo e Execução Maker Conservadora (`C0`–`C4`):**
+   - `C0_ZERO_COST` (diagnóstico), `C1_TAKER_TAKER` (baseline), `C2_TAKER_MAKER_TP` (TP limit `0.02%` sem slippage/spread duplo), `C3_MAKER_TP_CONSERVATIVE` (sem preenchimento na barra de entrada; toque sem penetração mínima de `1` tick não preenche e mantém posição/stop/ciclo ativos; penetração de `1` tick preenche `50%` quando `contracts >= 2` com proteção `reduce-only` do remanescente; penetração `>= 2` ticks preenche `100%`; gap de abertura trata post-only conservadoramente), e `C4_EXECUTION_STRESS` (multiplicadores `1.5x/2x` de taxa, `2x/3x` slippage/spread e atraso de `1` barra).
+3. **Filtro Experimental de Viabilidade Econômica (`max_cost_to_box_ratio`):**
+   - Avalia causalmente `expected_roundtrip_price_cost / Box_height` usando o `close` da vela de sinal (`None`, `0.10`, `0.15`, `0.20`). Mantido externo à especificação canônica (não promovido na Fase 2).
 
 ---
 

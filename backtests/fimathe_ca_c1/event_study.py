@@ -15,7 +15,7 @@ _APEX_DIR = Path(__file__).resolve().parent.parent / "apex_dinamics"
 if str(_APEX_DIR) not in sys.path:
     sys.path.insert(0, str(_APEX_DIR))
 
-from event_study import _effective_sample_size, stationary_bootstrap_ci  # noqa: E402
+from event_study import _effective_sample_size, apply_bh_fdr, stationary_bootstrap_ci  # noqa: E402
 
 from .engine import _parse_hhmm, run_fimathe_backtest
 from .state_machine import (
@@ -654,4 +654,106 @@ def run_fimathe_event_study(
             "p90": round(float(np.percentile([d["cost_to_box_ratio"] for d in ev_dicts], 90)), 4) if ev_dicts else None,
         },
         "events_sample_head": ev_dicts[:5],
+    }
+
+
+def compute_pcm_event_diagnostics(
+    res: Dict[str, Any],
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """Compute Phase 2.4 PCM diagnostics (gross/net R, breakeven WR, cost_to_box, bootstrap CI)."""
+    trades = res.get("trades", [])
+    m = res["metrics"]
+    fin = m["financial"]
+    geom = m["geometry_risk"]
+    r_arr = np.array(res.get("r_multiples", []), dtype=np.float64)
+    boot = stationary_bootstrap_ci(r_arr, avg_block_len=12, n_boot=500, seed=seed)
+
+    # Cost-to-box ratio across executed trades
+    cost_to_box_vals = []
+    for tr in trades:
+        box_h = 2.0 * float(tr.get("box_h", 0.0))
+        qty = float(tr.get("qty_base", 0.0))
+        if box_h > 0 and qty > 0:
+            rt_price_cost = (float(tr["fees_usdt"]) + float(tr["spread_usdt"]) + float(tr["slippage_usdt"])) / qty
+            cost_to_box_vals.append(rt_price_cost / box_h)
+
+    cont_trades = [t for t in trades if t.get("is_continuity") is True]
+    opp_trades = [t for t in trades if t.get("is_continuity") is False]
+
+    return {
+        "trades": len(trades),
+        "n_eff_r": boot.get("n_eff"),
+        "win_rate_pct": fin["win_rate_pct"],
+        "breakeven_win_rate_pct": fin["breakeven_win_rate_pct"],
+        "payoff": fin["payoff"],
+        "gross_expectancy_r": fin["gross_expectancy_r"],
+        "net_expectancy_r": fin["expectancy_r"],
+        "gross_return_pct": fin["gross_return_pct"],
+        "net_return_pct": fin["net_return_pct"],
+        "profit_factor": fin["profit_factor"],
+        "max_drawdown_pct": fin["max_drawdown_pct"],
+        "sl_dist_pct_mean": geom["sl_dist_pct_mean"],
+        "tp_dist_pct_mean": geom["tp_dist_pct_mean"],
+        "cost_in_r_mean": geom["cost_in_r_mean"],
+        "cost_to_box_mean": round(float(np.mean(cost_to_box_vals)), 4) if cost_to_box_vals else None,
+        "continuity_trades": len(cont_trades),
+        "continuity_net_r_mean": round(float(np.mean([t["r_multiple"] for t in cont_trades])), 4) if cont_trades else None,
+        "opposite_trades": len(opp_trades),
+        "opposite_net_r_mean": round(float(np.mean([t["r_multiple"] for t in opp_trades])), 4) if opp_trades else None,
+        "bootstrap_net_r": boot,
+    }
+
+
+def run_pcm_sequential_random_control(
+    df: pd.DataFrame,
+    cfg: FimatheConfig,
+    funding_map: Optional[Dict[pd.Timestamp, float]],
+    eval_start_idx: int,
+    eval_end_idx: int,
+    seeds: Tuple[int, ...] = (42, 43, 44, 45, 46),
+) -> Dict[str, Any]:
+    """Sequential PCM random-direction control preserving identical CA, C1, 2H box, SL/TP1, Kid Bengala, and restarts."""
+    if cfg.mode != "PCM":
+        raise ValueError("run_pcm_sequential_random_control requires cfg.mode == 'PCM'")
+
+    seed_summaries: List[Dict[str, Any]] = []
+    for sd in seeds:
+        rng = np.random.default_rng(sd)
+
+        def _rand_side(_order: Any) -> str:
+            return "LONG" if rng.random() < 0.5 else "SHORT"
+
+        r = run_fimathe_backtest(
+            df=df,
+            cfg=cfg,
+            funding_map=funding_map,
+            eval_start_idx=eval_start_idx,
+            eval_end_idx=eval_end_idx,
+            side_override_fn=_rand_side,
+        )
+        f = r["metrics"]["financial"]
+        seed_summaries.append(
+            {
+                "seed": sd,
+                "trades": r["metrics"]["operational"]["trades"],
+                "win_rate_pct": f["win_rate_pct"],
+                "gross_expectancy_r": f["gross_expectancy_r"],
+                "net_expectancy_r": f["expectancy_r"],
+                "net_return_pct": f["net_return_pct"],
+                "profit_factor": f["profit_factor"],
+                "max_drawdown_pct": f["max_drawdown_pct"],
+            }
+        )
+
+    return {
+        "seeds": list(seeds),
+        "per_seed": seed_summaries,
+        "trades_mean": round(float(np.mean([x["trades"] for x in seed_summaries])), 1),
+        "win_rate_pct_mean": round(float(np.mean([x["win_rate_pct"] for x in seed_summaries])), 2),
+        "gross_expectancy_r_mean": round(float(np.mean([x["gross_expectancy_r"] for x in seed_summaries])), 4),
+        "net_expectancy_r_mean": round(float(np.mean([x["net_expectancy_r"] for x in seed_summaries])), 4),
+        "net_expectancy_r_std": round(float(np.std([x["net_expectancy_r"] for x in seed_summaries], ddof=1)), 4),
+        "net_return_pct_mean": round(float(np.mean([x["net_return_pct"] for x in seed_summaries])), 4),
+        "profit_factor_mean": round(float(np.mean([x["profit_factor"] for x in seed_summaries])), 4),
     }

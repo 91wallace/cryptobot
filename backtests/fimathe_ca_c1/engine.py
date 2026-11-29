@@ -1,10 +1,10 @@
-"""Causal bar-by-bar backtest engine, portfolio risk manager, and metrics for Fimathe CA+C1."""
+"""Causal bar-by-bar backtest engine, portfolio risk manager, cost models (C0..C4), and metrics for Fimathe CA+C1."""
 
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from dataclasses import asdict, dataclass, replace
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -17,6 +17,98 @@ from .state_machine import (
     PendingOrder,
     compute_causal_atr,
 )
+
+
+KUCOIN_CONTRACT_SPECS: Dict[str, Dict[str, float]] = {
+    "SOL/USDT:USDT": {
+        "contract_size": 0.1,
+        "tick_size": 0.001,
+        "step_size_contracts": 1.0,
+        "min_contracts": 1.0,
+        "min_order_notional_usdt": 5.0,
+        "maintenance_margin_rate": 0.007,
+        "max_leverage_exchange": 75.0,
+    },
+    "BTC/USDT:USDT": {
+        "contract_size": 0.001,
+        "tick_size": 0.1,
+        "step_size_contracts": 1.0,
+        "min_contracts": 1.0,
+        "min_order_notional_usdt": 5.0,
+        "maintenance_margin_rate": 0.004,
+        "max_leverage_exchange": 125.0,
+    },
+    "ETH/USDT:USDT": {
+        "contract_size": 0.01,
+        "tick_size": 0.01,
+        "step_size_contracts": 1.0,
+        "min_contracts": 1.0,
+        "min_order_notional_usdt": 5.0,
+        "maintenance_margin_rate": 0.005,
+        "max_leverage_exchange": 100.0,
+    },
+    "BNB/USDT:USDT": {
+        "contract_size": 0.01,
+        "tick_size": 0.01,
+        "step_size_contracts": 1.0,
+        "min_contracts": 1.0,
+        "min_order_notional_usdt": 5.0,
+        "maintenance_margin_rate": 0.007,
+        "max_leverage_exchange": 75.0,
+    },
+}
+
+
+def config_for_asset(
+    base_cfg: FimatheConfig,
+    symbol: str,
+    timeframe: Optional[str] = None,
+) -> FimatheConfig:
+    """Return a copy of base_cfg populated with verified KuCoin Futures specs for symbol."""
+    if symbol not in KUCOIN_CONTRACT_SPECS:
+        raise KeyError(f"Missing verified KuCoin Futures contract specs for {symbol}")
+    sp = KUCOIN_CONTRACT_SPECS[symbol]
+    return replace(
+        base_cfg,
+        symbol=symbol,
+        timeframe=timeframe or base_cfg.timeframe,
+        contract_size=sp["contract_size"],
+        tick_size=sp["tick_size"],
+        step_size_contracts=sp["step_size_contracts"],
+        min_contracts=sp["min_contracts"],
+        min_order_notional_usdt=sp["min_order_notional_usdt"],
+        maintenance_margin_rate=sp["maintenance_margin_rate"],
+    )
+
+
+def _resolve_cost_params(cfg: FimatheConfig) -> Dict[str, Any]:
+    m = cfg.execution_cost_model
+    if m == "C0_ZERO_COST":
+        return {
+            "maker_fee": 0.0,
+            "taker_fee": 0.0,
+            "slip": 0.0,
+            "half_spread": 0.0,
+            "funding_mult": 0.0,
+            "maker_tp": False,
+            "conservative_maker": False,
+        }
+    fee_mult = cfg.stress_fee_mult if m == "C4_EXECUTION_STRESS" else 1.0
+    slip_mult = cfg.stress_slip_mult if m == "C4_EXECUTION_STRESS" else 1.0
+    spr_mult = cfg.stress_spread_mult if m == "C4_EXECUTION_STRESS" else 1.0
+    fund_mult = cfg.stress_funding_mult if m == "C4_EXECUTION_STRESS" else 1.0
+    maker_tp = m in ("C2_TAKER_MAKER_TP", "C3_MAKER_TP_CONSERVATIVE") or (
+        cfg.tp_execution_mode == "MAKER_PENETRATION"
+    )
+    return {
+        "maker_fee": cfg.maker_fee_pct * fee_mult,
+        "taker_fee": cfg.taker_fee_pct * fee_mult,
+        "slip": cfg.baseline_slippage_pct * slip_mult,
+        "half_spread": cfg.half_spread_pct * spr_mult,
+        "funding_mult": fund_mult if cfg.funding_enabled else 0.0,
+        "maker_tp": maker_tp,
+        "conservative_maker": m == "C3_MAKER_TP_CONSERVATIVE",
+    }
 
 
 def _parse_hhmm(hhmm: str) -> Tuple[int, int]:
@@ -55,6 +147,16 @@ class OpenPosition:
     box_h: float = 0.0
     c1_dir: str = ""
     trigger_ts: Optional[pd.Timestamp] = None
+    initial_contracts: float = 0.0
+    initial_notional_usdt: float = 0.0
+    initial_planned_risk_usdt: float = 0.0
+    partial_gross_pnl_usdt: float = 0.0
+    partial_fees_usdt: float = 0.0
+    partial_spread_usdt: float = 0.0
+    partial_slip_usdt: float = 0.0
+    partial_funding_usdt: float = 0.0
+    partial_net_pnl_usdt: float = 0.0
+    partial_fills_count: int = 0
 
 
 @dataclass
@@ -75,7 +177,7 @@ class TradeRecord:
     notional_usdt: float
     initial_sl: float
     active_tp: float
-    exit_reason: str  # SL | BE | TP1 | TP2
+    exit_reason: str  # SL | BE | TP1 | TP2 | TP1_GAP_TAKER
     gross_pnl_usdt: float
     fees_usdt: float
     spread_usdt: float
@@ -92,6 +194,12 @@ class TradeRecord:
     flip_mode: str
     box_h: float
     c1_dir: str
+    sl_dist_pct: float = 0.0
+    tp_dist_pct: float = 0.0
+    gross_rr: float = 0.0
+    net_rr: float = 0.0
+    cost_in_r: float = 0.0
+    partial_fills: int = 0
 
 
 def _safe_mean(vals: List[float]) -> Optional[float]:
@@ -137,11 +245,13 @@ def _compute_metrics(
     sum_losses = abs(sum(losses))
     profit_factor = (sum_wins / sum_losses) if sum_losses > 1e-12 else (999.0 if sum_wins > 0 else 0.0)
     payoff = (avg_win / abs(avg_loss)) if abs(avg_loss) > 1e-12 else (999.0 if avg_win > 0 else 0.0)
+    breakeven_wr_pct = (100.0 / (1.0 + payoff)) if payoff > 1e-12 else 100.0
     expectancy_usdt = (net_pnl_total / n_trades) if n_trades > 0 else 0.0
     r_vals = [t.r_multiple for t in trades]
     expectancy_r = float(np.mean(r_vals)) if r_vals else 0.0
+    gross_r_vals = [(t.gross_pnl_usdt / t.planned_risk_usdt) if t.planned_risk_usdt > 0 else 0.0 for t in trades]
+    gross_expectancy_r = float(np.mean(gross_r_vals)) if gross_r_vals else 0.0
 
-    # Max losing streak
     max_loss_streak = 0
     cur_streak = 0
     for t in trades:
@@ -152,11 +262,12 @@ def _compute_metrics(
         elif t.net_pnl_usdt > 0:
             cur_streak = 0
 
-    # Daily equity returns for Sharpe / Sortino / Calmar
     sharpe = 0.0
     sortino = 0.0
     calmar = 0.0
+    span_days = 1.0
     if len(equity_curve) == len(timestamps) and len(timestamps) >= 2:
+        span_days = max(1.0, (timestamps[-1] - timestamps[0]).total_seconds() / 86400.0)
         eq_s = pd.Series(equity_curve, index=pd.DatetimeIndex(timestamps))
         daily_eq = eq_s.resample("1D").last().dropna()
         if len(daily_eq) >= 3:
@@ -169,7 +280,6 @@ def _compute_metrics(
             down_std = float(np.sqrt(np.mean(np.square(down)))) if len(down) > 0 else 0.0
             if down_std > 1e-12:
                 sortino = (mean_d / down_std) * math.sqrt(365.0)
-            span_days = max(1.0, (timestamps[-1] - timestamps[0]).total_seconds() / 86400.0)
             cagr_pct = ((final_eq / init_cap) ** (365.0 / span_days) - 1.0) * 100.0 if final_eq > 0 else -100.0
             if max_dd_pct > 1e-9:
                 calmar = cagr_pct / max_dd_pct
@@ -190,14 +300,36 @@ def _compute_metrics(
     all_b2c1 = [float(v) for m in machines.values() for v in m.bars_to_c1_list]
     all_b2ent = [float(v) for m in machines.values() for v in m.bars_to_entry_list]
 
+    # Continuity metrics
+    ciclos_iniciados = sum(m.ciclos_iniciados for m in machines.values())
+    ciclos_encerrados = sum(m.ciclos_encerrados for m in machines.values())
+    ciclos_abandonados = sum(m.ciclos_abandonados for m in machines.values())
+    ciclos_reconstruidos = sum(m.ciclos_reconstruidos for m in machines.values())
+    expiracoes_retorno = sum(m.expiracoes_retorno for m in machines.values())
+    inviable_cost_rej = sum(m.inviable_cost_to_box_rejected for m in machines.values())
+    max_wait_ret = max((m.max_bars_waiting_return for m in machines.values()), default=0)
+    bars_wait_ret = sum(m.bars_in_waiting_return for m in machines.values())
+    bars_forming = sum(m.bars_in_forming_ca for m in machines.values())
+    bars_wait_c1 = sum(m.bars_in_waiting_c1 for m in machines.values())
+    bars_wait_ent = sum(m.bars_in_waiting_entry for m in machines.values())
+    max_forming = max((m.max_bars_in_forming_ca for m in machines.values()), default=0)
+    max_wait_c1 = max((m.max_bars_in_waiting_c1 for m in machines.values()), default=0)
+    max_wait_ent = max((m.max_bars_in_waiting_entry for m in machines.values()), default=0)
+    all_cyc_dur = [float(v) for m in machines.values() for v in m.cycle_durations]
+
     # Operational stats
     stops_cnt = sum(1 for t in trades if t.exit_reason == "SL")
     be_cnt = sum(1 for t in trades if t.exit_reason == "BE")
-    tp1_cnt = sum(1 for t in trades if t.exit_reason == "TP1")
+    tp1_cnt = sum(1 for t in trades if t.exit_reason in ("TP1", "TP1_GAP_TAKER"))
     tp2_cnt = sum(1 for t in trades if t.exit_reason == "TP2")
     bars_held_list = [float(t.bars_held) for t in trades]
     eff_lev_list = [t.effective_leverage for t in trades]
     eff_risk_list = [t.effective_risk_pct for t in trades]
+    cost_in_r_list = [t.cost_in_r for t in trades]
+    sl_dist_list = [t.sl_dist_pct for t in trades]
+    tp_dist_list = [t.tp_dist_pct for t in trades]
+    gross_rr_list = [t.gross_rr for t in trades]
+    net_rr_list = [t.net_rr for t in trades]
 
     # Per-session breakdown
     by_session: Dict[str, Any] = {}
@@ -216,12 +348,28 @@ def _compute_metrics(
             "expectancy_usdt": round(s_net / len(st), 4) if st else 0.0,
         }
 
-    # PCM specific
+    # Inactivity gaps between trades (bars)
+    max_inactivity_bars = 0
+    if trades:
+        prev_exit = trades[0].entry_bar_idx
+        for t in trades:
+            gap = max(0, t.entry_bar_idx - prev_exit)
+            if gap > max_inactivity_bars:
+                max_inactivity_bars = gap
+            prev_exit = t.exit_bar_idx
+
+    # PCM specific & continuity
     pcm_metrics: Dict[str, Any] = {}
     if cfg.mode == "PCM":
         m_pcm = machines["PCM"]
         total_notional_turnover = sum(2.0 * t.notional_usdt for t in trades)
         cycle_durations = [float(t.bars_held) for t in trades]
+        stalled_tail_bars = (
+            max(0, (op_stats["last_bar_idx"] - m_pcm.wait_return_kid_candle["bar_idx"]))
+            if (m_pcm.state == CycleState.AGUARDANDO_RETORNO_CAIXA and m_pcm.wait_return_kid_candle is not None)
+            else 0
+        )
+        eligible_bars = max(0, total_eval_bars - stalled_tail_bars)
         pcm_metrics = {
             "consecutive_cycles": m_pcm.cycle_id,
             "mean_bars_held_per_trade": _safe_mean(cycle_durations),
@@ -233,7 +381,35 @@ def _compute_metrics(
             "return_per_cycle_usdt": round(net_pnl_total / max(1, m_pcm.cycle_id), 4),
             "turnover_usdt": round(total_notional_turnover, 2),
             "time_in_market_pct": round((op_stats["bars_with_position"] / max(1, total_eval_bars)) * 100.0, 2),
+            "trades_per_month": round(n_trades / max(1e-6, span_days / 30.4375), 2),
+            "pct_history_eligible": round((eligible_bars / max(1, total_eval_bars)) * 100.0, 2),
+            "end_state": m_pcm.state.value,
+            "stalled_tail_bars": stalled_tail_bars,
+            "deadlock_trigger": m_pcm.wait_return_kid_candle if m_pcm.state == CycleState.AGUARDANDO_RETORNO_CAIXA else None,
+            "max_inactivity_bars": max_inactivity_bars,
         }
+
+    continuity_metrics = {
+        "ciclos_iniciados": ciclos_iniciados,
+        "ciclos_encerrados": ciclos_encerrados,
+        "ciclos_abandonados": ciclos_abandonados,
+        "ciclos_reconstruidos": ciclos_reconstruidos,
+        "expiracoes_retorno": expiracoes_retorno,
+        "inviable_cost_to_box_rejected": inviable_cost_rej,
+        "max_bars_waiting_return": max_wait_ret,
+        "bars_in_waiting_return": bars_wait_ret,
+        "bars_in_forming_ca": bars_forming,
+        "bars_in_waiting_c1": bars_wait_c1,
+        "bars_in_waiting_entry": bars_wait_ent,
+        "max_bars_in_forming_ca": max_forming,
+        "max_bars_in_waiting_c1": max_wait_c1,
+        "max_bars_in_waiting_entry": max_wait_ent,
+        "cycle_duration_p50": round(float(np.percentile(all_cyc_dur, 50)), 2) if all_cyc_dur else None,
+        "cycle_duration_p90": round(float(np.percentile(all_cyc_dur, 90)), 2) if all_cyc_dur else None,
+        "cycle_duration_max": int(max(all_cyc_dur)) if all_cyc_dur else 0,
+        "trades_per_month": round(n_trades / max(1e-6, span_days / 30.4375), 2),
+        "max_inactivity_bars": max_inactivity_bars,
+    }
 
     return {
         "financial": {
@@ -245,8 +421,10 @@ def _compute_metrics(
             "net_pnl_usdt": round(net_pnl_total, 4),
             "profit_factor": round(profit_factor, 4),
             "win_rate_pct": round(win_rate_pct, 2),
+            "breakeven_win_rate_pct": round(breakeven_wr_pct, 2),
             "payoff": round(payoff, 4),
             "expectancy_usdt": round(expectancy_usdt, 4),
+            "gross_expectancy_r": round(gross_expectancy_r, 4),
             "expectancy_r": round(expectancy_r, 4),
             "sharpe": round(sharpe, 4),
             "sortino": round(sortino, 4),
@@ -259,6 +437,13 @@ def _compute_metrics(
             "spread_usdt": round(spread_total, 4),
             "slippage_usdt": round(slip_total, 4),
             "funding_pnl_usdt": round(funding_total, 4),
+        },
+        "geometry_risk": {
+            "sl_dist_pct_mean": _safe_mean(sl_dist_list),
+            "tp_dist_pct_mean": _safe_mean(tp_dist_list),
+            "gross_rr_mean": _safe_mean(gross_rr_list),
+            "net_rr_mean": _safe_mean(net_rr_list),
+            "cost_in_r_mean": _safe_mean(cost_in_r_list),
         },
         "structural": {
             "canais_formados": canais_formados,
@@ -280,9 +465,13 @@ def _compute_metrics(
             "kid_bengala_formacao": kid_form,
             "kid_bengala_entrada": kid_ent,
         },
+        "continuity": continuity_metrics,
         "operational": {
             "trades": n_trades,
             "fills": op_stats["fills"],
+            "partial_fills": op_stats["partial_fills"],
+            "missed_tp_touches": op_stats["missed_tp_touches"],
+            "post_only_gap_events": op_stats["post_only_gap_events"],
             "ordens_rejeitadas": op_stats["ordens_rejeitadas"],
             "rejeicoes_margem": op_stats["rejeicoes_margem"],
             "rejeicoes_lote_minimo": op_stats["rejeicoes_lote_minimo"],
@@ -314,13 +503,13 @@ def run_fimathe_backtest(
     eval_start_idx: int = 0,
     eval_end_idx: Optional[int] = None,
     continuous_state: bool = False,
+    side_override_fn: Optional[Callable[[PendingOrder], str]] = None,
 ) -> Dict[str, Any]:
     """Run strictly causal bar-by-bar simulation for Fimathe CA+C1."""
     end_idx = len(df) if eval_end_idx is None else min(len(df), eval_end_idx)
     if end_idx <= 0 or eval_start_idx >= end_idx:
         raise ValueError(f"Invalid evaluation slice [{eval_start_idx}, {end_idx})")
 
-    # Slice strictly up to end_idx BEFORE any calculation to guarantee prefix invariance
     df_slice = df.iloc[:end_idx].reset_index(drop=True)
     ts_series = pd.to_datetime(df_slice["timestamp"], utc=True)
     ts_list = ts_series.tolist()
@@ -335,20 +524,25 @@ def run_fimathe_backtest(
     volumes = df_slice["volume"].to_numpy(dtype=np.float64)
 
     atr_arr = compute_causal_atr(highs, lows, closes, period=cfg.atr_period)
+    cost_p = _resolve_cost_params(cfg)
+    maker_fee_rate = cost_p["maker_fee"]
+    taker_fee_rate = cost_p["taker_fee"]
+    slip_rate = cost_p["slip"]
+    hspr_rate = cost_p["half_spread"]
+    slip_spread_rate = hspr_rate + slip_rate
+    funding_mult = cost_p["funding_mult"]
+    use_maker_tp = cost_p["maker_tp"]
+    conservative_maker = cost_p["conservative_maker"]
 
-    # Setup machines
     if cfg.mode == "ABERTURA_DIA":
         machines = {"DIA": FimatheCycleMachine(cfg, session_id="DIA")}
         trigger_map = {"DIA": _parse_hhmm(cfg.daily_anchor_utc)}
     elif cfg.mode == "TRES_SESSOES":
-        machines = {
-            name: FimatheCycleMachine(cfg, session_id=name) for name in cfg.session_names
-        }
+        machines = {name: FimatheCycleMachine(cfg, session_id=name) for name in cfg.session_names}
         trigger_map = {
-            name: _parse_hhmm(hhmm)
-            for name, hhmm in zip(cfg.session_names, cfg.session_anchors_utc)
+            name: _parse_hhmm(hhmm) for name, hhmm in zip(cfg.session_names, cfg.session_anchors_utc)
         }
-    else:  # PCM
+    else:
         machines = {"PCM": FimatheCycleMachine(cfg, session_id="PCM")}
         trigger_map = {}
 
@@ -363,6 +557,9 @@ def run_fimathe_backtest(
 
     op_stats: Dict[str, Any] = {
         "fills": 0,
+        "partial_fills": 0,
+        "missed_tp_touches": 0,
+        "post_only_gap_events": 0,
         "ordens_rejeitadas": 0,
         "rejeicoes_margem": 0,
         "rejeicoes_lote_minimo": 0,
@@ -372,12 +569,14 @@ def run_fimathe_backtest(
         "peak_concurrent_positions": 0,
         "overlap_bars": 0,
         "opposite_overlap_bars": 0,
+        "last_bar_idx": end_idx - 1,
     }
-
-    slip_spread_rate = cfg.half_spread_pct + cfg.baseline_slippage_pct
 
     def _try_fill_pending(bar_idx: int, order: PendingOrder) -> None:
         nonlocal equity
+        if bar_idx < order.executable_bar_idx:
+            return
+
         open_px = float(opens[bar_idx])
         if not math.isfinite(open_px) or open_px <= 0.0:
             op_stats["ordens_rejeitadas"] += 1
@@ -399,13 +598,7 @@ def run_fimathe_backtest(
                 machines[order.session_id].on_entry_rejected()
                 return
 
-        if len(positions) >= cfg.max_concurrent_positions:
-            op_stats["ordens_rejeitadas"] += 1
-            op_stats["rejeicoes_margem"] += 1
-            machines[order.session_id].on_entry_rejected()
-            return
-
-        if equity <= 0.0:
+        if len(positions) >= cfg.max_concurrent_positions or equity <= 0.0:
             op_stats["ordens_rejeitadas"] += 1
             op_stats["rejeicoes_margem"] += 1
             machines[order.session_id].on_entry_rejected()
@@ -413,8 +606,8 @@ def run_fimathe_backtest(
 
         risk_budget = equity * cfg.risk_pct
         stop_dist = abs(entry_exec - order.sl_price)
-        expected_entry_fee_unit = entry_exec * cfg.taker_fee_pct
-        expected_exit_cost_unit = order.sl_price * (cfg.taker_fee_pct + slip_spread_rate)
+        expected_entry_fee_unit = entry_exec * taker_fee_rate
+        expected_exit_cost_unit = order.sl_price * (taker_fee_rate + slip_spread_rate)
         risk_per_unit = stop_dist + expected_entry_fee_unit + expected_exit_cost_unit
         if risk_per_unit <= 0.0:
             op_stats["ordens_rejeitadas"] += 1
@@ -432,7 +625,6 @@ def run_fimathe_backtest(
             machines[order.session_id].on_entry_rejected()
             return
 
-        # Margin, leverage, liquidation distance, and aggregate risk checks
         req_margin = notional / cfg.max_leverage
         used_margin = sum(p.notional_usdt / cfg.max_leverage for p in positions.values())
         if used_margin + req_margin > equity:
@@ -461,9 +653,9 @@ def run_fimathe_backtest(
             machines[order.session_id].on_entry_rejected()
             return
 
-        entry_fee = notional * cfg.taker_fee_pct
-        entry_spread = qty_base * open_px * cfg.half_spread_pct
-        entry_slip = qty_base * open_px * cfg.baseline_slippage_pct
+        entry_fee = notional * taker_fee_rate
+        entry_spread = qty_base * open_px * hspr_rate
+        entry_slip = qty_base * open_px * slip_rate
         eff_risk_pct = (planned_risk / equity) * 100.0
 
         pos = OpenPosition(
@@ -495,11 +687,59 @@ def run_fimathe_backtest(
             box_h=order.box.h if order.box else 0.0,
             c1_dir=order.box.c1_dir if order.box else "",
             trigger_ts=machines[order.session_id].trigger_ts,
+            initial_contracts=float(contracts),
+            initial_notional_usdt=notional,
+            initial_planned_risk_usdt=planned_risk,
         )
         positions[order.session_id] = pos
         machines[order.session_id].on_entry_filled()
         if bar_idx >= eval_start_idx:
             op_stats["fills"] += 1
+
+    def _apply_partial_maker_tp(bar_idx: int, pos: OpenPosition, exit_mid_px: float) -> None:
+        nonlocal equity
+        fill_contracts = float(max(1, math.floor(pos.contracts * cfg.maker_tp_partial_fill_frac)))
+        if fill_contracts >= pos.contracts:
+            return
+        frac = fill_contracts / pos.contracts
+        fill_qty = fill_contracts * cfg.contract_size
+
+        p_entry_fee = pos.entry_fee_usdt * frac
+        p_entry_spread = pos.entry_spread_usdt * frac
+        p_entry_slip = pos.entry_slip_usdt * frac
+        p_funding = pos.funding_pnl_usdt * frac
+
+        exit_fee = (fill_qty * exit_mid_px) * maker_fee_rate
+        gross_pnl = (
+            (exit_mid_px - pos.entry_mid_px) * fill_qty
+            if pos.side == "LONG"
+            else (pos.entry_mid_px - exit_mid_px) * fill_qty
+        )
+        total_fees = p_entry_fee + exit_fee
+        net_pnl = gross_pnl - total_fees - p_entry_spread - p_entry_slip + p_funding
+
+        equity += net_pnl
+        pos.partial_gross_pnl_usdt += gross_pnl
+        pos.partial_fees_usdt += total_fees
+        pos.partial_spread_usdt += p_entry_spread
+        pos.partial_slip_usdt += p_entry_slip
+        pos.partial_funding_usdt += p_funding
+        pos.partial_net_pnl_usdt += net_pnl
+        pos.partial_fills_count += 1
+
+        # Reduce remaining open position proportionally (reduce-only semantics; SL remains active!)
+        rem_frac = 1.0 - frac
+        pos.contracts -= fill_contracts
+        pos.qty_base = pos.contracts * cfg.contract_size
+        pos.notional_usdt = pos.qty_base * pos.entry_exec_px
+        pos.planned_risk_usdt *= rem_frac
+        pos.entry_fee_usdt *= rem_frac
+        pos.entry_spread_usdt *= rem_frac
+        pos.entry_slip_usdt *= rem_frac
+        pos.funding_pnl_usdt *= rem_frac
+
+        if bar_idx >= eval_start_idx:
+            op_stats["partial_fills"] += 1
 
     def _close_position(
         bar_idx: int,
@@ -508,9 +748,10 @@ def run_fimathe_backtest(
         exit_reason: str,
     ) -> None:
         nonlocal equity
-        if exit_reason in ("TP1", "TP2") and cfg.tp_execution_mode == "MAKER_PENETRATION":
+        is_maker_fill = exit_reason in ("TP1", "TP2") and use_maker_tp
+        if is_maker_fill:
             exit_exec_px = exit_mid_px
-            exit_fee = (pos.qty_base * exit_exec_px) * cfg.maker_fee_pct
+            exit_fee = (pos.qty_base * exit_exec_px) * maker_fee_rate
             exit_spread = 0.0
             exit_slip = 0.0
         else:
@@ -518,24 +759,44 @@ def run_fimathe_backtest(
                 exit_exec_px = exit_mid_px * (1.0 - slip_spread_rate)
             else:
                 exit_exec_px = exit_mid_px * (1.0 + slip_spread_rate)
-            exit_fee = (pos.qty_base * exit_exec_px) * cfg.taker_fee_pct
-            exit_spread = pos.qty_base * exit_mid_px * cfg.half_spread_pct
-            exit_slip = pos.qty_base * exit_mid_px * cfg.baseline_slippage_pct
+            exit_fee = (pos.qty_base * exit_exec_px) * taker_fee_rate
+            exit_spread = pos.qty_base * exit_mid_px * hspr_rate
+            exit_slip = pos.qty_base * exit_mid_px * slip_rate
 
         if pos.side == "LONG":
-            gross_pnl = (exit_mid_px - pos.entry_mid_px) * pos.qty_base
+            rem_gross = (exit_mid_px - pos.entry_mid_px) * pos.qty_base
         else:
-            gross_pnl = (pos.entry_mid_px - exit_mid_px) * pos.qty_base
+            rem_gross = (pos.entry_mid_px - exit_mid_px) * pos.qty_base
 
-        total_fees = pos.entry_fee_usdt + exit_fee
-        total_spread = pos.entry_spread_usdt + exit_spread
-        total_slip = pos.entry_slip_usdt + exit_slip
-        net_pnl = gross_pnl - total_fees - total_spread - total_slip + pos.funding_pnl_usdt
+        rem_fees = pos.entry_fee_usdt + exit_fee
+        rem_spread = pos.entry_spread_usdt + exit_spread
+        rem_slip = pos.entry_slip_usdt + exit_slip
+        rem_net = rem_gross - rem_fees - rem_spread - rem_slip + pos.funding_pnl_usdt
 
         eq_before = equity
-        equity += net_pnl
-        r_mult = (net_pnl / pos.planned_risk_usdt) if pos.planned_risk_usdt > 0 else 0.0
-        eff_lev = (pos.notional_usdt / eq_before) if eq_before > 0 else 0.0
+        equity += rem_net
+
+        total_gross = rem_gross + pos.partial_gross_pnl_usdt
+        total_fees = rem_fees + pos.partial_fees_usdt
+        total_spread = rem_spread + pos.partial_spread_usdt
+        total_slip = rem_slip + pos.partial_slip_usdt
+        total_funding = pos.funding_pnl_usdt + pos.partial_funding_usdt
+        total_net = rem_net + pos.partial_net_pnl_usdt
+        orig_risk = pos.initial_planned_risk_usdt if pos.initial_planned_risk_usdt > 0 else pos.planned_risk_usdt
+        orig_contracts = pos.initial_contracts if pos.initial_contracts > 0 else pos.contracts
+        orig_notional = pos.initial_notional_usdt if pos.initial_notional_usdt > 0 else pos.notional_usdt
+
+        r_mult = (total_net / orig_risk) if orig_risk > 0 else 0.0
+        eff_lev = (orig_notional / eq_before) if eq_before > 0 else 0.0
+
+        sl_dist = abs(pos.entry_exec_px - pos.initial_sl)
+        tp_dist = abs(pos.active_tp - pos.entry_exec_px)
+        sl_dist_pct = (sl_dist / pos.entry_exec_px * 100.0) if pos.entry_exec_px > 0 else 0.0
+        tp_dist_pct = (tp_dist / pos.entry_exec_px * 100.0) if pos.entry_exec_px > 0 else 0.0
+        gross_rr = (tp_dist / sl_dist) if sl_dist > 0 else 0.0
+        total_cost = total_fees + total_spread + total_slip
+        cost_in_r = (total_cost / orig_risk) if orig_risk > 0 else 0.0
+        net_rr = max(0.0, gross_rr - cost_in_r)
 
         if bar_idx >= eval_start_idx:
             trades.append(
@@ -551,19 +812,19 @@ def run_fimathe_backtest(
                     entry_exec_px=round(pos.entry_exec_px, 6),
                     exit_mid_px=round(exit_mid_px, 6),
                     exit_exec_px=round(exit_exec_px, 6),
-                    contracts=pos.contracts,
-                    qty_base=round(pos.qty_base, 4),
-                    notional_usdt=round(pos.notional_usdt, 4),
+                    contracts=orig_contracts,
+                    qty_base=round(orig_contracts * cfg.contract_size, 4),
+                    notional_usdt=round(orig_notional, 4),
                     initial_sl=round(pos.initial_sl, 6),
                     active_tp=round(pos.active_tp, 6),
                     exit_reason=exit_reason,
-                    gross_pnl_usdt=round(gross_pnl, 6),
+                    gross_pnl_usdt=round(total_gross, 6),
                     fees_usdt=round(total_fees, 6),
                     spread_usdt=round(total_spread, 6),
                     slippage_usdt=round(total_slip, 6),
-                    funding_pnl_usdt=round(pos.funding_pnl_usdt, 6),
-                    net_pnl_usdt=round(net_pnl, 6),
-                    planned_risk_usdt=round(pos.planned_risk_usdt, 6),
+                    funding_pnl_usdt=round(total_funding, 6),
+                    net_pnl_usdt=round(total_net, 6),
+                    planned_risk_usdt=round(orig_risk, 6),
                     r_multiple=round(r_mult, 6),
                     effective_risk_pct=round(pos.effective_risk_pct, 4),
                     effective_leverage=round(eff_lev, 4),
@@ -573,9 +834,62 @@ def run_fimathe_backtest(
                     flip_mode=pos.flip_mode,
                     box_h=round(pos.box_h, 6),
                     c1_dir=pos.c1_dir,
+                    sl_dist_pct=round(sl_dist_pct, 4),
+                    tp_dist_pct=round(tp_dist_pct, 4),
+                    gross_rr=round(gross_rr, 4),
+                    net_rr=round(net_rr, 4),
+                    cost_in_r=round(cost_in_r, 4),
+                    partial_fills=pos.partial_fills_count,
                 )
             )
         del positions[pos.session_id]
+
+    def _eval_maker_tp_fill(
+        bar_idx: int,
+        pos: OpenPosition,
+        tp_price: float,
+        open_px: float,
+        high_px: float,
+        low_px: float,
+    ) -> str:
+        """Return 'NONE', 'PARTIAL', 'FULL', or 'GAP_TAKER' for TP hit evaluation."""
+        if not use_maker_tp or not conservative_maker:
+            touched = (high_px >= tp_price) if pos.side == "LONG" else (low_px <= tp_price)
+            return "FULL" if touched else "NONE"
+
+        # C3 conservative maker rules:
+        # Must rest strictly after entry bar; if open gaps across TP, post-only rejects passive fill -> taker close.
+        if bar_idx == pos.entry_bar_idx:
+            # Conservative: cannot assume resting limit order filled ahead of queue on entry bar
+            pen = (high_px - tp_price) if pos.side == "LONG" else (tp_price - low_px)
+            if pen >= 0:
+                if bar_idx >= eval_start_idx:
+                    op_stats["missed_tp_touches"] += 1
+            return "NONE"
+
+        if (pos.side == "LONG" and open_px >= tp_price) or (pos.side == "SHORT" and open_px <= tp_price):
+            if bar_idx >= eval_start_idx:
+                op_stats["post_only_gap_events"] += 1
+            return "GAP_TAKER"
+
+        pen = (high_px - tp_price) if pos.side == "LONG" else (tp_price - low_px)
+        if pen < 0.0:
+            return "NONE"
+
+        min_pen = cfg.maker_tp_min_penetration_ticks * cfg.tick_size
+        full_pen = cfg.maker_tp_full_penetration_ticks * cfg.tick_size
+        if pen < min_pen - 1e-12:
+            if bar_idx >= eval_start_idx:
+                op_stats["missed_tp_touches"] += 1
+            return "NONE"
+        if pen < full_pen - 1e-12 and pos.contracts >= 2.0:
+            return "PARTIAL"
+        if pen >= full_pen - 1e-12:
+            return "FULL"
+        # Single remaining contract with shallow penetration < full_pen: wait for full penetration
+        if bar_idx >= eval_start_idx:
+            op_stats["missed_tp_touches"] += 1
+        return "NONE"
 
     for t in range(sim_start, end_idx):
         # 1. Fill pending orders at bar t open
@@ -584,16 +898,17 @@ def run_fimathe_backtest(
                 _try_fill_pending(t, machine.pending_order)
 
         # 2. Apply 8h funding settlement for positions held across timestamp t
-        if cfg.funding_enabled and funding_map and positions:
+        if funding_mult != 0.0 and funding_map and positions:
             rate = funding_map.get(ts_floor_min[t])
             if rate is not None and rate != 0.0:
                 mark_px = float(closes[t])
                 for pos in positions.values():
                     if pos.entry_bar_idx < t:
+                        delta_f = pos.qty_base * mark_px * rate * funding_mult
                         if pos.side == "LONG":
-                            pos.funding_pnl_usdt -= pos.qty_base * mark_px * rate
+                            pos.funding_pnl_usdt -= delta_f
                         else:
-                            pos.funding_pnl_usdt += pos.qty_base * mark_px * rate
+                            pos.funding_pnl_usdt += delta_f
 
         # Track concurrent exposure on bar t
         if t >= eval_start_idx and positions:
@@ -614,7 +929,7 @@ def run_fimathe_backtest(
         open_px = float(opens[t])
         high_px = float(highs[t])
         low_px = float(lows[t])
-        closed_sessions: List[Tuple[str, str, str]] = []  # (sid, closed_side, exit_reason)
+        closed_sessions: List[Tuple[str, str, str]] = []
 
         for sid in list(positions.keys()):
             pos = positions[sid]
@@ -622,15 +937,18 @@ def run_fimathe_backtest(
             exit_reason: Optional[str] = None
 
             if pos.side == "LONG":
-                # Check gap at open
                 if open_px <= pos.current_sl:
                     exit_px = open_px
                     exit_reason = "BE" if pos.tp1_hit else "SL"
                 elif open_px >= pos.active_tp:
                     exit_px = open_px
-                    exit_reason = "TP2" if pos.target_mode == "TP_2" else "TP1"
+                    if use_maker_tp and conservative_maker and t > pos.entry_bar_idx:
+                        if t >= eval_start_idx:
+                            op_stats["post_only_gap_events"] += 1
+                        exit_reason = "TP1_GAP_TAKER" if pos.target_mode == "TP_1" else "TP2"
+                    else:
+                        exit_reason = "TP2" if pos.target_mode == "TP_2" else "TP1"
                 else:
-                    # If target is TP_2 and TP1 not yet hit: handle BE trigger after TP1
                     if pos.target_mode == "TP_2" and not pos.tp1_hit:
                         sl_hit = low_px <= pos.current_sl
                         tp1_hit_now = high_px >= pos.tp1_price
@@ -651,10 +969,10 @@ def run_fimathe_backtest(
                             exit_reason = "SL"
                         elif tp1_hit_now:
                             pos.tp1_hit = True
-                            pos.current_sl = pos.entry_exec_px  # Price BE only after TP1
-                            tp2_hit_now = high_px >= pos.tp2_price
+                            pos.current_sl = pos.entry_exec_px
+                            tp2_state = _eval_maker_tp_fill(t, pos, pos.tp2_price, open_px, high_px, low_px)
                             be_hit_now = low_px <= pos.current_sl
-                            if tp2_hit_now and be_hit_now:
+                            if tp2_state != "NONE" and be_hit_now:
                                 if t >= eval_start_idx:
                                     op_stats["ambiguidades_intrabar"] += 1
                                 if cfg.intrabar_resolution == "CONSERVATIVE_SL_FIRST":
@@ -663,34 +981,47 @@ def run_fimathe_backtest(
                                 else:
                                     exit_px = pos.tp2_price
                                     exit_reason = "TP2"
-                            elif tp2_hit_now:
-                                exit_px = pos.tp2_price
+                            elif tp2_state == "PARTIAL":
+                                _apply_partial_maker_tp(t, pos, pos.tp2_price)
+                            elif tp2_state in ("FULL", "GAP_TAKER"):
+                                exit_px = open_px if tp2_state == "GAP_TAKER" else pos.tp2_price
                                 exit_reason = "TP2"
                     else:
                         sl_hit = low_px <= pos.current_sl
-                        tp_hit = high_px >= pos.active_tp
-                        if sl_hit and tp_hit:
+                        tp_state = _eval_maker_tp_fill(t, pos, pos.active_tp, open_px, high_px, low_px)
+                        if sl_hit and tp_state != "NONE":
                             if t >= eval_start_idx:
                                 op_stats["ambiguidades_intrabar"] += 1
                             if cfg.intrabar_resolution == "CONSERVATIVE_SL_FIRST":
                                 exit_px = pos.current_sl
                                 exit_reason = "BE" if pos.tp1_hit else "SL"
                             else:
-                                exit_px = pos.active_tp
-                                exit_reason = "TP2" if pos.target_mode == "TP_2" else "TP1"
+                                exit_px = open_px if tp_state == "GAP_TAKER" else pos.active_tp
+                                exit_reason = "TP2" if pos.target_mode == "TP_2" else (
+                                    "TP1_GAP_TAKER" if tp_state == "GAP_TAKER" else "TP1"
+                                )
                         elif sl_hit:
                             exit_px = pos.current_sl
                             exit_reason = "BE" if pos.tp1_hit else "SL"
-                        elif tp_hit:
-                            exit_px = pos.active_tp
-                            exit_reason = "TP2" if pos.target_mode == "TP_2" else "TP1"
+                        elif tp_state == "PARTIAL":
+                            _apply_partial_maker_tp(t, pos, pos.active_tp)
+                        elif tp_state in ("FULL", "GAP_TAKER"):
+                            exit_px = open_px if tp_state == "GAP_TAKER" else pos.active_tp
+                            exit_reason = "TP2" if pos.target_mode == "TP_2" else (
+                                "TP1_GAP_TAKER" if tp_state == "GAP_TAKER" else "TP1"
+                            )
             else:  # SHORT
                 if open_px >= pos.current_sl:
                     exit_px = open_px
                     exit_reason = "BE" if pos.tp1_hit else "SL"
                 elif open_px <= pos.active_tp:
                     exit_px = open_px
-                    exit_reason = "TP2" if pos.target_mode == "TP_2" else "TP1"
+                    if use_maker_tp and conservative_maker and t > pos.entry_bar_idx:
+                        if t >= eval_start_idx:
+                            op_stats["post_only_gap_events"] += 1
+                        exit_reason = "TP1_GAP_TAKER" if pos.target_mode == "TP_1" else "TP2"
+                    else:
+                        exit_reason = "TP2" if pos.target_mode == "TP_2" else "TP1"
                 else:
                     if pos.target_mode == "TP_2" and not pos.tp1_hit:
                         sl_hit = high_px >= pos.current_sl
@@ -713,9 +1044,9 @@ def run_fimathe_backtest(
                         elif tp1_hit_now:
                             pos.tp1_hit = True
                             pos.current_sl = pos.entry_exec_px
-                            tp2_hit_now = low_px <= pos.tp2_price
+                            tp2_state = _eval_maker_tp_fill(t, pos, pos.tp2_price, open_px, high_px, low_px)
                             be_hit_now = high_px >= pos.current_sl
-                            if tp2_hit_now and be_hit_now:
+                            if tp2_state != "NONE" and be_hit_now:
                                 if t >= eval_start_idx:
                                     op_stats["ambiguidades_intrabar"] += 1
                                 if cfg.intrabar_resolution == "CONSERVATIVE_SL_FIRST":
@@ -724,27 +1055,35 @@ def run_fimathe_backtest(
                                 else:
                                     exit_px = pos.tp2_price
                                     exit_reason = "TP2"
-                            elif tp2_hit_now:
-                                exit_px = pos.tp2_price
+                            elif tp2_state == "PARTIAL":
+                                _apply_partial_maker_tp(t, pos, pos.tp2_price)
+                            elif tp2_state in ("FULL", "GAP_TAKER"):
+                                exit_px = open_px if tp2_state == "GAP_TAKER" else pos.tp2_price
                                 exit_reason = "TP2"
                     else:
                         sl_hit = high_px >= pos.current_sl
-                        tp_hit = low_px <= pos.active_tp
-                        if sl_hit and tp_hit:
+                        tp_state = _eval_maker_tp_fill(t, pos, pos.active_tp, open_px, high_px, low_px)
+                        if sl_hit and tp_state != "NONE":
                             if t >= eval_start_idx:
                                 op_stats["ambiguidades_intrabar"] += 1
                             if cfg.intrabar_resolution == "CONSERVATIVE_SL_FIRST":
                                 exit_px = pos.current_sl
                                 exit_reason = "BE" if pos.tp1_hit else "SL"
                             else:
-                                exit_px = pos.active_tp
-                                exit_reason = "TP2" if pos.target_mode == "TP_2" else "TP1"
+                                exit_px = open_px if tp_state == "GAP_TAKER" else pos.active_tp
+                                exit_reason = "TP2" if pos.target_mode == "TP_2" else (
+                                    "TP1_GAP_TAKER" if tp_state == "GAP_TAKER" else "TP1"
+                                )
                         elif sl_hit:
                             exit_px = pos.current_sl
                             exit_reason = "BE" if pos.tp1_hit else "SL"
-                        elif tp_hit:
-                            exit_px = pos.active_tp
-                            exit_reason = "TP2" if pos.target_mode == "TP_2" else "TP1"
+                        elif tp_state == "PARTIAL":
+                            _apply_partial_maker_tp(t, pos, pos.active_tp)
+                        elif tp_state in ("FULL", "GAP_TAKER"):
+                            exit_px = open_px if tp_state == "GAP_TAKER" else pos.active_tp
+                            exit_reason = "TP2" if pos.target_mode == "TP_2" else (
+                                "TP1_GAP_TAKER" if tp_state == "GAP_TAKER" else "TP1"
+                            )
 
             if exit_px is not None and exit_reason is not None:
                 closed_side = pos.side
@@ -784,14 +1123,34 @@ def run_fimathe_backtest(
             else:
                 if trigger_map.get(sid) == hm:
                     machine.on_trigger(t, ts_list[t])
-            machine.on_bar_close(candle_t, atr_prev)
+            maybe_order = machine.on_bar_close(candle_t, atr_prev)
+            if maybe_order is not None and side_override_fn is not None and maybe_order.box is not None:
+                new_side = side_override_fn(maybe_order)
+                if new_side != maybe_order.side:
+                    sl, tp1, tp2 = machine._compute_sl_tp(new_side, maybe_order.box)
+                    rebuilt = PendingOrder(
+                        session_id=maybe_order.session_id,
+                        cycle_id=maybe_order.cycle_id,
+                        side=new_side,
+                        signal_bar_idx=maybe_order.signal_bar_idx,
+                        signal_ts=maybe_order.signal_ts,
+                        sl_price=sl,
+                        tp1_price=tp1,
+                        tp2_price=tp2,
+                        target_mode=maybe_order.target_mode,
+                        box=maybe_order.box,
+                        is_continuity=None,
+                        extension_frac=maybe_order.extension_frac,
+                        is_flip=maybe_order.is_flip,
+                        flip_mode=maybe_order.flip_mode,
+                        executable_bar_idx=maybe_order.executable_bar_idx,
+                    )
+                    machine.pending_order = rebuilt
 
         if t >= eval_start_idx:
             equity_curve.append(equity)
             eval_timestamps.append(ts_list[t])
 
-        # Reset pre-window structural counters at the boundary of eval_start_idx if continuous_state=True
-        # Keep active state machine states and open positions intact for true continuous-state evaluation.
         if continuous_state and t == eval_start_idx - 1:
             window_start_equity = equity
             for m in machines.values():
@@ -805,10 +1164,21 @@ def run_fimathe_backtest(
                 m.retornos_caixa = 0
                 m.kid_bengala_formacao = 0
                 m.kid_bengala_entrada = 0
+                m.ciclos_iniciados = 0
+                m.ciclos_encerrados = 0
+                m.ciclos_abandonados = 0
+                m.ciclos_reconstruidos = 0
+                m.expiracoes_retorno = 0
+                m.inviable_cost_to_box_rejected = 0
+                m.bars_in_forming_ca = 0
+                m.bars_in_waiting_c1 = 0
+                m.bars_in_waiting_entry = 0
+                m.bars_in_waiting_return = 0
                 m.bars_to_c1_list.clear()
                 m.bars_to_entry_list.clear()
                 m.ca_h_list.clear()
                 m.ca_h_pct_list.clear()
+                m.cycle_durations.clear()
 
     total_eval_bars = end_idx - eval_start_idx
     metrics = _compute_metrics(
@@ -836,10 +1206,116 @@ def run_fimathe_backtest(
         "metrics": metrics,
         "trades": [asdict(tr) for tr in trades],
         "equity_curve_summary": {
-            "start": round(cfg.initial_capital_usdt, 4),
-            "end": round(equity_curve[-1], 4) if equity_curve else cfg.initial_capital_usdt,
-            "min": round(min(equity_curve), 4) if equity_curve else cfg.initial_capital_usdt,
-            "max": round(max(equity_curve), 4) if equity_curve else cfg.initial_capital_usdt,
+            "start": round(window_start_equity, 4),
+            "end": round(equity_curve[-1], 4) if equity_curve else window_start_equity,
+            "min": round(min(equity_curve), 4) if equity_curve else window_start_equity,
+            "max": round(max(equity_curve), 4) if equity_curve else window_start_equity,
         },
         "r_multiples": [tr.r_multiple for tr in trades],
+    }
+
+
+def replay_fixed_trades_under_costs(
+    trades: List[Dict[str, Any]],
+    cost_cfg: FimatheConfig,
+    use_recorded_qty: bool = True,
+) -> Dict[str, Any]:
+    """Evaluation A (Phase 2.2): Replay a fixed set of historical trades under an alternative cost model.
+
+    Isolates cost drag cleanly from PCM cycle trajectory and equity-dependent position sizing.
+    """
+    cost_p = _resolve_cost_params(cost_cfg)
+    maker_fee = cost_p["maker_fee"]
+    taker_fee = cost_p["taker_fee"]
+    slip = cost_p["slip"]
+    hspr = cost_p["half_spread"]
+    ss_rate = slip + hspr
+    fund_mult = cost_p["funding_mult"]
+    maker_tp = cost_p["maker_tp"]
+
+    equity = float(cost_cfg.initial_capital_usdt)
+    peak = equity
+    max_dd_pct = 0.0
+    gross_total = 0.0
+    net_total = 0.0
+    fees_total = 0.0
+    spread_total = 0.0
+    slip_total = 0.0
+    funding_total = 0.0
+    r_list: List[float] = []
+    wins: List[float] = []
+    losses: List[float] = []
+
+    for tr in trades:
+        qty = float(tr["qty_base"]) if use_recorded_qty else float(tr["qty_base"])
+        side = str(tr["side"])
+        entry_mid = float(tr["entry_mid_px"])
+        exit_mid = float(tr["exit_mid_px"])
+        exit_reason = str(tr["exit_reason"])
+        planned_risk = float(tr["planned_risk_usdt"])
+
+        entry_exec = entry_mid * (1.0 + ss_rate) if side == "LONG" else entry_mid * (1.0 - ss_rate)
+        entry_fee = (qty * entry_exec) * taker_fee
+        entry_spread = qty * entry_mid * hspr
+        entry_slip = qty * entry_mid * slip
+
+        is_maker_exit = exit_reason in ("TP1", "TP2") and maker_tp
+        if is_maker_exit:
+            exit_exec = exit_mid
+            exit_fee = (qty * exit_exec) * maker_fee
+            exit_spread = 0.0
+            exit_slip = 0.0
+        else:
+            exit_exec = exit_mid * (1.0 - ss_rate) if side == "LONG" else exit_mid * (1.0 + ss_rate)
+            exit_fee = (qty * exit_exec) * taker_fee
+            exit_spread = qty * exit_mid * hspr
+            exit_slip = qty * exit_mid * slip
+
+        gross_pnl = (exit_mid - entry_mid) * qty if side == "LONG" else (entry_mid - exit_mid) * qty
+        funding_pnl = float(tr["funding_pnl_usdt"]) * fund_mult
+        t_fees = entry_fee + exit_fee
+        t_spread = entry_spread + exit_spread
+        t_slip = entry_slip + exit_slip
+        net_pnl = gross_pnl - t_fees - t_spread - t_slip + funding_pnl
+
+        gross_total += gross_pnl
+        net_total += net_pnl
+        fees_total += t_fees
+        spread_total += t_spread
+        slip_total += t_slip
+        funding_total += funding_pnl
+
+        equity += net_pnl
+        if equity > peak:
+            peak = equity
+        dd = ((peak - equity) / peak * 100.0) if peak > 0 else 0.0
+        if dd > max_dd_pct:
+            max_dd_pct = dd
+        r_list.append((net_pnl / planned_risk) if planned_risk > 0 else 0.0)
+        if net_pnl > 0:
+            wins.append(net_pnl)
+        elif net_pnl < 0:
+            losses.append(net_pnl)
+
+    n = len(trades)
+    sum_w = sum(wins)
+    sum_l = abs(sum(losses))
+    pf = (sum_w / sum_l) if sum_l > 1e-12 else (999.0 if sum_w > 0 else 0.0)
+    return {
+        "execution_cost_model": cost_cfg.execution_cost_model,
+        "trades": n,
+        "initial_capital_usdt": round(cost_cfg.initial_capital_usdt, 2),
+        "final_equity_usdt": round(equity, 4),
+        "gross_return_pct": round((gross_total / cost_cfg.initial_capital_usdt) * 100.0, 4),
+        "net_return_pct": round((net_total / cost_cfg.initial_capital_usdt) * 100.0, 4),
+        "gross_pnl_usdt": round(gross_total, 4),
+        "net_pnl_usdt": round(net_total, 4),
+        "fees_usdt": round(fees_total, 4),
+        "spread_usdt": round(spread_total, 4),
+        "slippage_usdt": round(slip_total, 4),
+        "funding_pnl_usdt": round(funding_total, 4),
+        "profit_factor": round(pf, 4),
+        "win_rate_pct": round((len(wins) / n * 100.0), 2) if n else 0.0,
+        "expectancy_r": round(float(np.mean(r_list)), 4) if r_list else 0.0,
+        "max_drawdown_pct": round(max_dd_pct, 4),
     }

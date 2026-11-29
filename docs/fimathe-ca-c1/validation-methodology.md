@@ -58,4 +58,21 @@
 Verificadas via [`tests/test_fimathe_ca_c1.py`](file:///C:/Users/USER/Projects/cryptobot/tests/test_fimathe_ca_c1.py):
 - **Invariância por prefixo estrita:** `run_fimathe_backtest(df[:cutoff])` produz exatamente os mesmos trades e métricas que `run_fimathe_backtest(df_futuro_corrompido, eval_end_idx=cutoff)` nos 3 modos (`ABERTURA_DIA`, `TRES_SESSOES`, `PCM`).
 - **Causalidade da vela de encerramento PCM:** a vela `k` que encerra um trade intrabar somente é processada como candle 1 de 4 do novo CA após o fechamento da barra `k`, usando `ATR[k-1]`.
-- **Zero ambiguidade intrabar observada nas baselines:** `ambiguidades_intrabar = 0` em todas as baselines `F0`–`F5` (`SL` e `TP1` em extremos opostos da caixa `2H` têm distância ≥ `3.85H`, nunca tocados na mesma vela de `5m` durante os `730` dias).
+- **Verificação de Continuidade:** Diferenciação entre espera legítima de mercado (`FORMANDO_CA`, `AGUARDANDO_C1`, `AGUARDANDO_ENTRADA`) e bloqueio operacional (`AGUARDANDO_RETORNO_CAIXA` sem expiração), reportando ciclos iniciados/encerrados/abandonados/reconstruídos, percentual do histórico elegível e distribuição de duração.
+
+---
+
+## 6. Protocolo Adicional da Fase 2 (`v2.0.0`, Multiativo & Controle de Múltiplas Hipóteses)
+
+- **Universo Multiativo & Multitimeframe (`730d`, proxy `binanceusdm` alinhado):**
+  - `SOL/USDT:USDT`, `BTC/USDT:USDT`, `ETH/USDT:USDT` e `BNB/USDT:USDT` em `M5` (`210.240` barras cada, `0` lacunas, `100.0%` cobertura de funding `8h`) e agregação causal `M5 -> M15` (`70.079` barras cada, `0` lacunas, `3` velas UTC completas por barra).
+  - **Preservação do Holdout:** Os `30%` finais de `BTC`, `ETH` e `BNB` (`63.072` barras `M5` / `21.024` barras `M15` cada) permaneceram **estritamente intocados** (`0` execuções na Fase 2); apenas `Dev+Val` (`70%`, `147.168` barras `M5` / `49.055` barras `M15`) foi avaliado. Registra-se eventual exposição prévia dos mesmos mercados nas pesquisas do Grid Expert (não constituindo independência absoluta).
+- **Reconciliação Financeira em Duas Avaliações:**
+  - **Avaliação A (Replay Fixo):** reaplica os modelos de custo `C0`/`C1`/`C2` sobre o conjunto exato das `634` operações de `K0`, isolando 100% o arrasto de custos sem alteração de trajetória ou capitalização.
+  - **Avaliação B (Simulação Sequencial Completa):** mede o impacto real combinado de custos, capitalização de equity (`risk_pct = 1%`) e trajetória PCM.
+- **Controle Sequencial PCM (`run_pcm_sequential_random_control`):**
+  - Preserva exatamente o processo sequencial PCM (CA de 4 velas, projeção C1, caixinha `2H`, Kid Bengala, política `K3_WAIT_EXP_12`, dimensionamento e custos), randomizando apenas a direção (`LONG`/`SHORT`) no rompimento da caixa ao longo de `5` sementes (`42..46`).
+- **Controle de Múltiplas Hipóteses (`BH-FDR`):**
+  - Correção **Benjamini-Hochberg FDR** (`alpha = 0.10`) aplicada conjuntamente sobre toda a família pré-registrada de `16` células (`4` ativos × `2` timeframes × `2` modelos de custo `C1/C3`).
+- **Atribuição de Fronteira no Walk-Forward (`4` janelas em `Dev+Val`):**
+  - Janelas reiniciadas (`reset`) e contínuas (`continuous`, preservando máquina de estados, posição aberta e ordens pendentes sem excluir perdas anteriores da fronteira) foram reportadas lado a lado.

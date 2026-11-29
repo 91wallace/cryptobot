@@ -108,3 +108,113 @@
 18. **Os resultados se sustentam fora da amostra?** A ausência de vantagem líquida se reproduz consistentemente em `Dev`, `Val`, Walk-Forward (`11/12` sub-janelas negativas) e `Frozen Test` (`6/6` baselines negativas).
 19. **Existe evidência preliminar de vantagem econômica?** Na configuração canônica baseline em `SOL/USDT:USDT 5m` com execução taker, **não** (`Net R < 0` em todas as baselines e IC 95% negativo ou cruzando zero). O único sinal bruto positivo digno de nota está em `F2_PCM` (`+32.24%` bruto / `+50.98%` em custo zero em `Dev+Val`, `-1.89%` com saída *maker* no TP), totalmente corroído por custos `taker+slippage` e pelo payoff geométrico `~0.62`.
 20. **Qual deve ser o escopo da Fase 2?** Antes de qualquer otimização de parâmetros: (a) definir formalmente política de expiração de `AGUARDANDO_RETORNO_CAIXA` no modo `PCM` (para eliminar o travamento perpétuo); (b) testar `F2_PCM` e `ABERTURA_DIA` nos timeframes `15m` e `1m` e nos ativos `BTC/ETH/BNB` (onde `H` relativo aos custos difere, preservando os `30%` finais de `BTC/ETH/BNB` como holdout puro); (c) avaliar saída *maker* em TP e alvos `TP_2` (ou `CRIAR_NOVO_CANAL`/`ABORTAR_CICLO` no Kid Bengala) sob controle FDR.
+
+---
+
+# Registro de Experimentos — Fase 2 (`v2.0.0`): Continuidade PCM, Custos e Validação Multiativo
+
+- **Backtester:** `v2.0.0` | **Checkpoint Base:** `d6425f4` | **Baseline Hash Preservado:** `a525ccc4dd5afe8e`
+- **Artefatos:** [`phase_2_1_datasets_and_deadlock.json`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/results/phase_2_1_datasets_and_deadlock.json), [`phase_2_2_continuity_and_reconciliation.json`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/results/phase_2_2_continuity_and_reconciliation.json), [`phase_2_3_cost_models.json`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/results/phase_2_3_cost_models.json), [`phase_2_4_multiasset_pcm.json`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/results/phase_2_4_multiasset_pcm.json), [`phase_2_5_viability_abertura_wf.json`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/results/phase_2_5_viability_abertura_wf.json), [`phase_2_summary.json`](file:///C:/Users/USER/Projects/cryptobot/backtests/fimathe_ca_c1/results/phase_2_summary.json)
+
+---
+
+## 5. Reprodução Determinística do Travamento PCM (`2025-11-03`, `K0`)
+
+- **Última Operação Encerrada (`cycle_id=634`):** `SHORT` (`entry=2025-10-30 12:40 UTC @ 188.75`, `exit=2025-11-03 03:50 UTC @ 176.625`, `bar_idx=97731`, `TP1`, `+7.061 USDT`, `+0.8624 R`).
+- **Ciclo Travado (`cycle_id=635`):** `CA_high=178.61`, `CA_low=175.58`, `H=3.03`, `C1 DOWN` (`2025-11-03 06:40 UTC`), `Box_top=178.61`, `Box_bottom=172.55`.
+- **Candle Kid Bengala Gatilho (`bar_idx=97870`, `2025-11-03 15:25 UTC`):** `O=174.03, H=174.15, L=165.75, C=167.78`, `range=8.40` (`11.63x ATR[t-1]=0.7221`) e extensão `78.71% > 35%` abaixo de `Box_bottom` -> transição para `AGUARDANDO_RETORNO_CAIXA`.
+- **Duração do Bloqueio:** O preço seguiu em queda sem fechar dentro de `[172.55, 178.61]`, bloqueando **`49.298` barras (`33.50%`) em `Dev+Val`** e **`112.369` barras (`53.45%`) nos `730d`**, terminando preso em `AGUARDANDO_RETORNO_CAIXA`.
+
+---
+
+## 6. Etapa A — Políticas de Continuidade `K0`–`K4` (`SOL M5 Dev+Val`, `C1_TAKER_TAKER`) & Reconciliação
+
+| Política | Hash | Trades | Net % | Gross % | Exp R | PF | Max DD % | Iniciados / Aband. / Rec. / Exp. | Elegível | `Val` Rst / Cnt |
+|---|---|---:|---:|---:|---:|---:|---:|---|---:|---|
+| `K0_WAIT_RETURN_LEGACY` | `99f5cf47458692f5` | 634 | -13.16% | +32.24% | -0.0186 | 0.9409 | 22.20% | `635 / 0 / 0 / 0` | 66.50% | -6.01% / 0.00% |
+| `K1_CRIAR_NOVO_CANAL` | `c60feb808d598093` | 788 | -36.67% | +6.77% | -0.0576 | 0.8554 | 43.62% | `974 / 185 / 185 / 0` | 100.0% | +5.09% / +4.94% |
+| `K2_ABORTAR_CICLO` | `34d01d9f0e983b26` | 971 | -38.49% | +20.15% | -0.0480 | 0.8734 | 44.38% | `1215 / 243 / 243 / 0` | 100.0% | +4.64% / +4.39% |
+| `K3_WAIT_EXP_4` | `e2abeb72fcb886d0` | 987 | -47.43% | +13.16% | -0.0636 | 0.8513 | 48.15% | `1122 / 134 / 134 / 132` | 100.0% | -21.17% / -21.31% |
+| **`K3_WAIT_EXP_12` (Sel.)** | `ad8d269f90609574` | 980 | **-11.55%** | **+56.93%** | **-0.0103** | **0.9657** | 30.82% | `1067 / 86 / 86 / 84` | **100.0%** | **+14.87% / +16.26%** |
+| `K3_WAIT_EXP_24` | `8db1b3a1ad858607` | 1072 | -36.34% | +35.65% | -0.0406 | 0.8996 | 40.84% | `1159 / 86 / 86 / 85` | 100.0% | -14.97% / -13.86% |
+| `K4_DAILY_REANCHOR` | `4bceabfa300724fa` | 996 | -17.15% | +56.39% | -0.0167 | 0.9530 | 25.09% | `1039 / 42 / 42 / 41` | 100.0% | -12.99% / -12.97% |
+
+### Reconciliação Financeira (`K0`, `634` trades)
+
+- **Avaliação A (Replay Fixo dos mesmos `634` trades):**
+  - `C0_ZERO_COST`: `+32.236%` (`1.322,36 USDT`, `PF 1.1573`, `+0.0631 R`, `DD 10.24%`) — igual ao retorno bruto porque não há alteração de tamanho de lote nem de trajetória.
+  - `C1_TAKER_TAKER`: `-13.158%` (`868,42 USDT`, `fees=363.30`, `spread=30.27`, `slip=60.55`, `funding=+0.18`).
+  - `C2_TAKER_MAKER_TP`: `-2.977%` (`970,23 USDT`, `PF 0.9866`, `-0.0002 R`, `fees=289.25`, `spread=21.02`, `slip=42.04`).
+- **Avaliação B (Simulação Sequencial):**
+  - `C0_ZERO_COST`: `+50.984%` (supera `+32.24%` da Avaliação A porque a ausência de custos mantém a equity maior ao longo das sequências positivas, ampliando o dimensionamento percentual `1%` em trades posteriores — efeito de **capitalização composta dependente da equity**).
+  - `C2_TAKER_MAKER_TP`: `-1.886%` (economia composta de custos nas saídas TP1 em relação a `-2.977%` do replay estático).
+
+---
+
+## 7. Etapa B — Modelos de Custo `C0`–`C4` (`SOL M5 Dev+Val`, `K3_WAIT_EXP_12` e `K1`)
+
+| Política | Modelo de Custo | Trades | Net % | Gross % | PF | Exp R | BE WR % / WR % | Max DD % | Partial / Missed TP |
+|---|---|---:|---:|---:|---:|---:|---|---:|---|
+| `K3_WAIT_EXP_12` | `C0_ZERO_COST` | 980 | +109.42% | +109.42% | 1.2172 | +0.0798 | 55.62% / 60.41% | 11.78% | `0 / 0` |
+| `K3_WAIT_EXP_12` | `C1_TAKER_TAKER` | 980 | -11.55% | +56.93% | 0.9657 | -0.0103 | 61.24% / 60.41% | 30.82% | `0 / 0` |
+| `K3_WAIT_EXP_12` | `C2_TAKER_MAKER_TP` | 980 | +4.77% | +62.01% | 1.0132 | +0.0082 | 60.10% / 60.41% | 22.24% | `0 / 0` |
+| `K3_WAIT_EXP_12` | `C3_MAKER_TP_CONSERVATIVE` | 974 | **+8.82%** | +66.39% | 1.0243 | **+0.0121** | 60.00% / 60.57% | 22.02% | `2 / 5` |
+| `K3_WAIT_EXP_12` | `C4a_STRESS_1.5X_FEES_2X_SLIP` | 980 | -42.19% | +43.17% | 0.8497 | -0.0560 | 64.13% / 60.31% | 49.58% | `0 / 0` |
+| `K3_WAIT_EXP_12` | `C4b_STRESS_2X_FEES_3X_SLIP` | 980 | -61.39% | +31.88% | 0.7428 | -0.0969 | 67.16% / 60.31% | 65.08% | `0 / 0` |
+| `K3_WAIT_EXP_12` | `C4c_STRESS_1BAR_DELAY` | 978 | -5.42% | +67.25% | 0.9845 | -0.0032 | 60.50% / 60.12% | 26.38% | `0 / 0` |
+| `K1_CRIAR_NOVO_CANAL` | `C0_ZERO_COST` | 788 | +13.71% | +13.71% | 1.0416 | +0.0197 | 55.98% / 56.98% | 20.38% | `0 / 0` |
+| `K1_CRIAR_NOVO_CANAL` | `C3_MAKER_TP_CONSERVATIVE` | 782 | -26.88% | +9.02% | 0.8985 | -0.0383 | 59.76% / 57.16% | 38.64% | `2 / 3` |
+
+---
+
+## 8. Etapas C & D — Matriz Multiativo × Multitimeframe PCM (`16` Células em `Dev+Val` 70%, `K3_WAIT_EXP_12`)
+
+| Ativo | TF | Modelo | Trades | `N_eff` | Gross R | Net R | IC 95% Net R | Net % | PF | Payoff | Cost/Box | Rand Net R | `q_FDR` | Status |
+|---|---|---|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---|
+| `SOL` | `5m` | `C1` | 980 | 723.3 | +0.0709 | -0.0103 | `[-0.0621, +0.0389]` | -11.55% | 0.9657 | 0.6329 | 0.1000 | -0.0574 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `SOL` | `5m` | `C3` | 974 | 715.2 | +0.0747 | **+0.0121** | `[-0.0413, +0.0644]` | **+8.82%** | 1.0243 | 0.6667 | 0.0770 | -0.0626 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `SOL` | `15m` | `C1` | 326 | 317.0 | +0.0021 | -0.0453 | `[-0.1208, +0.0333]` | -13.70% | 0.8903 | 0.6957 | 0.0567 | -0.0654 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `SOL` | `15m` | `C3` | 328 | 296.8 | +0.0064 | -0.0305 | `[-0.1006, +0.0523]` | -9.79% | 0.9238 | 0.7141 | 0.0442 | -0.0512 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `BTC` | `5m` | `C1` | 883 | 651.7 | -0.0330 | -0.1673 | `[-0.2208, -0.1136]` | -73.53% | 0.6121 | 0.5378 | 0.1811 | -0.1916 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `BTC` | `5m` | `C3` | 851 | 651.1 | -0.0242 | -0.1328 | `[-0.1930, -0.0792]` | -65.19% | 0.6725 | 0.5743 | 0.1469 | -0.1772 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `BTC` | `15m` | `C1` | 326 | 274.8 | +0.0105 | -0.0720 | `[-0.1674, +0.0200]` | -20.34% | 0.8179 | 0.6312 | 0.1014 | -0.1416 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `BTC` | `15m` | `C3` | 326 | 279.2 | +0.0126 | -0.0536 | `[-0.1487, +0.0389]` | -15.75% | 0.8630 | 0.6660 | 0.0814 | -0.0798 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `ETH` | `5m` | `C1` | 808 | 615.1 | -0.0121 | -0.1003 | `[-0.1581, -0.0390]` | -55.21% | 0.7813 | 0.6406 | 0.1089 | -0.1228 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `ETH` | `5m` | `C3` | 808 | 654.3 | -0.0197 | -0.0909 | `[-0.1511, -0.0337]` | -51.92% | 0.8074 | 0.6753 | 0.0878 | -0.1058 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `ETH` | `15m` | `C1` | 303 | 237.3 | +0.0261 | -0.0273 | `[-0.1150, +0.0600]` | -8.00% | 0.9356 | 0.6936 | 0.0633 | -0.0360 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `ETH` | `15m` | `C3` | 300 | 232.0 | +0.0374 | -0.0039 | `[-0.0998, +0.0856]` | -2.33% | 0.9821 | 0.7210 | 0.0487 | -0.0152 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `BNB` | `5m` | `C1` | 1023 | 905.2 | +0.0071 | -0.1312 | `[-0.1777, -0.0843]` | -74.37% | 0.6675 | 0.5139 | 0.1894 | -0.1579 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `BNB` | `5m` | `C3` | 1038 | 917.3 | +0.0034 | -0.1072 | `[-0.1603, -0.0575]` | -67.98% | 0.7240 | 0.5606 | 0.1517 | -0.1336 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `BNB` | `15m` | `C1` | 344 | 305.4 | +0.0264 | -0.0492 | `[-0.1251, +0.0210]` | -16.40% | 0.8710 | 0.6346 | 0.0915 | -0.0926 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+| `BNB` | `15m` | `C3` | 343 | 322.6 | +0.0293 | -0.0301 | `[-0.1060, +0.0347]` | -10.72% | 0.9174 | 0.6638 | 0.0717 | -0.0787 | 1.000 | `EDGE_NOT_DEMONSTRATED` |
+
+- **Etapas E, F e G (Síntese):**
+  - **Filtro `cost_to_box` (`SOL C3`):** `M5` degradou (`+8.82%` sem filtro -> `-10.49%` em `<=10%`, `+1.55%` em `<=15%`, `+8.61%` em `<=20%`); `M15` ficou praticamente inalterado (`-9.79%` -> `-9.63%`).
+  - **Extensão de rompimento (`0.15 / 0.25 / 0.35`):** em `SOL M5 C3`, reduzir para `0.15` (`-15.59%`) ou `0.25` (`-10.41%`) piorou em relação a `0.35` (`+8.82%`); em `SOL M15 C3`, `0.15` atenuou para `-5.23%` (ainda negativo).
+  - **`ABERTURA_DIA` (`TP1` vs `TP2` com BE após TP1):** `TP2` foi pior em todas as comparações (`M5 C1: -63.64% vs -60.88%`; `M5 C3: -62.23% vs -56.83%`; `M15 C1: -25.33% vs -24.88%`; `M15 C3: -24.04% vs -21.93%`).
+  - **Walk-Forward (`4` janelas contínuas em `Dev+Val`):** `SOL_M5_C3` teve `2/4` positivas (`W1 -7.81%, W2 +7.86%, W3 -12.10%, W4 +24.51%`); `SOL_M15_C3` `1/4` (`-0.94%, -8.41%, -2.49%, +1.97%`); `BTC_M15_C3` `0/4`; `ETH_M15_C3` `2/4` (`+7.98%, +4.83%, -3.80%, -10.30%`); `BNB_M15_C3` `1/4`.
+
+---
+
+## 9. Respostas às 20 Perguntas Obrigatórias da Fase 2 (Seção 18)
+
+1. **Qual foi a causa exata do travamento PCM?** No ciclo `#635` (logo após o fechamento do trade `#634` em `2025-11-03 03:50 UTC`), a vela `2025-11-03 15:25 UTC` (`bar_idx=97870`) rompeu `Box_bottom=172.55` com `range=8.40` (`11.6x ATR`) e extensão `78.71%`, entrando em `AGUARDANDO_RETORNO_CAIXA`. Como o PCM não possuía expiração e o preço não voltou a fechar dentro de `[172.55, 178.61]`, o ciclo travou permanentemente.
+2. **Qual percentual do histórico foi perdido pelo travamento?** `33.50%` (`49.298` barras) em `Dev+Val` (`70%`) e `53.45%` (`112.369` barras) no período total de `730d`.
+3. **Qual manobra elimina o bloqueio com menor complexidade?** `K1_CRIAR_NOVO_CANAL` e `K2_ABORTAR_CICLO` eliminam o estado de espera com simplicidade estrutural, mas `K3_WAIT_EXP_12` (expiração após `12` candles = `1h` em M5) foi a mais equilibrada operacionalmente (`100%` elegível, `84` expirações, menor perda líquida em `C1` `-11.55%` e `+56.93%` bruto).
+4. **CRIAR_NOVO_CANAL preserva a vantagem bruta?** Não — caiu para `+6.77%` bruto e `-36.67%` líquido (`PF 0.8554`) em `SOL M5`, pois incorporar velas extremas de rompimento distorce o novo CA.
+5. **ABORTAR_CICLO apresenta melhor comportamento?** Não — produziu `+20.15%` bruto e `-38.49%` líquido (`PF 0.8734`), pior que `K3_WAIT_EXP_12` e `K4_DAILY_REANCHOR`.
+6. **Qual o impacto das políticas de expiração?** Eliminar o deadlock elevou o giro (`980` vs `634` trades) e preservou `+56.93%` bruto em `K3_WAIT_EXP_12` (`+56.39%` em `K4`), mas `K3_WAIT_EXP_4` (`-47.43%`) e `K3_WAIT_EXP_24` (`-36.34%`) pioraram significativamente — mostrando sensibilidade elevada ao prazo.
+7. **A vantagem bruta PCM permanece após execução contínua?** Parcialmente no bruto (`+56.93%` em `SOL M5 K3_12`, `+109.42%` sem custos), porém sob execução contínua com custos realistas `C1_TAKER_TAKER` torna-se negativa (`-11.55%` em `SOL M5`, negativa nos 4 ativos e 2 timeframes).
+8. **A vantagem supera os controles sequenciais?** Em termos relativos de `Net R`, o PCM superou o controle aleatório sequencial nas `16` células (`+0.0087 R` a `+0.0747 R`), mas **não** o suficiente para tornar a expectativa líquida positiva de forma robusta (`15/16` células negativas líquidas).
+9. **Qual a origem da diferença entre retorno bruto e custo zero?** Reconciliado via Avaliação A vs B: no replay fixo dos `634` trades de `K0`, retorno a custo zero (`+32.236%`) é idêntico ao retorno bruto; na simulação sequencial contínua (`+50.984%`), a ausência de dreno de custos aumenta a equity sobrevivente, elevando o dimensionamento proporcional (`1%`) dos trades seguintes (capitalização composta).
+10. **A saída maker torna a expectativa positiva sob preenchimento conservador?** Apenas marginalmente em `SOL M5` (`+8.82%`, `+0.0121 R`, `PF 1.0243`, IC 95% `[-0.0413, +0.0644]`, `2/4` janelas WF positivas), falhando em todos os outros `7` pares ativo×timeframe (`SOL 15m -9.79%`, `BTC 5m -65.19%`, `BTC 15m -15.75%`, `ETH 5m -51.92%`, `ETH 15m -2.33%`, `BNB 5m -67.98%`, `BNB 15m -10.72%`).
+11. **M15 supera M5 após custos?** Sim em `BTC`, `ETH` e `BNB` (reduzindo `cost_to_box` em ~`45%–55%` e cortando perdas em `60%–95%`, ex.: `ETH C3` de `-51.92%` para `-2.33%`), mas não em `SOL C3` (`-9.79%` vs `+8.82%`), e **nenhuma** célula `M15` ficou líquida positiva.
+12. **Qual ativo apresenta melhor evidência econômica?** `SOL/USDT:USDT` `5m` sob `C3` (`+0.0121 R`, não significativo) e `ETH/USDT:USDT` `15m` sob `C3` (`-0.0039 R`, `-2.33%`, `PF 0.9821`), ambos sem evidência estatística após bootstrap e FDR.
+13. **Existe generalização entre ativos?** Não — `15/16` células tiveram expectativa líquida negativa e `0/16` atingiram `PROMISING_RESEARCH` ou significância `FDR`.
+14. **A relação custo/caixinha permite distinguir operações economicamente inviáveis?** Embora canais maiores reduzam o arrasto proporcional (`M15` vs `M5`), aplicar filtros `max_cost_to_box_ratio` (`10%/15%/20%`) dentro de `SOL M5` ou `M15` não criou vantagem líquida positiva.
+15. **O limite de extensão de entrada agrega valor?** Reduzir para `0.15` ou `0.25` degradou `SOL M5 C3` (`-15.59%` e `-10.41%` vs `+8.82%` em `0.35`) e apenas atenuou perdas em `SOL M15 C3` (`-5.23%` vs `-9.79%`), sem gerar edge líquido.
+16. **TP2 melhora o modo ABERTURA_DIA?** Não — `TP2` com breakeven pós-TP1 piorou todas as configurações (`M5 C1: -63.64% vs -60.88%`, `M15 C3: -24.04% vs -21.93%`), pois `BE` após taxas ainda realiza perda e `TP2` é atingido em apenas `22%–25%` das operações.
+17. **Os resultados se sustentam em walk-forward e validação?** Não — mesmo na melhor célula (`SOL M5 C3`), apenas `2/4` janelas walk-forward foram positivas (`W1 -7.81%`, `W3 -12.10%` negativas) e não houve estabilidade entre ativos.
+18. **O controle FDR preserva alguma evidência positiva?** Não — `q_fdr = 1.000` em todas as `16` células pré-registradas.
+19. **Existe uma candidata justificável para continuar?** Não para implantação em paper ou capital real (`0` `PROMISING_RESEARCH`, `0` `ROBUST_CANDIDATE`, `16/16` `EDGE_NOT_DEMONSTRATED`).
+20. **Qual deve ser o escopo da Fase 3?** Arquivamento formal de pesquisa (`NO_ECONOMIC_EDGE_DEMONSTRATED`) preservando os `30%` finais intocados de `BTC/ETH/BNB`, ou encerramento do ciclo Fimathe CA+C1 sem promover filtros ad-hoc; eventual investigação futura só se justifica com nova hipótese estrutural (ex.: ordem limitada na borda da caixa/reteste microestrutural para corrigir o payoff `0.58–0.72`), não re-otimização dos parâmetros atuais.
