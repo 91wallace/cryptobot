@@ -309,6 +309,9 @@ def cmd_quant_lab(args: argparse.Namespace) -> int:
         sol = panel.xs("SOL", level="instrument").copy()
         sol["timestamp"] = sol.index
         _print_json(verify_factor_prefix_invariance(sol, panel.xs("BTC", level="instrument")["close"], "1d"))
+    elif act == "overview":
+        from research.quant_lab.phase9.consolidation import get_consolidated_observability_view
+        _print_json(get_consolidated_observability_view())
     return 0
 
 
@@ -411,7 +414,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ql = sub.add_parser("quant-lab", help="Gerencia e consulta o Quant Research Lab (TSMOM prospectivo & Alpha Discovery).")
     p_ql.add_argument(
         "action",
-        choices=["candidates", "update", "status", "compare", "audit", "report", "factors", "discover", "models", "causality-audit"],
+        choices=["candidates", "update", "status", "compare", "audit", "report", "factors", "discover", "models", "causality-audit", "overview"],
         help="Acao do Quant Research Lab.",
     )
     p_ql.set_defaults(func=cmd_quant_lab)
