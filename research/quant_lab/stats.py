@@ -10,6 +10,7 @@ import pandas as pd
 from scipy import stats as scipy_stats
 
 from research.quant_lab.catalog import HypothesisStatus
+from tools.metrics import compute_monthly_return_metrics
 
 
 def _clean_array(values: Iterable[float]) -> np.ndarray:
@@ -248,6 +249,8 @@ def compute_performance_suite(
         if len(joined) >= 20 and joined["strat"].std() > 1e-12 and joined["grid"].std() > 1e-12:
             grid_corr = float(joined["strat"].corr(joined["grid"]))
 
+    monthly = compute_monthly_return_metrics(daily_rets)
+
     return {
         "cagr_pct": round(cagr_pct, 4),
         "net_return_pct": round(net_ret_pct, 4),
@@ -274,6 +277,16 @@ def compute_performance_suite(
         "hac_t_stat": round(float(nw["t_stat"]), 4),
         "p_value": round(float(nw["p_value"]), 6),
         "grid_expert_corr": round(grid_corr, 4) if grid_corr is not None else None,
+        "monthly_return_pct": monthly["monthly_return_pct"],
+        "compound_monthly_return_pct": monthly["compound_monthly_return_pct"],
+        "median_monthly_return_pct": monthly["median_monthly_return_pct"],
+        "monthly_returns_history": monthly["monthly_returns_history"],
+        "best_month": monthly["best_month"],
+        "worst_month": monthly["worst_month"],
+        "profitable_months_pct": monthly["profitable_months_pct"],
+        "return_last_30d_pct": monthly["return_last_30d_pct"],
+        "months_count": monthly["months_count"],
+        "profitable_months_count": monthly["profitable_months_count"],
     }
 
 

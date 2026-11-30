@@ -1,0 +1,918 @@
+{
+  "generated_at_utc": "2026-11-30T02:04:51.687074+00:00",
+  "phase": 10,
+  "baseline_commit": "9af334e",
+  "status": "MONTHLY_METRICS_STANDARDIZED_DASHBOARD_PRESERVED",
+  "contract_version": "1.0.0",
+  "dashboard_preservation": {
+    "dashboard_modified": false,
+    "deferred_to_future_phase": true,
+    "preserved_modules": [
+      "web_dashboard.py",
+      "dashboard.py",
+      "fast_dashboard.py",
+      "tui/*"
+    ]
+  },
+  "tsmom_historical_dev_val": {
+    "TSM-A": {
+      "candidate_id": "TSM-A",
+      "asset": "SOL",
+      "market": "spot",
+      "timeframe": "1d",
+      "window": "dev_val (< 2025-05-30T00:00:00Z, holdout sealed)",
+      "net_return_pct": 897.4572,
+      "cagr_pct": 92.979,
+      "sharpe": 1.3383,
+      "max_drawdown_pct": -50.4172,
+      "monthly_return_pct": 13.0098,
+      "compound_monthly_return_pct": 5.6352,
+      "median_monthly_return_pct": 0.0,
+      "monthly_returns_history": [
+        {
+          "month": "2021-11",
+          "return_pct": 0.0,
+          "obs_days": 1,
+          "is_partial": true
+        },
+        {
+          "month": "2021-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-02",
+          "return_pct": -7.8856,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2022-03",
+          "return_pct": 23.4146,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-04",
+          "return_pct": -16.8207,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-05",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-06",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-07",
+          "return_pct": 31.2629,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-08",
+          "return_pct": -4.4066,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-09",
+          "return_pct": 2.7056,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-10",
+          "return_pct": -2.1852,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-11",
+          "return_pct": -16.85,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-12",
+          "return_pct": -2.2173,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-01",
+          "return_pct": 59.8064,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-02",
+          "return_pct": -23.8795,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2023-03",
+          "return_pct": 0.7575,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-04",
+          "return_pct": 11.6687,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-05",
+          "return_pct": -11.4389,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-06",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-07",
+          "return_pct": 10.178,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-08",
+          "return_pct": 4.8306,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-10",
+          "return_pct": 79.4342,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-11",
+          "return_pct": 54.4249,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-12",
+          "return_pct": 71.5327,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-01",
+          "return_pct": -8.8182,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-02",
+          "return_pct": 27.4632,
+          "obs_days": 29,
+          "is_partial": false
+        },
+        {
+          "month": "2024-03",
+          "return_pct": 61.1464,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-04",
+          "return_pct": -24.4682,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-05",
+          "return_pct": 0.1795,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-06",
+          "return_pct": -13.7767,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-07",
+          "return_pct": 16.1267,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-08",
+          "return_pct": -23.559,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-09",
+          "return_pct": -4.5755,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-10",
+          "return_pct": 10.6297,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-11",
+          "return_pct": 40.8712,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-12",
+          "return_pct": -6.2112,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-01",
+          "return_pct": 5.4347,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -12.526,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -1.9148,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 13.0098,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "best_month": {
+        "month": "2023-10",
+        "return_pct": 79.4342
+      },
+      "worst_month": {
+        "month": "2024-04",
+        "return_pct": -24.4682
+      },
+      "profitable_months_pct": 44.19,
+      "return_last_30d_pct": 13.9611,
+      "months_count": 43,
+      "profitable_months_count": 19
+    },
+    "TSM-B": {
+      "candidate_id": "TSM-B",
+      "asset": "BTC",
+      "market": "spot",
+      "timeframe": "1d",
+      "window": "dev_val (< 2025-05-30T00:00:00Z, holdout sealed)",
+      "net_return_pct": 302.5727,
+      "cagr_pct": 48.8951,
+      "sharpe": 1.2772,
+      "max_drawdown_pct": -28.0028,
+      "monthly_return_pct": 12.0794,
+      "compound_monthly_return_pct": 3.3752,
+      "median_monthly_return_pct": 0.0,
+      "monthly_returns_history": [
+        {
+          "month": "2021-11",
+          "return_pct": 0.0,
+          "obs_days": 1,
+          "is_partial": true
+        },
+        {
+          "month": "2021-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2022-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-05",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-06",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-07",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-08",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-10",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2023-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-05",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-06",
+          "return_pct": 17.1252,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-07",
+          "return_pct": -4.0222,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-08",
+          "return_pct": -11.1263,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-09",
+          "return_pct": 3.8864,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-10",
+          "return_pct": 28.1083,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-11",
+          "return_pct": 8.8144,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-12",
+          "return_pct": 11.9756,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-01",
+          "return_pct": 0.6953,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-02",
+          "return_pct": 43.2117,
+          "obs_days": 29,
+          "is_partial": false
+        },
+        {
+          "month": "2024-03",
+          "return_pct": 16.5075,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-04",
+          "return_pct": -14.8094,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-05",
+          "return_pct": 11.2549,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-06",
+          "return_pct": -7.0231,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-07",
+          "return_pct": 2.9403,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-08",
+          "return_pct": -8.7014,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-09",
+          "return_pct": 7.3386,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-10",
+          "return_pct": 10.9369,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-11",
+          "return_pct": 36.9693,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-12",
+          "return_pct": -2.9269,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-01",
+          "return_pct": 9.4261,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -17.5906,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -2.1251,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 14.0192,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 12.0794,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "best_month": {
+        "month": "2024-02",
+        "return_pct": 43.2117
+      },
+      "worst_month": {
+        "month": "2025-02",
+        "return_pct": -17.5906
+      },
+      "profitable_months_pct": 37.21,
+      "return_last_30d_pct": 11.9789,
+      "months_count": 43,
+      "profitable_months_count": 16
+    },
+    "TSM-C": {
+      "candidate_id": "TSM-C",
+      "asset": "SOL",
+      "market": "perp",
+      "timeframe": "1d",
+      "window": "dev_val (< 2025-05-30T00:00:00Z, holdout sealed)",
+      "net_return_pct": 49.5787,
+      "cagr_pct": 12.1973,
+      "sharpe": 1.1778,
+      "max_drawdown_pct": -13.3587,
+      "monthly_return_pct": 1.9049,
+      "compound_monthly_return_pct": 0.9643,
+      "median_monthly_return_pct": 0.8335,
+      "monthly_returns_history": [
+        {
+          "month": "2021-11",
+          "return_pct": 0.0,
+          "obs_days": 1,
+          "is_partial": true
+        },
+        {
+          "month": "2021-12",
+          "return_pct": 0.0367,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-01",
+          "return_pct": 5.3066,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-02",
+          "return_pct": -2.2093,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2022-03",
+          "return_pct": 2.2634,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-04",
+          "return_pct": 0.5472,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-05",
+          "return_pct": 4.1648,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-06",
+          "return_pct": 1.4001,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-07",
+          "return_pct": 2.9125,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-08",
+          "return_pct": 2.2048,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-09",
+          "return_pct": -0.4459,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-10",
+          "return_pct": -0.4606,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2022-11",
+          "return_pct": -1.0308,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2022-12",
+          "return_pct": 1.9093,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-01",
+          "return_pct": 0.8335,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-02",
+          "return_pct": -3.6283,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2023-03",
+          "return_pct": 0.3935,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-04",
+          "return_pct": 2.2516,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-05",
+          "return_pct": -2.2771,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-06",
+          "return_pct": 1.1681,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-07",
+          "return_pct": -0.1851,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-08",
+          "return_pct": 3.9228,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-09",
+          "return_pct": -2.0306,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-10",
+          "return_pct": 9.127,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2023-11",
+          "return_pct": 5.5352,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2023-12",
+          "return_pct": 5.2788,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-01",
+          "return_pct": -1.1011,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-02",
+          "return_pct": 3.1028,
+          "obs_days": 29,
+          "is_partial": false
+        },
+        {
+          "month": "2024-03",
+          "return_pct": 5.6938,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-04",
+          "return_pct": -1.2011,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-05",
+          "return_pct": -3.0557,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-06",
+          "return_pct": -2.9256,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-07",
+          "return_pct": 1.6512,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-08",
+          "return_pct": -3.3549,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-09",
+          "return_pct": -3.2621,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-10",
+          "return_pct": 1.787,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2024-11",
+          "return_pct": 4.9246,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-12",
+          "return_pct": 0.9064,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-01",
+          "return_pct": -0.7996,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 2.5034,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -0.2013,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -1.3894,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 1.9049,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "best_month": {
+        "month": "2023-10",
+        "return_pct": 9.127
+      },
+      "worst_month": {
+        "month": "2023-02",
+        "return_pct": -3.6283
+      },
+      "profitable_months_pct": 58.14,
+      "return_last_30d_pct": 2.0117,
+      "months_count": 43,
+      "profitable_months_count": 25
+    }
+  },
+  "tsmom_prospective": {
+    "status": "AWAITING_FIRST_OBSERVATION",
+    "prospective_observations": 0,
+    "first_eligible_1d_candle_close_utc": "2026-12-01T00:00:00+00:00",
+    "cohorts": {},
+    "default_empty_contract": {
+      "contract_version": "1.0.0",
+      "monthly_return_pct": null,
+      "compound_monthly_return_pct": null,
+      "median_monthly_return_pct": null,
+      "monthly_returns_history": [],
+      "best_month": null,
+      "worst_month": null,
+      "profitable_months_pct": null,
+      "return_last_30d_pct": null,
+      "months_count": 0,
+      "profitable_months_count": 0,
+      "span_days": 0,
+      "annualization_guard_applied": false
+    }
+  },
+  "local_bot_db": {
+    "status": "INSUFFICIENT_LOCAL_DB_TRADES",
+    "db_path": "data/bot.db",
+    "periods": 0,
+    "metrics": {
+      "contract_version": "1.0.0",
+      "monthly_return_pct": null,
+      "compound_monthly_return_pct": null,
+      "median_monthly_return_pct": null,
+      "monthly_returns_history": [],
+      "best_month": null,
+      "worst_month": null,
+      "profitable_months_pct": null,
+      "return_last_30d_pct": null,
+      "months_count": 0,
+      "profitable_months_count": 0,
+      "span_days": 0,
+      "annualization_guard_applied": false
+    }
+  }
+}
