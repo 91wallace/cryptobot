@@ -1,0 +1,63 @@
+{
+  "generated_at_utc": "2026-11-30T00:53:50.708759+00:00",
+  "project": "CryptoBot Quant Research Lab",
+  "phase": 7,
+  "baseline_commit": "c174ea5",
+  "status": "COMPLETED_ALL_FRONTS_VERIFIED",
+  "data_audit_assets": {
+    "BTC": {
+      "ok_days": 1245,
+      "coverage_pct": 100.0,
+      "bars_1h": 29870
+    },
+    "ETH": {
+      "ok_days": 1245,
+      "coverage_pct": 100.0,
+      "bars_1h": 29870
+    },
+    "SOL": {
+      "ok_days": 1245,
+      "coverage_pct": 100.0,
+      "bars_1h": 29870
+    },
+    "BNB": {
+      "ok_days": 1245,
+      "coverage_pct": 100.0,
+      "bars_1h": 29870
+    }
+  },
+  "liquidations_available": false,
+  "q09_summary": {
+    "active_hypotheses_tested": 264,
+    "q09_09_data_insufficient_slots": 24,
+    "diagnostic_1h_evaluated": 44,
+    "val_matches_prereg_dir_count": 126,
+    "val_and_dev_same_prereg_dir_count": 85,
+    "val_hac_p_lt_0_05_count": 31,
+    "val_bh_q_le_0_10_count": 17,
+    "val_by_q_le_0_10_count": 0,
+    "val_holm_p_le_0_10_count": 0,
+    "val_net_1x_positive_and_dir_match_count": 71,
+    "qualified_candidates_count": 0,
+    "overall_classification": "EDGE_NOT_DEMONSTRATED",
+    "rd_agent_enabled": false
+  },
+  "q08_a_formal_status": "CLOSE_Q08_A_NO_ECONOMIC_EDGE",
+  "q08_b_status": "DATA_INSUFFICIENT",
+  "tsmom_status": "INCONCLUSIVE (0 prospective observations; awaiting first eligible 1d candle close 2026-12-01T00:00:00Z)",
+  "ledger_total_entries": 1140,
+  "ledger_cumulative_active": 921,
+  "operations": {
+    "grid_expert_modified": false,
+    "grid_expert_interrupted": false,
+    "persistent_l2_daemon_started": false,
+    "paper_trading_deployed": false,
+    "real_capital_authorized": false
+  },
+  "report_paths": {
+    "data_audit": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase7-data-audit.md",
+    "q09_research": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase7-q09-research.md",
+    "governance_and_l2": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase7-governance-and-l2.md",
+    "handoff": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase7-handoff.md"
+  }
+}
