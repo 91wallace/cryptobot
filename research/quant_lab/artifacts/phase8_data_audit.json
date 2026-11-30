@@ -1,0 +1,796 @@
+{
+  "generated_at_utc": "2026-11-30T01:19:13.755317+00:00",
+  "baseline_commit": "80ed05a",
+  "holdout_cutoff_utc": "2025-05-30T00:00:00+00:00",
+  "window": {
+    "start_date": "2021-01-01",
+    "end_date": "2025-05-29"
+  },
+  "discovery": {
+    "ccxt_active_usdt_spot_total": 515,
+    "selected_active_count": 69,
+    "delisted_control_count": 7,
+    "selected_active_symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "SOLUSDT",
+      "XRPUSDT",
+      "ADAUSDT",
+      "DOGEUSDT",
+      "TRXUSDT",
+      "LTCUSDT",
+      "LINKUSDT",
+      "AVAXUSDT",
+      "DOTUSDT",
+      "UNIUSDT",
+      "ATOMUSDT",
+      "ETCUSDT",
+      "XLMUSDT",
+      "BCHUSDT",
+      "NEARUSDT",
+      "FILUSDT",
+      "VETUSDT",
+      "ALGOUSDT",
+      "ICPUSDT",
+      "AAVEUSDT",
+      "SANDUSDT",
+      "MANAUSDT",
+      "AXSUSDT",
+      "THETAUSDT",
+      "EGLDUSDT",
+      "HBARUSDT",
+      "CHZUSDT",
+      "CRVUSDT",
+      "COMPUSDT",
+      "SNXUSDT",
+      "SUSHIUSDT",
+      "YFIUSDT",
+      "ZECUSDT",
+      "DASHUSDT",
+      "BATUSDT",
+      "ENJUSDT",
+      "GRTUSDT",
+      "1INCHUSDT",
+      "KSMUSDT",
+      "RUNEUSDT",
+      "ZILUSDT",
+      "ONTUSDT",
+      "QTUMUSDT",
+      "IOSTUSDT",
+      "NEOUSDT",
+      "IOTAUSDT",
+      "ZRXUSDT",
+      "KAVAUSDT",
+      "CELOUSDT",
+      "INJUSDT",
+      "LDOUSDT",
+      "OPUSDT",
+      "ARBUSDT",
+      "SUIUSDT",
+      "APTUSDT",
+      "SEIUSDT",
+      "TIAUSDT",
+      "FETUSDT",
+      "TAOUSDT",
+      "PEPEUSDT",
+      "BONKUSDT",
+      "WIFUSDT",
+      "RENDERUSDT",
+      "GALAUSDT",
+      "DYDXUSDT",
+      "ENSUSDT"
+    ],
+    "delisted_control_symbols": [
+      "LUNAUSDT",
+      "FTTUSDT",
+      "WAVESUSDT",
+      "XMRUSDT",
+      "OMGUSDT",
+      "SRMUSDT",
+      "MATICUSDT"
+    ]
+  },
+  "total_valid_symbols": 76,
+  "active_symbols_count": 69,
+  "delisted_or_migrated_count": 7,
+  "pit_eligible_symbols_by_date": {
+    "2021-06-01": 60,
+    "2022-05-15": 63,
+    "2023-06-01": 66,
+    "2024-06-29": 71,
+    "2025-05-29": 71
+  },
+  "universe_sizes_supported": [
+    15,
+    30,
+    50
+  ],
+  "survivorship_bias_disclosure": "Includes 7 major delisted/collapsed/migrated Binance Spot tokens (LUNAUSDT, FTTUSDT, WAVESUSDT, XMRUSDT, OMGUSDT, SRMUSDT, MATICUSDT) with exact termination dates and a 5% forced-exit haircut. Residual survivorship bias remains for minor delisted tokens outside the top-tier control set.",
+  "symbols": {
+    "BTCUSDT": {
+      "symbol": "BTCUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 2203578352.43,
+      "parquet_sha256": "dc5f1b0c77bbcdd01b7a130c0190552f3f5dfbb2347c237868e4725a054129e5"
+    },
+    "ETHUSDT": {
+      "symbol": "ETHUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 1130344879.73,
+      "parquet_sha256": "f4a4e8ab344d872ac371ee20e0613b22050d7dd20f2069fc80d54d1480453c12"
+    },
+    "BNBUSDT": {
+      "symbol": "BNBUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 195060053.88,
+      "parquet_sha256": "e63b1e5f211b2d68bb64f7a0cc76c9392d32957e067562e4819a39958fcad533"
+    },
+    "SOLUSDT": {
+      "symbol": "SOLUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 253573067.57,
+      "parquet_sha256": "769eea3614ed1057359efb7627ef3cb0bf1e61f991b1e7a4f9bb41f6cb2d8a3a"
+    },
+    "XRPUSDT": {
+      "symbol": "XRPUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 217630225.97,
+      "parquet_sha256": "25c5481e335768b33da72901e88f879230631cc515e786fba9d672969410eb0a"
+    },
+    "ADAUSDT": {
+      "symbol": "ADAUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 84339350.06,
+      "parquet_sha256": "09947f6b23c85488968856339d845e3e805d4fc09d479ad07da9ae33cf2664c3"
+    },
+    "DOGEUSDT": {
+      "symbol": "DOGEUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 125762357.85,
+      "parquet_sha256": "6d7e5a1f3ab030b7d5c87632fa7295970dee970dbddb813c8e0ce23afcea797a"
+    },
+    "TRXUSDT": {
+      "symbol": "TRXUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 49206146.07,
+      "parquet_sha256": "9c56b5b47d42f4599051d575aa9be59db509251e5216102c7c706ec3ecb199df"
+    },
+    "LTCUSDT": {
+      "symbol": "LTCUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 54745018.1,
+      "parquet_sha256": "3521d4569f3310c7752f9338abf18597d20b5911890fe603f2722835b737b244"
+    },
+    "LINKUSDT": {
+      "symbol": "LINKUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 60526700.38,
+      "parquet_sha256": "d81318cc34631a83509eed200fa80215fe73d4626fbd84db8609ba083076e201"
+    },
+    "AVAXUSDT": {
+      "symbol": "AVAXUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 59039302.86,
+      "parquet_sha256": "d362482b43f48fa3d09b5fd5dfc3c11776264926d257930d7ec35407ed3c0ba9"
+    },
+    "DOTUSDT": {
+      "symbol": "DOTUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 44503031.68,
+      "parquet_sha256": "f2a691684dc427a8779f16053f77529a26029932eb2003315ce9149794e1ca01"
+    },
+    "UNIUSDT": {
+      "symbol": "UNIUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 20813826.97,
+      "parquet_sha256": "3c4d80b336e0b0d78063e8773e171e92aa25ae71c76f5615771d7e99f21a7d58"
+    },
+    "ATOMUSDT": {
+      "symbol": "ATOMUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 28771137.26,
+      "parquet_sha256": "e7b9d289feffb9b4441980d51cbc7ee8f7102e3ca1d2c329246c38b9dd7fb53f"
+    },
+    "ETCUSDT": {
+      "symbol": "ETCUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 26191033.05,
+      "parquet_sha256": "da4e1592e84cdb8e35311ae810eca8f8897ec66297a3f42513a2b7f29e277ca7"
+    },
+    "XLMUSDT": {
+      "symbol": "XLMUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 11334852.05,
+      "parquet_sha256": "670017308cf876c6ee8e387dfabc191da4b6af004792b36363b9b43fb0b08a79"
+    },
+    "BCHUSDT": {
+      "symbol": "BCHUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 21432942.44,
+      "parquet_sha256": "90bfbf73972680107975c973c787e5fe608389c7bdcd67485981814d5fd3ae8a"
+    },
+    "NEARUSDT": {
+      "symbol": "NEARUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 40805854.39,
+      "parquet_sha256": "dbad83a9f05919906659a335a20f9d35d7a56292123cbe7cf78836b2533d2f3f"
+    },
+    "FILUSDT": {
+      "symbol": "FILUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 35377851.93,
+      "parquet_sha256": "ae34f44070a9ab937a965025545c11395334d68730c63bb7cd57847c9c534759"
+    },
+    "VETUSDT": {
+      "symbol": "VETUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 14133641.96,
+      "parquet_sha256": "49812565fc1f9f33f3727e17f029272a216468a3d9bb651b76569077854ba8f3"
+    },
+    "ALGOUSDT": {
+      "symbol": "ALGOUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 13192757.74,
+      "parquet_sha256": "c00a2a325615dc6898d7f57c4c466523b3a816093160da41ad71a103ea1e445e"
+    },
+    "ICPUSDT": {
+      "symbol": "ICPUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1480,
+      "start_utc": "2021-05-11 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 17893440.74,
+      "parquet_sha256": "72ba3042dedfa37347a73adf8ac10eef4e82676a9eac42da42350ec0dcfef3db"
+    },
+    "AAVEUSDT": {
+      "symbol": "AAVEUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 22794533.28,
+      "parquet_sha256": "636d95cb42ad43d3aed042df10977aec400bf723175ced80674e364a27f81dd6"
+    },
+    "SANDUSDT": {
+      "symbol": "SANDUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 17576575.18,
+      "parquet_sha256": "6d6fdc2bfec1a6b9e514d3722949b1c30249fde811d85b946ec61304d52d7c57"
+    },
+    "MANAUSDT": {
+      "symbol": "MANAUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 9940874.28,
+      "parquet_sha256": "3db00da052e72b6658a5ca933f7fd95dae36ecb6b73bb476efde4fa90d1f8a66"
+    },
+    "AXSUSDT": {
+      "symbol": "AXSUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 10641802.47,
+      "parquet_sha256": "7db73eb6e2770d08d3afa19a309c1adebffc0c6233f0dfbe5898739c0ceafee4"
+    },
+    "THETAUSDT": {
+      "symbol": "THETAUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 9277837.91,
+      "parquet_sha256": "32ac518fb915a6a6f3aa064ed714a6c34881d2b435427623c0546a69f9d4aff4"
+    },
+    "EGLDUSDT": {
+      "symbol": "EGLDUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 10258079.82,
+      "parquet_sha256": "6ed245afd80575abee06358bf5c4257fcc82c9c2c2c088fb6f6cdd8b7d78f2c0"
+    },
+    "HBARUSDT": {
+      "symbol": "HBARUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 11704287.35,
+      "parquet_sha256": "b2759f59c24e159a20ed7e77110bc3a9e92b79033f7f453beff6dfe7bc9ae9f4"
+    },
+    "CHZUSDT": {
+      "symbol": "CHZUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 16607015.02,
+      "parquet_sha256": "12242892394ab1af3177cead6c4457cf7a0ae8b8738999ed6785f267cb66f8cc"
+    },
+    "CRVUSDT": {
+      "symbol": "CRVUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 19978442.13,
+      "parquet_sha256": "5326828e80cbcbb7fd6c46159631d0f3c615d849aab36a6e1e65d5a2d962d7a5"
+    },
+    "COMPUSDT": {
+      "symbol": "COMPUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 6119245.4,
+      "parquet_sha256": "872fb19f8ef1110fa443cf3c24a55913c400acdbfced2513a5589301114e04cb"
+    },
+    "SNXUSDT": {
+      "symbol": "SNXUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 9039393.92,
+      "parquet_sha256": "7ee589f83a90c5f2356a24b8a58239c55d431df85786d79ecbe602d8f2935a66"
+    },
+    "SUSHIUSDT": {
+      "symbol": "SUSHIUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 9950428.6,
+      "parquet_sha256": "d37379f76f05deb5b5f59262d3d6ec7a21868c5ac850a8df219ba8d5d7e2bd6c"
+    },
+    "YFIUSDT": {
+      "symbol": "YFIUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 4452947.34,
+      "parquet_sha256": "c3272c1023f216a18e0cb288554c5af2d392dcdc0deddee693aebc167ccfa77c"
+    },
+    "ZECUSDT": {
+      "symbol": "ZECUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 5886924.0,
+      "parquet_sha256": "67cc5cc81146150c64918e9ba258ee55b2f2e4cc35131cd6965d1d2b45625f62"
+    },
+    "DASHUSDT": {
+      "symbol": "DASHUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 4623236.57,
+      "parquet_sha256": "a083b909f47a3d7430a8e3a811e83c37c3b868d71a145575f3803a9ca74735d9"
+    },
+    "BATUSDT": {
+      "symbol": "BATUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 3363035.56,
+      "parquet_sha256": "5c6cf22cf118cb7b1a413e0e030e8063f9b7f52603628e8811ecf8885aad17e7"
+    },
+    "ENJUSDT": {
+      "symbol": "ENJUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 5017141.46,
+      "parquet_sha256": "1d6f4cd4738dcfbdeefa6dc0448b9dc0805ed9ea0dc4faeec1311d75cf71f46c"
+    },
+    "GRTUSDT": {
+      "symbol": "GRTUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 13539254.42,
+      "parquet_sha256": "c6accca9fa8aa784009ae42ab084e74a3a8cdbd56e770b56bab63bcc65f45500"
+    },
+    "1INCHUSDT": {
+      "symbol": "1INCHUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 5069906.51,
+      "parquet_sha256": "1df545d085717c7145be407121afe5450029e07ca49dac5005dc53d76b1692b5"
+    },
+    "KSMUSDT": {
+      "symbol": "KSMUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 3757362.16,
+      "parquet_sha256": "e67d57dff69ca5960f2397ec9200b0e7fab9144ed88f99a43772f098a69a1a33"
+    },
+    "RUNEUSDT": {
+      "symbol": "RUNEUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 33851469.92,
+      "parquet_sha256": "8b555a6385db4e3fcffe0bc8cf8617d23e0a356cde030497f2b5e469a8de6539"
+    },
+    "ZILUSDT": {
+      "symbol": "ZILUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 7048983.58,
+      "parquet_sha256": "222db0edeef4cec47991abb8c755adb766c121bf1a35365023934572e7f1e54e"
+    },
+    "ONTUSDT": {
+      "symbol": "ONTUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 3043677.65,
+      "parquet_sha256": "67392ca55ca3291c9a905011e1230b47d6055957f1a401af6d9ed00ee2ef954b"
+    },
+    "QTUMUSDT": {
+      "symbol": "QTUMUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 2800354.64,
+      "parquet_sha256": "4b4bee100704ab191c2d893bbe029d565e5b146714a1eb0b2c6b82709848f02c"
+    },
+    "IOSTUSDT": {
+      "symbol": "IOSTUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 2682367.03,
+      "parquet_sha256": "2b27c4ed886538d5a7b0e7eb747f5d2237279fb49519b10d930be115d585078c"
+    },
+    "NEOUSDT": {
+      "symbol": "NEOUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 6984777.25,
+      "parquet_sha256": "a56a5edc59bb4709b43c178fd487f4d3138b04ccb9fe21ce69983802e2eb9f07"
+    },
+    "IOTAUSDT": {
+      "symbol": "IOTAUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 5714932.9,
+      "parquet_sha256": "e382ae4853380b9db56f3082040a3cc36b55400752eeadb9a97dac5bd1c71d9b"
+    },
+    "ZRXUSDT": {
+      "symbol": "ZRXUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 2771609.95,
+      "parquet_sha256": "f09c652e0945beafa22bfa63178d67df7585e12e10dd59fac03ef63fb016e6f6"
+    },
+    "KAVAUSDT": {
+      "symbol": "KAVAUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 7350361.28,
+      "parquet_sha256": "e411b5e80f844e1dd7907d78b3b1f03428fd3dd8ffdd1a4a17ba5e21c285fe6c"
+    },
+    "CELOUSDT": {
+      "symbol": "CELOUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1606,
+      "start_utc": "2021-01-05 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 4781330.02,
+      "parquet_sha256": "da71c6641355ad05d6b7fdd9a7b548189b03803b9b84edbdc5dcddd1689685b3"
+    },
+    "INJUSDT": {
+      "symbol": "INJUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 12230688.16,
+      "parquet_sha256": "1ec7309036a0b99cc0425045b3b936e709d1b7958f9479064a28b5f7d67ad1df"
+    },
+    "LDOUSDT": {
+      "symbol": "LDOUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1117,
+      "start_utc": "2022-05-09 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 14999673.35,
+      "parquet_sha256": "dbaf26ebe209541c175f64ef37b4b8fce26ee8566653d642b288a49276fd3906"
+    },
+    "OPUSDT": {
+      "symbol": "OPUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1094,
+      "start_utc": "2022-06-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 30223343.59,
+      "parquet_sha256": "a011a07df71fe2140ddcfed942f9f86fe7a5673597fcda6f7dac182158e48912"
+    },
+    "ARBUSDT": {
+      "symbol": "ARBUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 799,
+      "start_utc": "2023-03-23 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 51448965.36,
+      "parquet_sha256": "cb9590efb5cd16abe53855feb1000d71709935558bbe5a4d6c9f688faab2cbe7"
+    },
+    "SUIUSDT": {
+      "symbol": "SUIUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 758,
+      "start_utc": "2023-05-03 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 72994192.0,
+      "parquet_sha256": "0bd154a0b3ecd1dcc8bef0f4d76b5bc4262d69b509c67dce2af79398ee3f2074"
+    },
+    "APTUSDT": {
+      "symbol": "APTUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 954,
+      "start_utc": "2022-10-19 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 30558733.31,
+      "parquet_sha256": "a7adc8c87f254209ad89037983122efbc6cb4702af2bf4abbebb3916fda90d97"
+    },
+    "SEIUSDT": {
+      "symbol": "SEIUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 654,
+      "start_utc": "2023-08-15 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 30622158.61,
+      "parquet_sha256": "e2d8fd7f7e79411a0c659e357135737ca85d6a77bd032c6c89ce16858f698c60"
+    },
+    "TIAUSDT": {
+      "symbol": "TIAUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 577,
+      "start_utc": "2023-10-31 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 35670341.48,
+      "parquet_sha256": "0256c80ac965d27ba1a5e68eb29e04e9ecde13a81d56c70650abf1aacbf51d45"
+    },
+    "FETUSDT": {
+      "symbol": "FETUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1610,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 18705253.18,
+      "parquet_sha256": "aaf00739ca12db4d181b9e15df4b6d12012181858294d7937229d0bac826508b"
+    },
+    "TAOUSDT": {
+      "symbol": "TAOUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 414,
+      "start_utc": "2024-04-11 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 33975201.47,
+      "parquet_sha256": "ba2dba158607c615f10d2187bc2c4c4ce151d7de7784b851ce39b4f7f466c72a"
+    },
+    "PEPEUSDT": {
+      "symbol": "PEPEUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 756,
+      "start_utc": "2023-05-05 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 154396014.28,
+      "parquet_sha256": "23bad04a425dab779ea148e70d09950b14e718664df3ee39daf12c35094f9596"
+    },
+    "BONKUSDT": {
+      "symbol": "BONKUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 532,
+      "start_utc": "2023-12-15 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 45034258.88,
+      "parquet_sha256": "a50bd5096419539616123b2f015e35ab5d1f3dcfe040e7b2eb1f11df95fccb48"
+    },
+    "WIFUSDT": {
+      "symbol": "WIFUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 451,
+      "start_utc": "2024-03-05 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 138105775.28,
+      "parquet_sha256": "7f8a9864031fec02c49f55a759c57b1f9722471899c9e4fba7ced508568d87fc"
+    },
+    "RENDERUSDT": {
+      "symbol": "RENDERUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 308,
+      "start_utc": "2024-07-26 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 22110282.57,
+      "parquet_sha256": "85d66bb5c626776af85ece7a70449870852df6517a465f3da77c3f67e9f3790f"
+    },
+    "GALAUSDT": {
+      "symbol": "GALAUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1355,
+      "start_utc": "2021-09-13 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 28803152.31,
+      "parquet_sha256": "a6fdd59368b6b28326f5f2583346505206e9f4a1cc2d897f8f83295b9f9832ed"
+    },
+    "DYDXUSDT": {
+      "symbol": "DYDXUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1359,
+      "start_utc": "2021-09-09 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 16252923.6,
+      "parquet_sha256": "3c0f9dbee2f14ec3ce40b16a4faf93d822ceaf3cdc8cb54c5f88d81a129c107e"
+    },
+    "ENSUSDT": {
+      "symbol": "ENSUSDT",
+      "is_delisted_or_migrated": false,
+      "rows": 1297,
+      "start_utc": "2021-11-10 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 10856909.41,
+      "parquet_sha256": "ab114f3f2730820c357f1ab6e8c765cb68c4e445203f15b526cb5c92e577f23c"
+    },
+    "LUNAUSDT": {
+      "symbol": "LUNAUSDT",
+      "is_delisted_or_migrated": true,
+      "rows": 1593,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 13273182.4,
+      "parquet_sha256": "7dcdb5c7f1f68ca115c017deb52e6c722661254138f2108b7441798600a2ef7e"
+    },
+    "FTTUSDT": {
+      "symbol": "FTTUSDT",
+      "is_delisted_or_migrated": true,
+      "rows": 1300,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 11409018.24,
+      "parquet_sha256": "41c4cd95646ecbdb827881fe882f3bdec3a066a245d3a823d94b46158f5e6943"
+    },
+    "WAVESUSDT": {
+      "symbol": "WAVESUSDT",
+      "is_delisted_or_migrated": true,
+      "rows": 1264,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2024-06-17 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 12116205.08,
+      "parquet_sha256": "bd59b3184705f3e4d9e0f2e2153d9812a7ef152fc1c3a09b6888539d8d664620"
+    },
+    "XMRUSDT": {
+      "symbol": "XMRUSDT",
+      "is_delisted_or_migrated": true,
+      "rows": 1146,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2024-02-20 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 14731342.23,
+      "parquet_sha256": "91176cc85ce5980134331b537a1f2276b2b0ff143d0ba40c31f6a4468ebf54a9"
+    },
+    "OMGUSDT": {
+      "symbol": "OMGUSDT",
+      "is_delisted_or_migrated": true,
+      "rows": 1264,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2024-06-17 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 4569500.16,
+      "parquet_sha256": "d50d65041d7a6070373aa1886067a4fb90c11e9123e0593ec623d8b96e6f7cec"
+    },
+    "SRMUSDT": {
+      "symbol": "SRMUSDT",
+      "is_delisted_or_migrated": true,
+      "rows": 697,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2022-11-28 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 11548233.83,
+      "parquet_sha256": "131de9bc346e9032175dcee927b1b8c9c3cd473ef71b959b542fc15dbedb7a8f"
+    },
+    "MATICUSDT": {
+      "symbol": "MATICUSDT",
+      "is_delisted_or_migrated": true,
+      "rows": 1349,
+      "start_utc": "2021-01-01 00:00:00+00:00",
+      "end_utc": "2024-09-10 00:00:00+00:00",
+      "median_daily_quote_vol_usdt": 71824617.87,
+      "parquet_sha256": "0e24031d7ccfdc2773995d4ea500a1ac6481affed0e090466e2b7ba2842bcdef"
+    }
+  }
+}

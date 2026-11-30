@@ -1,0 +1,37 @@
+{
+  "generated_at_utc": "2026-11-30T01:34:27.262980+00:00",
+  "baseline_commit": "80ed05a",
+  "registry_jsonl_records": 367,
+  "registry_preserved_367": true,
+  "ledger_summary": {
+    "generated_at_utc": "2026-11-30T01:34:27.238455+00:00",
+    "baseline_commit": "80ed05a",
+    "prior_phase7_entries": 1140,
+    "q10_active_entries": 66,
+    "q10_control_entries": 9,
+    "total_ledger_entries": 1215,
+    "prior_active_fdr_denominator": 921,
+    "q10_coherent_family_denominator": 66,
+    "cumulative_active_fdr_denominator": 987,
+    "fdr_reset_occurred": false
+  },
+  "tsmom_prospective": {
+    "all_frozen_hashes_intact": true,
+    "cohorts_count": 15,
+    "observations_count": 0,
+    "first_eligible_candle_utc": "2026-12-01T00:00:00+00:00",
+    "integrity_all_valid": true,
+    "statistical_status": "INCONCLUSIVE (0 observations; awaiting 2026-12-01T00:00:00Z)"
+  },
+  "preserved_closures": {
+    "q08_a": "CLOSE_Q08_A_NO_ECONOMIC_EDGE",
+    "q08_b": "DATA_INSUFFICIENT",
+    "q09": "EDGE_NOT_DEMONSTRATED"
+  },
+  "operations": {
+    "grid_expert_modified": false,
+    "grid_expert_interrupted": false,
+    "persistent_l2_daemon_started": false,
+    "real_capital_authorized": false
+  }
+}

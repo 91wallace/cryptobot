@@ -1,0 +1,101 @@
+{
+  "generated_at_utc": "2026-11-30T01:34:27.263819+00:00",
+  "project": "CryptoBot Quant Research Lab",
+  "phase": 8,
+  "baseline_commit": "80ed05a",
+  "status": "COMPLETED_ALL_FRONTS_VERIFIED",
+  "universe_summary": {
+    "total_valid_symbols": 76,
+    "active_symbols": 69,
+    "delisted_controls": 7,
+    "pit_eligible_by_date": {
+      "2021-06-01": 60,
+      "2022-05-15": 63,
+      "2023-06-01": 66,
+      "2024-06-29": 71,
+      "2025-05-29": 71
+    }
+  },
+  "q10_summary": {
+    "active_hypotheses_tested": 66,
+    "val_beat_ew_pit_sharpe_count": 25,
+    "val_beat_btc_bh_sharpe_count": 3,
+    "val_raw_bh_q_le_0_10_count": 0,
+    "val_raw_by_q_le_0_10_count": 0,
+    "val_excess_bh_q_le_0_10_count": 0,
+    "val_excess_by_q_le_0_10_count": 0,
+    "qualified_candidates_count": 0,
+    "overall_classification": "EDGE_NOT_DEMONSTRATED"
+  },
+  "q10_by_subfamily": {
+    "Q10_A_CSMOM": {
+      "count": 12,
+      "best_hypothesis_id": "H_P8_Q10_A1_CSMOM_30D_TOP20_N15_M",
+      "best_val_1_5x_sharpe": 1.336,
+      "best_val_1x_cagr_pct": 124.298,
+      "best_val_1x_max_dd_pct": -47.054,
+      "best_dev_1x_sharpe": 0.2546,
+      "beat_ew_pit_count": 7,
+      "beat_btc_bh_count": 0,
+      "by_excess_q_le_0_10_count": 0
+    },
+    "Q10_B_ROTATION": {
+      "count": 12,
+      "best_hypothesis_id": "H_P8_Q10_B1_ROTATION_TOP3_N15_W",
+      "best_val_1_5x_sharpe": 0.9371,
+      "best_val_1x_cagr_pct": 62.063,
+      "best_val_1x_max_dd_pct": -38.937,
+      "best_dev_1x_sharpe": 0.128,
+      "beat_ew_pit_count": 3,
+      "beat_btc_bh_count": 0,
+      "by_excess_q_le_0_10_count": 0
+    },
+    "Q10_C_BREADTH": {
+      "count": 18,
+      "best_hypothesis_id": "H_P8_Q10_C2_BREADTH_MOM30_EWPIT_N15_M",
+      "best_val_1_5x_sharpe": 1.7677,
+      "best_val_1x_cagr_pct": 106.775,
+      "best_val_1x_max_dd_pct": -24.21,
+      "best_dev_1x_sharpe": 0.09,
+      "beat_ew_pit_count": 4,
+      "beat_btc_bh_count": 2,
+      "by_excess_q_le_0_10_count": 0
+    },
+    "Q10_D_DIV_TSMOM": {
+      "count": 12,
+      "best_hypothesis_id": "H_P8_Q10_D2_DIV_TSMOM_60D_INVVOL_N15_W",
+      "best_val_1_5x_sharpe": 1.1273,
+      "best_val_1x_cagr_pct": 48.685,
+      "best_val_1x_max_dd_pct": -22.607,
+      "best_dev_1x_sharpe": -0.0582,
+      "beat_ew_pit_count": 10,
+      "beat_btc_bh_count": 0,
+      "by_excess_q_le_0_10_count": 0
+    },
+    "Q10_E_DUAL_MOM": {
+      "count": 12,
+      "best_hypothesis_id": "H_P8_Q10_E1_DUAL_MOM_30D_TOP20_N15_M",
+      "best_val_1_5x_sharpe": 1.4629,
+      "best_val_1x_cagr_pct": 127.071,
+      "best_val_1x_max_dd_pct": -28.492,
+      "best_dev_1x_sharpe": -0.0077,
+      "beat_ew_pit_count": 1,
+      "beat_btc_bh_count": 1,
+      "by_excess_q_le_0_10_count": 0
+    }
+  },
+  "ledger_total_entries": 1215,
+  "ledger_cumulative_active": 987,
+  "tsmom_status": "INCONCLUSIVE (0 observations; awaiting 2026-12-01T00:00:00Z)",
+  "operations": {
+    "grid_expert_modified": false,
+    "grid_expert_interrupted": false,
+    "persistent_l2_daemon_started": false,
+    "real_capital_authorized": false
+  },
+  "report_paths": {
+    "data_audit": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase8-data-audit.md",
+    "q10_research": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase8-q10-research.md",
+    "handoff": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase8-handoff.md"
+  }
+}
