@@ -80,14 +80,15 @@ def build_config(env: dict, bars_per_day: int) -> ApexConfig:
     )
 
 
-def data_quality(df: pd.DataFrame) -> dict:
+def data_quality(df: pd.DataFrame, tf_minutes: int) -> dict:
     dt = df["timestamp"].diff().dt.total_seconds().dropna()
+    tf_sec = tf_minutes * 60
     return {
         "rows": int(len(df)),
         "start": str(df["timestamp"].min()),
         "end": str(df["timestamp"].max()),
         "duplicates": int(df["timestamp"].duplicated().sum()),
-        "gap_bars": int((dt > 900).sum()),
+        "gap_bars": int((dt > tf_sec * 1.5).sum()),
         "missing_ohlcv": int(df[["open", "high", "low", "close", "volume"]].isna().sum().sum()),
     }
 
@@ -106,6 +107,7 @@ def main(argv: list[str] | None = None) -> int:
         env_path = ROOT / ".env.example"
     env = load_env(env_path)
     bars_per_day = {"15m": 96, "5m": 288, "1h": 24}.get(args.timeframe, 96)
+    tf_minutes = {"15m": 15, "5m": 5, "1h": 60}.get(args.timeframe, 15)
     cfg = build_config(env, bars_per_day)
 
     print(f"Parâmetros de: {env_path} | {args.symbol} {args.timeframe} | últimos {args.days} dias")
@@ -128,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
     df = df.reset_index(drop=True)
     df = df.drop_duplicates(subset=["timestamp"]).sort_values("timestamp")
     df = df[df["timestamp"] < pd.Timestamp.now(tz="UTC")].reset_index(drop=True)
-    quality = data_quality(df)
+    quality = data_quality(df, tf_minutes)
     print("Qualidade dos dados:", quality)
 
     resultado = run_apex_backtest(df, cfg, funding or None)
