@@ -85,6 +85,14 @@ async def test_start_strategy_validates_input():
         assert unknown.status == 400
 
 
+@pytest.mark.asyncio
+async def test_start_strategy_is_blocked_under_supervisor(monkeypatch):
+    monkeypatch.setenv("CRYPTOBOT_SUPERVISED", "1")
+    async with TestClient(TestServer(fd.create_app())) as client:
+        resp = await client.post("/api/start_strategy", json={"strategy_id": "apex_dinamics"})
+        assert resp.status == 409
+
+
 class _TickingFeed:
     def __init__(self):
         self.n = 0

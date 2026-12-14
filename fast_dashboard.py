@@ -2321,6 +2321,11 @@ async def handle_start_strategy(request):
         strat_id = strat_id.strip().lower()
         if strat_id not in ("apex_dinamics", "news_action"):
             return web.json_response({"ok": False, "error": "Estratégia inválida"}, status=400)
+        if os.getenv("CRYPTOBOT_SUPERVISED") == "1":
+            return web.json_response(
+                {"ok": False, "error": "Bot gerenciado pelo systemd; use systemctl restart cryptobot.service"},
+                status=409,
+            )
         env_path = BASE_DIR / ".env"
         if env_path.exists():
             lines = env_path.read_text(encoding="utf-8").splitlines()

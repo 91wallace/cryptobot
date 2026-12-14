@@ -14,9 +14,14 @@ import argparse
 import logging
 import signal
 from dataclasses import replace
+from pathlib import Path
+
+from dotenv import load_dotenv
 
 from runtime.settings import RuntimeSettings
 from runtime.supervisor import Supervisor
+
+BASE_DIR = Path(__file__).resolve().parent
 
 
 def _configure_logs() -> None:
@@ -36,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="Stop after N seconds (self-test uses 5).")
     args = parser.parse_args(argv)
     _configure_logs()
+    # Same dotenv semantics as the trading worker; systemd passes no EnvironmentFile.
+    load_dotenv(BASE_DIR / ".env")
 
     settings = RuntimeSettings.from_env()
     overrides = {}
