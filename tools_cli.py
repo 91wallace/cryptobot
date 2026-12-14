@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import Any, Dict, List
 
 import pandas as pd
@@ -29,6 +30,11 @@ from tools import (
     run_ma_crossover,
     run_nautilus_smoke,
     simulate_grid_backtest,
+)
+from tools.notebooklm_bridge import (
+    DEFAULT_CATALOG_PATH,
+    NotebookLMBridge,
+    NotebookLMError,
 )
 
 console = Console()
@@ -315,7 +321,59 @@ def cmd_quant_lab(args: argparse.Namespace) -> int:
     elif act == "monthly-metrics":
         from research.quant_lab.phase10.monthly_reporting import get_phase10_monthly_cli_view
         _print_json(get_phase10_monthly_cli_view())
+    elif act == "scheduler-status":
+        from research.quant_lab.phase10.tsmom_daily_scheduler import inspect_scheduler_state
+        _print_json(inspect_scheduler_state())
+    elif act == "financial-audit":
+        from research.quant_lab.phase10.financial_audit import run_financial_consistency_audit
+        _print_json(run_financial_consistency_audit(write_artifact=False))
     return 0
+
+
+def cmd_notebooklm(args: argparse.Namespace) -> int:
+    """Use NotebookLM as cited research memory; never logs CLI credential output."""
+    action = args.notebook_action
+    if action == "catalog":
+        try:
+            data = json.loads(DEFAULT_CATALOG_PATH.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            console.print("[red]Catálogo local NotebookLM indisponível.[/red]")
+            return 2
+        _print_json({"local_catalog": data})
+        return 0
+    try:
+        bridge = NotebookLMBridge()
+        if action == "status":
+            result = bridge.status()
+        elif action == "notebooks":
+            result = {"notebooks": bridge.list_notebooks()}
+        elif action == "init":
+            result = {"notebooks": bridge.ensure_seed_notebooks()}
+        elif action == "seed":
+            result = {"published_sources": bridge.seed_knowledge()}
+        elif action == "create":
+            result = bridge.create_notebook(args.title)
+        elif action == "sources":
+            result = {"sources": bridge.list_sources(args.notebook)}
+        elif action == "add-source":
+            result = bridge.add_source(args.notebook, args.title or "CryptoBot source",
+                                       url=args.url, file_path=args.file, text=args.text)
+        elif action in {"search", "ask"}:
+            result = bridge.search(args.notebook, " ".join(args.question))
+        elif action == "publish":
+            result = bridge.publish_report(args.notebook, args.file)
+        elif action == "verify-source":
+            result = bridge.verify_source(args.notebook, args.source_id)
+        elif action == "usage":
+            result = {"usage": bridge.usage()}
+        else:
+            raise ValueError("Ação NotebookLM desconhecida.")
+        _print_json(result)
+        return 0
+    except (NotebookLMError, ValueError, OSError) as exc:
+        console.print("[yellow]NotebookLM indisponível:[/yellow] {}".format(str(exc)))
+        console.print("Use `tools_cli.py notebooklm catalog` para consultar o catálogo local.")
+        return 2
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -325,7 +383,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_status = sub.add_parser("status", aliases=["list"], help="Lista todas as 18 ferramentas e seu status real.")
+    p_status = sub.add_parser("status", aliases=["list"], help="Lista ferramentas e integrações registradas e seu status real.")
     p_status.set_defaults(func=cmd_status)
 
     p_ticker = sub.add_parser("ticker", help="Consulta preco e volume atual via CCXT.")
@@ -417,10 +475,41 @@ def build_parser() -> argparse.ArgumentParser:
     p_ql = sub.add_parser("quant-lab", help="Gerencia e consulta o Quant Research Lab (TSMOM prospectivo & Alpha Discovery).")
     p_ql.add_argument(
         "action",
-        choices=["candidates", "update", "status", "compare", "audit", "report", "factors", "discover", "models", "causality-audit", "overview", "monthly-metrics"],
+        choices=[
+            "candidates",
+            "update",
+            "status",
+            "compare",
+            "audit",
+            "report",
+            "factors",
+            "discover",
+            "models",
+            "causality-audit",
+            "overview",
+            "monthly-metrics",
+            "scheduler-status",
+            "financial-audit",
+        ],
         help="Acao do Quant Research Lab.",
     )
     p_ql.set_defaults(func=cmd_quant_lab)
+
+    p_nlm = sub.add_parser("notebooklm", aliases=["nlm"], help="Memória científica NotebookLM com catálogo local e publicação idempotente.")
+    nlm_sub = p_nlm.add_subparsers(dest="notebook_action", required=True)
+    nlm_sub.add_parser("status", help="Estado da CLI, autenticação e MCP Codex").set_defaults(func=cmd_notebooklm)
+    nlm_sub.add_parser("catalog", help="Catálogo local compacto; funciona sem autenticação").set_defaults(func=cmd_notebooklm)
+    nlm_sub.add_parser("notebooks", aliases=["list"], help="Lista notebooks").set_defaults(func=cmd_notebooklm)
+    nlm_sub.add_parser("init", help="Cria os cinco notebooks, reutilizando títulos existentes").set_defaults(func=cmd_notebooklm)
+    nlm_sub.add_parser("seed", help="Publica somente as fontes Markdown selecionadas no catálogo").set_defaults(func=cmd_notebooklm)
+    nlm_create = nlm_sub.add_parser("create", help="Cria ou reutiliza um notebook por título"); nlm_create.add_argument("title"); nlm_create.set_defaults(func=cmd_notebooklm)
+    nlm_sources = nlm_sub.add_parser("sources", help="Lista fontes do notebook"); nlm_sources.add_argument("notebook"); nlm_sources.set_defaults(func=cmd_notebooklm)
+    nlm_add = nlm_sub.add_parser("add-source", help="Adiciona uma fonte idempotente"); nlm_add.add_argument("notebook"); nlm_add.add_argument("--title"); nlm_group = nlm_add.add_mutually_exclusive_group(required=True); nlm_group.add_argument("--url"); nlm_group.add_argument("--file", type=Path); nlm_group.add_argument("--text"); nlm_add.set_defaults(func=cmd_notebooklm)
+    for action_name in ("search", "ask"):
+        nlm_query = nlm_sub.add_parser(action_name, help="Consulta o notebook com referências"); nlm_query.add_argument("notebook"); nlm_query.add_argument("question", nargs="+"); nlm_query.set_defaults(func=cmd_notebooklm)
+    nlm_publish = nlm_sub.add_parser("publish", help="Publica relatório Markdown permitido por allowlist"); nlm_publish.add_argument("notebook"); nlm_publish.add_argument("file", type=Path); nlm_publish.set_defaults(func=cmd_notebooklm)
+    nlm_verify = nlm_sub.add_parser("verify-source", help="Confirma que a fonte foi listada e processada"); nlm_verify.add_argument("notebook"); nlm_verify.add_argument("source_id"); nlm_verify.set_defaults(func=cmd_notebooklm)
+    nlm_sub.add_parser("usage", help="Consulta cotas do plano autenticado").set_defaults(func=cmd_notebooklm)
 
     return parser
 
