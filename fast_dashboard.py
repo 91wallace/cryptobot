@@ -13,7 +13,7 @@ import hashlib
 import time
 import threading
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 import zoneinfo
 
 from aiohttp import web
@@ -49,7 +49,98 @@ class StateManager:
             return self.latest_snapshot
 
 
-state_mgr = StateManager(BASE_DIR)
+_state_mgr: StateManager | None = None
+
+
+def get_state_manager() -> StateManager:
+    """Lazy singleton so importing the module (e.g. in tests) starts no worker."""
+    global _state_mgr
+    if _state_mgr is None:
+        _state_mgr = StateManager(BASE_DIR)
+    return _state_mgr
+
+
+PAPER_STATE_PATH = BASE_DIR / "data" / "grid_paper_shadows_state.json"
+_PAPER_CACHE: dict = {"key": None, "payload": None}
+
+
+def _heartbeat_age_sec(heartbeat: object) -> float | None:
+    if not heartbeat:
+        return None
+    try:
+        ts = datetime.fromisoformat(str(heartbeat).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=timezone.utc)
+    return max(0.0, (datetime.now(timezone.utc) - ts.astimezone(timezone.utc)).total_seconds())
+
+
+def load_paper_strategies(path: Path | None = None, stale_after_sec: float = 180.0) -> dict:
+    """Read-only consolidation of grid paper runner shadows. Never raises."""
+    path = Path(path) if path is not None else PAPER_STATE_PATH
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        return {"runner": {"status": "not_running"}, "strategies": []}
+    cache_key = (str(path.resolve()), mtime)
+    if _PAPER_CACHE["key"] == cache_key and _PAPER_CACHE["payload"] is not None:
+        return _PAPER_CACHE["payload"]
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"runner": {"status": "error", "error": type(exc).__name__}, "strategies": []}
+
+    age = _heartbeat_age_sec(state.get("heartbeat_utc"))
+    stale = age is None or age > stale_after_sec
+    symbol = state.get("symbol") or "SOL/USDT:USDT"
+    strategies = []
+    for key, sh in sorted((state.get("shadows") or {}).items()):
+        equity = float(sh.get("equity_mtm") or 0.0)
+        capital = float(sh.get("capital_initial") or 0.0)
+        strategies.append({
+            "id": f"paper_{key}",
+            "name": sh.get("name") or key,
+            "symbol": symbol,
+            "timeframe": "15m",
+            "mode": "paper",
+            "status": "stale" if stale else "running",
+            "direction": sh.get("active_dir") or "FLAT",
+            "draining": bool(sh.get("draining")),
+            "config_hash": sh.get("config_hash"),
+            "equity_usdt": round(equity, 4),
+            "capital_initial_usdt": round(capital, 4),
+            "net_pct": round((equity / capital - 1.0) * 100.0, 4) if capital else None,
+            "realized_pnl_usdt": round(float(sh.get("realized_pnl") or 0.0), 6),
+            "unrealized_pnl_usdt": round(float(sh.get("unrealized_pnl") or 0.0), 6),
+            "fees_usdt": round(float(sh.get("fees_paid") or 0.0), 6),
+            "funding_usdt": round(float(sh.get("funding_net") or 0.0), 6),
+            "cycles": int(sh.get("completed_cycles") or 0),
+            "stop_outs": int(sh.get("stop_outs") or 0),
+            "maker_fills": int(sh.get("maker_fills") or 0),
+            "taker_fills": int(sh.get("taker_fills") or 0),
+            "post_only_rejections": int(sh.get("post_only_rejections") or 0),
+            "max_drawdown_pct": sh.get("max_drawdown_pct"),
+            "open_slots": len(sh.get("open_slots") or {}),
+            "pending_orders": len(sh.get("pending_orders") or {}),
+            "circuit_breaker_tripped": bool(sh.get("circuit_breaker_tripped")),
+            "started_at_utc": sh.get("started_at_utc"),
+        })
+    payload = {
+        "runner": {
+            "status": "stale" if stale else "running",
+            "version": state.get("version"),
+            "symbol": symbol,
+            "exchange": state.get("exchange"),
+            "heartbeat_utc": state.get("heartbeat_utc"),
+            "age_sec": round(age, 1) if age is not None else None,
+            "observation_cycles": state.get("observation_cycles"),
+            "execution_model_version": state.get("execution_model_version"),
+        },
+        "strategies": strategies,
+    }
+    _PAPER_CACHE.update(key=cache_key, payload=payload)
+    return payload
 
 
 INDEX_HTML = """<!DOCTYPE html>
@@ -617,6 +708,115 @@ INDEX_HTML = """<!DOCTYPE html>
             opacity: 0;
             animation: waveAreaFade 0.7s ease 0.6s forwards;
         }
+
+        /* Faixa horizontal de estrategias em execucao (live + paper) */
+        .strategy-strip-wrap {
+            display: flex;
+            align-items: stretch;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .strategy-strip {
+            display: flex;
+            gap: 6px;
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow-x: auto;
+            scroll-snap-type: x proximity;
+            scroll-behavior: smooth;
+            padding: 2px 10px 6px 10px;
+            scroll-padding-left: 10px;
+            scrollbar-width: thin;
+            scrollbar-color: #363945 transparent;
+        }
+
+        .strategy-strip::-webkit-scrollbar { height: 4px; }
+        .strategy-strip::-webkit-scrollbar-thumb { background: #363945; border-radius: 2px; }
+
+        .strip-nav {
+            flex: 0 0 auto;
+            width: 22px;
+            border: 1px solid #363945;
+            background: #1b1c24;
+            color: #9ca3af;
+            border-radius: 6px;
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .strip-nav:hover { color: #f3f4f6; border-color: #4b5563; }
+
+        .strat-card {
+            scroll-snap-align: start;
+            flex: 0 0 auto;
+            width: 152px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            text-align: left;
+            background: #15161d;
+            border: 1px solid #2a2c36;
+            border-radius: 7px;
+            padding: 7px 9px;
+            color: #d1d5db;
+            font-family: inherit;
+            cursor: pointer;
+            transition: border-color .15s ease, background .15s ease;
+        }
+
+        .strat-card:hover { border-color: #4b5563; background: #1b1c24; }
+        .strat-card.active { border-color: #0ecb81; background: rgba(14, 203, 129, 0.08); }
+        .strat-card.paper.active { border-color: #3b82f6; background: rgba(59, 130, 246, 0.10); }
+        .strat-card.stale { opacity: .55; }
+
+        .strat-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+        .mode-badge {
+            font-size: .75rem;
+            font-weight: 800;
+            letter-spacing: .06em;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-family: "SF Mono", "Geist Mono", monospace;
+        }
+
+        .mode-badge.live { background: rgba(14, 203, 129, .15); color: #0ecb81; border: 1px solid rgba(14, 203, 129, .35); }
+        .mode-badge.paper { background: rgba(59, 130, 246, .15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, .35); }
+
+        .dir-dot { width: 7px; height: 7px; border-radius: 50%; background: #6b7280; }
+        .dir-dot.long { background: #0ecb81; }
+        .dir-dot.short { background: #f6465d; }
+
+        .strat-card-name { font-size: .75rem; font-weight: 700; color: #f3f4f6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .strat-card-sub { font-size: .7rem; color: #8b949e; font-family: "SF Mono", monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .strat-card-pct { font-size: .75rem; font-weight: 700; font-family: "SF Mono", monospace; color: #8b949e; }
+        .strat-card-pct.pos { color: #0ecb81; }
+        .strat-card-pct.neg { color: #f6465d; }
+
+        /* Painel de paper trading */
+        .paper-panel {
+            background: #11131a;
+            border: 1px solid #2a2c36;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .paper-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .paper-name { flex: 1 1 auto; font-weight: 700; color: #f3f4f6; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .paper-dir { font-family: "SF Mono", monospace; font-size: .65rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: #262730; color: #9ca3af; }
+        .paper-dir.long { color: #0ecb81; }
+        .paper-dir.short { color: #f6465d; }
+
+        .paper-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; }
+        .paper-grid .val-mono { font-size: .78rem; }
+
+        @media (max-width: 560px) {
+            .paper-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
     </style>
 </head>
 <body>
@@ -624,12 +824,7 @@ INDEX_HTML = """<!DOCTYPE html>
         <!-- 1. Barra Superior Consolidada -->
         <div class="terminal-bar">
             <div class="strategy-brand">
-                <div style="display: flex; align-items: center; gap: 4px;">
-                    <select id="strat-selector" class="strategy-title-select" onchange="onStrategyChange(this.value)" aria-label="Estratégia ativa">
-                        <option value="apex_dinamics" selected>Apex Dinamics (Lite-3.8)</option>
-                    </select>
-                    <span id="strat-arrow" style="font-size: 0.72rem; color: #9ca3af; pointer-events: none;">▾</span>
-                </div>
+                <div class="strategy-title" id="active-strategy-name">Apex Dinamics (Lite-3.8)</div>
                 <div class="pair-container">
                     <span class="pair-badge" id="symbol-badge">SOL/USDT</span>
                     <span class="pill-muted" id="timeframe-badge">5m</span>
@@ -651,6 +846,13 @@ INDEX_HTML = """<!DOCTYPE html>
         </div>
         <div class="capsule-subbar">
             <div class="capsule-faded" id="capsule-text">Aguardando gatilho de entrada</div>
+        </div>
+
+        <!-- Faixa horizontal de estratégias em execução (live + paper) -->
+        <div class="strategy-strip-wrap">
+            <button type="button" class="strip-nav" onclick="scrollStrategyStrip(-1)" aria-label="Estratégias anteriores">‹</button>
+            <div class="strategy-strip" id="strategy-strip" role="listbox" aria-label="Estratégias em execução"></div>
+            <button type="button" class="strip-nav" onclick="scrollStrategyStrip(1)" aria-label="Próximas estratégias">›</button>
         </div>
 
         <!-- 2. Cockpit da Posição (Exibido apenas em operação) -->
@@ -687,6 +889,29 @@ INDEX_HTML = """<!DOCTYPE html>
             </div>
         </div>
 
+        <!-- 2b. Painel de Paper Trading (substitui o cockpit quando selecionado) -->
+        <div class="paper-panel" id="paper-panel" style="display: none;">
+            <div class="paper-head">
+                <span class="mode-badge paper">PAPER</span>
+                <span class="paper-name" id="paper-name">--</span>
+                <span class="paper-dir flat" id="paper-dir">--</span>
+            </div>
+            <div class="paper-grid">
+                <div><div class="label-micro">Equity MTM</div><div class="val-mono" id="paper-equity">--</div></div>
+                <div><div class="label-micro">Retorno</div><div class="val-mono" id="paper-net">--</div></div>
+                <div><div class="label-micro">Realizado</div><div class="val-mono" id="paper-realized">--</div></div>
+                <div><div class="label-micro">Não realizado</div><div class="val-mono" id="paper-unrealized">--</div></div>
+                <div><div class="label-micro">Fees</div><div class="val-mono" id="paper-fees">--</div></div>
+                <div><div class="label-micro">Funding</div><div class="val-mono" id="paper-funding">--</div></div>
+                <div><div class="label-micro">Ciclos</div><div class="val-mono" id="paper-cycles">--</div></div>
+                <div><div class="label-micro">Fills M/T</div><div class="val-mono" id="paper-fills">--</div></div>
+                <div><div class="label-micro">Max DD</div><div class="val-mono" id="paper-dd">--</div></div>
+                <div><div class="label-micro">Post-only rej.</div><div class="val-mono" id="paper-po">--</div></div>
+                <div><div class="label-micro">Slots / Pend.</div><div class="val-mono" id="paper-slots">--</div></div>
+                <div><div class="label-micro">Config hash</div><div class="val-mono" id="paper-hash">--</div></div>
+            </div>
+        </div>
+
         <!-- 3. Gráfico TradingView Streaming em Tempo Real -->
         <div class="chart-box">
             <div id="tradingview_chart"></div>
@@ -717,25 +942,25 @@ INDEX_HTML = """<!DOCTYPE html>
         <!-- 4. KPIs em Linha Única -->
         <div class="kpi-row">
             <div class="kpi-item">
-                <div class="label-micro">TOTAL USD</div>
+                <div class="label-micro" id="kpi-label-total">TOTAL USD</div>
                 <div class="val-total-highlight">
                     $<span id="bal-total">0,00</span>
                 </div>
             </div>
             <div class="kpi-item">
-                <div class="label-micro">PnL Hoje</div>
+                <div class="label-micro" id="kpi-label-today">PnL Hoje</div>
                 <div class="val-pct-highlight" id="pnl-today-pct">+0,00%</div>
                 <div class="val-real-secondary" id="pnl-today-usdt">+0,00 USDT</div>
             </div>
             <div class="kpi-item">
-                <div class="label-micro">PNL 30D</div>
+                <div class="label-micro" id="kpi-label-30d">PNL 30D</div>
                 <div class="val-pct-highlight" id="pnl-30d-pct">+0,00%</div>
                 <div class="val-real-secondary" id="pnl-30d-usdt">+0,00 USDT</div>
             </div>
         </div>
 
         <!-- 5. Performance Cumulativa Livre no Fundo da Página -->
-        <div class="perf-section">
+        <div class="perf-section" id="perf-section">
             <!-- Gráfico Expandido Livre no Fundo (Sem Container Quadrado) -->
             <div class="perf-graph-canvas" id="history-svg-box">
                 <!-- SVG cumulativo de onda gerado dinamicamente -->
@@ -772,8 +997,9 @@ INDEX_HTML = """<!DOCTYPE html>
             let tfMap = {"1m":"1", "3m":"3", "5m":"5", "15m":"15", "30m":"30", "1h":"60", "2h":"120", "4h":"240", "1d":"D"};
             let interval = tfMap[timeframe] || "5";
 
-            if (currentSymbol === tvSym) return;
-            currentSymbol = tvSym;
+            let chartKey = tvSym + ":" + interval;
+            if (currentSymbol === chartKey) return;
+            currentSymbol = chartKey;
 
             document.getElementById("tradingview_chart").innerHTML = "";
             tvWidget = new TradingView.widget({
@@ -1102,11 +1328,11 @@ INDEX_HTML = """<!DOCTYPE html>
             if (!str || str === "N/A" || str === "Parado") return "Parado";
             str = str.trim();
             if (str.includes("h") || str.includes("m")) return str;
-            let dayMatch = str.match(/^(\d+)[dD]\s*(\d+):(\d+)$/);
+            let dayMatch = str.match(/^(\\d+)[dD]\\s*(\\d+):(\\d+)$/);
             if (dayMatch) {
                 return `${dayMatch[1]}d ${parseInt(dayMatch[2], 10)}h ${dayMatch[3]}m`;
             }
-            let timeMatch = str.match(/^(\d+):(\d+)$/);
+            let timeMatch = str.match(/^(\\d+):(\\d+)$/);
             if (timeMatch) {
                 return `${parseInt(timeMatch[1], 10)}h ${timeMatch[2]}m`;
             }
@@ -1115,10 +1341,105 @@ INDEX_HTML = """<!DOCTYPE html>
 
         let currentStrategyId = "apex_dinamics";
         let lastSnapshotData = null;
+        let paperRunner = null;
 
         function onStrategyChange(stratId) {
             currentStrategyId = stratId;
+            markActiveCard();
             fetchStatus();
+        }
+
+        function buildStrategyEntries(data) {
+            let live = (data.available_strategies || []).map(s => ({ ...s, mode: "live" }));
+            let paper = (data.paper_strategies || []).map(s => ({ ...s, mode: "paper" }));
+            return live.concat(paper);
+        }
+
+        function renderStrategyStrip(entries) {
+            let strip = document.getElementById("strategy-strip");
+            if (!strip) return;
+            let signature = entries.map(e => [
+                e.id, e.mode, e.name, e.symbol, e.timeframe, e.direction, e.status,
+                e.net_pct === undefined ? "" : e.net_pct,
+                e.equity_usdt === undefined ? "" : e.equity_usdt
+            ].join(":")).join("|");
+            if (strip.dataset.signature !== signature) {
+                strip.dataset.signature = signature;
+                strip.innerHTML = entries.map(e => {
+                    let isPaper = e.mode === "paper";
+                    let pct = isPaper ? e.net_pct : null;
+                    let hasPct = pct !== null && pct !== undefined;
+                    let pctText = hasPct ? `${pct > 0 ? "+" : ""}${Number(pct).toFixed(2)}%` : "";
+                    let pctCls = hasPct ? (pct > 0 ? "pos" : (pct < 0 ? "neg" : "")) : "";
+                    let dir = (e.direction || "").toUpperCase();
+                    let dirCls = dir === "LONG" ? "long" : (dir === "SHORT" ? "short" : "flat");
+                    let statusCls = e.status === "stale" ? "stale" : "";
+                    let cleanSym = (e.symbol || "").split(":")[0];
+                    return `<button type="button" class="strat-card ${isPaper ? "paper" : "live"} ${statusCls}" data-id="${e.id}" onclick="onStrategyChange('${e.id}')" role="option">
+                        <span class="strat-card-top">
+                            <span class="mode-badge ${isPaper ? "paper" : "live"}">${isPaper ? "PAPER" : "LIVE"}</span>
+                            <span class="dir-dot ${dirCls}" title="${dir || "FLAT"}"></span>
+                        </span>
+                        <span class="strat-card-name">${e.name || e.id}</span>
+                        <span class="strat-card-sub">${cleanSym} · ${e.timeframe || ""}</span>
+                        <span class="strat-card-pct ${pctCls}">${pctText}</span>
+                    </button>`;
+                }).join("");
+            }
+            markActiveCard();
+        }
+
+        function markActiveCard() {
+            document.querySelectorAll(".strat-card").forEach(c => {
+                c.classList.toggle("active", c.dataset.id === currentStrategyId);
+            });
+        }
+
+        function scrollStrategyStrip(dir) {
+            let strip = document.getElementById("strategy-strip");
+            if (strip) strip.scrollBy({ left: dir * Math.max(180, strip.clientWidth * 0.7), behavior: "smooth" });
+        }
+
+        function paperAgeLabel() {
+            if (!paperRunner || paperRunner.status === "not_running") return "OFFLINE";
+            if (paperRunner.status === "stale") return "STALE";
+            let age = Number(paperRunner.age_sec);
+            return isFinite(age) ? `hb ${Math.max(0, Math.round(age))}s` : "ONLINE";
+        }
+
+        function renderPaperPanel(s) {
+            let panel = document.getElementById("paper-panel");
+            if (!panel) return;
+            if (!s) {
+                panel.style.display = "none";
+                return;
+            }
+            panel.style.display = "block";
+            document.getElementById("paper-name").innerText = s.name || s.id;
+            let dirEl = document.getElementById("paper-dir");
+            let dir = (s.direction || "FLAT").toUpperCase();
+            dirEl.innerText = s.draining ? dir + " · DRENANDO" : dir;
+            dirEl.className = "paper-dir " + (dir === "LONG" ? "long" : (dir === "SHORT" ? "short" : ""));
+
+            let signCls = v => (v > 0 ? "val-pnl-pos" : (v < 0 ? "val-pnl-neg" : "val-pnl-zero"));
+            let set = (id, text, cls) => {
+                let el = document.getElementById(id);
+                if (!el) return;
+                el.innerText = text;
+                if (cls !== undefined) el.className = "val-mono " + cls;
+            };
+            set("paper-equity", "$" + fmtPt(s.equity_usdt || 0, 4), signCls(s.net_pct || 0));
+            set("paper-net", `${(s.net_pct || 0) > 0 ? "+" : ""}${fmtPt(s.net_pct || 0, 2)}%`, signCls(s.net_pct));
+            set("paper-realized", fmtPt(s.realized_pnl_usdt || 0, 4), signCls(s.realized_pnl_usdt));
+            set("paper-unrealized", fmtPt(s.unrealized_pnl_usdt || 0, 4), signCls(s.unrealized_pnl_usdt));
+            set("paper-fees", fmtPt(s.fees_usdt || 0, 4), "val-pnl-neg");
+            set("paper-funding", fmtPt(s.funding_usdt || 0, 4), signCls(s.funding_usdt));
+            set("paper-cycles", String(s.cycles || 0));
+            set("paper-fills", `${s.maker_fills || 0}/${s.taker_fills || 0}`);
+            set("paper-dd", (s.max_drawdown_pct === null || s.max_drawdown_pct === undefined) ? "--" : fmtPt(s.max_drawdown_pct, 2) + "%", "val-pnl-neg");
+            set("paper-po", String(s.post_only_rejections || 0));
+            set("paper-slots", `${s.open_slots || 0} / ${s.pending_orders || 0}`);
+            set("paper-hash", s.config_hash || "--");
         }
 
         function updateOrdersOverlay(pos, currentPrice) {
@@ -1191,48 +1512,49 @@ INDEX_HTML = """<!DOCTYPE html>
         function updateUI(data) {
             lastSnapshotData = data;
 
-            // Sincronização de Estratégias Registradas
-            let strats = data.available_strategies || [
-                { id: "apex_dinamics", name: "Apex Dinamics (Lite-3.8)", symbol: data.symbol || "SOL/USDT:USDT", timeframe: data.timeframe || "5m" }
-            ];
-
-            let selEl = document.getElementById("strat-selector");
-            if (selEl && strats.length > 0) {
-                let currentOpts = Array.from(selEl.options).map(o => o.value).join(",");
-                let newOpts = strats.map(s => s.id).join(",");
-                if (currentOpts !== newOpts) {
-                    selEl.innerHTML = strats.map(s => `<option value="${s.id}" ${s.id === currentStrategyId ? 'selected' : ''}>${s.name}</option>`).join("");
-                }
-                selEl.value = currentStrategyId;
+            // Faixa de estratégias: live + paper trading
+            let entries = buildStrategyEntries(data);
+            paperRunner = data.paper_runner || paperRunner;
+            if (!entries.some(e => e.id === currentStrategyId)) {
+                currentStrategyId = (data.strategy_id && entries.some(e => e.id === data.strategy_id))
+                    ? data.strategy_id : (entries[0] ? entries[0].id : "apex_dinamics");
             }
+            renderStrategyStrip(entries);
 
-            let activeStrat = strats.find(s => s.id === currentStrategyId) || strats[0];
-            let activeSymbol = activeStrat.symbol || data.symbol || "SOL/USDT";
+            let activeStrat = entries.find(s => s.id === currentStrategyId) || entries[0] ||
+                { id: "apex_dinamics", name: "Apex Dinamics (Lite-3.8)", symbol: data.symbol, timeframe: data.timeframe, mode: "live" };
+            let isPaper = activeStrat.mode === "paper";
+            let activeSymbol = activeStrat.symbol || data.symbol || "SOL/USDT:USDT";
             let activeTimeframe = activeStrat.timeframe || data.timeframe || "5m";
 
             // 1. Cabeçalho
             let cleanSym = activeSymbol.split(":")[0];
             document.getElementById("symbol-badge").innerText = cleanSym;
             document.getElementById("timeframe-badge").innerText = activeTimeframe;
+            document.getElementById("active-strategy-name").innerText = activeStrat.name || activeStrat.id;
 
             let isSelectedActive = (currentStrategyId === (data.strategy_id || "apex_dinamics"));
             let activeBox = document.getElementById("active-status-box");
             let startBtn = document.getElementById("start-strat-btn");
             if (activeBox && startBtn) {
-                activeBox.style.display = isSelectedActive ? "block" : "none";
-                startBtn.style.display = isSelectedActive ? "none" : "inline-block";
+                activeBox.style.display = (isSelectedActive || isPaper) ? "block" : "none";
+                startBtn.style.display = (!isPaper && !isSelectedActive) ? "inline-block" : "none";
             }
 
-            let isRunning = (data.uptime_str && data.uptime_str !== "Parado" && data.uptime_str !== "N/A");
+            let isRunning = isPaper
+                ? (activeStrat.status === "running")
+                : (data.uptime_str && data.uptime_str !== "Parado" && data.uptime_str !== "N/A");
             let pulseEl = document.getElementById("pulse-indicator");
             let labelEl = document.getElementById("uptime-status-label");
             if (pulseEl) {
                 pulseEl.className = isRunning ? "pulse-dot" : "pulse-dot stopped";
             }
             if (labelEl) {
-                labelEl.innerText = isRunning ? "ATIVO" : "STATUS";
+                labelEl.innerText = isPaper ? "PAPER" : (isRunning ? "ATIVO" : "STATUS");
             }
-            document.getElementById("uptime-display").innerText = isRunning ? formatDuration(data.uptime_str) : "PARADO";
+            document.getElementById("uptime-display").innerText = isPaper
+                ? paperAgeLabel()
+                : (isRunning ? formatDuration(data.uptime_str) : "PARADO");
 
             // Última atualização em fuso local
             if (data.last_updated) {
@@ -1247,7 +1569,10 @@ INDEX_HTML = """<!DOCTYPE html>
 
             // Cápsula de Status
             let capEl = document.getElementById("capsule-text");
-            if (data.circuit_breaker_active) {
+            if (isPaper) {
+                capEl.className = "capsule-faded";
+                capEl.innerText = `${(activeStrat.direction || "FLAT").toUpperCase()} · ${activeStrat.cycles || 0} ciclos · ${activeStrat.draining ? "drenando" : "operando"} · ${activeStrat.config_hash || "sem hash"}`;
+            } else if (data.circuit_breaker_active) {
                 capEl.className = "capsule-faded cb-alert";
                 capEl.innerText = "Cooldown até " + (data.circuit_breaker_until || "liberação");
             } else if (data.open_position) {
@@ -1258,9 +1583,9 @@ INDEX_HTML = """<!DOCTYPE html>
                 capEl.innerText = "Aguardando gatilho de entrada";
             }
 
-            // 2. Cockpit da Posição
+            // 2. Cockpit da Posição (somente estratégias live)
             let posBox = document.getElementById("cockpit-box");
-            if (data.open_position) {
+            if (!isPaper && data.open_position) {
                 posBox.style.display = "block";
                 let pos = data.open_position;
                 let side = (pos.side || "").toUpperCase();
@@ -1289,6 +1614,7 @@ INDEX_HTML = """<!DOCTYPE html>
                 posBox.style.display = "none";
                 updateOrdersOverlay(null, 0);
             }
+            renderPaperPanel(isPaper ? activeStrat : null);
 
             // 3. Inicializa Gráfico da estratégia selecionada
             initTradingView(activeSymbol, activeTimeframe);
@@ -1348,6 +1674,31 @@ INDEX_HTML = """<!DOCTYPE html>
                 });
                 document.getElementById("history-table-body").innerHTML = rowsHtml;
             }
+
+            // 6. Modo paper: sobrescreve KPIs e oculta o histórico do bot live
+            let perfEl = document.getElementById("perf-section");
+            if (isPaper) {
+                if (perfEl) perfEl.style.display = "none";
+                document.getElementById("kpi-label-total").innerText = "EQUITY MTM";
+                document.getElementById("bal-total").innerText = fmtPt(activeStrat.equity_usdt || 0, 2);
+                document.getElementById("kpi-label-today").innerText = "Realizado";
+                let rp = activeStrat.realized_pnl_usdt || 0;
+                let rpEl = document.getElementById("pnl-today-pct");
+                rpEl.className = "val-pct-highlight " + (rp > 0 ? "val-pnl-pos" : (rp < 0 ? "val-pnl-neg" : "val-pnl-zero"));
+                rpEl.innerText = `${rp > 0 ? "+" : ""}${fmtPt(rp, 2)} USDT`;
+                document.getElementById("pnl-today-usdt").innerText = `não realiz. ${fmtPt(activeStrat.unrealized_pnl_usdt || 0, 2)} USDT`;
+                document.getElementById("kpi-label-30d").innerText = "Retorno";
+                let npct = activeStrat.net_pct;
+                let npEl = document.getElementById("pnl-30d-pct");
+                npEl.className = "val-pct-highlight " + (npct > 0 ? "val-pnl-pos" : (npct < 0 ? "val-pnl-neg" : "val-pnl-zero"));
+                npEl.innerText = `${npct > 0 ? "+" : ""}${fmtPt(npct || 0, 2)}%`;
+                document.getElementById("pnl-30d-usdt").innerText = `fees ${fmtPt(activeStrat.fees_usdt || 0, 2)} USDT`;
+            } else {
+                if (perfEl) perfEl.style.display = "";
+                document.getElementById("kpi-label-total").innerText = "TOTAL USD";
+                document.getElementById("kpi-label-today").innerText = "PnL Hoje";
+                document.getElementById("kpi-label-30d").innerText = "PNL 30D";
+            }
         }
 
         async function startSelectedStrategy() {
@@ -1381,6 +1732,18 @@ INDEX_HTML = """<!DOCTYPE html>
             }
         }
 
+        // Roda a faixa de estratégias com a roda do mouse (eixo vertical -> horizontal)
+        document.addEventListener("DOMContentLoaded", () => {
+            let strip = document.getElementById("strategy-strip");
+            if (!strip) return;
+            strip.addEventListener("wheel", (ev) => {
+                if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
+                    ev.preventDefault();
+                    strip.scrollLeft += ev.deltaY;
+                }
+            }, { passive: false });
+        });
+
         // Executa imediatamente e agenda polling a cada 1 minuto (60s)
         fetchStatus();
         setInterval(fetchStatus, 60000);
@@ -1405,10 +1768,20 @@ async def handle_index(request):
 
 
 async def handle_status(request):
-    snap = state_mgr.get_snapshot()
+    snap = get_state_manager().get_snapshot()
     data = snap.__dict__.copy()
+    paper = load_paper_strategies()
+    data["paper_runner"] = paper["runner"]
+    data["paper_strategies"] = paper["strategies"]
     req_strat = request.query.get("strategy", "").strip().lower()
-    if req_strat:
+    if req_strat.startswith("paper_"):
+        selected = next((s for s in paper["strategies"] if s["id"] == req_strat), None)
+        if selected:
+            data["strategy_id"] = selected["id"]
+            data["symbol"] = selected["symbol"]
+            data["timeframe"] = selected["timeframe"]
+            data["selected_paper"] = selected
+    elif req_strat:
         import sqlite3
         from datetime import datetime, timezone
         closed_days = set()
