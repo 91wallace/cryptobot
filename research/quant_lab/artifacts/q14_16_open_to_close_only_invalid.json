@@ -1,0 +1,11 @@
+{
+  "status": "INVALID_EXECUTION_DISCARDED",
+  "superseded_by": "research/quant_lab/artifacts/q14_16_volume_vwap_pilot.json",
+  "reason": "The first hourly simulation applied open-to-close returns to every occupied bar and omitted the previous-close-to-current-open gap while positions persisted. That misstates carried exposure, particularly entry/exit gap attribution. The pilot was corrected to apply prior exposure to the close-open gap and current exposure to open-close, then fully rerun.",
+  "methodological_note": "No parameters or thresholds changed; all 27 primary rule/asset combinations were rerun after correcting returns. Do not use these preliminary outcomes for classification.",
+  "preliminary_compound_monthly_pct": {
+    "BTC": {"Q14_POC_RETURN":-11.6979,"Q14_LVN_TRANSITION":-14.0733,"Q16_VALUE_EDGE_REJECTION":-7.6345,"Q16_TWO_HOUR_ACCEPTANCE":-9.5516,"Q16_BALANCE_EXPANSION":-3.8696,"Q15_DAILY_VWAP_REVERSION":-0.297,"Q15_WEEKLY_VWAP_RECLAIM":-3.5958,"Q15_EVENT_ANCHORED_VWAP_RECLAIM":-6.4632,"VOLATILITY_BREAKOUT_COMPRESSION":-1.519},
+    "ETH": {"Q14_POC_RETURN":-20.7647,"Q14_LVN_TRANSITION":-1.4403,"Q16_VALUE_EDGE_REJECTION":-16.3028,"Q16_TWO_HOUR_ACCEPTANCE":-7.053,"Q16_BALANCE_EXPANSION":-1.6569,"Q15_DAILY_VWAP_REVERSION":0.4501,"Q15_WEEKLY_VWAP_RECLAIM":3.1841,"Q15_EVENT_ANCHORED_VWAP_RECLAIM":-6.5438,"VOLATILITY_BREAKOUT_COMPRESSION":2.5},
+    "SOL": {"Q14_POC_RETURN":-22.8889,"Q14_LVN_TRANSITION":-33.3129,"Q16_VALUE_EDGE_REJECTION":-17.1406,"Q16_TWO_HOUR_ACCEPTANCE":-3.2375,"Q16_BALANCE_EXPANSION":-0.7109,"Q15_DAILY_VWAP_REVERSION":0.0608,"Q15_WEEKLY_VWAP_RECLAIM":-15.2181,"Q15_EVENT_ANCHORED_VWAP_RECLAIM":-6.3202,"VOLATILITY_BREAKOUT_COMPRESSION":3.4954}
+  }
+}

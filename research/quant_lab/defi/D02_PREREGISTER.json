@@ -1,0 +1,13 @@
+{
+  "pilot_id": "D02-LAUNCH-COHORT-SNAPSHOT-001",
+  "freeze_utc": "2026-11-30T18:32:00Z",
+  "source": "GeckoTerminal public new_pools, first page per network",
+  "networks": ["solana", "bsc"],
+  "selection": "Retain all up to 20 pools in returned page; do not select based on subsequent returns. Enrich first three in feed order as bounded exploratory exitability probes; never interpret this as a full-cohort return study.",
+  "entry_size_usd": 5,
+  "buy_sell_rule": "Quote SOL/USDT or token output, then quote the exact received raw units back to the original asset. Use route pool IDs and slot; no output quote means unsellable/unknown, not filtered out.",
+  "metrics": ["buyers", "sellers", "unique traders", "m5/m15/h1 volume", "reserve estimate", "pool age", "quote output", "quote sellability"],
+  "fraud_rule": "Router revert or no route is an unknown/no-route flag only, not a definitive honeypot label. No safety filter guarantees absence of fraud.",
+  "inference_limit": "No historical cohort coverage confirmed. One discovery snapshot cannot estimate returns, failure probability, total-loss share, or monthly performance.",
+  "safety": "Read-only public HTTP/RPC. No signing, wallet connection, transaction broadcast, or real purchase."
+}

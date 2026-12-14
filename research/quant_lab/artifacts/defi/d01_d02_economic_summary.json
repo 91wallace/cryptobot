@@ -1,0 +1,164 @@
+{
+  "all_atomic_simulations_succeeded": 0,
+  "bnb": {
+    "block_tag": "latest; calls sequential, may observe different blocks",
+    "cross_fee_tier_pool_cycles": {
+      "best_net_pnl_usd": -0.008985894,
+      "count": 48,
+      "net_positive_after_quoter_gas": 0,
+      "successful_quote_cycles": 48
+    },
+    "cross_venue_cycles": {
+      "best_net_pnl_usd": -0.0065412361,
+      "count": 7,
+      "positive_after_estimated_gas": 0,
+      "positive_gross": 0
+    },
+    "full_net_pnl": "N/A for real execution: no state-mutating same-transaction simulation or transaction failure model.",
+    "reference_wbnb_usd": 548.89,
+    "same_venue_cycles": {
+      "count": 28,
+      "gross_positive": 0,
+      "max_net_pnl_usd": -0.00608907,
+      "net_positive_after_quoter_gas": 0
+    },
+    "stablecoin_cycles": {
+      "best_net_pnl_usd": -0.0077407626,
+      "count": 14,
+      "net_positive_after_quoter_gas": 0
+    },
+    "three_asset_triangles": {
+      "best_net_pnl_usd": -0.0110394202,
+      "count": 6,
+      "net_positive_after_quoter_gas": 0,
+      "successful_quote_cycles": 6
+    }
+  },
+  "capital_minimum_economic": null,
+  "capital_reuse_rate": null,
+  "classification": "SHORT_WINDOW_DESCRIPTIVE_QUOTES_NOT_EXECUTIONS",
+  "d02": {
+    "bsc": {
+      "all_discovered_pools": 20,
+      "enriched_examples": 3,
+      "entry_and_exit_quotes": 2,
+      "entry_no_route_or_revert": 1,
+      "entry_quoted_exit_no_route": 0,
+      "positive_roundtrips_before_gas": 0,
+      "quote_roundtrip_pnl_usd_before_gas": [
+        -0.02649535,
+        -0.03825444
+      ]
+    },
+    "solana": {
+      "all_discovered_pools": 20,
+      "enriched_examples": 3,
+      "entry_quotes": 3,
+      "exit_quotes": 3,
+      "no_exit_quote": 0,
+      "positive_roundtrips_before_network_fee": 0,
+      "quote_roundtrip_pnl_usd_before_network_fee": [
+        -0.14612129,
+        -0.14613011,
+        -0.11506525
+      ]
+    }
+  },
+  "generated_at_utc": "2026-11-30T18:58:13.227582+00:00",
+  "monthly_metrics": {
+    "compound_monthly_return_pct": null,
+    "reason": "Independent size quotes and short-duration snapshots are not a return time series; not annualized.",
+    "return_last_30d_pct": null
+  },
+  "opportunity_duration": null,
+  "real_transactions": 0,
+  "solana": {
+    "aggregate_cycle_quotes": {
+      "count": 7,
+      "positive_gross": 0,
+      "rows": [
+        {
+          "after_two_base_fees_upper_bound_usd": -0.05090553,
+          "gross_pnl_usd": -0.05019967,
+          "same_slot": false,
+          "size_usd": 5
+        },
+        {
+          "after_two_base_fees_upper_bound_usd": -0.10070018,
+          "gross_pnl_usd": -0.09999432,
+          "same_slot": false,
+          "size_usd": 10
+        },
+        {
+          "after_two_base_fees_upper_bound_usd": -0.25113409,
+          "gross_pnl_usd": -0.25042823,
+          "same_slot": false,
+          "size_usd": 25
+        },
+        {
+          "after_two_base_fees_upper_bound_usd": -0.50277661,
+          "gross_pnl_usd": -0.50207075,
+          "same_slot": false,
+          "size_usd": 50
+        },
+        {
+          "after_two_base_fees_upper_bound_usd": -1.00573152,
+          "gross_pnl_usd": -1.00502566,
+          "same_slot": false,
+          "size_usd": 100
+        },
+        {
+          "after_two_base_fees_upper_bound_usd": -2.43555358,
+          "gross_pnl_usd": -2.43484772,
+          "same_slot": false,
+          "size_usd": 250
+        },
+        {
+          "after_two_base_fees_upper_bound_usd": -4.91280996,
+          "gross_pnl_usd": -4.9121041,
+          "same_slot": false,
+          "size_usd": 500
+        }
+      ]
+    },
+    "cross_venue_cycles": {
+      "best_gross_by_size_usd": {
+        "100": -1.04130774,
+        "25": -0.26070238,
+        "5": -0.04981124,
+        "500": -5.40521585
+      },
+      "count": 80,
+      "distinct_pool_quotes": 80,
+      "positive_after_base_fee_upper_bound": 0,
+      "positive_gross": 0
+    },
+    "full_net_pnl": "N/A: priority fees, route-specific compute usage, landing/failure risk, and same-state execution not priced.",
+    "minimum_network_cost_lower_bound_usd_per_two_tx_cycle": 0.00070586,
+    "reference_sol_usd": 70.58605177661202,
+    "size_usd": [
+      5,
+      10,
+      25,
+      50,
+      100,
+      250,
+      500
+    ],
+    "two_venue_same_venue_cycles": {
+      "count": 35,
+      "gross_pnl_min_max_usd": [
+        -9.27568201,
+        -0.05096016
+      ],
+      "positive_after_base_fee_upper_bound": 0,
+      "positive_gross": 0,
+      "successful_quotes": 35
+    }
+  },
+  "source_record_times": {
+    "bnb_d01": "2026-11-30T18:48:00.026545+00:00",
+    "d02": "2026-11-30T18:39:32.981750+00:00",
+    "solana_d01": "2026-11-30T18:58:06.406842+00:00"
+  }
+}

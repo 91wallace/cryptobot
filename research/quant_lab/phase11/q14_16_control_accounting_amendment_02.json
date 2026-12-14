@@ -1,0 +1,9 @@
+{
+  "amendment_id": "Q14_Q15_Q16_CONTROL_ACCOUNTING_20261130",
+  "status": "POST_RUN_ACCOUNTING_CLARIFICATION",
+  "reason": "The pre-registered six own-price controls were supplemented with three common Buy & Hold benchmarks, one per asset.",
+  "actual_evaluation_count": {"primary_asset_rule_pairs": 27, "own_momentum_and_mean_reversion_controls": 6, "buy_and_hold_benchmarks": 3, "total_reported_models": 36},
+  "selection_effect": "None; cash is the zero-return baseline. No parameters or hypotheses changed.",
+  "accounting_correction": "The first replay omitted close-to-next-open gaps for carried exposure and is separately retained as invalid. Final metrics use prior position on the gap and current position on the open-to-close return.",
+  "classification": "Exploratory accounting amendment; all primary rules remain frozen."
+}

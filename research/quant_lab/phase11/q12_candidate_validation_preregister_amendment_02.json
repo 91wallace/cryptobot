@@ -1,0 +1,9 @@
+{
+  "amendment_id": "Q12_FROZEN_CANDIDATE_VALIDATION_01B",
+  "before_execution": true,
+  "reason": "Six-month blocks capture broad trend/stress but no block meets low-volatility classification; need descriptive regime attribution within frozen validation data.",
+  "scope": "Execute 36 non-overlapping monthly blocks for each of five frozen candidates (180 runs). No selection, no parameter changes. Each month resets initial capital and position; use 200 preceding 15m bars only as warm-up.",
+  "regime_labels": "Monthly BTC return >+10% bull, <-10% bear, else sideways; annualized realized vol >65% high, <35% low, else medium; stress if monthly peak-to-trough drawdown <-10% or any daily BTC return <-8%. Labels are descriptive and not strategy inputs.",
+  "budget_additional_runs": 180,
+  "classification": "Descriptive historical exploratory; overlapping same 3y history is not independent confirmation."
+}

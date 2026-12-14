@@ -1,0 +1,19 @@
+{
+  "source": "tools.metrics.compute_monthly_return_metrics(empty_returns)",
+  "trading_pnl": "DATA_INSUFFICIENT_FOR_TRADING_PNL",
+  "metrics": {
+    "contract_version": "1.0.0",
+    "monthly_return_pct": null,
+    "compound_monthly_return_pct": null,
+    "median_monthly_return_pct": null,
+    "monthly_returns_history": [],
+    "best_month": null,
+    "worst_month": null,
+    "profitable_months_pct": null,
+    "return_last_30d_pct": null,
+    "months_count": 0,
+    "profitable_months_count": 0,
+    "span_days": 0,
+    "annualization_guard_applied": false
+  }
+}

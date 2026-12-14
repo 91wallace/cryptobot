@@ -1,0 +1,26 @@
+{
+  "id": "Q14_Q15_Q16_VOLUME_VWAP_AMT_PILOT_20261130",
+  "status": "PREREGISTERED_BEFORE_BACKTEST",
+  "source": "Cached Binance Vision UM Futures aggTrades-derived 1m bars for BTC/ETH/SOL; raw individual aggTrades are not retained.",
+  "read_filter": {"start_inclusive_utc": "2024-12-01T00:00:00Z", "end_exclusive_utc": "2025-05-30T00:00:00Z", "apply_at_parquet_read": true},
+  "warmup": "2024-12-01 through 2024-12-31; no warmup PnL",
+  "evaluation": "2025-01-01 through 2025-05-29 UTC",
+  "budget": {"primary_asset_rule_pairs": 27, "controls": 6, "parameter_search": 0, "assets": ["BTC", "ETH", "SOL"], "hold_bars": 4},
+  "common_execution": {
+    "signal_availability": "Completed hourly bar only; all positions begin at the next hourly bar open.",
+    "position": "1x signed exposure; no overlapping event positions; hold each event for four hourly bars.",
+    "costs": "Per-asset Phase 6 conservative taker fee + half spread + slippage, charged on absolute turnover; use historical Binance USD-M funding at observed timestamps.",
+    "profile": "Prior rolling 24h, not current-day-complete profile; bin 0.10% in log price; volume assigned to each minute's aggregate-trade VWAP. POC=max bin; VA expands contiguously around POC until 70%; LVN=positive local valley below 35% of POC volume; HVN=local peak >=50% of POC volume.",
+    "vwap": "Daily, UTC-weekly and event-anchored cumulative base-volume weighted VWAP; bands use causal cumulative volume-weighted dispersion. The trigger hour is known only at its close.",
+    "controls": ["1x cash", "1x buy-and-hold with observed funding and round-trip costs", "own 4h momentum", "own 4h mean reversion"],
+    "metrics": "Canonical tools.metrics.py, including calendar months with zero trades.",
+    "selection": "No parameter optimization. Report all predeclared models, including negative results; all findings are exploratory because Q08 used overlapping aggTrades-derived history."
+  },
+  "hypotheses": {
+    "Q14_volume_profile": ["VA edge wick rejection toward value", "outside-value return toward POC", "continuation across a local LVN"],
+    "Q15_anchored_vwap": ["daily VWAP weighted-dispersion deviation reversion", "weekly VWAP reclaim continuation", "reclaim of event-anchored VWAP after a causal prior-24h range breakout"],
+    "Q16_auction_market_theory": ["two-hour acceptance outside prior value", "break from a prior-30d low-width balance through value edge"],
+    "VOLATILITY_BREAKOUT": ["prior-24h range breakout only when that range is below its causal prior-30d 20th percentile"]
+  },
+  "classification": "Historical exploratory pilot; aggregated minute VWAP cannot reconstruct exact tick-level trade-by-price profile."
+}

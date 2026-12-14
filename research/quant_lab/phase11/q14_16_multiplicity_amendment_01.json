@@ -1,0 +1,8 @@
+{
+  "amendment_id": "Q14_Q15_Q16_MULTIPLICITY_AUDIT_20261130",
+  "status": "POST_RUN_INFERENCE_AMENDMENT",
+  "reason": "The initial finite pilot was complete before its inferential correction was added; do not imply this correction was pre-registered.",
+  "scope": "Recalculate inference only on all 27 primary asset-rule pairs using four-lag Newey-West tests on daily net returns and Benjamini-Yekutieli FDR under dependent tests. No parameter, signal, or candidate selection changes.",
+  "threshold_q": 0.10,
+  "classification": "Exploratory; post-run multiplicity correction, not confirmatory evidence."
+}

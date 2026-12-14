@@ -1,0 +1,403 @@
+{
+  "all_rows": {
+    "migration_observed": 1352,
+    "migration_share_observed": 0.018272492600451405,
+    "n_launches": 73991,
+    "n_with_creation_time": 73991,
+    "outcome_note": "Migration is a completion proxy, not a return; records are right-censored at retrieval.",
+    "rules": {
+      "bundle_share_le_15pct": {
+        "difference_vs_all_launches_pp": -1.08233217734832,
+        "migration_share": 0.007449170826968203,
+        "migration_wilson_95pct": [
+          0.00680952,
+          0.00814842
+        ],
+        "n_migrated": 473,
+        "n_signal": 63497,
+        "signal_coverage": 0.85817193983052
+      },
+      "buyer_count_ge_5": {
+        "difference_vs_all_launches_pp": 1.6027979535459176,
+        "migration_share": 0.03430047213591058,
+        "migration_wilson_95pct": [
+          0.03210568,
+          0.03663962
+        ],
+        "n_migrated": 850,
+        "n_signal": 24781,
+        "signal_coverage": 0.33491911178386563
+      },
+      "prior_creator_graduation": {
+        "difference_vs_all_launches_pp": -0.19623034345012774,
+        "migration_share": 0.016310189165950128,
+        "migration_wilson_95pct": [
+          0.01507232,
+          0.0176479
+        ],
+        "n_migrated": 607,
+        "n_signal": 37216,
+        "signal_coverage": 0.5029800921733725
+      },
+      "selective_combination": {
+        "difference_vs_all_launches_pp": -0.5017706149788667,
+        "migration_share": 0.013254786450662739,
+        "migration_wilson_95pct": [
+          0.01114448,
+          0.01575833
+        ],
+        "n_migrated": 126,
+        "n_signal": 9506,
+        "signal_coverage": 0.12847508480761174
+      }
+    }
+  },
+  "by_day": {
+    "2026-11-28": {
+      "migration_observed": 710,
+      "migration_share_observed": 0.018807448809303066,
+      "n_launches": 37751,
+      "n_with_creation_time": 37751,
+      "outcome_note": "Migration is a completion proxy, not a return; records are right-censored at retrieval.",
+      "rules": {
+        "bundle_share_le_15pct": {
+          "difference_vs_all_launches_pp": -1.1489540174170876,
+          "migration_share": 0.00731790863513219,
+          "migration_wilson_95pct": [
+            0.00644284,
+            0.00831084
+          ],
+          "n_migrated": 235,
+          "n_signal": 32113,
+          "signal_coverage": 0.8506529628354216
+        },
+        "buyer_count_ge_5": {
+          "difference_vs_all_launches_pp": 1.5577546828963875,
+          "migration_share": 0.03438499563826694,
+          "migration_wilson_95pct": [
+            0.03146763,
+            0.03756234
+          ],
+          "n_migrated": 473,
+          "n_signal": 13756,
+          "signal_coverage": 0.36438769833911683
+        },
+        "prior_creator_graduation": {
+          "difference_vs_all_launches_pp": -0.19882813052040543,
+          "migration_share": 0.016819167504099012,
+          "migration_wilson_95pct": [
+            0.01508191,
+            0.01875273
+          ],
+          "n_migrated": 318,
+          "n_signal": 18907,
+          "signal_coverage": 0.5008344149823846
+        },
+        "selective_combination": {
+          "difference_vs_all_launches_pp": -0.6024936767806216,
+          "migration_share": 0.01278251204149685,
+          "migration_wilson_95pct": [
+            0.01011337,
+            0.01614462
+          ],
+          "n_migrated": 69,
+          "n_signal": 5398,
+          "signal_coverage": 0.1429895896797436
+        }
+      }
+    },
+    "2026-11-29": {
+      "migration_observed": 642,
+      "migration_share_observed": 0.01771523178807947,
+      "n_launches": 36240,
+      "n_with_creation_time": 36240,
+      "outcome_note": "Migration is a completion proxy, not a return; records are right-censored at retrieval.",
+      "rules": {
+        "bundle_share_le_15pct": {
+          "difference_vs_all_launches_pp": -1.013174975902008,
+          "migration_share": 0.007583482029059394,
+          "migration_wilson_95pct": [
+            0.00668213,
+            0.00860537
+          ],
+          "n_migrated": 238,
+          "n_signal": 31384,
+          "signal_coverage": 0.8660044150110375
+        },
+        "buyer_count_ge_5": {
+          "difference_vs_all_launches_pp": 1.6479779549789009,
+          "migration_share": 0.03419501133786848,
+          "migration_wilson_95pct": [
+            0.03096174,
+            0.03775277
+          ],
+          "n_migrated": 377,
+          "n_signal": 11025,
+          "signal_coverage": 0.3042218543046358
+        },
+        "prior_creator_graduation": {
+          "difference_vs_all_launches_pp": -0.19306449728519887,
+          "migration_share": 0.015784586815227482,
+          "migration_wilson_95pct": [
+            0.01407808,
+            0.01769424
+          ],
+          "n_migrated": 289,
+          "n_signal": 18309,
+          "signal_coverage": 0.5052152317880795
+        },
+        "selective_combination": {
+          "difference_vs_all_launches_pp": -0.38398666468915443,
+          "migration_share": 0.013875365141187927,
+          "migration_wilson_95pct": [
+            0.01072545,
+            0.0179336
+          ],
+          "n_migrated": 57,
+          "n_signal": 4108,
+          "signal_coverage": 0.11335540838852097
+        }
+      }
+    }
+  },
+  "classification": "DATA_INSUFFICIENT_FOR_TRADING_PNL",
+  "data_quality": {
+    "duplicate_mints": 0,
+    "migration_before_creation": 0,
+    "missing_bundle_share": 0,
+    "missing_buyers_first_10s": 0,
+    "missing_creator_history": 0,
+    "row_count": 73991,
+    "unique_mints": 73991
+  },
+  "dataset": {
+    "all_rows_preserved": true,
+    "includes_non_migrated": 72639,
+    "path": "research/quant_lab/artifacts/defi/d02_pumpfun_launch_cohorts.jsonl.gz",
+    "rows": 73991
+  },
+  "economics": {
+    "entry_capitals_usd": [
+      5,
+      10,
+      25,
+      50,
+      100
+    ],
+    "monthly_return_pct": null,
+    "reason": "Feed has no aligned price path, swaps/fills, depth, or cost series; migration alone cannot be treated as a profitable trade.",
+    "trade_pnl": null
+  },
+  "fixed_24h_migration_proxy": {
+    "by_day": {
+      "2026-11-28": {
+        "migration_observed": 710,
+        "migration_share_observed": 0.018807448809303066,
+        "n_launches": 37751,
+        "n_with_creation_time": 37751,
+        "outcome_note": "Migration is a completion proxy, not a return; records are right-censored at retrieval.",
+        "rules": {
+          "bundle_share_le_15pct": {
+            "difference_vs_all_launches_pp": -1.1489540174170876,
+            "migration_share": 0.00731790863513219,
+            "migration_wilson_95pct": [
+              0.00644284,
+              0.00831084
+            ],
+            "n_migrated": 235,
+            "n_signal": 32113,
+            "signal_coverage": 0.8506529628354216
+          },
+          "buyer_count_ge_5": {
+            "difference_vs_all_launches_pp": 1.5577546828963875,
+            "migration_share": 0.03438499563826694,
+            "migration_wilson_95pct": [
+              0.03146763,
+              0.03756234
+            ],
+            "n_migrated": 473,
+            "n_signal": 13756,
+            "signal_coverage": 0.36438769833911683
+          },
+          "prior_creator_graduation": {
+            "difference_vs_all_launches_pp": -0.19882813052040543,
+            "migration_share": 0.016819167504099012,
+            "migration_wilson_95pct": [
+              0.01508191,
+              0.01875273
+            ],
+            "n_migrated": 318,
+            "n_signal": 18907,
+            "signal_coverage": 0.5008344149823846
+          },
+          "selective_combination": {
+            "difference_vs_all_launches_pp": -0.6024936767806216,
+            "migration_share": 0.01278251204149685,
+            "migration_wilson_95pct": [
+              0.01011337,
+              0.01614462
+            ],
+            "n_migrated": 69,
+            "n_signal": 5398,
+            "signal_coverage": 0.1429895896797436
+          }
+        }
+      },
+      "2026-11-29": {
+        "migration_observed": 522,
+        "migration_share_observed": 0.018047296362882034,
+        "n_launches": 28924,
+        "n_with_creation_time": 28924,
+        "outcome_note": "Migration is a completion proxy, not a return; records are right-censored at retrieval.",
+        "rules": {
+          "bundle_share_le_15pct": {
+            "difference_vs_all_launches_pp": -1.0070270198236215,
+            "migration_share": 0.00797702616464582,
+            "migration_wilson_95pct": [
+              0.00694879,
+              0.00915601
+            ],
+            "n_migrated": 200,
+            "n_signal": 25072,
+            "signal_coverage": 0.8668233992532153
+          },
+          "buyer_count_ge_5": {
+            "difference_vs_all_launches_pp": 1.605387798219475,
+            "migration_share": 0.034101174345076785,
+            "migration_wilson_95pct": [
+              0.03051871,
+              0.03808765
+            ],
+            "n_migrated": 302,
+            "n_signal": 8856,
+            "signal_coverage": 0.3061817176047573
+          },
+          "prior_creator_graduation": {
+            "difference_vs_all_launches_pp": -0.2075264555917406,
+            "migration_share": 0.015972031806964628,
+            "migration_wilson_95pct": [
+              0.01406135,
+              0.01813757
+            ],
+            "n_migrated": 233,
+            "n_signal": 14588,
+            "signal_coverage": 0.5043562439496612
+          },
+          "selective_combination": {
+            "difference_vs_all_launches_pp": -0.5118853789219977,
+            "migration_share": 0.012928442573662057,
+            "migration_wilson_95pct": [
+              0.0096125,
+              0.01736821
+            ],
+            "n_migrated": 43,
+            "n_signal": 3326,
+            "signal_coverage": 0.11499101092518324
+          }
+        }
+      }
+    },
+    "cutoff_utc": "2026-11-29T19:54:20Z",
+    "eligible_n": 66675,
+    "excluded_as_not_yet_24h_observed": 7316,
+    "label_note": "For eligible launches, true means migrated by launch+24h; later migration is false at this horizon.",
+    "metrics": {
+      "migration_observed": 1232,
+      "migration_share_observed": 0.018477690288713912,
+      "n_launches": 66675,
+      "n_with_creation_time": 66675,
+      "outcome_note": "Migration is a completion proxy, not a return; records are right-censored at retrieval.",
+      "rules": {
+        "bundle_share_le_15pct": {
+          "difference_vs_all_launches_pp": -1.0870800370028941,
+          "migration_share": 0.00760688991868497,
+          "migration_wilson_95pct": [
+            0.0069271,
+            0.00835283
+          ],
+          "n_migrated": 435,
+          "n_signal": 57185,
+          "signal_coverage": 0.8576677915260592
+        },
+        "buyer_count_ge_5": {
+          "difference_vs_all_launches_pp": 1.5796146612046744,
+          "migration_share": 0.034273836900760656,
+          "migration_wilson_95pct": [
+            0.03198052,
+            0.03672536
+          ],
+          "n_migrated": 775,
+          "n_signal": 22612,
+          "signal_coverage": 0.33913760779902513
+        },
+        "prior_creator_graduation": {
+          "difference_vs_all_launches_pp": -0.20274738384974608,
+          "migration_share": 0.01645021645021645,
+          "migration_wilson_95pct": [
+            0.01514241,
+            0.01786892
+          ],
+          "n_migrated": 551,
+          "n_signal": 33495,
+          "signal_coverage": 0.5023622047244094
+        },
+        "selective_combination": {
+          "difference_vs_all_launches_pp": -0.5639542650016066,
+          "migration_share": 0.012838147638697846,
+          "migration_wilson_95pct": [
+            0.01068107,
+            0.01542406
+          ],
+          "n_migrated": 112,
+          "n_signal": 8724,
+          "signal_coverage": 0.13084364454443195
+        }
+      }
+    }
+  },
+  "historical_window_requested": [
+    "2026-11-28",
+    "2026-11-29"
+  ],
+  "limitations": [
+    "Only latest two complete UTC-day feeds available without paid bulk access; no 30-90 day token-level cohort.",
+    "Outcome is right-censored at extraction; very recent launches had unequal time to migrate.",
+    "First-10-second bundle and buyer count become usable only at/after 10 seconds.",
+    "Migration is not proof of liquidity or exitability.",
+    "No BNB Four.meme historical event dataset obtained in this pilot.",
+    "No real entries, wallet addresses, or transactions were used."
+  ],
+  "pilot_id": "D02-PUMPDATA-RECENT-COHORT-001",
+  "retrieved_at_utc": "2026-11-30T19:54:20.121514+00:00",
+  "snapshots": [
+    {
+      "complete": true,
+      "complete_to": "2026-11-29T00:00:00Z",
+      "day": "2026-11-28",
+      "declared_count": 37751,
+      "received_count": 37751,
+      "transport": {
+        "content_length_bytes": 5104364,
+        "http_status": 200,
+        "latency_ms": 1496.27,
+        "x_data_as_of": "2026-11-29T03:06:38Z",
+        "x_live_as_of": null
+      }
+    },
+    {
+      "complete": true,
+      "complete_to": "2026-11-30T00:00:00Z",
+      "day": "2026-11-29",
+      "declared_count": 36240,
+      "received_count": 36240,
+      "transport": {
+        "content_length_bytes": 4892629,
+        "http_status": 200,
+        "latency_ms": 1417.96,
+        "x_data_as_of": "2026-11-29T03:06:38Z",
+        "x_live_as_of": null
+      }
+    }
+  ],
+  "source": "pumpdata.fun public daily launches endpoint; API says ledger-derived; source not independently audited"
+}

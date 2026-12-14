@@ -1,0 +1,24 @@
+{
+  "id": "Q12_MULTI_REGIME_WF01",
+  "status": "PREREGISTERED_HISTORICAL_EXPLORATORY",
+  "cutoff_exclusive_utc": "2025-05-30T00:00:00Z",
+  "universe": ["BTC", "ETH", "SOL", "BNB"],
+  "market": "Binance USDM perpetual proxy",
+  "timeframe": "15m",
+  "budget": {"per_asset_static_controls": 4, "per_asset_composite": 1, "walk_forward_folds": 1, "threshold_search": false},
+  "actions": ["CAP8", "ATR_P80_SUSPEND", "REDUCED_EXPOSURE_0.5", "CASH"],
+  "features": {
+    "atr_relative": "ATR(14)/close",
+    "realized_volatility": "rolling std of 1-bar log returns, 96 bars",
+    "adx": "TA-Lib ADX(14)",
+    "moving_average_slope": "causal 96-bar log slope of close",
+    "directional_efficiency": "abs(log(close/close[-96])) / sum(abs(1-bar log returns), 96)",
+    "relative_volume": "volume / prior rolling 96-bar median"
+  },
+  "classifier": "ATR relative above train-only 80th percentile plus volume ratio >1.5 => SHOCK; else ADX>=25 and efficiency>=0.35 => TREND; else ATR above train-only median => HIGH_VOL; else RANGE",
+  "selection": "Within the first 50% chronological training block, choose the highest mean daily net return action independently for each of four fixed states. Freeze mapping for the later block. No tuning within states.",
+  "execution": "Existing grid motor; signal changes to STANDBY transition by natural drain/TP; existing positions retain prior notional; reduced exposure applies to newly opened grids only; existing maker/taker fees and historical funding unchanged.",
+  "comparisons": ["CAP8", "ATR_P80_SUSPEND", "REDUCED_EXPOSURE_0.5", "CASH", "WF_MULTI_REGIME"],
+  "multiplicity": "Fixed budget of four actions plus one composite per asset, one chronological split, and no threshold sweep. Returns are exploratory; no candidate promoted and no inferential p-value claim is made.",
+  "caveats": ["No Paper Runner v15 parity", "No independent fill/L2 model", "Historical data only; overlapping prior Grid research", "Holdout >=2025-05-30 excluded"]
+}

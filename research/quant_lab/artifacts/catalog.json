@@ -147,6 +147,176 @@
       "priority_rank": 8,
       "references": [],
       "notes": "Requires multi-week L2/trade captures across assets; data/hft_capture only holds ~121s of SOLUSDTM."
+    },
+    "Q11_LEAD_LAG": {
+      "family_id": "Q11_LEAD_LAG",
+      "wave": 4,
+      "name": "Cross-Asset Lead-Lag",
+      "economic_hypothesis": "BTC price discovery may precede follower repricing by a measurable interval after controlling for follower momentum, dynamic beta and execution costs.",
+      "markets": [
+        "spot",
+        "perp"
+      ],
+      "timeframes": [
+        "1m",
+        "5m",
+        "15m",
+        "1h",
+        "4h"
+      ],
+      "max_budget_experiments": 40,
+      "priority_rank": 9,
+      "references": [],
+      "notes": "Exploratory only; Q11 intraday pilot currently has no cost-positive candidate. Complementary modules remain optional."
+    },
+    "Q12_ADAPTIVE_GRID": {
+      "family_id": "Q12_ADAPTIVE_GRID",
+      "wave": 4,
+      "name": "Economic Adaptive Grid",
+      "economic_hypothesis": "Causal regime and exposure controls may improve net grid expectancy by reducing adverse inventory and unproductive cycles after execution costs.",
+      "markets": [
+        "perp"
+      ],
+      "timeframes": [
+        "15m"
+      ],
+      "max_budget_experiments": 12,
+      "priority_rank": 10,
+      "references": [],
+      "notes": "Experimental OHLCV engine is not Paper Runner v15 parity. Q12 ATR p80 did not beat the reference in the later historical block; four-asset WF multi-regime selector underperformed the best test control on all four assets. No promotion."
+    },
+    "Q14_VOLUME_PROFILE": {
+      "family_id": "Q14_VOLUME_PROFILE",
+      "wave": 5,
+      "name": "Volume Profile",
+      "economic_hypothesis": "Causal prior-session volume concentration levels (POC/value area/nodes) may identify acceptance and rejection zones with net tradable responses.",
+      "markets": [
+        "spot",
+        "perp"
+      ],
+      "timeframes": [
+        "1h"
+      ],
+      "max_budget_experiments": 6,
+      "priority_rank": 11,
+      "references": [],
+      "notes": "Used prior rolling-24h 1m aggTrades-derived VWAP/volume profile. The 27-pair pilot was negative after costs for POC/LVN cases; individual aggTrade rows were not retained, so within-minute price distribution is blurred. No promotion."
+    },
+    "Q15_ANCHORED_VWAP": {
+      "family_id": "Q15_ANCHORED_VWAP",
+      "wave": 5,
+      "name": "Anchored VWAP",
+      "economic_hypothesis": "Causal daily/weekly/event-anchored volume-weighted prices and dispersion bands may provide lower-turnover reversion or reclaim signals beyond own-price controls.",
+      "markets": [
+        "spot",
+        "perp"
+      ],
+      "timeframes": [
+        "1h"
+      ],
+      "max_budget_experiments": 9,
+      "priority_rank": 12,
+      "references": [],
+      "notes": "Daily/weekly/event VWAP and volume-weighted bands use only completed aggTrades-derived minute bars. Five-month pilot was exploratory; sparse daily reversion and corrected weekly/event results did not establish an edge. No promotion."
+    },
+    "Q16_AUCTION_MARKET_THEORY": {
+      "family_id": "Q16_AUCTION_MARKET_THEORY",
+      "wave": 5,
+      "name": "Auction Market Theory",
+      "economic_hypothesis": "Acceptance outside prior value, rejection of value extremes, and expansion after balance may distinguish continuation from return-to-value behavior.",
+      "markets": [
+        "spot",
+        "perp"
+      ],
+      "timeframes": [
+        "1h"
+      ],
+      "max_budget_experiments": 9,
+      "priority_rank": 13,
+      "references": [],
+      "notes": "Reuses Q14 rolling profiles and Q15 causal VWAP features; acceptance/rejection/balance expansion did not demonstrate net edge in the fixed pilot. Minute VWAP bins approximate tick-level profiles."
+    }
+  },
+  "complementary_research_modules": {
+    "REGIME_SWITCHING": {
+      "method": "Causal observable regime labels",
+      "trigger": "Repeated candidate instability across volatility/trend regimes",
+      "status": "PILOTED_Q12_WF_NO_ROBUST_INCREMENTAL_EDGE"
+    },
+    "HIDDEN_MARKOV_MODEL": {
+      "method": "Small-state HMM only after simple regime baseline",
+      "trigger": "Observable regime labels fail to capture persistent latent states",
+      "status": "OPTIONAL_NOT_RUN_BATCH"
+    },
+    "BTC_SHOCK_RESPONSE": {
+      "method": "Predeclared BTC shock event study with follower residual returns",
+      "trigger": "Q11 lag regressions show stable conditional response",
+      "status": "OPTIONAL_NOT_RUN_BATCH"
+    },
+    "DYNAMIC_BETA": {
+      "method": "Causal rolling beta; compare static beta and own momentum",
+      "trigger": "Incremental Q11 predictive evidence",
+      "status": "OPTIONAL_NOT_RUN_BATCH"
+    },
+    "CALENDAR_ANOMALIES": {
+      "method": "Few predeclared UTC weekday/hour effects with multiplicity correction",
+      "trigger": "Residual periodicity after primary signal controls",
+      "status": "OPTIONAL_NOT_RUN_BATCH"
+    },
+    "META_LABELING": {
+      "method": "Outcome filter over a frozen primary signal, no new alpha search",
+      "trigger": "Primary signal has positive gross and identifiable false positives",
+      "status": "OPTIONAL_NOT_RUN_BATCH"
+    },
+    "VOLUME_PROFILE": {
+      "method": "Rolling causal profile from Binance Vision aggTrades-derived 1m VWAP/volume; POC, 70% value area, HVN/LVN",
+      "trigger": "Price acceptance/rejection levels may add a distinct auction-location signal",
+      "status": "Q14_PILOTED_EDGE_NOT_DEMONSTRATED_APPROXIMATE_TRADE_DERIVED_BARS"
+    },
+    "CROSS_EXCHANGE_LEAD_LAG": {
+      "method": "Timestamp-aligned exchange returns with venue-specific fees and latency",
+      "trigger": "Single-venue Q11 signal survives costs",
+      "status": "Q11_4H_PILOT_NEGATIVE; CLASSIC_LEAD_LAG_SUSPENDED"
+    },
+    "VOLATILITY_BREAKOUT": {
+      "method": "Causal realized-volatility range breakout, fixed short pilot",
+      "trigger": "Regime suspension suggests breakout periods drive grid losses",
+      "status": "Q14_16_PILOT_AND_3Y_FIXED_REPLICATION_NEGATIVE_BTC_ETH_SOL"
+    },
+    "DYNAMIC_STRATEGY_ALLOCATION": {
+      "method": "Simple bounded allocation between independently qualified strategies",
+      "trigger": "At least two strategies qualify independently",
+      "status": "OPTIONAL_NOT_RUN_BATCH"
+    },
+    "KALMAN_FILTER": {
+      "method": "Causal state-space beta/trend estimate against rolling OLS baseline",
+      "trigger": "Rolling OLS beta is unstable and incremental value is plausible",
+      "status": "OPTIONAL_NOT_RUN_BATCH"
+    },
+    "FUTURES_TERM_STRUCTURE": {
+      "method": "Timestamp-aligned dated-futures basis and roll curve versus spot/perpetual",
+      "trigger": "Synchronized dated-contract history with funding, basis and execution costs is available",
+      "status": "REGISTERED_DATA_NOT_ADEQUATE_FOR_PILOT"
+    },
+    "CROSS_EXCHANGE_FUNDING_DIVERGENCE": {
+      "method": "Causal funding-rate spread with matched delta hedges and venue-specific costs",
+      "trigger": "Comparable historical funding and executable spot/perpetual legs exist on two venues",
+      "status": "REGISTERED_KUCOIN_HISTORICAL_FUNDING_UNAVAILABLE_IN_CACHE"
+    },
+    "ADAPTIVE_MARKET_MAKING": {
+      "method": "Queue-aware quote placement and inventory control using historical L2",
+      "trigger": "Sufficient synchronized depth/trade data and realistic queue replay are available",
+      "status": "REGISTERED_L2_HISTORY_INSUFFICIENT"
+    },
+    "OPTIONS_RISK_PREMIUM": {
+      "method": "Delta-hedged implied-versus-realized volatility premium with option surface and costs",
+      "trigger": "Historical options IV/Greeks/quotes are available without paid data",
+      "status": "REGISTERED_OPTIONS_SURFACE_UNAVAILABLE"
+    },
+    "DEFI_ARBITRAGE_D01": {
+      "method": "Public-price arbitrage across DEXes, pools, routes and chains; atomic execution when state-consistent simulation is available",
+      "trigger": "New market data, complete historical pool states, atomic simulation, or materially different economic hypothesis",
+      "status": "EDGE_NOT_DEMONSTRATED_IN_PILOT; RETAINED_NO_REPEAT_OF_SAME_QUOTES"
     }
   },
   "tsmom_lookbacks": {

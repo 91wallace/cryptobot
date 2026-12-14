@@ -1,0 +1,12 @@
+{
+  "pilot_id": "D03-PUMPFUN-MIGRATION-EVENT-001",
+  "frozen_utc": "2026-11-30T20:02:00Z",
+  "source_dataset": "d02_pumpfun_launch_cohorts.jsonl.gz; same complete 2026-11-28 and 2026-11-29 feeds",
+  "event": "Pump.fun bonding-curve migration to PumpSwap",
+  "event_fields": ["created", "migrated_at"],
+  "analysis": ["time from creation to migration", "fixed 24h event fraction by preregistered 10-second signals"],
+  "sample": "All launches with creation timestamp; do not select on later price or trading outcome.",
+  "limits": "No event-aligned trades, price path, pool depth or executable quotes around/after migration in this feed; do not compute an event-return strategy.",
+  "no_trade": true,
+  "no_new_network_calls": true
+}

@@ -1,0 +1,966 @@
+{
+  "status": "HISTORICAL_EXPLORATORY_CROSS_EXCHANGE_PILOT",
+  "preregistration": "research/quant_lab/phase11/q11_cross_exchange_preregister_amendment_01.json",
+  "cutoff_exclusive_utc": "2025-05-30 00:00:00+00:00",
+  "evaluation_start_utc": "2024-11-29 00:00:00+00:00",
+  "source": "cached Binance USD-M and KuCoin Futures 4h OHLCV; Parquet timestamp predicates and exact timestamp join",
+  "cost_per_unit_turnover": 0.0012,
+  "funding": "N/A and omitted symmetrically because cached KuCoin historical funding is unavailable",
+  "data_audit": {
+    "BTC": {
+      "binance": {
+        "rows_pre_cutoff": 1092,
+        "start": "2024-11-29 00:00:00+00:00",
+        "end": "2025-05-29 20:00:00+00:00",
+        "duplicates": 0,
+        "gap_bars": 0,
+        "missing_ohlcv": 0
+      },
+      "kucoin": {
+        "rows_pre_cutoff": 1090,
+        "start": "2024-11-29 08:00:00+00:00",
+        "end": "2025-05-29 20:00:00+00:00",
+        "duplicates": 0,
+        "gap_bars": 0,
+        "missing_ohlcv": 0
+      }
+    },
+    "ETH": {
+      "binance": {
+        "rows_pre_cutoff": 1092,
+        "start": "2024-11-29 00:00:00+00:00",
+        "end": "2025-05-29 20:00:00+00:00",
+        "duplicates": 0,
+        "gap_bars": 0,
+        "missing_ohlcv": 0
+      },
+      "kucoin": {
+        "rows_pre_cutoff": 1090,
+        "start": "2024-11-29 08:00:00+00:00",
+        "end": "2025-05-29 20:00:00+00:00",
+        "duplicates": 0,
+        "gap_bars": 0,
+        "missing_ohlcv": 0
+      }
+    },
+    "SOL": {
+      "binance": {
+        "rows_pre_cutoff": 1092,
+        "start": "2024-11-29 00:00:00+00:00",
+        "end": "2025-05-29 20:00:00+00:00",
+        "duplicates": 0,
+        "gap_bars": 0,
+        "missing_ohlcv": 0
+      },
+      "kucoin": {
+        "rows_pre_cutoff": 1090,
+        "start": "2024-11-29 08:00:00+00:00",
+        "end": "2025-05-29 20:00:00+00:00",
+        "duplicates": 0,
+        "gap_bars": 0,
+        "missing_ohlcv": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "asset": "BTC",
+      "leader": "binance",
+      "follower": "kucoin",
+      "matched_bars": 1090,
+      "start": "2024-11-29 08:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00",
+      "lagged_return_corr": -0.04497929862264055,
+      "lagged_return_slope": -0.04484257494865337,
+      "lagged_return_iid_p_descriptive": 0.1379780041716556,
+      "strategy": {
+        "name": "binance_lead_kucoin_BTC",
+        "compound_monthly_pct": -27.6784,
+        "median_monthly_pct": -27.2923,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": -3.4008,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -44.9546,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -30.6991,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -13.681,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": -10.9573,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -27.2923,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -29.3028,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 0.0,
+        "best_month": {
+          "month": "2024-11",
+          "return_pct": -3.4008
+        },
+        "worst_month": {
+          "month": "2024-12",
+          "return_pct": -44.9546
+        },
+        "return_last_30d_pct": -32.5702,
+        "max_drawdown_pct": -85.695253,
+        "sharpe": -5.706368,
+        "sortino": -6.265385,
+        "calmar": -1.087911,
+        "average_abs_exposure_pct": 99.90825688073394,
+        "turnover_units": 1199.0,
+        "cost_contribution_unit_notional_pct": -143.88,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "same_venue_own_momentum_control": {
+        "name": "kucoin_own_momentum_BTC",
+        "compound_monthly_pct": -27.7027,
+        "median_monthly_pct": -27.2923,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": -3.4008,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -43.6834,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -30.6991,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -13.681,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": -11.5983,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -27.2923,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -30.5362,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 0.0,
+        "best_month": {
+          "month": "2024-11",
+          "return_pct": -3.4008
+        },
+        "worst_month": {
+          "month": "2024-12",
+          "return_pct": -43.6834
+        },
+        "return_last_30d_pct": -33.7465,
+        "max_drawdown_pct": -85.719644,
+        "sharpe": -5.725674,
+        "sortino": -6.272119,
+        "calmar": -1.087788,
+        "average_abs_exposure_pct": 99.90825688073394,
+        "turnover_units": 1203.0,
+        "cost_contribution_unit_notional_pct": -144.35999999999999,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "note": "Signal is previous completed 4h open-to-close return; executed at current bar open and held for one 4h bar."
+    },
+    {
+      "asset": "BTC",
+      "leader": "kucoin",
+      "follower": "binance",
+      "matched_bars": 1090,
+      "start": "2024-11-29 08:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00",
+      "lagged_return_corr": -0.04442856328279196,
+      "lagged_return_slope": -0.044476818333847486,
+      "lagged_return_iid_p_descriptive": 0.14287118714503086,
+      "strategy": {
+        "name": "kucoin_lead_binance_BTC",
+        "compound_monthly_pct": -27.6945,
+        "median_monthly_pct": -27.4677,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": -3.3106,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -43.7093,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -30.3449,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -13.6077,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": -11.6299,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -27.4677,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -30.7425,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 0.0,
+        "best_month": {
+          "month": "2024-11",
+          "return_pct": -3.3106
+        },
+        "worst_month": {
+          "month": "2024-12",
+          "return_pct": -43.7093
+        },
+        "return_last_30d_pct": -33.9424,
+        "max_drawdown_pct": -85.713717,
+        "sharpe": -5.716438,
+        "sortino": -6.257848,
+        "calmar": -1.087818,
+        "average_abs_exposure_pct": 99.90825688073394,
+        "turnover_units": 1203.0,
+        "cost_contribution_unit_notional_pct": -144.35999999999999,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "same_venue_own_momentum_control": {
+        "name": "binance_own_momentum_BTC",
+        "compound_monthly_pct": -27.6746,
+        "median_monthly_pct": -27.4677,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": -3.3106,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -45.0142,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -30.3449,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -13.6077,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": -10.982,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -27.4677,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -29.4998,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 0.0,
+        "best_month": {
+          "month": "2024-11",
+          "return_pct": -3.3106
+        },
+        "worst_month": {
+          "month": "2024-12",
+          "return_pct": -45.0142
+        },
+        "return_last_30d_pct": -32.7571,
+        "max_drawdown_pct": -85.694576,
+        "sharpe": -5.698068,
+        "sortino": -6.252332,
+        "calmar": -1.087914,
+        "average_abs_exposure_pct": 99.90825688073394,
+        "turnover_units": 1199.0,
+        "cost_contribution_unit_notional_pct": -143.88,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "note": "Signal is previous completed 4h open-to-close return; executed at current bar open and held for one 4h bar."
+    },
+    {
+      "asset": "ETH",
+      "leader": "binance",
+      "follower": "kucoin",
+      "matched_bars": 1090,
+      "start": "2024-11-29 08:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00",
+      "lagged_return_corr": 0.01175005629995591,
+      "lagged_return_slope": 0.011755197853832989,
+      "lagged_return_iid_p_descriptive": 0.6985193838326692,
+      "strategy": {
+        "name": "binance_lead_kucoin_ETH",
+        "compound_monthly_pct": -13.763,
+        "median_monthly_pct": -1.9288,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": 1.1154,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -32.2496,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -32.7991,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": 1.088,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": -7.4431,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -1.8611,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -1.9288,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 28.57,
+        "best_month": {
+          "month": "2024-11",
+          "return_pct": 1.1154
+        },
+        "worst_month": {
+          "month": "2025-01",
+          "return_pct": -32.7991
+        },
+        "return_last_30d_pct": -9.0402,
+        "max_drawdown_pct": -65.462436,
+        "sharpe": -1.51903,
+        "sortino": -2.09746,
+        "calmar": -1.076339,
+        "average_abs_exposure_pct": 99.90825688073394,
+        "turnover_units": 1061.0,
+        "cost_contribution_unit_notional_pct": -127.32,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "same_venue_own_momentum_control": {
+        "name": "kucoin_own_momentum_ETH",
+        "compound_monthly_pct": -13.6208,
+        "median_monthly_pct": -3.1267,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": 1.1154,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -30.1109,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -33.3006,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": 1.088,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": -7.5184,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -3.1267,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -1.9288,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 28.57,
+        "best_month": {
+          "month": "2024-11",
+          "return_pct": 1.1154
+        },
+        "worst_month": {
+          "month": "2025-01",
+          "return_pct": -33.3006
+        },
+        "return_last_30d_pct": -9.0402,
+        "max_drawdown_pct": -64.650128,
+        "sharpe": -1.499646,
+        "sortino": -2.066063,
+        "calmar": -1.083503,
+        "average_abs_exposure_pct": 99.90825688073394,
+        "turnover_units": 1065.0,
+        "cost_contribution_unit_notional_pct": -127.79999999999998,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "note": "Signal is previous completed 4h open-to-close return; executed at current bar open and held for one 4h bar."
+    },
+    {
+      "asset": "ETH",
+      "leader": "kucoin",
+      "follower": "binance",
+      "matched_bars": 1090,
+      "start": "2024-11-29 08:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00",
+      "lagged_return_corr": 0.011388236433545933,
+      "lagged_return_slope": 0.011378199199072117,
+      "lagged_return_iid_p_descriptive": 0.7073686752426666,
+      "strategy": {
+        "name": "kucoin_lead_binance_ETH",
+        "compound_monthly_pct": -13.3279,
+        "median_monthly_pct": -3.3273,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": 1.1799,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -29.7183,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -33.3784,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": 1.5501,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": -7.0182,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -3.3273,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -1.2226,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 28.57,
+        "best_month": {
+          "month": "2025-02",
+          "return_pct": 1.5501
+        },
+        "worst_month": {
+          "month": "2025-01",
+          "return_pct": -33.3784
+        },
+        "return_last_30d_pct": -8.5122,
+        "max_drawdown_pct": -64.246885,
+        "sharpe": -1.457259,
+        "sortino": -2.01076,
+        "calmar": -1.077305,
+        "average_abs_exposure_pct": 99.90825688073394,
+        "turnover_units": 1065.0,
+        "cost_contribution_unit_notional_pct": -127.79999999999998,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "same_venue_own_momentum_control": {
+        "name": "binance_own_momentum_ETH",
+        "compound_monthly_pct": -13.4758,
+        "median_monthly_pct": -2.069,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": 1.1799,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -31.8742,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -32.904,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": 1.5501,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": -6.9276,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -2.069,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -1.2226,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 28.57,
+        "best_month": {
+          "month": "2025-02",
+          "return_pct": 1.5501
+        },
+        "worst_month": {
+          "month": "2025-01",
+          "return_pct": -32.904
+        },
+        "return_last_30d_pct": -8.5122,
+        "max_drawdown_pct": -65.077747,
+        "sharpe": -1.477628,
+        "sortino": -2.043253,
+        "calmar": -1.070251,
+        "average_abs_exposure_pct": 99.90825688073394,
+        "turnover_units": 1061.0,
+        "cost_contribution_unit_notional_pct": -127.32,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "note": "Signal is previous completed 4h open-to-close return; executed at current bar open and held for one 4h bar."
+    },
+    {
+      "asset": "SOL",
+      "leader": "binance",
+      "follower": "kucoin",
+      "matched_bars": 1090,
+      "start": "2024-11-29 08:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00",
+      "lagged_return_corr": 0.01285801114437541,
+      "lagged_return_slope": 0.012839795523400555,
+      "lagged_return_iid_p_descriptive": 0.6716791600908846,
+      "strategy": {
+        "name": "binance_lead_kucoin_SOL",
+        "compound_monthly_pct": -16.989,
+        "median_monthly_pct": -16.6018,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": -3.2892,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -22.5044,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -16.6018,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -15.801,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": 5.7964,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -25.9522,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -19.8446,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 14.29,
+        "best_month": {
+          "month": "2025-03",
+          "return_pct": 5.7964
+        },
+        "worst_month": {
+          "month": "2025-04",
+          "return_pct": -25.9522
+        },
+        "return_last_30d_pct": -27.5195,
+        "max_drawdown_pct": -66.315091,
+        "sharpe": -1.704551,
+        "sortino": -2.269891,
+        "calmar": -1.173705,
+        "average_abs_exposure_pct": 99.72477064220183,
+        "turnover_units": 1079.0,
+        "cost_contribution_unit_notional_pct": -129.48,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "same_venue_own_momentum_control": {
+        "name": "kucoin_own_momentum_SOL",
+        "compound_monthly_pct": -18.3468,
+        "median_monthly_pct": -18.9953,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": -3.2892,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -22.5044,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -16.6018,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -20.7069,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": 5.6542,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -29.3685,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -18.9953,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 14.29,
+        "best_month": {
+          "month": "2025-03",
+          "return_pct": 5.6542
+        },
+        "worst_month": {
+          "month": "2025-04",
+          "return_pct": -29.3685
+        },
+        "return_last_30d_pct": -26.7515,
+        "max_drawdown_pct": -69.500101,
+        "sharpe": -1.885619,
+        "sortino": -2.49949,
+        "calmar": -1.160897,
+        "average_abs_exposure_pct": 99.90825688073394,
+        "turnover_units": 1087.0,
+        "cost_contribution_unit_notional_pct": -130.43999999999997,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "note": "Signal is previous completed 4h open-to-close return; executed at current bar open and held for one 4h bar."
+    },
+    {
+      "asset": "SOL",
+      "leader": "kucoin",
+      "follower": "binance",
+      "matched_bars": 1090,
+      "start": "2024-11-29 08:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00",
+      "lagged_return_corr": 0.013663192787128098,
+      "lagged_return_slope": 0.013651595620342507,
+      "lagged_return_iid_p_descriptive": 0.6524302880533551,
+      "strategy": {
+        "name": "kucoin_lead_binance_SOL",
+        "compound_monthly_pct": -18.2262,
+        "median_monthly_pct": -18.6314,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": -3.3826,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -21.9072,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -16.9564,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -20.6552,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": 5.3239,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -29.0623,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -18.6314,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 14.29,
+        "best_month": {
+          "month": "2025-03",
+          "return_pct": 5.3239
+        },
+        "worst_month": {
+          "month": "2025-04",
+          "return_pct": -29.0623
+        },
+        "return_last_30d_pct": -26.5358,
+        "max_drawdown_pct": -69.237065,
+        "sharpe": -1.86856,
+        "sortino": -2.477008,
+        "calmar": -1.16197,
+        "average_abs_exposure_pct": 99.90825688073394,
+        "turnover_units": 1087.0,
+        "cost_contribution_unit_notional_pct": -130.43999999999997,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "same_venue_own_momentum_control": {
+        "name": "binance_own_momentum_SOL",
+        "compound_monthly_pct": -16.8466,
+        "median_monthly_pct": -16.9564,
+        "monthly_returns_history": [
+          {
+            "month": "2024-11",
+            "return_pct": -3.3826,
+            "obs_days": 1,
+            "is_partial": true
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -21.9072,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -16.9564,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -15.6099,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2025-03",
+            "return_pct": 5.5139,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -25.661,
+            "obs_days": 30,
+            "is_partial": false
+          },
+          {
+            "month": "2025-05",
+            "return_pct": -19.5049,
+            "obs_days": 29,
+            "is_partial": true
+          }
+        ],
+        "profitable_months_pct": 14.29,
+        "best_month": {
+          "month": "2025-03",
+          "return_pct": 5.5139
+        },
+        "worst_month": {
+          "month": "2025-04",
+          "return_pct": -25.661
+        },
+        "return_last_30d_pct": -27.3245,
+        "max_drawdown_pct": -65.97728,
+        "sharpe": -1.684724,
+        "sortino": -2.243825,
+        "calmar": -1.175041,
+        "average_abs_exposure_pct": 99.72477064220183,
+        "turnover_units": 1079.0,
+        "cost_contribution_unit_notional_pct": -129.48,
+        "funding": "N/A: comparable KuCoin historical funding series unavailable; omitted symmetrically",
+        "bar_count": 1090
+      },
+      "note": "Signal is previous completed 4h open-to-close return; executed at current bar open and held for one 4h bar."
+    }
+  ],
+  "inspection_incident": {
+    "status": "INVALID_SOURCE_COVERAGE_INSPECTION_EXCLUDED",
+    "description": "An earlier read-only coverage check accessed the source parquet final row after cutoff; no after-cutoff row entered this filtered run, any signal, or any statistic."
+  },
+  "limitations": [
+    "Only about six months of exact venue overlap before cutoff; not independent confirmation.",
+    "No sub-4h latency inference; signals act only after a completed 4h candle.",
+    "Fixed turnover cost; no venue-specific spread, market impact, queue, or funding history for KuCoin.",
+    "Regression p-values are IID descriptive and not HAC-corrected.",
+    "No holdout or post-cutoff observation entered the filtered run."
+  ]
+}

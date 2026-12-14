@@ -1,0 +1,16 @@
+{
+  "pilot_id": "D01-QUOTE-SNAPSHOT-001",
+  "freeze_utc": "2026-11-30T14:45:00Z",
+  "hypothesis": "Public pool and aggregator executable quotes may reveal repeated same-chain price dispersion after estimated pool fees and network costs.",
+  "scope": ["D01-B", "D01-D", "D01-E"],
+  "networks": ["solana", "bsc"],
+  "sizes_usd": [5, 10, 25, 50, 100, 250, 500],
+  "sample_plan": "One discovery snapshot now; repeat once per minute for 24 hours only when explicitly invoked. Preserve no-route and failed quotes.",
+  "candidate_rule": "For a route that returns to its starting asset, compare actual returned units to initial units after all protocol fees, network fees, priority fees, and conservative slippage. Unknown costs make the observation unevaluable, never profitable.",
+  "costs": "Capture quote request latency, price impact, reserve metadata, BNB gas base fee and provider priority fee where available; missing costs remain unknown.",
+  "controls": ["no-trade control", "single-pool price comparison diagnostic"],
+  "selection": "No parameter optimization. Report all configured sizes, pools, failed quotes, and no-route outcomes.",
+  "inference_limit": "Single snapshot is descriptive; no monthly normalization, historical claim, or execution claim.",
+  "safety": "Read-only HTTP/RPC calls only. No signing, wallet connection, transaction simulation requiring wallet state, broadcast, or live trading."
+}
+

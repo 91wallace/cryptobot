@@ -1,0 +1,38 @@
+{
+  "id": "Q11_COMPLEMENTARY_LOW_TURNOVER_PILOTS_20261130",
+  "status": "PREREGISTERED_BEFORE_RUN",
+  "data_cutoff_exclusive_utc": "2025-05-30T00:00:00Z",
+  "evaluation_window_utc": ["2022-05-30T00:00:00Z", "2025-05-30T00:00:00Z"],
+  "datasets": "Previously cached Binance USD-M 15m OHLCV and funding for BTC, ETH, SOL; no new collection.",
+  "budget": {"fixed_hypotheses": 3, "symbols": ["BTC", "ETH", "SOL"], "parameter_search": 0, "runs_max": 7},
+  "common_execution": {
+    "decision": "Only completed 15m bars; positions begin on the following bar.",
+    "holding_period_bars": 16,
+    "turnover_cost_per_unit": 0.0012,
+    "funding": "Observed historical perp funding charged to signed exposure; never scaled as a hypothetical fee improvement.",
+    "calendar": "Preserve no-trade days and months as zero-return observations; missing data remains missing.",
+    "metrics": "Canonical tools.metrics functions; monthly compound return is the primary outcome.",
+    "classification": "Historical exploratory only; reused data is not independent confirmation."
+  },
+  "hypotheses": [
+    {
+      "name": "BTC_SHOCK_RESPONSE_4H",
+      "rule": "BTC 16-bar log return divided by rolling standard deviation of prior non-overlapping 16-bar BTC returns over 30 days; require absolute z >= 2.0. At a signal, go long/short the same direction on BTC, ETH, or SOL for 16 subsequent bars. Ignore new signals during a position.",
+      "controls": ["same-event BTC direct", "same-event follower own 4h momentum"],
+      "economic_rationale": "Low-turnover delayed response after large common market information shocks."
+    },
+    {
+      "name": "DYNAMIC_BETA_RESIDUAL_REVERSION_4H",
+      "rule": "Estimate beta from the preceding 30 days of 15m returns, shifted to exclude the decision bar. Form a 16-bar beta-adjusted residual return and z-score against preceding 30-day residual volatility. At absolute z >= 2.0, take the opposite residual position for 16 bars, hedging BTC at the beta frozen at entry. Ignore overlapping signals.",
+      "symbols": ["ETH", "SOL"],
+      "economic_rationale": "Test whether large asset-specific deviations from common BTC exposure revert after hedge and costs."
+    },
+    {
+      "name": "BTC_WEEKEND_CALENDAR",
+      "rule": "Long BTC USD-M only for daily close-to-close returns whose destination day is Saturday or Sunday; flat on other days. No weekday or month search.",
+      "controls": ["BTC buy-and-hold 1x", "cash"],
+      "economic_rationale": "A single predeclared weekly liquidity/participation anomaly with low turnover."
+    }
+  ],
+  "selection": "No threshold optimization or promotion. Report all predeclared models, including losses; if any are positive, they remain pilot-only pending chronological walk-forward and independent execution validation."
+}

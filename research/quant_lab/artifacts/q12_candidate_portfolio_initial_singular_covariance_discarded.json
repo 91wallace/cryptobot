@@ -1,0 +1,5 @@
+{
+  "status": "INVALID_EXECUTION",
+  "reason": "Riskfolio estimates failed on multiple trailing windows with zero-variance columns; exception path did not append a monthly return, so output lengths mismatched. No portfolio metrics were written or used.",
+  "preserved_attempt": "q12_candidate_portfolio.py initial execution"
+}

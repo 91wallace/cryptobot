@@ -1,0 +1,14 @@
+{
+  "pilot_id": "D02-PROSPECTIVE-SOLANA-QUOTE-001",
+  "frozen_utc": "2026-11-30T20:02:06Z",
+  "capture_window_seconds": 300,
+  "source": "pumpdata.fun public launches/since feed; poll no more often than once every 30 seconds",
+  "candidate_rule": "First 10 unique mints returned during the capture, in provider event order; retain missing fields and no-route results.",
+  "quote_rule": "For each candidate, quote USDC(5 dollars) -> token; quote token -> USDC using the first quote's otherAmountThreshold (minimum protected token output). Use the final otherAmountThreshold for a conservative sequential quote-cycle lower bound. Quotes only; no signing, simulation with wallet state, or sending.",
+  "cost_interpretation": "DEX and aggregator quote costs remain embedded in amounts; report network cost and confirmed fill as N/A. Positive sequential quote is not an executable arbitrage or strategy return.",
+  "max_candidates": 10,
+  "poll_limit": 11,
+  "no_retry_after_provider_error": true,
+  "no_persistent_service": true,
+  "no_trade": true
+}

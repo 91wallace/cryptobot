@@ -1,0 +1,19 @@
+{
+  "id":"Q12_SPECIALIZED_REPLICATION_01",
+  "status":"PREREGISTERED_EXPLORATORY",
+  "cutoff_exclusive_utc":"2025-05-30T00:00:00Z",
+  "window_days":365,
+  "universe":["BTC","ETH","SOL","BNB","XRP","ADA","AVAX","LINK","DOGE"],
+  "market":"Binance USDM perpetual proxy",
+  "timeframe":"15m only; engine time semantics are not assumed valid at other bar sizes",
+  "mechanisms":["CAP8 normal trend signal","CAP8 ATR-relative p80 signal suspension"],
+  "nominal_leverage":[1.0,1.5,2.0,3.0],
+  "selection":"For each asset, choose the mechanism/leverage with highest train compound monthly return among 8 fixed runs; ties choose lower leverage then CAP8. No tuning within cells.",
+  "walk_forward":"Chronological 50/50 split. Evaluate all same grid cells on later half and report train-selected cell on the same later block.",
+  "execution":"Fixed capital 500 USDT; unchanged base maker/taker/slippage; historical funding timestamps; market lot step/minimum loaded from CCXT market metadata; engine conservative OHLCV fills.",
+  "controls":["CAP8 at each leverage","ATR p80 at each leverage","cash","daily close buy-and-hold proxy"],
+  "budget":{"assets":9,"mechanisms":2,"leverage_cells":4,"splits":2,"maximum_backtest_runs":144},
+  "multiplicity":"Fixed 144-run budget; no inferential promotion and no parameter search. Development-selected config is evaluated once in the later block.",
+  "holdout":"No candle at or after 2025-05-30 may be read.",
+  "limitations":["OHLCV simulator is not Paper Runner v15 parity","No L2 queues or partial fills","Period overlaps prior Grid research for BTC/ETH/SOL/BNB","Metrics remain exploratory"]
+}

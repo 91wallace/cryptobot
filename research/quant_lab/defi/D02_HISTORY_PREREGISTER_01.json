@@ -1,0 +1,28 @@
+{
+  "pilot_id": "D02-PUMPDATA-RECENT-COHORT-001",
+  "frozen_utc": "2026-11-30T19:52:38Z",
+  "source": "pumpdata.fun free public daily launch feeds; read-only; no key, no payment",
+  "scope": "Solana pump.fun launch metadata, first-10-second buyer/bundle indicators, creator prior-record fields and migration timestamp",
+  "sample_window_utc": ["2026-11-28", "2026-11-29"],
+  "selection": "All rows in both complete daily feeds, no filtering on outcome; include launches without migration.",
+  "point_in_time_features": [
+    "deployer_launches_before",
+    "deployer_graduations_before",
+    "deployer_launches_last_day",
+    "buyers_first_10s",
+    "bundle_supply_share"
+  ],
+  "decision_time": "10 seconds after token creation; first-10-second features are not available before then",
+  "fixed_diagnostic_rules": [
+    {"name": "buyer_count_ge_5", "rule": "buyers_first_10s >= 5"},
+    {"name": "bundle_share_le_15pct", "rule": "bundle_supply_share <= 0.15"},
+    {"name": "prior_creator_graduation", "rule": "deployer_graduations_before >= 1"},
+    {"name": "selective_combination", "rule": "buyers_first_10s >= 5 AND bundle_supply_share <= 0.15 AND deployer_graduations_before >= 1"}
+  ],
+  "primary_outcome": "migration observed by the data source; proxy for launchpad completion only, not profitability",
+  "economics": "No price path, transaction-level fills, executable liquidity path, or complete historical trade archive in these free feeds; strategy PnL and microcapital simulations are prohibited from these outcome fields.",
+  "missing_data_rule": "Retain missing fields and non-migrated launches. If the endpoint lacks complete historical outcomes or rows, classify DATA_INSUFFICIENT and do not infer trading returns.",
+  "limitations": ["Two UTC days only; the free daily feed's documented historical window is three days.", "No 30-90 day panel.", "Third-party API point-in-time claims are recorded but not independently audited in this pilot."],
+  "no_trade": true,
+  "no_persistent_collector": true
+}

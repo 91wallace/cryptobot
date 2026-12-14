@@ -1,0 +1,142 @@
+{
+  "last_processed_candle_close_utc": null,
+  "last_row_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "seen_keys": [],
+  "cohort_states": {
+    "TSM-A_E1_00": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "TSM-A_E0_50": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "TSM-A_E0_25": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "TSM-B_E1_00": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "TSM-B_E0_50": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "TSM-B_E0_25": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "TSM-C_E1_00": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "TSM-C_E0_50": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "TSM-C_E0_25": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "CTRL_BH_SOL": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "CTRL_BH_BTC": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "CTRL_CASH": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "CTRL_EXP_MATCHED_BH_SOL": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "CTRL_EMA50_SOL": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    },
+    "CTRL_EMA200_BTC": {
+      "equity_usdt": 1000.0,
+      "peak_equity_usdt": 1000.0,
+      "position_qty": 0.0,
+      "entry_price": 0.0,
+      "current_signal": 0.0,
+      "observations_count": 0,
+      "missing_candles": []
+    }
+  }
+}

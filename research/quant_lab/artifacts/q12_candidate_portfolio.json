@@ -1,0 +1,1677 @@
+{
+  "status": "HISTORICAL_EXPLORATORY_THEORETICAL_PORTFOLIO",
+  "preregistration": "research/quant_lab/phase11/q12_candidate_portfolio_preregister.json",
+  "preregistration_amendment": "research/quant_lab/phase11/q12_candidate_portfolio_preregister_amendment_01.json",
+  "included_assets": [
+    "BTC",
+    "SOL"
+  ],
+  "excluded_due_to_block_consistency": {
+    "ETH": "3/6 semiannual blocks positive",
+    "BNB": "3/6",
+    "AVAX": "2/6"
+  },
+  "source_monthly_return_periods": [
+    "2022-06",
+    "2022-07",
+    "2022-08",
+    "2022-09",
+    "2022-10",
+    "2022-11",
+    "2022-12",
+    "2023-01",
+    "2023-02",
+    "2023-03",
+    "2023-04",
+    "2023-05",
+    "2023-06",
+    "2023-07",
+    "2023-08",
+    "2023-09",
+    "2023-10",
+    "2023-11",
+    "2023-12",
+    "2024-01",
+    "2024-02",
+    "2024-03",
+    "2024-04",
+    "2024-05",
+    "2024-06",
+    "2024-07",
+    "2024-08",
+    "2024-09",
+    "2024-10",
+    "2024-11",
+    "2024-12",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04"
+  ],
+  "training_lookback_months": 12,
+  "out_of_sample_months": 23,
+  "candidate_strategy_monthly_return_correlation": {
+    "BTC": {
+      "BTC": 1.0,
+      "SOL": 0.3908
+    },
+    "SOL": {
+      "BTC": 0.3908,
+      "SOL": 1.0
+    }
+  },
+  "individual_candidate_oos_metrics": {
+    "BTC": {
+      "compound_monthly_pct": 1.9603,
+      "median_monthly_pct": 0.4361,
+      "monthly_returns_history": [
+        {
+          "month": "2023-06",
+          "return_pct": -1.9623
+        },
+        {
+          "month": "2023-07",
+          "return_pct": 0.1155
+        },
+        {
+          "month": "2023-08",
+          "return_pct": 0.5435
+        },
+        {
+          "month": "2023-09",
+          "return_pct": 2.6696
+        },
+        {
+          "month": "2023-10",
+          "return_pct": -1.4754
+        },
+        {
+          "month": "2023-11",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2023-12",
+          "return_pct": 0.5015
+        },
+        {
+          "month": "2024-01",
+          "return_pct": -9.7038
+        },
+        {
+          "month": "2024-02",
+          "return_pct": 2.5972
+        },
+        {
+          "month": "2024-03",
+          "return_pct": 0.4361
+        },
+        {
+          "month": "2024-04",
+          "return_pct": 15.0278
+        },
+        {
+          "month": "2024-05",
+          "return_pct": 10.3693
+        },
+        {
+          "month": "2024-06",
+          "return_pct": 10.3473
+        },
+        {
+          "month": "2024-07",
+          "return_pct": 7.7949
+        },
+        {
+          "month": "2024-08",
+          "return_pct": 8.4317
+        },
+        {
+          "month": "2024-09",
+          "return_pct": 9.9061
+        },
+        {
+          "month": "2024-10",
+          "return_pct": -3.6594
+        },
+        {
+          "month": "2024-11",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-12",
+          "return_pct": -5.6599
+        },
+        {
+          "month": "2025-01",
+          "return_pct": -1.4466
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -6.6533
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 9.2182
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 0.0
+        }
+      ],
+      "best_month_pct": 15.0278,
+      "worst_month_pct": -9.7038,
+      "profitable_months_pct": 56.52,
+      "max_drawdown_pct": -16.3865,
+      "sharpe_monthly_annualized": 1.1389,
+      "sortino_monthly_annualized": 2.4709,
+      "calmar": 1.5267
+    },
+    "SOL": {
+      "compound_monthly_pct": 0.0,
+      "median_monthly_pct": 0.0,
+      "monthly_returns_history": [
+        {
+          "month": "2023-06",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2023-07",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2023-08",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2023-09",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2023-10",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2023-11",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2023-12",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-01",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-02",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-03",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-04",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-05",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-06",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-07",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-08",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-09",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-10",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-11",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2024-12",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2025-01",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 0.0
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 0.0
+        }
+      ],
+      "best_month_pct": 0.0,
+      "worst_month_pct": 0.0,
+      "profitable_months_pct": 0.0,
+      "max_drawdown_pct": 0.0,
+      "sharpe_monthly_annualized": null,
+      "sortino_monthly_annualized": null,
+      "calmar": null
+    }
+  },
+  "methods": {
+    "equal_weight": {
+      "metrics": {
+        "compound_monthly_pct": 1.0237,
+        "median_monthly_pct": 0.218,
+        "monthly_returns_history": [
+          {
+            "month": "2023-06",
+            "return_pct": -1.0511
+          },
+          {
+            "month": "2023-07",
+            "return_pct": 0.0578
+          },
+          {
+            "month": "2023-08",
+            "return_pct": 0.2717
+          },
+          {
+            "month": "2023-09",
+            "return_pct": 1.3348
+          },
+          {
+            "month": "2023-10",
+            "return_pct": -0.7377
+          },
+          {
+            "month": "2023-11",
+            "return_pct": 0.0
+          },
+          {
+            "month": "2023-12",
+            "return_pct": 0.2507
+          },
+          {
+            "month": "2024-01",
+            "return_pct": -4.8519
+          },
+          {
+            "month": "2024-02",
+            "return_pct": 1.2986
+          },
+          {
+            "month": "2024-03",
+            "return_pct": 0.2181
+          },
+          {
+            "month": "2024-04",
+            "return_pct": 7.5139
+          },
+          {
+            "month": "2024-05",
+            "return_pct": 5.1847
+          },
+          {
+            "month": "2024-06",
+            "return_pct": 5.1737
+          },
+          {
+            "month": "2024-07",
+            "return_pct": 3.8975
+          },
+          {
+            "month": "2024-08",
+            "return_pct": 4.2158
+          },
+          {
+            "month": "2024-09",
+            "return_pct": 4.9531
+          },
+          {
+            "month": "2024-10",
+            "return_pct": -1.8297
+          },
+          {
+            "month": "2024-11",
+            "return_pct": 0.0
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -2.83
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -0.7233
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -3.3266
+          },
+          {
+            "month": "2025-03",
+            "return_pct": 4.6091
+          },
+          {
+            "month": "2025-04",
+            "return_pct": 0.0
+          }
+        ],
+        "best_month_pct": 7.5139,
+        "worst_month_pct": -4.8519,
+        "profitable_months_pct": 56.52,
+        "max_drawdown_pct": -8.4483,
+        "sharpe_monthly_annualized": 1.1348,
+        "sortino_monthly_annualized": 2.46,
+        "calmar": 1.4711
+      },
+      "weights": [
+        {
+          "month": "2023-06",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 100.0,
+          "rebalance_cost_pct": 0.07
+        },
+        {
+          "month": "2023-07",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-08",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-09",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-10",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-11",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-12",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-01",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-02",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-03",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-04",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-05",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-06",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-07",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-08",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-09",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-10",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-11",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-12",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-01",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-02",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-03",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-04",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        }
+      ],
+      "rebalance_cost_usdt_total": 0.35,
+      "estimated_avg_effective_leverage": 0.146,
+      "estimated_max_weight": 0.5
+    },
+    "inverse_volatility": {
+      "metrics": {
+        "compound_monthly_pct": 0.6179,
+        "median_monthly_pct": 0.1308,
+        "monthly_returns_history": [
+          {
+            "month": "2023-06",
+            "return_pct": -0.7913
+          },
+          {
+            "month": "2023-07",
+            "return_pct": 0.0252
+          },
+          {
+            "month": "2023-08",
+            "return_pct": 0.1631
+          },
+          {
+            "month": "2023-09",
+            "return_pct": 0.8009
+          },
+          {
+            "month": "2023-10",
+            "return_pct": -0.4426
+          },
+          {
+            "month": "2023-11",
+            "return_pct": 0.0
+          },
+          {
+            "month": "2023-12",
+            "return_pct": 0.1505
+          },
+          {
+            "month": "2024-01",
+            "return_pct": -2.9111
+          },
+          {
+            "month": "2024-02",
+            "return_pct": 0.7792
+          },
+          {
+            "month": "2024-03",
+            "return_pct": 0.1308
+          },
+          {
+            "month": "2024-04",
+            "return_pct": 4.5083
+          },
+          {
+            "month": "2024-05",
+            "return_pct": 3.1108
+          },
+          {
+            "month": "2024-06",
+            "return_pct": 3.1042
+          },
+          {
+            "month": "2024-07",
+            "return_pct": 2.3385
+          },
+          {
+            "month": "2024-08",
+            "return_pct": 2.5295
+          },
+          {
+            "month": "2024-09",
+            "return_pct": 2.9718
+          },
+          {
+            "month": "2024-10",
+            "return_pct": -1.0978
+          },
+          {
+            "month": "2024-11",
+            "return_pct": -0.0
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -1.698
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -0.434
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -1.996
+          },
+          {
+            "month": "2025-03",
+            "return_pct": 2.7655
+          },
+          {
+            "month": "2025-04",
+            "return_pct": 0.0
+          }
+        ],
+        "best_month_pct": 4.5083,
+        "worst_month_pct": -2.9111,
+        "profitable_months_pct": 56.52,
+        "max_drawdown_pct": -5.1312,
+        "sharpe_monthly_annualized": 1.1181,
+        "sortino_monthly_annualized": 2.4146,
+        "calmar": 1.4308
+      },
+      "weights": [
+        {
+          "month": "2023-06",
+          "weights": {
+            "BTC": 0.367572,
+            "SOL": 0.632428
+          },
+          "rebalance_turnover_pct_capital": 100.0,
+          "rebalance_cost_pct": 0.07
+        },
+        {
+          "month": "2023-07",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 13.5143,
+          "rebalance_cost_pct": 0.00946
+        },
+        {
+          "month": "2023-08",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-09",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-10",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-11",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-12",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-01",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-02",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-03",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-04",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-05",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-06",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-07",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-08",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-09",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-10",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-11",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-12",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-01",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-02",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-03",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-04",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        }
+      ],
+      "rebalance_cost_usdt_total": 0.3973,
+      "estimated_avg_effective_leverage": 0.0928,
+      "estimated_max_weight": 0.7
+    },
+    "risk_parity": {
+      "metrics": {
+        "compound_monthly_pct": 0.7371,
+        "median_monthly_pct": 0.148,
+        "monthly_returns_history": [
+          {
+            "month": "2023-06",
+            "return_pct": -0.9666
+          },
+          {
+            "month": "2023-07",
+            "return_pct": 0.0401
+          },
+          {
+            "month": "2023-08",
+            "return_pct": 0.148
+          },
+          {
+            "month": "2023-09",
+            "return_pct": 0.9229
+          },
+          {
+            "month": "2023-10",
+            "return_pct": -0.5345
+          },
+          {
+            "month": "2023-11",
+            "return_pct": -0.0005
+          },
+          {
+            "month": "2023-12",
+            "return_pct": 0.2308
+          },
+          {
+            "month": "2024-01",
+            "return_pct": -4.8519
+          },
+          {
+            "month": "2024-02",
+            "return_pct": 1.1049
+          },
+          {
+            "month": "2024-03",
+            "return_pct": 0.1832
+          },
+          {
+            "month": "2024-04",
+            "return_pct": 7.0619
+          },
+          {
+            "month": "2024-05",
+            "return_pct": 4.4887
+          },
+          {
+            "month": "2024-06",
+            "return_pct": 3.6606
+          },
+          {
+            "month": "2024-07",
+            "return_pct": 2.3847
+          },
+          {
+            "month": "2024-08",
+            "return_pct": 2.5286
+          },
+          {
+            "month": "2024-09",
+            "return_pct": 2.9718
+          },
+          {
+            "month": "2024-10",
+            "return_pct": -1.0978
+          },
+          {
+            "month": "2024-11",
+            "return_pct": -0.0
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -1.698
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -0.434
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -1.996
+          },
+          {
+            "month": "2025-03",
+            "return_pct": 2.7655
+          },
+          {
+            "month": "2025-04",
+            "return_pct": -0.0
+          }
+        ],
+        "best_month_pct": 7.0619,
+        "worst_month_pct": -4.8519,
+        "profitable_months_pct": 56.52,
+        "max_drawdown_pct": -5.1426,
+        "sharpe_monthly_annualized": 1.0292,
+        "sortino_monthly_annualized": 2.1258,
+        "calmar": 1.7139
+      },
+      "weights": [
+        {
+          "month": "2023-06",
+          "weights": {
+            "BTC": 0.456906,
+            "SOL": 0.543094
+          },
+          "rebalance_turnover_pct_capital": 100.0,
+          "rebalance_cost_pct": 0.07
+        },
+        {
+          "month": "2023-07",
+          "weights": {
+            "BTC": 0.407461,
+            "SOL": 0.592539
+          },
+          "rebalance_turnover_pct_capital": 9.8891,
+          "rebalance_cost_pct": 0.00692
+        },
+        {
+          "month": "2023-08",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 21.4921,
+          "rebalance_cost_pct": 0.01504
+        },
+        {
+          "month": "2023-09",
+          "weights": {
+            "BTC": 0.348218,
+            "SOL": 0.651782
+          },
+          "rebalance_turnover_pct_capital": 9.6436,
+          "rebalance_cost_pct": 0.00675
+        },
+        {
+          "month": "2023-10",
+          "weights": {
+            "BTC": 0.36106,
+            "SOL": 0.63894
+          },
+          "rebalance_turnover_pct_capital": 2.5685,
+          "rebalance_cost_pct": 0.0018
+        },
+        {
+          "month": "2023-11",
+          "weights": {
+            "BTC": 0.357276,
+            "SOL": 0.642724
+          },
+          "rebalance_turnover_pct_capital": 0.7569,
+          "rebalance_cost_pct": 0.00053
+        },
+        {
+          "month": "2023-12",
+          "weights": {
+            "BTC": 0.5,
+            "SOL": 0.5
+          },
+          "rebalance_turnover_pct_capital": 28.5447,
+          "rebalance_cost_pct": 0.01998
+        },
+        {
+          "month": "2024-01",
+          "weights": {
+            "BTC": 0.500002,
+            "SOL": 0.499998
+          },
+          "rebalance_turnover_pct_capital": 0.0004,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-02",
+          "weights": {
+            "BTC": 0.429224,
+            "SOL": 0.570776
+          },
+          "rebalance_turnover_pct_capital": 14.1555,
+          "rebalance_cost_pct": 0.00991
+        },
+        {
+          "month": "2024-03",
+          "weights": {
+            "BTC": 0.422389,
+            "SOL": 0.577611
+          },
+          "rebalance_turnover_pct_capital": 1.367,
+          "rebalance_cost_pct": 0.00096
+        },
+        {
+          "month": "2024-04",
+          "weights": {
+            "BTC": 0.470372,
+            "SOL": 0.529628
+          },
+          "rebalance_turnover_pct_capital": 9.5965,
+          "rebalance_cost_pct": 0.00672
+        },
+        {
+          "month": "2024-05",
+          "weights": {
+            "BTC": 0.433382,
+            "SOL": 0.566618
+          },
+          "rebalance_turnover_pct_capital": 7.3979,
+          "rebalance_cost_pct": 0.00518
+        },
+        {
+          "month": "2024-06",
+          "weights": {
+            "BTC": 0.354839,
+            "SOL": 0.645161
+          },
+          "rebalance_turnover_pct_capital": 15.7087,
+          "rebalance_cost_pct": 0.011
+        },
+        {
+          "month": "2024-07",
+          "weights": {
+            "BTC": 0.30679,
+            "SOL": 0.69321
+          },
+          "rebalance_turnover_pct_capital": 9.6099,
+          "rebalance_cost_pct": 0.00673
+        },
+        {
+          "month": "2024-08",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 1.3579,
+          "rebalance_cost_pct": 0.00095
+        },
+        {
+          "month": "2024-09",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-10",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-11",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-12",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-01",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-02",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-03",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-04",
+          "weights": {
+            "BTC": 0.3,
+            "SOL": 0.7
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        }
+      ],
+      "rebalance_cost_usdt_total": 0.8123,
+      "estimated_avg_effective_leverage": 0.109,
+      "estimated_max_weight": 0.7
+    },
+    "HRP": {
+      "metrics": {
+        "compound_monthly_pct": 0.6581,
+        "median_monthly_pct": 0.14,
+        "monthly_returns_history": [
+          {
+            "month": "2023-06",
+            "return_pct": -0.8833
+          },
+          {
+            "month": "2023-07",
+            "return_pct": 0.024
+          },
+          {
+            "month": "2023-08",
+            "return_pct": 0.1745
+          },
+          {
+            "month": "2023-09",
+            "return_pct": 0.8571
+          },
+          {
+            "month": "2023-10",
+            "return_pct": -0.4737
+          },
+          {
+            "month": "2023-11",
+            "return_pct": 0.0
+          },
+          {
+            "month": "2023-12",
+            "return_pct": 0.161
+          },
+          {
+            "month": "2024-01",
+            "return_pct": -3.1154
+          },
+          {
+            "month": "2024-02",
+            "return_pct": 0.8338
+          },
+          {
+            "month": "2024-03",
+            "return_pct": 0.14
+          },
+          {
+            "month": "2024-04",
+            "return_pct": 4.8247
+          },
+          {
+            "month": "2024-05",
+            "return_pct": 3.3291
+          },
+          {
+            "month": "2024-06",
+            "return_pct": 3.322
+          },
+          {
+            "month": "2024-07",
+            "return_pct": 2.5026
+          },
+          {
+            "month": "2024-08",
+            "return_pct": 2.707
+          },
+          {
+            "month": "2024-09",
+            "return_pct": 3.1804
+          },
+          {
+            "month": "2024-10",
+            "return_pct": -1.1749
+          },
+          {
+            "month": "2024-11",
+            "return_pct": 0.0
+          },
+          {
+            "month": "2024-12",
+            "return_pct": -1.8171
+          },
+          {
+            "month": "2025-01",
+            "return_pct": -0.4644
+          },
+          {
+            "month": "2025-02",
+            "return_pct": -2.1361
+          },
+          {
+            "month": "2025-03",
+            "return_pct": 2.9595
+          },
+          {
+            "month": "2025-04",
+            "return_pct": 0.0
+          }
+        ],
+        "best_month_pct": 4.8247,
+        "worst_month_pct": -3.1154,
+        "profitable_months_pct": 56.52,
+        "max_drawdown_pct": -5.4843,
+        "sharpe_monthly_annualized": 1.1144,
+        "sortino_monthly_annualized": 2.4045,
+        "calmar": 1.4289
+      },
+      "weights": [
+        {
+          "month": "2023-06",
+          "weights": {
+            "BTC": 0.414448,
+            "SOL": 0.585552
+          },
+          "rebalance_turnover_pct_capital": 100.0,
+          "rebalance_cost_pct": 0.07
+        },
+        {
+          "month": "2023-07",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 18.679,
+          "rebalance_cost_pct": 0.01308
+        },
+        {
+          "month": "2023-08",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-09",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-10",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-11",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2023-12",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-01",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-02",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-03",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-04",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-05",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-06",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-07",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-08",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-09",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-10",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-11",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2024-12",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-01",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-02",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-03",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        },
+        {
+          "month": "2025-04",
+          "weights": {
+            "BTC": 0.321053,
+            "SOL": 0.678947
+          },
+          "rebalance_turnover_pct_capital": 0.0,
+          "rebalance_cost_pct": 0.0
+        }
+      ],
+      "rebalance_cost_usdt_total": 0.4154,
+      "estimated_avg_effective_leverage": 0.0988,
+      "estimated_max_weight": 0.6789
+    }
+  },
+  "failures": [
+    {
+      "month": "2023-08",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2023-09",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2023-10",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2023-11",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2023-12",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-01",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-02",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-03",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-04",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-05",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-06",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-07",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-08",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-09",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-10",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-11",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2024-12",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2025-01",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2025-02",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2025-03",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    },
+    {
+      "month": "2025-04",
+      "model": "HRP",
+      "error": "ValueError: The condensed distance matrix must contain only finite values."
+    }
+  ],
+  "cash": {
+    "compound_monthly_pct": 0.0,
+    "exposure": 0.0
+  },
+  "rebalance_fee_model": {
+    "taker_plus_slippage_pct_per_traded_notional": 0.06999999999999999,
+    "max_weight_per_asset": 0.7,
+    "rebalancing_costs_included": true
+  },
+  "limitations": [
+    "Strategy returns are linearly blended from separately simulated 500 USDT runs; positions and grid sizing are not jointly re-simulated.",
+    "Underlying execution fees/slippage/funding are already embedded in constituent returns; only incremental portfolio rebalance costs are separately estimated.",
+    "Effective leverage is an approximation from each candidate full-window average leverage, weighted by portfolio allocation.",
+    "No independent confirmation; same three-year historical period.",
+    "Riskfolio weights are estimated on the preceding 12 full calendar months only; allocation OOS starts after that history.",
+    "Riskfolio degeneracy windows carry forward prior weights and are logged as failures."
+  ]
+}

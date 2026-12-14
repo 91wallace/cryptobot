@@ -18,6 +18,16 @@ def _clean_array(values: Iterable[float]) -> np.ndarray:
     return arr[np.isfinite(arr)]
 
 
+def signed_bar_pnl(prev_pos: Any, pos: Any, gap: Any, intrabar: Any) -> Any:
+    """Bar PnL when the position changes at the bar open.
+
+    Prior exposure earns the previous-close-to-open gap, then current exposure earns
+    the open-to-close move, compounded sequentially within the bar. Returned in
+    position units (1x notional). Works for scalars and numpy arrays.
+    """
+    return (1.0 + prev_pos * gap) * (1.0 + pos * intrabar) - 1.0
+
+
 def effective_sample_size(values: Iterable[float], max_lag: Optional[int] = None) -> float:
     """Compute Effective Sample Size N_eff accounting for serial autocorrelation."""
     x = _clean_array(values)

@@ -1,0 +1,9 @@
+{
+  "amendment_id": "Q12_FROZEN_CANDIDATE_VALIDATION_01C",
+  "before_execution": true,
+  "reason": "BTC remains promising in continuous/base and fee/taker stresses but 70% fill sensitivity is negative on one deterministic RNG seed.",
+  "scope": "Ten additional full-window BTC runs with the exact frozen candidate config except seed values 43-52; fill_prob=0.70, strict fill, conservative intrabar. Seed 42 result already exists and will be included.",
+  "budget_additional_runs": 10,
+  "selection": "No seed or strategy parameter selection; report full distribution and all outcomes.",
+  "classification": "Execution-model sensitivity, exploratory; fill probability is a scenario, not an empirically calibrated fill rate."
+}

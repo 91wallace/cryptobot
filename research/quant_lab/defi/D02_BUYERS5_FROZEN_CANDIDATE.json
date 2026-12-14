@@ -1,0 +1,48 @@
+{
+  "candidate_id": "D02-SOL-BUYERS5-10S-001",
+  "status": "FROZEN_EXPERIMENTAL_CANDIDATE",
+  "frozen_utc": "2026-11-30T19:55:00Z",
+  "source_cohort": "Previously captured complete pumpdata.fun launch feeds for 2026-11-28 and 2026-11-29; retain every row, including non-migrations and missing features.",
+  "signal": {
+    "definition": "buyers_first_10s >= 5",
+    "measurement_window": "[token_creation_time, token_creation_time + 10 seconds]",
+    "decision_time": "token_creation_time + 10 seconds",
+    "earliest_permitted_entry": "No earlier than token_creation_time + 10 seconds, and only after the required observations have actually been received and processed."
+  },
+  "cohort": {
+    "all_mints": 73991,
+    "fixed_24h_horizon_eligible": 66675,
+    "eligible_cutoff_utc": "2026-11-29T19:54:20Z",
+    "eligible_outcome_observed_migrated_by_24h": 1232,
+    "signal_buyers_ge_5": 22612,
+    "signal_migrated_by_24h": 775,
+    "signal_migration_rate_pct": 3.427,
+    "base_migration_rate_pct": 1.848,
+    "nov28_signal_rate_pct": 3.438,
+    "nov29_mature_subset_signal_rate_pct": 3.410,
+    "nov29_mature_subset_base_rate_pct": 1.805
+  },
+  "temporal_boundaries": {
+    "training_or_tuning": "None; this is a frozen diagnostic candidate, not a fitted strategy.",
+    "historical_extract_cutoff_utc": "2026-11-29T19:54:20Z for the 24-hour outcome analysis.",
+    "point_in_time_rule": "Use only launch time and buyer observations received by the decision timestamp. Do not use migration, later trading, later wallet outcomes, or retrospectively completed cohort features to form the signal or entry.",
+    "outcome": "Migration observed within 24 hours is only a launchpad-completion proxy, never a profit or sellability outcome."
+  },
+  "confirmation_criteria": [
+    "A new prospectively captured cohort is frozen before outcomes mature.",
+    "At least five distinct buyers are independently reconstructed from transactions available by decision time; define buyer identity and exclude failed transactions, transfers, creator self-trades, and duplicate signatures.",
+    "Required raw event coverage and event-time ordering are validated; unknown gaps invalidate affected launches.",
+    "Entry occurs only after the tenth-second observation is received; latency is recorded.",
+    "Trading evaluation requires executable entry and exit amounts, costs, unsellable tokens, and total-loss outcomes; migration alone cannot confirm economic edge.",
+    "Keep later launch cohorts as untouched prospective confirmation data."
+  ],
+  "limitations": [
+    "The frozen historical signal was supplied by a third-party feed and its point-in-time availability was not independently audited.",
+    "Historical sample covers two UTC days only; it is short and regime-specific.",
+    "The feed provides no complete transaction-level executable price path, wallet identities, or reliable exit liquidity.",
+    "Rates describe migration, not profitability; no trading PnL, monthly return, or risk metric is inferred.",
+    "Public RPC captures can miss events, be delayed, or omit historical state; all gaps must be retained."
+  ],
+  "result": "CANDIDATE_FROZEN_NOT_PROMOTED",
+  "trading_pnl": "DATA_INSUFFICIENT_FOR_TRADING_PNL"
+}
