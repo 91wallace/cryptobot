@@ -98,6 +98,12 @@ class Exchange:
             margin_mode=os.getenv("MARGIN_MODE", "auto"),
         )
 
+    def fechar(self) -> None:
+        """Fecha a conexão HTTP do cliente ccxt, se a versão suportar."""
+        fechar = getattr(self.client, "close", None)
+        if callable(fechar):
+            fechar()
+
     @property
     def is_futures(self) -> bool:
         return self.market_type == "futures"

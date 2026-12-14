@@ -77,7 +77,11 @@ class Config:
 class Persistencia:
     def __init__(self, caminho: Path) -> None:
         caminho.parent.mkdir(exist_ok=True)
-        self.conn = sqlite3.connect(caminho)
+        # WAL + busy_timeout: leitores do dashboard nunca bloqueiam a escrita do motor.
+        self.conn = sqlite3.connect(caminho, timeout=30.0)
+        self.conn.execute("PRAGMA journal_mode=WAL;")
+        self.conn.execute("PRAGMA synchronous=NORMAL;")
+        self.conn.execute("PRAGMA busy_timeout=30000;")
         self.conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS ordens (
@@ -237,6 +241,10 @@ class Bot:
         self.dia: str = estado_dia.get("dia", self._hoje())
         self.pnl_dia: float = float(estado_dia.get("pnl", 0.0))
         self.ultimo_candle = None
+        # Cached values for cheap, non-blocking status publication (no extra exchange calls).
+        self.ultimo_preco: float | None = None
+        self.ultimo_capital: float | None = None
+        self.iniciado_em: float = time.time()
 
         if self.posicao:
             log.info("Posição restaurada do banco: %s", self.posicao)
@@ -248,7 +256,9 @@ class Bot:
 
     def _capital(self) -> float:
         # No modo paper o saldo vem do simulador nativo; no live, da KuCoin.
-        return self.exchange.saldo_livre(self.cfg.quote)
+        valor = self.exchange.saldo_livre(self.cfg.quote)
+        self.ultimo_capital = valor
+        return valor
 
     def _salvar_posicao(self) -> None:
         self.db.salvar_estado("posicao", asdict(self.posicao) if self.posicao else None)
@@ -309,6 +319,7 @@ class Bot:
         if df.empty or df.index[-1] == self.ultimo_candle:
             return  # nada novo
         self.ultimo_candle = df.index[-1]
+        self.ultimo_preco = float(df["close"].iloc[-1])
 
         sinal = self.estrategia.avaliar(df)
         if sinal is None:
@@ -560,6 +571,7 @@ class Bot:
         p = self.posicao
         assert p is not None
         preco = self.exchange.preco_atual(p.symbol)
+        self.ultimo_preco = preco
         self.exchange.sincronizar(p.symbol, preco)  # paper: dispara stops atingidos
         params_stop = {"trigger": True}
 
@@ -705,28 +717,72 @@ class Bot:
         self.db.salvar_estado("cb", self.cb)
 
     # ---------------- loop ---------------- #
-    def executar(self) -> None:
+    def executar(self, stop_event=None, on_cycle=None) -> None:
+        """Loop principal.
+
+        ``stop_event`` (multiprocessing.Event-like) permite encerramento gracioso;
+        ``on_cycle(bot)`` publica status sem poder derrubar nem atrasar o motor.
+        """
         log.info("Bot Apex Dinamics iniciado | estrategia=%s | %s %s | modo=%s | stop=%s | tipo_ordem=%s | saida=%s | KER=%s",
                  self.perfil, self.cfg.symbol, self.cfg.timeframe, self.exchange.modo, self.estrategia.modo_stop,
                  self.tipo_ordem, self.politica_saida,
                  ("ON(%.2f)" % self.estrategia.ker_minimo) if self.estrategia.ker_filtro_ativo else "OFF")
-        while True:
+        while not (stop_event is not None and stop_event.is_set()):
             try:
                 self.ciclo()
             except KeyboardInterrupt:
                 raise
             except Exception:  # mantém o loop vivo; erro fica registrado
                 log.exception("Erro no ciclo")
-            time.sleep(self.cfg.loop_interval)
+            if on_cycle is not None:
+                try:
+                    on_cycle(self)
+                except Exception:  # telemetria nunca afeta o motor
+                    log.exception("Erro ao publicar status")
+            if stop_event is not None:
+                stop_event.wait(self.cfg.loop_interval)
+            else:
+                time.sleep(self.cfg.loop_interval)
+        log.info("Loop encerrado; iniciando shutdown gracioso.")
+
+    def shutdown(self) -> None:
+        """Encerramento gracioso.
+
+        Cancela apenas ordens pendentes de entrada. O stop protetivo de uma posição
+        aberta é preservado de propósito: derrubá-lo deixaria a posição descoberta.
+        """
+        if self.pendente and self.pendente.get("order_id"):
+            try:
+                self.exchange.cancelar_ordem(self.pendente["order_id"], self.pendente["symbol"])
+            except Exception as exc:
+                log.warning("Falha ao cancelar ordem pendente %s no shutdown: %s", self.pendente["order_id"], exc)
+            else:
+                self.db.registrar_ordem(
+                    {"id": self.pendente["order_id"], "symbol": self.pendente["symbol"], "status": "cancelled"},
+                    "entrada_reteste_cancelada",
+                    self.pendente.get("strategy", "apex_dinamics"),
+                )
+                log.info("Ordem pendente %s cancelada no shutdown.", self.pendente["order_id"])
+            self.pendente = None
+            self._salvar_pendente()
+        if self.posicao:
+            log.warning("Posição aberta preservada; stop protetivo %s mantido.", self.posicao.stop_order_id)
+        try:
+            self.exchange.fechar()
+        except Exception as exc:
+            log.warning("Falha ao fechar a exchange: %s", exc)
 
 
 def main() -> None:
     load_dotenv(BASE_DIR / ".env")
     configurar_logs()
+    bot = Bot()
     try:
-        Bot().executar()
+        bot.executar()
     except KeyboardInterrupt:
         log.info("Bot encerrado pelo usuário.")
+    finally:
+        bot.shutdown()
 
 
 if __name__ == "__main__":
