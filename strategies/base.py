@@ -61,6 +61,19 @@ class StrategyRegistry:
 
     _registry: ClassVar[dict[str, Type[BaseStrategy]]] = {}
 
+    @staticmethod
+    def _same_logical_strategy(left: Type[BaseStrategy], right: Type[BaseStrategy]) -> bool:
+        """True when both classes are the same strategy imported through different paths.
+
+        main.py imports ``strategy`` directly while other code imports
+        ``strategies.strategy``; that creates two class objects for the same source.
+        """
+        return (
+            left.__qualname__ == right.__qualname__
+            and left.__module__.rsplit(".", 1)[-1] == right.__module__.rsplit(".", 1)[-1]
+            and getattr(left, "strategy_id", None) == getattr(right, "strategy_id", None)
+        )
+
     @classmethod
     def register(cls, name: str | None = None):
         """Decorator para registrar uma classe de estratégia.
@@ -72,7 +85,7 @@ class StrategyRegistry:
         def decorator(subclass: Type[BaseStrategy]):
             key = (name or subclass.name).strip().lower()
             existing = cls._registry.get(key)
-            if existing is not None and existing is not subclass:
+            if existing is not None and existing is not subclass and not cls._same_logical_strategy(existing, subclass):
                 raise ValueError(
                     f"Estratégia '{key}' já registrada como {existing.__name__} "
                     f"({getattr(existing, 'strategy_id', '?')}). Mudanças de lógica exigem um "
@@ -81,7 +94,9 @@ class StrategyRegistry:
             strategy_id = getattr(subclass, "strategy_id", None)
             if strategy_id:
                 for other_key, other in cls._registry.items():
-                    if other is not subclass and getattr(other, "strategy_id", None) == strategy_id:
+                    if (other is not subclass
+                            and getattr(other, "strategy_id", None) == strategy_id
+                            and not cls._same_logical_strategy(other, subclass)):
                         raise ValueError(
                             f"strategy_id '{strategy_id}' já pertence a {other.__name__} "
                             f"('{other_key}'). Forkes devem ter strategy_id único e versionado."

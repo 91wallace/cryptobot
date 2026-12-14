@@ -72,6 +72,24 @@ def test_reusing_strategy_id_is_rejected(registry):
         registry.register("test_fork_a_v2")(_ForkADuplicateId)
 
 
+def _logical(module: str):
+    return type("LogicalFork", (BaseStrategy,), {
+        "strategy_id": "STRAT_TEST_LOGICAL_V1",
+        "name": "test_logical_fork",
+        "display_name": "Logical Fork",
+        "avaliar": lambda self, df: None,
+        "__module__": module,
+    })
+
+
+def test_same_strategy_loaded_through_two_import_paths_is_allowed(registry):
+    direct = _logical("strategy")
+    packaged = _logical("strategies.strategy")
+    registry.register("test_logical")(direct)
+    registry.register("test_logical")(packaged)  # same source, two class objects
+    assert registry._registry["test_logical"] is packaged
+
+
 def test_same_class_aliases_and_idempotency_are_allowed(registry):
     registry.register("test_fork_a")(_ForkA)
     registry.register("test_fork_a")(_ForkA)
