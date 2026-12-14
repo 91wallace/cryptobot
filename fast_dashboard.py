@@ -6,6 +6,8 @@ Carrega a página estática instantaneamente (< 20ms) e consome os dados via /ap
 Zero dependência de Streamlit, Plotly ou Glide Grid.
 """
 
+from __future__ import annotations
+
 import asyncio
 import base64
 import hmac
