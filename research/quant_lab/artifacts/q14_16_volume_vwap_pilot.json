@@ -1,5 +1,5 @@
 {
-  "status": "INVALID_PENDING_RERUN",
+  "status": "HISTORICAL_EXPLORATORY_Q14_Q15_Q16_PILOT",
   "preregistration": "research/quant_lab/phase11/q14_16_preregister.json",
   "post_run_multiplicity_amendment": "research/quant_lab/phase11/q14_16_multiplicity_amendment_01.json",
   "read_start_inclusive_utc": "2024-12-01 00:00:00+00:00",
@@ -13,7 +13,7 @@
       "end": "2025-05-29 23:59:00+00:00",
       "duplicates": 0,
       "gaps": 0,
-      "missing_values": 0,
+      "missing_values": 19,
       "hourly_bars": 4320,
       "evaluation_hours": 3576,
       "profile_source": "aggTrades-derived 1m vwap and base volume; individual aggTrade rows unavailable"
@@ -24,7 +24,7 @@
       "end": "2025-05-29 23:59:00+00:00",
       "duplicates": 0,
       "gaps": 0,
-      "missing_values": 0,
+      "missing_values": 20,
       "hourly_bars": 4320,
       "evaluation_hours": 3576,
       "profile_source": "aggTrades-derived 1m vwap and base volume; individual aggTrade rows unavailable"
@@ -35,7 +35,7 @@
       "end": "2025-05-29 23:59:00+00:00",
       "duplicates": 0,
       "gaps": 0,
-      "missing_values": 0,
+      "missing_values": 20,
       "hourly_bars": 4320,
       "evaluation_hours": 3576,
       "profile_source": "aggTrades-derived 1m vwap and base volume; individual aggTrade rows unavailable"
@@ -44,31 +44,31 @@
   "feature_summary": {
     "BTC": {
       "profile_valid_hours": 4296,
-      "mean_hvn_count": 6.126862197392923,
-      "mean_lvn_count": 6.7794190054160515,
+      "mean_hvn_count": 6.126163873370578,
+      "mean_lvn_count": 6.780649926144756,
       "median_value_width_pct": 1.815381906858593,
-      "daily_vwap_std_median_pct": 0.38700359157672326,
-      "weekly_vwap_std_median_pct": 1.6679245022642355,
+      "daily_vwap_std_median_pct": 0.387004516444118,
+      "weekly_vwap_std_median_pct": 1.667924751522638,
       "profile_bin_log_width_pct": 0.1,
       "value_area_volume_fraction": 0.7
     },
     "ETH": {
       "profile_valid_hours": 4296,
-      "mean_hvn_count": 8.336824953445065,
-      "mean_lvn_count": 11.328106716592558,
+      "mean_hvn_count": 8.33705772811918,
+      "mean_lvn_count": 11.324596302363679,
       "median_value_width_pct": 2.7353942631026973,
-      "daily_vwap_std_median_pct": 0.661631011759144,
-      "weekly_vwap_std_median_pct": 2.40991779469553,
+      "daily_vwap_std_median_pct": 0.6616293943551077,
+      "weekly_vwap_std_median_pct": 2.4099170571665596,
       "profile_bin_log_width_pct": 0.1,
       "value_area_volume_fraction": 0.7
     },
     "SOL": {
       "profile_valid_hours": 4296,
-      "mean_hvn_count": 9.794227188081937,
-      "mean_lvn_count": 14.307997202145023,
+      "mean_hvn_count": 9.79562383612663,
+      "mean_lvn_count": 14.296106318489159,
       "median_value_width_pct": 3.4567030655606956,
-      "daily_vwap_std_median_pct": 0.897974505457433,
-      "weekly_vwap_std_median_pct": 2.839811756441617,
+      "daily_vwap_std_median_pct": 0.8979744480118176,
+      "weekly_vwap_std_median_pct": 2.8395867296597004,
       "profile_bin_log_width_pct": 0.1,
       "value_area_volume_fraction": 0.7
     }
@@ -76,58 +76,58 @@
   "results": [
     {
       "name": "Q14_POC_RETURN_BTC",
-      "compound_monthly_pct": -10.8366,
-      "median_monthly_pct": -10.0187,
+      "compound_monthly_pct": -11.6899,
+      "median_monthly_pct": -9.7525,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -12.0037,
+          "return_pct": -6.0061,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -22.8348,
+          "return_pct": -16.6891,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": 3.4453,
+          "return_pct": -14.4059,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -9.419,
+          "return_pct": -9.6766,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -10.0187,
+          "return_pct": -9.7525,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 20.0,
+      "profitable_months_pct": 0.0,
       "best_month": {
-        "month": "2025-03",
-        "return_pct": 3.4453
+        "month": "2025-01",
+        "return_pct": -6.0061
       },
       "worst_month": {
         "month": "2025-02",
-        "return_pct": -22.8348
+        "return_pct": -16.6891
       },
-      "return_last_30d_pct": -8.4471,
-      "max_drawdown_pct": -44.851437,
-      "sharpe": -2.835493,
-      "sortino": -3.661585,
-      "calmar": -1.366991,
-      "hac_daily_mean_t": -2.256811606814158,
-      "hac_daily_mean_p": 0.02555768986208497,
-      "hac_effective_daily_n": 141.98380698056314,
+      "return_last_30d_pct": -8.1762,
+      "max_drawdown_pct": -45.363771,
+      "sharpe": -3.120208,
+      "sortino": -3.781989,
+      "calmar": -1.416815,
+      "hac_daily_mean_t": -2.8249035376335736,
+      "hac_daily_mean_p": 0.00540500396186308,
+      "hac_effective_daily_n": 144.18488639816513,
       "events": 436,
       "events_per_month": 89.065,
       "average_abs_exposure_pct": 48.769574944071586,
@@ -138,41 +138,41 @@
       "calendar_hours": 3576,
       "hypothesis": "Outside prior rolling 24h value area, trade toward prior POC for 4h.",
       "feature": "POC/HVN; 70% contiguous VA",
-      "q_by_27_primary": 0.26853294099059866,
-      "q_by_30_global": 0.23562148175788616
+      "q_by_27_primary": 0.1419750393890378,
+      "q_by_30_global": 0.1619469095266255
     },
     {
       "name": "Q14_LVN_TRANSITION_BTC",
-      "compound_monthly_pct": -6.2845,
-      "median_monthly_pct": -4.8753,
+      "compound_monthly_pct": -14.1832,
+      "median_monthly_pct": -9.4665,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -4.8753,
+          "return_pct": -9.4665,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -10.7986,
+          "return_pct": -0.7661,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -4.1412,
+          "return_pct": -29.8169,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -9.0103,
+          "return_pct": -8.2887,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -1.4522,
+          "return_pct": -17.7994,
           "obs_days": 29,
           "is_partial": true
         }
@@ -180,154 +180,154 @@
       "months_count": 5,
       "profitable_months_pct": 0.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": -1.4522
+        "month": "2025-02",
+        "return_pct": -0.7661
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -10.7986
+        "month": "2025-03",
+        "return_pct": -29.8169
       },
-      "return_last_30d_pct": -0.0151,
-      "max_drawdown_pct": -31.76127,
-      "sharpe": -1.677687,
-      "sortino": -2.314426,
-      "calmar": -1.30889,
-      "hac_daily_mean_t": -1.54685039667875,
-      "hac_daily_mean_p": 0.12411890525824482,
-      "hac_effective_daily_n": 143.39768044305515,
-      "events": 402,
-      "events_per_month": 82.12,
-      "average_abs_exposure_pct": 44.966442953020135,
-      "trades_per_month": 82.12,
+      "return_last_30d_pct": -18.5142,
+      "max_drawdown_pct": -53.740998,
+      "sharpe": -3.768955,
+      "sortino": -4.507697,
+      "calmar": -1.336307,
+      "hac_daily_mean_t": -2.8968103509008922,
+      "hac_daily_mean_p": 0.00437994565486592,
+      "hac_effective_daily_n": 140.1724967046283,
+      "events": 401,
+      "events_per_month": 81.916,
+      "average_abs_exposure_pct": 44.85458612975391,
+      "trades_per_month": 81.916,
       "cost_per_turnover_pct": 0.065,
-      "cost_contribution_unit_notional_pct": -52.26,
+      "cost_contribution_unit_notional_pct": -52.129999999999995,
       "funding_contribution_unit_notional_pct": -0.0012179999999999982,
       "calendar_hours": 3576,
       "hypothesis": "Continue after a completed hourly close crosses a low-volume node from prior 24h profile.",
       "feature": "Local valley <35% of POC bin volume",
-      "q_by_27_primary": 1.0,
-      "q_by_30_global": 0.9917068584212306
+      "q_by_27_primary": 0.1419750393890378,
+      "q_by_30_global": 0.1619469095266255
     },
     {
       "name": "Q16_VALUE_EDGE_REJECTION_BTC",
-      "compound_monthly_pct": -2.5657,
-      "median_monthly_pct": 1.1233,
+      "compound_monthly_pct": -7.6232,
+      "median_monthly_pct": -9.1339,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": 3.3973,
+          "return_pct": 0.1834,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -16.2903,
+          "return_pct": -12.5847,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": 1.5595,
+          "return_pct": 9.2303,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": 1.1233,
+          "return_pct": -21.7609,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -0.8587,
+          "return_pct": -9.1339,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 60.0,
+      "profitable_months_pct": 40.0,
       "best_month": {
-        "month": "2025-01",
-        "return_pct": 3.3973
+        "month": "2025-03",
+        "return_pct": 9.2303
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -16.2903
+        "month": "2025-04",
+        "return_pct": -21.7609
       },
-      "return_last_30d_pct": -0.9285,
-      "max_drawdown_pct": -23.619562,
-      "sharpe": -0.624186,
-      "sortino": -0.939956,
-      "calmar": -0.819735,
-      "hac_daily_mean_t": -0.48910903465040406,
-      "hac_daily_mean_p": 0.6256824863184807,
-      "hac_effective_daily_n": 117.70276778383469,
+      "return_last_30d_pct": -9.7707,
+      "max_drawdown_pct": -35.521575,
+      "sharpe": -2.250976,
+      "sortino": -2.913822,
+      "calmar": -1.355053,
+      "hac_daily_mean_t": -1.6410194073241875,
+      "hac_daily_mean_p": 0.10327516579325922,
+      "hac_effective_daily_n": 127.61717614399763,
       "events": 343,
       "events_per_month": 70.068,
       "average_abs_exposure_pct": 38.3668903803132,
       "trades_per_month": 70.068,
       "cost_per_turnover_pct": 0.065,
       "cost_contribution_unit_notional_pct": -44.589999999999996,
-      "funding_contribution_unit_notional_pct": 0.094376,
+      "funding_contribution_unit_notional_pct": 0.08488,
       "calendar_hours": 3576,
       "hypothesis": "Fade wick through prior value edge when the completed hour closes back inside.",
-      "q_by_27_primary": 1.0,
-      "q_by_30_global": 1.0
+      "q_by_27_primary": 0.9042543930811658,
+      "q_by_30_global": 0.9322381506706242
     },
     {
       "name": "Q16_TWO_HOUR_ACCEPTANCE_BTC",
-      "compound_monthly_pct": -9.267,
-      "median_monthly_pct": -8.6391,
+      "compound_monthly_pct": -9.5627,
+      "median_monthly_pct": -9.4244,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -7.018,
+          "return_pct": -7.2529,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -15.9916,
+          "return_pct": -11.8829,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -13.0662,
+          "return_pct": -3.2574,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -8.6391,
+          "return_pct": -14.3448,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": 0.4541,
+          "return_pct": -9.4244,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 20.0,
+      "profitable_months_pct": 0.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": 0.4541
+        "month": "2025-03",
+        "return_pct": -3.2574
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -15.9916
+        "month": "2025-04",
+        "return_pct": -14.3448
       },
-      "return_last_30d_pct": 0.6549,
-      "max_drawdown_pct": -42.078515,
-      "sharpe": -3.133964,
-      "sortino": -3.862796,
-      "calmar": -1.314157,
-      "hac_daily_mean_t": -2.5299131718221193,
-      "hac_daily_mean_p": 0.01260909005533251,
-      "hac_effective_daily_n": 130.35358393549896,
+      "return_last_30d_pct": -9.9582,
+      "max_drawdown_pct": -41.779194,
+      "sharpe": -3.419102,
+      "sortino": -4.263307,
+      "calmar": -1.352106,
+      "hac_daily_mean_t": -2.609387100531609,
+      "hac_daily_mean_p": 0.010157058514516194,
+      "hac_effective_daily_n": 128.28651902459603,
       "events": 331,
       "events_per_month": 67.616,
       "average_abs_exposure_pct": 37.024608501118564,
@@ -337,63 +337,63 @@
       "funding_contribution_unit_notional_pct": -0.015153000000000008,
       "calendar_hours": 3576,
       "hypothesis": "Continue after two consecutive hourly closes outside their respective prior 24h value areas.",
-      "q_by_27_primary": 0.25104181316452434,
-      "q_by_30_global": 0.20621316668139053
+      "q_by_27_primary": 0.15245647951946378,
+      "q_by_30_global": 0.17390279165784675
     },
     {
       "name": "Q16_BALANCE_EXPANSION_BTC",
-      "compound_monthly_pct": -5.2988,
-      "median_monthly_pct": -5.5476,
+      "compound_monthly_pct": -3.87,
+      "median_monthly_pct": -2.2972,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -5.5476,
+          "return_pct": -8.1261,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -8.194,
+          "return_pct": -2.2972,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -7.8861,
+          "return_pct": 1.4841,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -1.1697,
+          "return_pct": -8.589,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -2.7853,
+          "return_pct": -0.8808,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 0.0,
+      "profitable_months_pct": 20.0,
       "best_month": {
-        "month": "2025-04",
-        "return_pct": -1.1697
+        "month": "2025-03",
+        "return_pct": 1.4841
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -8.194
+        "month": "2025-04",
+        "return_pct": -8.589
       },
-      "return_last_30d_pct": -1.0874,
-      "max_drawdown_pct": -26.34126,
-      "sharpe": -3.510287,
-      "sortino": -3.90203,
-      "calmar": -1.377494,
-      "hac_daily_mean_t": -3.257247078539952,
-      "hac_daily_mean_p": 0.001397052745438309,
-      "hac_effective_daily_n": 148.0,
+      "return_last_30d_pct": -3.0971,
+      "max_drawdown_pct": -19.412549,
+      "sharpe": -2.517466,
+      "sortino": -3.019993,
+      "calmar": -1.435926,
+      "hac_daily_mean_t": -1.6719003179227832,
+      "hac_daily_mean_p": 0.0974812224150365,
+      "hac_effective_daily_n": 107.44294383533199,
       "events": 134,
       "events_per_month": 27.373,
       "average_abs_exposure_pct": 14.988814317673377,
@@ -403,12 +403,12 @@
       "funding_contribution_unit_notional_pct": -0.050686,
       "calendar_hours": 3576,
       "hypothesis": "Continue through value edge only when prior 24h value width is below its causal prior-30d 20th percentile.",
-      "q_by_27_primary": 0.11248695497354311,
-      "q_by_30_global": 0.09623301461168257
+      "q_by_27_primary": 0.9042543930811658,
+      "q_by_30_global": 0.9322381506706242
     },
     {
       "name": "Q15_DAILY_VWAP_REVERSION_BTC",
-      "compound_monthly_pct": 0.2408,
+      "compound_monthly_pct": -0.2973,
       "median_monthly_pct": 0.0,
       "monthly_returns_history": [
         {
@@ -431,7 +431,7 @@
         },
         {
           "month": "2025-04",
-          "return_pct": 1.1765,
+          "return_pct": -1.4372,
           "obs_days": 30,
           "is_partial": false
         },
@@ -443,21 +443,21 @@
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 20.0,
+      "profitable_months_pct": 0.0,
       "best_month": {
-        "month": "2025-04",
-        "return_pct": 1.1765
-      },
-      "worst_month": {
-        "month": "2025-01",
+        "month": "2025-05",
         "return_pct": 0.0
       },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -1.4372
+      },
       "return_last_30d_pct": 0.0,
-      "max_drawdown_pct": 0.0,
-      "sharpe": 1.304877,
-      "sortino": null,
-      "calmar": null,
-      "hac_daily_mean_t": 1.0175246434733798,
+      "max_drawdown_pct": -1.43717,
+      "sharpe": -1.304877,
+      "sortino": -1.304877,
+      "calmar": -1.694093,
+      "hac_daily_mean_t": -1.0175246434733798,
       "hac_daily_mean_p": 0.3105756789882433,
       "hac_effective_daily_n": 148.0,
       "events": 1,
@@ -475,58 +475,58 @@
     },
     {
       "name": "Q15_WEEKLY_VWAP_RECLAIM_BTC",
-      "compound_monthly_pct": 0.7678,
-      "median_monthly_pct": 0.5713,
+      "compound_monthly_pct": -3.5974,
+      "median_monthly_pct": -3.5399,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -0.5632,
+          "return_pct": 2.8049,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -9.4572,
+          "return_pct": -3.0676,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": 8.7943,
+          "return_pct": -3.5399,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": 5.3586,
+          "return_pct": -6.0932,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": 0.5713,
+          "return_pct": -7.2944,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 60.0,
+      "profitable_months_pct": 20.0,
       "best_month": {
-        "month": "2025-03",
-        "return_pct": 8.7943
+        "month": "2025-01",
+        "return_pct": 2.8049
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -9.4572
+        "month": "2025-05",
+        "return_pct": -7.2944
       },
-      "return_last_30d_pct": -0.3177,
-      "max_drawdown_pct": -13.157557,
-      "sharpe": 0.403902,
-      "sortino": 0.664282,
-      "calmar": 0.496845,
-      "hac_daily_mean_t": 0.36730406074632593,
-      "hac_daily_mean_p": 0.71393458784458,
-      "hac_effective_daily_n": 144.17161204216234,
+      "return_last_30d_pct": -7.7518,
+      "max_drawdown_pct": -20.710129,
+      "sharpe": -1.435211,
+      "sortino": -2.102878,
+      "calmar": -1.26335,
+      "hac_daily_mean_t": -1.2982458369236272,
+      "hac_daily_mean_p": 0.1963989509986509,
+      "hac_effective_daily_n": 137.07381880309265,
       "events": 163,
       "events_per_month": 33.297,
       "average_abs_exposure_pct": 18.232662192393736,
@@ -542,36 +542,36 @@
     },
     {
       "name": "Q15_EVENT_ANCHORED_VWAP_RECLAIM_BTC",
-      "compound_monthly_pct": -4.3977,
-      "median_monthly_pct": -3.095,
+      "compound_monthly_pct": -6.4662,
+      "median_monthly_pct": -7.315,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -2.4845,
+          "return_pct": -13.782,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -11.3496,
+          "return_pct": 4.734,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": 4.792,
+          "return_pct": -5.7131,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -8.4623,
+          "return_pct": -7.315,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -3.095,
+          "return_pct": -8.4429,
           "obs_days": 29,
           "is_partial": true
         }
@@ -579,21 +579,21 @@
       "months_count": 5,
       "profitable_months_pct": 20.0,
       "best_month": {
-        "month": "2025-03",
-        "return_pct": 4.792
+        "month": "2025-02",
+        "return_pct": 4.734
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -11.3496
+        "month": "2025-01",
+        "return_pct": -13.782
       },
-      "return_last_30d_pct": -3.8354,
-      "max_drawdown_pct": -23.463869,
-      "sharpe": -1.699045,
-      "sortino": -2.214666,
-      "calmar": -1.324953,
-      "hac_daily_mean_t": -1.285560921963678,
-      "hac_daily_mean_p": 0.20081634467017975,
-      "hac_effective_daily_n": 134.83501763102353,
+      "return_last_30d_pct": -8.0074,
+      "max_drawdown_pct": -30.47979,
+      "sharpe": -2.473735,
+      "sortino": -2.911272,
+      "calmar": -1.394474,
+      "hac_daily_mean_t": -1.7868998158663425,
+      "hac_daily_mean_p": 0.07631821523066178,
+      "hac_effective_daily_n": 129.12489128801607,
       "events": 202,
       "events_per_month": 41.264,
       "average_abs_exposure_pct": 22.595078299776286,
@@ -605,64 +605,64 @@
       "hypothesis": "After a causal prior-24h range breakout, wait for price to cross event-anchored VWAP in breakout direction.",
       "anchors": 734,
       "anchored_weighted_band_observations": 4054,
-      "anchored_weighted_band_median_pct": 0.2624230409724646,
-      "q_by_27_primary": 1.0,
-      "q_by_30_global": 1.0
+      "anchored_weighted_band_median_pct": 0.26241884457283304,
+      "q_by_27_primary": 0.8018703919498626,
+      "q_by_30_global": 0.9146708631039191
     },
     {
       "name": "VOLATILITY_BREAKOUT_COMPRESSION_BTC",
-      "compound_monthly_pct": -3.6411,
-      "median_monthly_pct": -3.0339,
+      "compound_monthly_pct": -1.5197,
+      "median_monthly_pct": -1.2345,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -7.498,
+          "return_pct": -5.9827,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -2.5996,
+          "return_pct": -1.2345,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -3.0339,
+          "return_pct": 2.2825,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -0.7464,
+          "return_pct": -0.2772,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -3.7066,
+          "return_pct": -1.9938,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 0.0,
+      "profitable_months_pct": 20.0,
       "best_month": {
-        "month": "2025-04",
-        "return_pct": -0.7464
+        "month": "2025-03",
+        "return_pct": 2.2825
       },
       "worst_month": {
         "month": "2025-01",
-        "return_pct": -7.498
+        "return_pct": -5.9827
       },
-      "return_last_30d_pct": -2.363,
-      "max_drawdown_pct": -17.591989,
-      "sharpe": -3.006742,
-      "sortino": -3.277511,
-      "calmar": -1.503012,
-      "hac_daily_mean_t": -2.546462485676575,
-      "hac_daily_mean_p": 0.011999558062271381,
-      "hac_effective_daily_n": 136.566739133722,
+      "return_last_30d_pct": -3.7264,
+      "max_drawdown_pct": -9.064655,
+      "sharpe": -1.204109,
+      "sortino": -1.441144,
+      "calmar": -1.31361,
+      "hac_daily_mean_t": -0.8598444885530565,
+      "hac_daily_mean_p": 0.39152222470889486,
+      "hac_effective_daily_n": 125.89568351828683,
       "events": 59,
       "events_per_month": 12.052,
       "average_abs_exposure_pct": 6.599552572706935,
@@ -672,63 +672,63 @@
       "funding_contribution_unit_notional_pct": -0.026048000000000005,
       "calendar_hours": 3576,
       "hypothesis": "Break prior-24h high/low only when previous range is below causal prior-30d 20th percentile.",
-      "q_by_27_primary": 0.25104181316452434,
-      "q_by_30_global": 0.20621316668139053
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
     },
     {
       "name": "CONTROL_OWN_4H_MOMENTUM_BTC",
-      "compound_monthly_pct": -15.3222,
-      "median_monthly_pct": -9.4009,
+      "compound_monthly_pct": -18.0508,
+      "median_monthly_pct": -18.1302,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -13.6482,
+          "return_pct": -17.4849,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -33.0393,
+          "return_pct": -28.281,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -9.2962,
+          "return_pct": 2.4926,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -9.4009,
+          "return_pct": -23.505,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -6.2559,
+          "return_pct": -18.1302,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 0.0,
+      "profitable_months_pct": 20.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": -6.2559
+        "month": "2025-03",
+        "return_pct": 2.4926
       },
       "worst_month": {
         "month": "2025-02",
-        "return_pct": -33.0393
+        "return_pct": -28.281
       },
-      "return_last_30d_pct": -7.9304,
-      "max_drawdown_pct": -56.868389,
-      "sharpe": -3.501155,
-      "sortino": -4.412412,
-      "calmar": -1.314721,
-      "hac_daily_mean_t": -3.212367228849918,
-      "hac_daily_mean_p": 0.0016421476784796618,
-      "hac_effective_daily_n": 137.56730047779763,
+      "return_last_30d_pct": -21.548,
+      "max_drawdown_pct": -64.64724,
+      "sharpe": -4.032559,
+      "sortino": -4.866605,
+      "calmar": -1.249236,
+      "hac_daily_mean_t": -3.1651164602037025,
+      "hac_daily_mean_p": 0.0019102819582146912,
+      "hac_effective_daily_n": 138.07676256327315,
       "events": 715,
       "events_per_month": 146.059,
       "average_abs_exposure_pct": 79.97762863534675,
@@ -741,36 +741,36 @@
     },
     {
       "name": "CONTROL_OWN_4H_MEAN_REVERSION_BTC",
-      "compound_monthly_pct": -15.2825,
-      "median_monthly_pct": -9.5392,
+      "compound_monthly_pct": -18.0902,
+      "median_monthly_pct": -15.7906,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -13.5357,
+          "return_pct": -18.3718,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -32.9858,
+          "return_pct": -3.3547,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -9.3147,
+          "return_pct": -35.368,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -9.5392,
+          "return_pct": -11.7381,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -6.0767,
+          "return_pct": -15.7906,
           "obs_days": 29,
           "is_partial": true
         }
@@ -778,21 +778,21 @@
       "months_count": 5,
       "profitable_months_pct": 0.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": -6.0767
+        "month": "2025-02",
+        "return_pct": -3.3547
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -32.9858
+        "month": "2025-03",
+        "return_pct": -35.368
       },
-      "return_last_30d_pct": -7.749,
-      "max_drawdown_pct": -56.810341,
-      "sharpe": -3.488288,
-      "sortino": -4.398131,
-      "calmar": -1.314338,
-      "hac_daily_mean_t": -3.2011690792068213,
-      "hac_daily_mean_p": 0.0017021562346287485,
-      "hac_effective_daily_n": 137.74931937466098,
+      "return_last_30d_pct": -13.1781,
+      "max_drawdown_pct": -62.285778,
+      "sharpe": -4.025388,
+      "sortino": -4.742797,
+      "calmar": -1.297825,
+      "hac_daily_mean_t": -3.1252692006075806,
+      "hac_daily_mean_p": 0.0021763484188631324,
+      "hac_effective_daily_n": 135.6351227347462,
       "events": 715,
       "events_per_month": 146.059,
       "average_abs_exposure_pct": 79.97762863534675,
@@ -854,9 +854,9 @@
       "sharpe": 0.5923,
       "sortino": 0.890682,
       "calmar": 0.605848,
-      "hac_daily_mean_t": 0.5282040633088335,
-      "hac_daily_mean_p": 0.5981801622832865,
-      "hac_effective_daily_n": 143.35405215852987,
+      "hac_daily_mean_t": 0.5282040633088271,
+      "hac_daily_mean_p": 0.5981801622832913,
+      "hac_effective_daily_n": 143.35405215852984,
       "events": 1,
       "events_per_month": 0.204,
       "average_abs_exposure_pct": 100.0,
@@ -869,58 +869,58 @@
     },
     {
       "name": "Q14_POC_RETURN_ETH",
-      "compound_monthly_pct": -16.5204,
-      "median_monthly_pct": -14.5963,
+      "compound_monthly_pct": -20.7631,
+      "median_monthly_pct": -20.5186,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -17.1047,
+          "return_pct": -11.755,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -44.1453,
+          "return_pct": -22.9678,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -14.5963,
+          "return_pct": -20.5186,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -12.4509,
+          "return_pct": -29.3829,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": 20.0529,
+          "return_pct": -15.4713,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 20.0,
+      "profitable_months_pct": 0.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": 20.0529
+        "month": "2025-01",
+        "return_pct": -11.755
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -44.1453
+        "month": "2025-04",
+        "return_pct": -29.3829
       },
-      "return_last_30d_pct": 19.9964,
-      "max_drawdown_pct": -69.310258,
-      "sharpe": -2.662637,
-      "sortino": -3.33111,
-      "calmar": -1.119235,
-      "hac_daily_mean_t": -1.8876214075766864,
-      "hac_daily_mean_p": 0.06146297777351055,
-      "hac_effective_daily_n": 122.46377014057565,
+      "return_last_30d_pct": -15.5115,
+      "max_drawdown_pct": -69.967877,
+      "sharpe": -3.3074,
+      "sortino": -3.878139,
+      "calmar": -1.221116,
+      "hac_daily_mean_t": -2.660888442130136,
+      "hac_daily_mean_p": 0.008689541722178434,
+      "hac_effective_daily_n": 143.20283896207917,
       "events": 418,
       "events_per_month": 85.388,
       "average_abs_exposure_pct": 46.75615212527964,
@@ -931,63 +931,63 @@
       "calendar_hours": 3576,
       "hypothesis": "Outside prior rolling 24h value area, trade toward prior POC for 4h.",
       "feature": "POC/HVN; 70% contiguous VA",
-      "q_by_27_primary": 0.5870794580141979,
-      "q_by_30_global": 0.52616529692833
+      "q_by_27_primary": 0.15216739117846648,
+      "q_by_30_global": 0.17357303676849326
     },
     {
       "name": "Q14_LVN_TRANSITION_ETH",
-      "compound_monthly_pct": -18.5734,
-      "median_monthly_pct": -11.9779,
+      "compound_monthly_pct": -0.9733,
+      "median_monthly_pct": -5.2306,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -3.9348,
+          "return_pct": -5.2306,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -43.6746,
+          "return_pct": 21.3469,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -13.7678,
+          "return_pct": 9.4919,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -11.9779,
+          "return_pct": -11.8445,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -10.3446,
+          "return_pct": -14.095,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 0.0,
+      "profitable_months_pct": 40.0,
       "best_month": {
-        "month": "2025-01",
-        "return_pct": -3.9348
+        "month": "2025-02",
+        "return_pct": 21.3469
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -43.6746
+        "month": "2025-05",
+        "return_pct": -14.095
       },
-      "return_last_30d_pct": -12.2487,
-      "max_drawdown_pct": -66.382418,
-      "sharpe": -2.888435,
-      "sortino": -3.794453,
-      "calmar": -1.231534,
-      "hac_daily_mean_t": -2.278952246334205,
-      "hac_daily_mean_p": 0.02425380624560997,
-      "hac_effective_daily_n": 134.77218991702628,
+      "return_last_30d_pct": -16.6576,
+      "max_drawdown_pct": -35.96561,
+      "sharpe": 0.121134,
+      "sortino": 0.193622,
+      "calmar": -0.216267,
+      "hac_daily_mean_t": 0.09242487258439924,
+      "hac_daily_mean_p": 0.9265021991096123,
+      "hac_effective_daily_n": 131.512679859513,
       "events": 518,
       "events_per_month": 105.816,
       "average_abs_exposure_pct": 57.94183445190156,
@@ -998,63 +998,63 @@
       "calendar_hours": 3576,
       "hypothesis": "Continue after a completed hourly close crosses a low-volume node from prior 24h profile.",
       "feature": "Local valley <35% of POC bin volume",
-      "q_by_27_primary": 0.26853294099059866,
-      "q_by_30_global": 0.23562148175788616
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
     },
     {
       "name": "Q16_VALUE_EDGE_REJECTION_ETH",
-      "compound_monthly_pct": -5.3133,
-      "median_monthly_pct": 2.1708,
+      "compound_monthly_pct": -16.3429,
+      "median_monthly_pct": -17.3384,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": 5.9125,
+          "return_pct": 4.5207,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -18.7544,
+          "return_pct": -29.7018,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -18.5182,
+          "return_pct": -12.7201,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": 7.0464,
+          "return_pct": -17.3384,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": 2.1708,
+          "return_pct": -20.7842,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 60.0,
+      "profitable_months_pct": 20.0,
       "best_month": {
-        "month": "2025-04",
-        "return_pct": 7.0464
+        "month": "2025-01",
+        "return_pct": 4.5207
       },
       "worst_month": {
         "month": "2025-02",
-        "return_pct": -18.7544
+        "return_pct": -29.7018
       },
-      "return_last_30d_pct": 4.1865,
-      "max_drawdown_pct": -37.578335,
-      "sharpe": -0.909713,
-      "sortino": -1.25273,
-      "calmar": -0.967734,
-      "hac_daily_mean_t": -0.7599361321620658,
-      "hac_daily_mean_p": 0.4486601351166377,
-      "hac_effective_daily_n": 131.81701889089226,
+      "return_last_30d_pct": -19.2214,
+      "max_drawdown_pct": -63.422843,
+      "sharpe": -3.08863,
+      "sortino": -3.501499,
+      "calmar": -1.216858,
+      "hac_daily_mean_t": -2.287428564670173,
+      "hac_daily_mean_p": 0.02377286127691234,
+      "hac_effective_daily_n": 132.0787006893725,
       "events": 309,
       "events_per_month": 63.122,
       "average_abs_exposure_pct": 34.56375838926174,
@@ -1064,41 +1064,41 @@
       "funding_contribution_unit_notional_pct": 0.103947,
       "calendar_hours": 3576,
       "hypothesis": "Fade wick through prior value edge when the completed hour closes back inside.",
-      "q_by_27_primary": 1.0,
-      "q_by_30_global": 1.0
+      "q_by_27_primary": 0.3122248327655584,
+      "q_by_30_global": 0.3561460307490768
     },
     {
       "name": "Q16_TWO_HOUR_ACCEPTANCE_ETH",
-      "compound_monthly_pct": -19.3359,
-      "median_monthly_pct": -18.0593,
+      "compound_monthly_pct": -7.0533,
+      "median_monthly_pct": -3.5795,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -18.0593,
+          "return_pct": -6.5397,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -45.6481,
+          "return_pct": -0.7104,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -18.7687,
+          "return_pct": -22.0292,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -15.858,
+          "return_pct": -3.5795,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": 15.555,
+          "return_pct": 0.4405,
           "obs_days": 29,
           "is_partial": true
         }
@@ -1107,20 +1107,20 @@
       "profitable_months_pct": 20.0,
       "best_month": {
         "month": "2025-05",
-        "return_pct": 15.555
+        "return_pct": 0.4405
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -45.6481
+        "month": "2025-03",
+        "return_pct": -22.0292
       },
-      "return_last_30d_pct": 17.9713,
-      "max_drawdown_pct": -72.921295,
-      "sharpe": -3.78259,
-      "sortino": -4.41318,
-      "calmar": -1.139855,
-      "hac_daily_mean_t": -2.4779235508280157,
-      "hac_daily_mean_p": 0.014797149673055747,
-      "hac_effective_daily_n": 106.75968977905232,
+      "return_last_30d_pct": -2.0481,
+      "max_drawdown_pct": -41.527764,
+      "sharpe": -1.165363,
+      "sortino": -1.754698,
+      "calmar": -1.09382,
+      "hac_daily_mean_t": -0.9549751685238167,
+      "hac_daily_mean_p": 0.3412435936242124,
+      "hac_effective_daily_n": 140.38103005298387,
       "events": 325,
       "events_per_month": 66.391,
       "average_abs_exposure_pct": 36.35346756152125,
@@ -1130,63 +1130,63 @@
       "funding_contribution_unit_notional_pct": -0.184116,
       "calendar_hours": 3576,
       "hypothesis": "Continue after two consecutive hourly closes outside their respective prior 24h value areas.",
-      "q_by_27_primary": 0.25104181316452434,
-      "q_by_30_global": 0.20621316668139053
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
     },
     {
       "name": "Q16_BALANCE_EXPANSION_ETH",
-      "compound_monthly_pct": -1.4349,
-      "median_monthly_pct": 0.009,
+      "compound_monthly_pct": -1.6552,
+      "median_monthly_pct": -1.6308,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": 9.2285,
+          "return_pct": -4.2321,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": 0.6262,
+          "return_pct": -1.6308,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -5.0648,
+          "return_pct": 2.0839,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -10.6766,
+          "return_pct": -0.3557,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": 0.009,
+          "return_pct": -3.7798,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 60.0,
+      "profitable_months_pct": 20.0,
       "best_month": {
-        "month": "2025-01",
-        "return_pct": 9.2285
+        "month": "2025-03",
+        "return_pct": 2.0839
       },
       "worst_month": {
-        "month": "2025-04",
-        "return_pct": -10.6766
+        "month": "2025-01",
+        "return_pct": -4.2321
       },
-      "return_last_30d_pct": -0.5416,
-      "max_drawdown_pct": -21.499995,
-      "sharpe": -0.670945,
-      "sortino": -0.985779,
-      "calmar": -0.524555,
-      "hac_daily_mean_t": -0.4769915919471292,
-      "hac_daily_mean_p": 0.6342235084313339,
-      "hac_effective_daily_n": 122.70270975231479,
+      "return_last_30d_pct": -3.5652,
+      "max_drawdown_pct": -12.500461,
+      "sharpe": -0.871835,
+      "sortino": -1.101518,
+      "calmar": -1.032435,
+      "hac_daily_mean_t": -0.669881591488175,
+      "hac_daily_mean_p": 0.5040080326068194,
+      "hac_effective_daily_n": 144.73369569988273,
       "events": 111,
       "events_per_month": 22.675,
       "average_abs_exposure_pct": 12.416107382550337,
@@ -1201,8 +1201,8 @@
     },
     {
       "name": "Q15_DAILY_VWAP_REVERSION_ETH",
-      "compound_monthly_pct": 0.7411,
-      "median_monthly_pct": 0.5749,
+      "compound_monthly_pct": 0.4506,
+      "median_monthly_pct": 0.0,
       "monthly_returns_history": [
         {
           "month": "2025-01",
@@ -1212,7 +1212,7 @@
         },
         {
           "month": "2025-02",
-          "return_pct": -2.0162,
+          "return_pct": 2.8216,
           "obs_days": 28,
           "is_partial": false
         },
@@ -1224,35 +1224,35 @@
         },
         {
           "month": "2025-04",
-          "return_pct": 2.2512,
+          "return_pct": -2.5212,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": 0.5749,
+          "return_pct": -0.8669,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 60.0,
+      "profitable_months_pct": 40.0,
       "best_month": {
         "month": "2025-03",
         "return_pct": 2.868
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -2.0162
+        "month": "2025-04",
+        "return_pct": -2.5212
       },
-      "return_last_30d_pct": 0.5749,
-      "max_drawdown_pct": -2.553994,
-      "sharpe": 1.047609,
-      "sortino": 1.86935,
-      "calmar": 2.468235,
-      "hac_daily_mean_t": 0.8741692135535504,
-      "hac_daily_mean_p": 0.38345201797761286,
-      "hac_effective_daily_n": 148.0,
+      "return_last_30d_pct": -0.8669,
+      "max_drawdown_pct": -3.579925,
+      "sharpe": 0.647615,
+      "sortino": 1.089214,
+      "calmar": 1.059308,
+      "hac_daily_mean_t": 0.48160366863581994,
+      "hac_daily_mean_p": 0.6308565209362523,
+      "hac_effective_daily_n": 137.89307268603204,
       "events": 5,
       "events_per_month": 1.021,
       "average_abs_exposure_pct": 0.5592841163310962,
@@ -1268,36 +1268,36 @@
     },
     {
       "name": "Q15_WEEKLY_VWAP_RECLAIM_ETH",
-      "compound_monthly_pct": -0.7544,
-      "median_monthly_pct": 1.59,
+      "compound_monthly_pct": 3.1868,
+      "median_monthly_pct": 0.1618,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": 2.1388,
+          "return_pct": -0.4026,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -7.3073,
+          "return_pct": 0.1618,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": 1.59,
+          "return_pct": 5.897,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": 2.3049,
+          "return_pct": -1.2338,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -2.0455,
+          "return_pct": 11.6362,
           "obs_days": 29,
           "is_partial": true
         }
@@ -1305,21 +1305,21 @@
       "months_count": 5,
       "profitable_months_pct": 60.0,
       "best_month": {
-        "month": "2025-04",
-        "return_pct": 2.3049
+        "month": "2025-05",
+        "return_pct": 11.6362
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -7.3073
+        "month": "2025-04",
+        "return_pct": -1.2338
       },
-      "return_last_30d_pct": -1.5237,
-      "max_drawdown_pct": -14.850608,
-      "sharpe": -0.178583,
-      "sortino": -0.230888,
-      "calmar": -0.409223,
-      "hac_daily_mean_t": -0.14249549824716443,
-      "hac_daily_mean_p": 0.8868862029237697,
-      "hac_effective_daily_n": 146.17872146701825,
+      "return_last_30d_pct": 10.0158,
+      "max_drawdown_pct": -11.214727,
+      "sharpe": 1.142638,
+      "sortino": 1.962392,
+      "calmar": 2.644544,
+      "hac_daily_mean_t": 0.907978875085061,
+      "hac_daily_mean_p": 0.365428119038943,
+      "hac_effective_daily_n": 142.9651195089345,
       "events": 142,
       "events_per_month": 29.008,
       "average_abs_exposure_pct": 15.883668903803134,
@@ -1335,58 +1335,58 @@
     },
     {
       "name": "Q15_EVENT_ANCHORED_VWAP_RECLAIM_ETH",
-      "compound_monthly_pct": -7.3403,
-      "median_monthly_pct": -3.0858,
+      "compound_monthly_pct": -6.5401,
+      "median_monthly_pct": -4.4061,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": 1.9812,
+          "return_pct": -25.9253,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -21.2091,
+          "return_pct": 8.2501,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -3.0858,
+          "return_pct": -9.6782,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -3.0109,
+          "return_pct": 3.9555,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -8.6091,
+          "return_pct": -4.4061,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 20.0,
+      "profitable_months_pct": 40.0,
       "best_month": {
-        "month": "2025-01",
-        "return_pct": 1.9812
+        "month": "2025-02",
+        "return_pct": 8.2501
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -21.2091
+        "month": "2025-01",
+        "return_pct": -25.9253
       },
-      "return_last_30d_pct": -7.7577,
-      "max_drawdown_pct": -32.665536,
-      "sharpe": -1.723633,
-      "sortino": -1.982879,
-      "calmar": -1.432813,
-      "hac_daily_mean_t": -1.4383369060784403,
-      "hac_daily_mean_p": 0.1524798479766286,
-      "hac_effective_daily_n": 146.91649090748075,
+      "return_last_30d_pct": -5.5573,
+      "max_drawdown_pct": -29.855184,
+      "sharpe": -1.39125,
+      "sortino": -2.229048,
+      "calmar": -1.43621,
+      "hac_daily_mean_t": -1.0741593676306962,
+      "hac_daily_mean_p": 0.2846759528638984,
+      "hac_effective_daily_n": 135.40138764579635,
       "events": 182,
       "events_per_month": 37.179,
       "average_abs_exposure_pct": 20.3579418344519,
@@ -1398,64 +1398,64 @@
       "hypothesis": "After a causal prior-24h range breakout, wait for price to cross event-anchored VWAP in breakout direction.",
       "anchors": 648,
       "anchored_weighted_band_observations": 4036,
-      "anchored_weighted_band_median_pct": 0.434362328255076,
+      "anchored_weighted_band_median_pct": 0.4344201798289605,
       "q_by_27_primary": 1.0,
       "q_by_30_global": 1.0
     },
     {
       "name": "VOLATILITY_BREAKOUT_COMPRESSION_ETH",
-      "compound_monthly_pct": -1.3519,
-      "median_monthly_pct": -0.0788,
+      "compound_monthly_pct": 2.503,
+      "median_monthly_pct": 1.7707,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -2.2112,
+          "return_pct": 5.0946,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": 2.037,
+          "return_pct": 1.4737,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -0.0383,
+          "return_pct": 2.5503,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -6.0885,
+          "return_pct": 1.7707,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -0.0788,
+          "return_pct": 1.3243,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 20.0,
+      "profitable_months_pct": 100.0,
       "best_month": {
-        "month": "2025-02",
-        "return_pct": 2.037
+        "month": "2025-01",
+        "return_pct": 5.0946
       },
       "worst_month": {
-        "month": "2025-04",
-        "return_pct": -6.0885
+        "month": "2025-05",
+        "return_pct": 1.3243
       },
-      "return_last_30d_pct": -0.6288,
-      "max_drawdown_pct": -10.871139,
-      "sharpe": -0.848786,
-      "sortino": -1.131825,
-      "calmar": -0.980342,
-      "hac_daily_mean_t": -0.6889136246233741,
-      "hac_daily_mean_p": 0.49206414984738134,
-      "hac_effective_daily_n": 135.51686508751706,
+      "return_last_30d_pct": 1.5503,
+      "max_drawdown_pct": -3.708943,
+      "sharpe": 1.783288,
+      "sortino": 2.976988,
+      "calmar": 6.123995,
+      "hac_daily_mean_t": 1.4564654240123653,
+      "hac_daily_mean_p": 0.14751139283223258,
+      "hac_effective_daily_n": 140.48103018707351,
       "events": 43,
       "events_per_month": 8.784,
       "average_abs_exposure_pct": 4.809843400447427,
@@ -1470,58 +1470,58 @@
     },
     {
       "name": "CONTROL_OWN_4H_MOMENTUM_ETH",
-      "compound_monthly_pct": -22.2899,
-      "median_monthly_pct": -21.1645,
+      "compound_monthly_pct": -1.6694,
+      "median_monthly_pct": -7.3606,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -20.514,
+          "return_pct": -19.4425,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -48.1873,
+          "return_pct": 21.1562,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -21.1645,
+          "return_pct": -7.3606,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -22.31,
+          "return_pct": -12.6905,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": 16.3167,
+          "return_pct": 16.7186,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 20.0,
+      "profitable_months_pct": 40.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": 16.3167
+        "month": "2025-02",
+        "return_pct": 21.1562
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -48.1873
+        "month": "2025-01",
+        "return_pct": -19.4425
       },
-      "return_last_30d_pct": 12.9795,
-      "max_drawdown_pct": -77.272806,
-      "sharpe": -3.018556,
-      "sortino": -4.010618,
-      "calmar": -1.133714,
-      "hac_daily_mean_t": -2.432203588733396,
-      "hac_daily_mean_p": 0.016462274878883923,
-      "hac_effective_daily_n": 122.7508333601362,
+      "return_last_30d_pct": 8.9699,
+      "max_drawdown_pct": -31.195362,
+      "sharpe": 0.116675,
+      "sortino": 0.192599,
+      "calmar": -0.417062,
+      "hac_daily_mean_t": 0.10332182114149138,
+      "hac_daily_mean_p": 0.9178483803698371,
+      "hac_effective_daily_n": 148.0,
       "events": 715,
       "events_per_month": 146.059,
       "average_abs_exposure_pct": 79.97762863534675,
@@ -1534,58 +1534,58 @@
     },
     {
       "name": "CONTROL_OWN_4H_MEAN_REVERSION_ETH",
-      "compound_monthly_pct": -22.2342,
-      "median_monthly_pct": -21.121,
+      "compound_monthly_pct": -35.5222,
+      "median_monthly_pct": -32.1263,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -20.548,
+          "return_pct": -19.6869,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -48.1691,
+          "return_pct": -46.7589,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -21.121,
+          "return_pct": -32.1263,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -22.1986,
+          "return_pct": -26.9022,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": 16.4996,
+          "return_pct": -44.2002,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 20.0,
+      "profitable_months_pct": 0.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": 16.4996
+        "month": "2025-01",
+        "return_pct": -19.6869
       },
       "worst_month": {
         "month": "2025-02",
-        "return_pct": -48.1691
+        "return_pct": -46.7589
       },
-      "return_last_30d_pct": 13.1592,
-      "max_drawdown_pct": -77.244571,
-      "sharpe": -3.005788,
-      "sortino": -3.995935,
-      "calmar": -1.133175,
-      "hac_daily_mean_t": -2.4206602675551108,
-      "hac_daily_mean_p": 0.01696815055577637,
-      "hac_effective_daily_n": 122.80495991350475,
+      "return_last_30d_pct": -41.0425,
+      "max_drawdown_pct": -88.162182,
+      "sharpe": -5.23311,
+      "sortino": -5.622022,
+      "calmar": -1.104297,
+      "hac_daily_mean_t": -4.760129579748429,
+      "hac_daily_mean_p": 4.586186466482083e-06,
+      "hac_effective_daily_n": 148.0,
       "events": 715,
       "events_per_month": 146.059,
       "average_abs_exposure_pct": 79.97762863534675,
@@ -1647,9 +1647,9 @@
       "sharpe": -0.276804,
       "sortino": -0.412642,
       "calmar": -0.590365,
-      "hac_daily_mean_t": -0.22347541251830352,
-      "hac_daily_mean_p": 0.8235109429030861,
-      "hac_effective_daily_n": 133.02166362300358,
+      "hac_daily_mean_t": -0.22347541251830144,
+      "hac_daily_mean_p": 0.8235109429030878,
+      "hac_effective_daily_n": 133.02166362300372,
       "events": 1,
       "events_per_month": 0.204,
       "average_abs_exposure_pct": 100.0,
@@ -1662,58 +1662,58 @@
     },
     {
       "name": "Q14_POC_RETURN_SOL",
-      "compound_monthly_pct": -23.0738,
-      "median_monthly_pct": -14.5635,
+      "compound_monthly_pct": -22.9669,
+      "median_monthly_pct": -22.694,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -11.4856,
+          "return_pct": -39.7172,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -50.6658,
+          "return_pct": -37.7,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -20.8942,
+          "return_pct": 8.7705,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -14.5635,
+          "return_pct": -22.694,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -5.3693,
+          "return_pct": -10.9625,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 0.0,
+      "profitable_months_pct": 20.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": -5.3693
+        "month": "2025-03",
+        "return_pct": 8.7705
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -50.6658
+        "month": "2025-01",
+        "return_pct": -39.7172
       },
-      "return_last_30d_pct": -4.5377,
-      "max_drawdown_pct": -75.552197,
-      "sharpe": -3.323118,
-      "sortino": -4.277961,
-      "calmar": -1.172742,
-      "hac_daily_mean_t": -2.4238828429672115,
-      "hac_daily_mean_p": 0.016725077175724645,
-      "hac_effective_daily_n": 131.58589211034825,
+      "return_last_30d_pct": -10.8586,
+      "max_drawdown_pct": -73.185895,
+      "sharpe": -3.076337,
+      "sortino": -3.782839,
+      "calmar": -1.208859,
+      "hac_daily_mean_t": -2.6935749010363543,
+      "hac_daily_mean_p": 0.007913744011318922,
+      "hac_effective_daily_n": 144.14844036431842,
       "events": 466,
       "events_per_month": 95.194,
       "average_abs_exposure_pct": 52.12527964205817,
@@ -1724,41 +1724,41 @@
       "calendar_hours": 3576,
       "hypothesis": "Outside prior rolling 24h value area, trade toward prior POC for 4h.",
       "feature": "POC/HVN; 70% contiguous VA",
-      "q_by_27_primary": 0.25104181316452434,
-      "q_by_30_global": 0.20621316668139053
+      "q_by_27_primary": 0.15216739117846648,
+      "q_by_30_global": 0.17357303676849326
     },
     {
       "name": "Q14_LVN_TRANSITION_SOL",
-      "compound_monthly_pct": -26.047,
-      "median_monthly_pct": -25.0651,
+      "compound_monthly_pct": -33.2669,
+      "median_monthly_pct": -36.2769,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -25.0651,
+          "return_pct": -46.0247,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -34.1234,
+          "return_pct": -9.3803,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -29.7654,
+          "return_pct": -47.0761,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -21.8415,
+          "return_pct": -36.2769,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -14.9125,
+          "return_pct": -15.1785,
           "obs_days": 29,
           "is_partial": true
         }
@@ -1766,21 +1766,21 @@
       "months_count": 5,
       "profitable_months_pct": 0.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": -14.9125
+        "month": "2025-02",
+        "return_pct": -9.3803
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -34.1234
+        "month": "2025-03",
+        "return_pct": -47.0761
       },
-      "return_last_30d_pct": -15.3224,
-      "max_drawdown_pct": -78.119963,
-      "sharpe": -3.039582,
-      "sortino": -3.964185,
-      "calmar": -1.174816,
-      "hac_daily_mean_t": -2.9990016691973675,
-      "hac_daily_mean_p": 0.0032117922272092286,
-      "hac_effective_daily_n": 139.62526596249012,
+      "return_last_30d_pct": -13.6053,
+      "max_drawdown_pct": -86.640477,
+      "sharpe": -4.559793,
+      "sortino": -4.814024,
+      "calmar": -1.113648,
+      "hac_daily_mean_t": -3.5343753364944916,
+      "hac_daily_mean_p": 0.0005943851617877269,
+      "hac_effective_daily_n": 113.47623247222457,
       "events": 560,
       "events_per_month": 114.396,
       "average_abs_exposure_pct": 62.639821029082775,
@@ -1791,107 +1791,41 @@
       "calendar_hours": 3576,
       "hypothesis": "Continue after a completed hourly close crosses a low-volume node from prior 24h profile.",
       "feature": "Local valley <35% of POC bin volume",
-      "q_by_27_primary": 0.11248695497354311,
-      "q_by_30_global": 0.09623301461168257
+      "q_by_27_primary": 0.062451652100535396,
+      "q_by_30_global": 0.0712368321645601
     },
     {
       "name": "Q16_VALUE_EDGE_REJECTION_SOL",
-      "compound_monthly_pct": -6.5714,
-      "median_monthly_pct": -3.3053,
+      "compound_monthly_pct": -17.4788,
+      "median_monthly_pct": -21.6706,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": 5.8499,
+          "return_pct": -35.0559,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -17.8658,
+          "return_pct": -21.6706,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": 3.6465,
+          "return_pct": 15.0288,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -3.3053,
+          "return_pct": -23.0097,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -17.5313,
-          "obs_days": 29,
-          "is_partial": true
-        }
-      ],
-      "months_count": 5,
-      "profitable_months_pct": 40.0,
-      "best_month": {
-        "month": "2025-01",
-        "return_pct": 5.8499
-      },
-      "worst_month": {
-        "month": "2025-02",
-        "return_pct": -17.8658
-      },
-      "return_last_30d_pct": -19.0672,
-      "max_drawdown_pct": -34.383128,
-      "sharpe": -0.845152,
-      "sortino": -1.227834,
-      "calmar": -1.25168,
-      "hac_daily_mean_t": -0.7004793020594475,
-      "hac_daily_mean_p": 0.48480404610886746,
-      "hac_effective_daily_n": 139.38759017577485,
-      "events": 329,
-      "events_per_month": 67.208,
-      "average_abs_exposure_pct": 36.80089485458613,
-      "trades_per_month": 67.208,
-      "cost_per_turnover_pct": 0.092,
-      "cost_contribution_unit_notional_pct": -60.536,
-      "funding_contribution_unit_notional_pct": 0.14124599999999998,
-      "calendar_hours": 3576,
-      "hypothesis": "Fade wick through prior value edge when the completed hour closes back inside.",
-      "q_by_27_primary": 1.0,
-      "q_by_30_global": 1.0
-    },
-    {
-      "name": "Q16_TWO_HOUR_ACCEPTANCE_SOL",
-      "compound_monthly_pct": -18.432,
-      "median_monthly_pct": -15.5917,
-      "monthly_returns_history": [
-        {
-          "month": "2025-01",
-          "return_pct": -15.5917,
-          "obs_days": 30,
-          "is_partial": true
-        },
-        {
-          "month": "2025-02",
-          "return_pct": -33.3172,
-          "obs_days": 28,
-          "is_partial": false
-        },
-        {
-          "month": "2025-03",
-          "return_pct": -34.8162,
-          "obs_days": 31,
-          "is_partial": false
-        },
-        {
-          "month": "2025-04",
-          "return_pct": -2.1722,
-          "obs_days": 30,
-          "is_partial": false
-        },
-        {
-          "month": "2025-05",
-          "return_pct": 3.4595,
+          "return_pct": -12.7833,
           "obs_days": 29,
           "is_partial": true
         }
@@ -1899,21 +1833,87 @@
       "months_count": 5,
       "profitable_months_pct": 20.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": 3.4595
+        "month": "2025-03",
+        "return_pct": 15.0288
       },
       "worst_month": {
-        "month": "2025-03",
-        "return_pct": -34.8162
+        "month": "2025-01",
+        "return_pct": -35.0559
       },
-      "return_last_30d_pct": 6.5131,
-      "max_drawdown_pct": -72.542067,
-      "sharpe": -3.404777,
-      "sortino": -3.993375,
-      "calmar": -1.123324,
-      "hac_daily_mean_t": -2.290346610490667,
-      "hac_daily_mean_p": 0.023869067355417856,
-      "hac_effective_daily_n": 113.26123696967946,
+      "return_last_30d_pct": -14.4077,
+      "max_drawdown_pct": -61.691123,
+      "sharpe": -3.211962,
+      "sortino": -3.848496,
+      "calmar": -1.290607,
+      "hac_daily_mean_t": -2.198428964159288,
+      "hac_daily_mean_p": 0.029932604166385733,
+      "hac_effective_daily_n": 115.34795069251865,
+      "events": 330,
+      "events_per_month": 67.412,
+      "average_abs_exposure_pct": 36.91275167785235,
+      "trades_per_month": 67.412,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -60.720000000000006,
+      "funding_contribution_unit_notional_pct": 0.137889,
+      "calendar_hours": 3576,
+      "hypothesis": "Fade wick through prior value edge when the completed hour closes back inside.",
+      "q_by_27_primary": 0.34944430387710956,
+      "q_by_30_global": 0.39860122813215026
+    },
+    {
+      "name": "Q16_TWO_HOUR_ACCEPTANCE_SOL",
+      "compound_monthly_pct": -3.1724,
+      "median_monthly_pct": -4.3089,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -11.2842,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 16.8514,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 10.0546,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -21.6918,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -4.3089,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 40.0,
+      "best_month": {
+        "month": "2025-02",
+        "return_pct": 16.8514
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -21.6918
+      },
+      "return_last_30d_pct": -7.9391,
+      "max_drawdown_pct": -30.366005,
+      "sharpe": -0.305964,
+      "sortino": -0.493932,
+      "calmar": -0.771445,
+      "hac_daily_mean_t": -0.24739882546812036,
+      "hac_daily_mean_p": 0.8049592977379025,
+      "hac_effective_daily_n": 142.0660287849666,
       "events": 356,
       "events_per_month": 72.723,
       "average_abs_exposure_pct": 39.821029082774054,
@@ -1923,63 +1923,63 @@
       "funding_contribution_unit_notional_pct": -0.426207,
       "calendar_hours": 3576,
       "hypothesis": "Continue after two consecutive hourly closes outside their respective prior 24h value areas.",
-      "q_by_27_primary": 0.26853294099059866,
-      "q_by_30_global": 0.23562148175788616
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
     },
     {
       "name": "Q16_BALANCE_EXPANSION_SOL",
-      "compound_monthly_pct": -11.7566,
-      "median_monthly_pct": -10.5644,
+      "compound_monthly_pct": -0.6681,
+      "median_monthly_pct": -3.0343,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -12.165,
+          "return_pct": 6.9262,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -10.5644,
+          "return_pct": -3.0343,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -21.5402,
+          "return_pct": 6.6603,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -7.4489,
+          "return_pct": -9.7053,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -4.5717,
+          "return_pct": -3.0659,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 0.0,
+      "profitable_months_pct": 40.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": -4.5717
+        "month": "2025-01",
+        "return_pct": 6.9262
       },
       "worst_month": {
-        "month": "2025-03",
-        "return_pct": -21.5402
+        "month": "2025-04",
+        "return_pct": -9.7053
       },
-      "return_last_30d_pct": -4.0149,
-      "max_drawdown_pct": -50.169934,
-      "sharpe": -4.269911,
-      "sortino": -4.891641,
-      "calmar": -1.285533,
-      "hac_daily_mean_t": -3.0911287782617114,
-      "hac_daily_mean_p": 0.0024404636697706256,
-      "hac_effective_daily_n": 130.8711824030578,
+      "return_last_30d_pct": -4.786,
+      "max_drawdown_pct": -19.021551,
+      "sharpe": -0.117276,
+      "sortino": -0.173546,
+      "calmar": -0.283826,
+      "hac_daily_mean_t": -0.08414105167614737,
+      "hac_daily_mean_p": 0.9330886943780076,
+      "hac_effective_daily_n": 117.5059770175081,
       "events": 135,
       "events_per_month": 27.578,
       "average_abs_exposure_pct": 15.100671140939598,
@@ -1989,12 +1989,12 @@
       "funding_contribution_unit_notional_pct": -0.120109,
       "calendar_hours": 3576,
       "hypothesis": "Continue through value edge only when prior 24h value width is below its causal prior-30d 20th percentile.",
-      "q_by_27_primary": 0.11248695497354311,
-      "q_by_30_global": 0.09623301461168257
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
     },
     {
       "name": "Q15_DAILY_VWAP_REVERSION_SOL",
-      "compound_monthly_pct": 0.1601,
+      "compound_monthly_pct": 0.0593,
       "median_monthly_pct": 0.0,
       "monthly_returns_history": [
         {
@@ -2005,7 +2005,7 @@
         },
         {
           "month": "2025-02",
-          "return_pct": 0.7401,
+          "return_pct": 0.7329,
           "obs_days": 28,
           "is_partial": false
         },
@@ -2017,7 +2017,7 @@
         },
         {
           "month": "2025-04",
-          "return_pct": 0.0406,
+          "return_pct": -0.4409,
           "obs_days": 30,
           "is_partial": false
         },
@@ -2029,22 +2029,22 @@
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 40.0,
+      "profitable_months_pct": 20.0,
       "best_month": {
         "month": "2025-02",
-        "return_pct": 0.7401
+        "return_pct": 0.7329
       },
       "worst_month": {
-        "month": "2025-01",
-        "return_pct": 0.0
+        "month": "2025-04",
+        "return_pct": -0.4409
       },
       "return_last_30d_pct": 0.0,
-      "max_drawdown_pct": -0.278025,
-      "sharpe": 0.964061,
-      "sortino": 3.677398,
-      "calmar": 4.796123,
-      "hac_daily_mean_t": 0.9747473016840589,
-      "hac_daily_mean_p": 0.3312869243196826,
+      "max_drawdown_pct": -0.724752,
+      "sharpe": 0.334156,
+      "sortino": 0.732946,
+      "calmar": 0.679144,
+      "hac_daily_mean_t": 0.32001428669514187,
+      "hac_daily_mean_p": 0.7494118958328361,
       "hac_effective_daily_n": 148.0,
       "events": 2,
       "events_per_month": 0.409,
@@ -2061,58 +2061,58 @@
     },
     {
       "name": "Q15_WEEKLY_VWAP_RECLAIM_SOL",
-      "compound_monthly_pct": -1.8255,
-      "median_monthly_pct": 0.8581,
+      "compound_monthly_pct": -15.2386,
+      "median_monthly_pct": -11.5938,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": 7.1037,
+          "return_pct": -8.1579,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -17.4309,
+          "return_pct": -13.3639,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": 0.2847,
+          "return_pct": -31.7626,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": 0.8581,
+          "return_pct": -6.7556,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": 2.218,
+          "return_pct": -11.5938,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 80.0,
+      "profitable_months_pct": 0.0,
       "best_month": {
-        "month": "2025-01",
-        "return_pct": 7.1037
+        "month": "2025-04",
+        "return_pct": -6.7556
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -17.4309
+        "month": "2025-03",
+        "return_pct": -31.7626
       },
-      "return_last_30d_pct": 2.4229,
-      "max_drawdown_pct": -28.057898,
-      "sharpe": -0.180381,
-      "sortino": -0.302779,
-      "calmar": -0.504206,
-      "hac_daily_mean_t": -0.16431032146000102,
-      "hac_daily_mean_p": 0.8697241487532474,
-      "hac_effective_daily_n": 140.82010188399738,
+      "return_last_30d_pct": -11.4166,
+      "max_drawdown_pct": -55.24224,
+      "sharpe": -3.257087,
+      "sortino": -3.671683,
+      "calmar": -1.349675,
+      "hac_daily_mean_t": -2.847335457248787,
+      "hac_daily_mean_p": 0.005064008160105412,
+      "hac_effective_daily_n": 142.81954787167348,
       "events": 143,
       "events_per_month": 29.212,
       "average_abs_exposure_pct": 15.995525727069351,
@@ -2123,41 +2123,41 @@
       "calendar_hours": 3576,
       "hypothesis": "Continue for 4h after a completed hourly close crosses the causal UTC weekly VWAP.",
       "weekly_weighted_band_observations": 4320,
-      "q_by_27_primary": 1.0,
-      "q_by_30_global": 1.0
+      "q_by_27_primary": 0.1419750393890378,
+      "q_by_30_global": 0.1619469095266255
     },
     {
       "name": "Q15_EVENT_ANCHORED_VWAP_RECLAIM_SOL",
-      "compound_monthly_pct": -8.6352,
-      "median_monthly_pct": -7.3304,
+      "compound_monthly_pct": -6.2704,
+      "median_monthly_pct": -9.3231,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": 8.9741,
+          "return_pct": -9.3231,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -24.8903,
+          "return_pct": 8.2084,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -1.0124,
+          "return_pct": -10.6143,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -14.1473,
+          "return_pct": -14.976,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -7.3304,
+          "return_pct": -2.1217,
           "obs_days": 29,
           "is_partial": true
         }
@@ -2165,21 +2165,21 @@
       "months_count": 5,
       "profitable_months_pct": 20.0,
       "best_month": {
-        "month": "2025-01",
-        "return_pct": 8.9741
+        "month": "2025-02",
+        "return_pct": 8.2084
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -24.8903
+        "month": "2025-04",
+        "return_pct": -14.976
       },
-      "return_last_30d_pct": -6.5389,
-      "max_drawdown_pct": -42.57356,
-      "sharpe": -1.836695,
-      "sortino": -2.247394,
-      "calmar": -1.236788,
-      "hac_daily_mean_t": -1.4390371814570817,
-      "hac_daily_mean_p": 0.15243919184563137,
-      "hac_effective_daily_n": 136.90227741342986,
+      "return_last_30d_pct": -3.3213,
+      "max_drawdown_pct": -30.395009,
+      "sharpe": -1.212475,
+      "sortino": -1.625346,
+      "calmar": -1.365328,
+      "hac_daily_mean_t": -1.090091642418769,
+      "hac_daily_mean_p": 0.27745646758325127,
+      "hac_effective_daily_n": 148.0,
       "events": 198,
       "events_per_month": 40.447,
       "average_abs_exposure_pct": 22.14765100671141,
@@ -2191,42 +2191,42 @@
       "hypothesis": "After a causal prior-24h range breakout, wait for price to cross event-anchored VWAP in breakout direction.",
       "anchors": 828,
       "anchored_weighted_band_observations": 4100,
-      "anchored_weighted_band_median_pct": 0.5019785689457916,
+      "anchored_weighted_band_median_pct": 0.5019799872884491,
       "q_by_27_primary": 1.0,
       "q_by_30_global": 1.0
     },
     {
       "name": "VOLATILITY_BREAKOUT_COMPRESSION_SOL",
-      "compound_monthly_pct": -3.8145,
-      "median_monthly_pct": -5.9011,
+      "compound_monthly_pct": 3.5285,
+      "median_monthly_pct": -1.5586,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -7.8123,
+          "return_pct": 7.9034,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -7.2705,
+          "return_pct": -1.5586,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": 0.773,
+          "return_pct": 23.6571,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -5.9011,
+          "return_pct": -4.5469,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": 2.1063,
+          "return_pct": -5.5926,
           "obs_days": 29,
           "is_partial": true
         }
@@ -2234,21 +2234,21 @@
       "months_count": 5,
       "profitable_months_pct": 40.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": 2.1063
+        "month": "2025-03",
+        "return_pct": 23.6571
       },
       "worst_month": {
-        "month": "2025-01",
-        "return_pct": -7.8123
+        "month": "2025-05",
+        "return_pct": -5.5926
       },
-      "return_last_30d_pct": 0.6972,
-      "max_drawdown_pct": -21.150286,
-      "sharpe": -1.406619,
-      "sortino": -2.026281,
-      "calmar": -1.30162,
-      "hac_daily_mean_t": -1.1558470464639476,
-      "hac_daily_mean_p": 0.24962951307299974,
-      "hac_effective_daily_n": 147.1689361966032,
+      "return_last_30d_pct": -4.7032,
+      "max_drawdown_pct": -10.762849,
+      "sharpe": 1.542351,
+      "sortino": 3.414336,
+      "calmar": 3.089854,
+      "hac_daily_mean_t": 1.073453262347815,
+      "hac_daily_mean_p": 0.2852322031556893,
+      "hac_effective_daily_n": 120.4149160079646,
       "events": 61,
       "events_per_month": 12.461,
       "average_abs_exposure_pct": 6.823266219239374,
@@ -2263,58 +2263,58 @@
     },
     {
       "name": "CONTROL_OWN_4H_MOMENTUM_SOL",
-      "compound_monthly_pct": -24.3509,
-      "median_monthly_pct": -15.0332,
+      "compound_monthly_pct": -24.3423,
+      "median_monthly_pct": -18.6503,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -10.5659,
+          "return_pct": -34.0811,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -52.5049,
+          "return_pct": -18.6503,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -23.3487,
+          "return_pct": 2.515,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -15.0332,
+          "return_pct": -53.3746,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -6.9379,
+          "return_pct": 0.4979,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 0.0,
+      "profitable_months_pct": 40.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": -6.9379
+        "month": "2025-03",
+        "return_pct": 2.515
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -52.5049
+        "month": "2025-04",
+        "return_pct": -53.3746
       },
-      "return_last_30d_pct": -7.6186,
-      "max_drawdown_pct": -76.396211,
-      "sharpe": -3.056508,
-      "sortino": -3.884387,
-      "calmar": -1.179094,
-      "hac_daily_mean_t": -2.565272873143348,
-      "hac_daily_mean_p": 0.011399876263506654,
-      "hac_effective_daily_n": 136.22240515525615,
+      "return_last_30d_pct": -7.6736,
+      "max_drawdown_pct": -76.808147,
+      "sharpe": -2.556681,
+      "sortino": -3.288526,
+      "calmar": -1.172649,
+      "hac_daily_mean_t": -1.9769660077574662,
+      "hac_daily_mean_p": 0.05012276177113867,
+      "hac_effective_daily_n": 133.42362382997248,
       "events": 715,
       "events_per_month": 146.059,
       "average_abs_exposure_pct": 79.97762863534675,
@@ -2327,58 +2327,58 @@
     },
     {
       "name": "CONTROL_OWN_4H_MEAN_REVERSION_SOL",
-      "compound_monthly_pct": -24.2459,
-      "median_monthly_pct": -15.1445,
+      "compound_monthly_pct": -28.118,
+      "median_monthly_pct": -30.5759,
       "monthly_returns_history": [
         {
           "month": "2025-01",
-          "return_pct": -10.4066,
+          "return_pct": -19.2115,
           "obs_days": 30,
           "is_partial": true
         },
         {
           "month": "2025-02",
-          "return_pct": -52.4603,
+          "return_pct": -30.5759,
           "obs_days": 28,
           "is_partial": false
         },
         {
           "month": "2025-03",
-          "return_pct": -23.0518,
+          "return_pct": -47.3831,
           "obs_days": 31,
           "is_partial": false
         },
         {
           "month": "2025-04",
-          "return_pct": -15.1445,
+          "return_pct": 18.332,
           "obs_days": 30,
           "is_partial": false
         },
         {
           "month": "2025-05",
-          "return_pct": -6.8013,
+          "return_pct": -42.4905,
           "obs_days": 29,
           "is_partial": true
         }
       ],
       "months_count": 5,
-      "profitable_months_pct": 0.0,
+      "profitable_months_pct": 20.0,
       "best_month": {
-        "month": "2025-05",
-        "return_pct": -6.8013
+        "month": "2025-04",
+        "return_pct": 18.332
       },
       "worst_month": {
-        "month": "2025-02",
-        "return_pct": -52.4603
+        "month": "2025-03",
+        "return_pct": -47.3831
       },
-      "return_last_30d_pct": -7.4936,
-      "max_drawdown_pct": -76.2259,
-      "sharpe": -3.037484,
-      "sortino": -3.863105,
-      "calmar": -1.180226,
-      "hac_daily_mean_t": -2.5497804854124277,
-      "hac_daily_mean_p": 0.011894194130127832,
-      "hac_effective_daily_n": 136.21557623544882,
+      "return_last_30d_pct": -38.5376,
+      "max_drawdown_pct": -80.086698,
+      "sharpe": -3.100442,
+      "sortino": -3.829461,
+      "calmar": -1.167483,
+      "hac_daily_mean_t": -2.377619896113727,
+      "hac_daily_mean_p": 0.01889505847570762,
+      "hac_effective_daily_n": 129.82542592782747,
       "events": 715,
       "events_per_month": 146.059,
       "average_abs_exposure_pct": 79.97762863534675,
@@ -2442,7 +2442,7 @@
       "calmar": -0.380235,
       "hac_daily_mean_t": 0.08804374177474598,
       "hac_daily_mean_p": 0.9299707879363749,
-      "hac_effective_daily_n": 137.66831466574797,
+      "hac_effective_daily_n": 137.668314665748,
       "events": 1,
       "events_per_month": 0.204,
       "average_abs_exposure_pct": 100.0,
@@ -2475,9 +2475,5 @@
     "Profiles are rolling prior-24h profiles, not a complete same-day profile; all signals use only completed bars and enter at the next hourly bar.",
     "No queue/market-impact replay; taker fee, half spread, slippage and Binance funding are modeled from canonical prior Q08 conservative cost settings.",
     "No parameters were optimized; inference is short-sample, historical and exploratory."
-  ],
-  "status_before_review": "HISTORICAL_EXPLORATORY_Q14_Q15_Q16_PILOT",
-  "invalidated_at_utc": "2026-12-14T03:17:14Z",
-  "invalid_reason": "signed intrabar PnL inverted short exposure and dropped the gap on flattening bars; short legs of every rule are affected. Do not use these outcomes for classification.",
-  "rerun_requirement": "Raw datasets were discarded under the 2026-12-01 data policy. Reacquire the inputs (Binance Vision UM Futures aggTrades-derived 1m bars for Q14-Q16; USD-M 1h OHLCV and funding for the 3y replication) and rerun the corrected scripts."
+  ]
 }

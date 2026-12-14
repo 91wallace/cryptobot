@@ -1,0 +1,10 @@
+{
+  "amendment_id": "Q14_Q15_Q16_VOLUME_VWAP_AMT_PILOT_20261130_AMENDMENT_03",
+  "created_utc": "2026-12-14",
+  "after_execution": true,
+  "reason": "The aggTrades-derived 1m parquet was discarded under the 2026-12-01 data policy. Re-downloading 180 days x 3 symbols of daily Binance Vision aggTrades was not feasible in the available budget.",
+  "substitute": "Binance Vision UM Futures monthly 1m klines for the same exchange and window 2024-12-01..2025-05-29, acquired by research/quant_lab/phase11/acquire_q14_16_klines.py.",
+  "equivalence": "Klines are the same exchange trades aggregated per minute: OHLCV and quote volume are identical in definition, and per-minute VWAP = quote_volume/volume equals the aggTrades-derived trade VWAP. agg_trade_count differs (individual vs aggregated trades) and is not used by any pilot rule.",
+  "unchanged": "All rules, thresholds, warmup, evaluation window, costs, funding and multiplicity procedure are unchanged. The signed bar PnL correction is independent of this substitution.",
+  "classification": "Historical exploratory; documented data-source substitution, not independent confirmation."
+}

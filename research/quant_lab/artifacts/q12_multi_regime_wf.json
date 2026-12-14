@@ -1,5 +1,5 @@
 {
-  "status": "INVALID_PENDING_RERUN",
+  "status": "HISTORICAL_EXPLORATORY_WALK_FORWARD",
   "cutoff_exclusive": "2025-05-30 00:00:00+00:00",
   "preregistration": "research/quant_lab/phase11/q12_multi_regime_preregister.json",
   "classifier": "ATR14/close train-only p50/p80, ATR shock + relvol>1.5, or ADX14>=25 and ER96>=0.35; other states split by train p50",
@@ -9,6 +9,11 @@
       "asset": "BTC",
       "status": "OK",
       "bars": 23040,
+      "data_quality": {
+        "duplicates": 0,
+        "missing_15m_bars": 0,
+        "missing_ohlcv": 0
+      },
       "start": "2024-10-02 00:00:00+00:00",
       "end": "2025-05-29 23:45:00+00:00",
       "train_end": "2025-01-30 00:00:00+00:00",
@@ -369,19 +374,19 @@
           "fees_usdt": 0.7,
           "funding_usdt": -25.32887,
           "net_return_pct": 65.2848,
-          "benchmark_note": "Daily close buy-and-hold proxy; funding fraction deducted; 7 bps each side (6 bps taker + 1 bp configured slippage)."
+          "benchmark_note": "Daily close buy/hold proxy; funding fraction deducted; 1.4bp each side based on base taker fee plus configured slippage."
         }
-      ],
-      "data_quality": {
-        "duplicates": 0,
-        "missing_15m_bars": 0,
-        "missing_ohlcv": 0
-      }
+      ]
     },
     {
       "asset": "ETH",
       "status": "OK",
       "bars": 23040,
+      "data_quality": {
+        "duplicates": 0,
+        "missing_15m_bars": 0,
+        "missing_ohlcv": 0
+      },
       "start": "2024-10-02 00:00:00+00:00",
       "end": "2025-05-29 23:45:00+00:00",
       "train_end": "2025-01-30 00:00:00+00:00",
@@ -410,10 +415,10 @@
           "RANGE": -0.0005887657798638868
         },
         "REDUCED_EXPOSURE_0.5": {
-          "SHOCK": 0.0024793470027326125,
-          "TREND": -0.043096113648805945,
-          "HIGH_VOL": 0.0009763920455399711,
-          "RANGE": -0.0017347651211678103
+          "SHOCK": 0.0025062076593259284,
+          "TREND": -0.04299633183870477,
+          "HIGH_VOL": 0.0010026235423874397,
+          "RANGE": -0.0017310452677768947
         },
         "CASH": {
           "SHOCK": 0.0,
@@ -525,18 +530,18 @@
         },
         {
           "action": "REDUCED_EXPOSURE_0.5",
-          "full_compound_monthly_pct": -1.936,
-          "test_compound_monthly_pct": -1.4086,
+          "full_compound_monthly_pct": -1.9458,
+          "test_compound_monthly_pct": -1.4699,
           "test_monthly_history": [
             {
               "month": "2025-01",
-              "return_pct": -3.9909,
+              "return_pct": -4.2251,
               "obs_days": 2,
               "is_partial": true
             },
             {
               "month": "2025-02",
-              "return_pct": 1.177,
+              "return_pct": 1.1779,
               "obs_days": 28,
               "is_partial": false
             },
@@ -548,27 +553,27 @@
             },
             {
               "month": "2025-04",
-              "return_pct": -1.8751,
+              "return_pct": -1.8765,
               "obs_days": 30,
               "is_partial": false
             },
             {
               "month": "2025-05",
-              "return_pct": -0.7941,
+              "return_pct": -0.7947,
               "obs_days": 29,
               "is_partial": true
             }
           ],
-          "max_drawdown_pct": -23.63,
+          "max_drawdown_pct": -23.66,
           "sharpe": -1.04,
-          "cycles_total": 309,
-          "cycles_per_observed_month": 38.625,
+          "cycles_total": 311,
+          "cycles_per_observed_month": 38.875,
           "exposure_pct": 96.57,
-          "avg_notional_usdt": 79.01,
-          "avg_effective_leverage": 0.172,
-          "fees_usdt": 16.3036,
-          "funding_usdt": 1.516,
-          "net_return_pct": -14.5
+          "avg_notional_usdt": 79.14,
+          "avg_effective_leverage": 0.173,
+          "fees_usdt": 16.5213,
+          "funding_usdt": 1.5232,
+          "net_return_pct": -14.57
         },
         {
           "action": "CASH",
@@ -639,10 +644,10 @@
               "RANGE": -0.0005887657798638868
             },
             "REDUCED_EXPOSURE_0.5": {
-              "SHOCK": 0.0024793470027326125,
-              "TREND": -0.043096113648805945,
-              "HIGH_VOL": 0.0009763920455399711,
-              "RANGE": -0.0017347651211678103
+              "SHOCK": 0.0025062076593259284,
+              "TREND": -0.04299633183870477,
+              "HIGH_VOL": 0.0010026235423874397,
+              "RANGE": -0.0017310452677768947
             },
             "CASH": {
               "SHOCK": 0.0,
@@ -742,19 +747,19 @@
           "fees_usdt": 0.7,
           "funding_usdt": -26.95914,
           "net_return_pct": 5.3369,
-          "benchmark_note": "Daily close buy-and-hold proxy; funding fraction deducted; 7 bps each side (6 bps taker + 1 bp configured slippage)."
+          "benchmark_note": "Daily close buy/hold proxy; funding fraction deducted; 1.4bp each side based on base taker fee plus configured slippage."
         }
-      ],
-      "data_quality": {
-        "duplicates": 0,
-        "missing_15m_bars": 0,
-        "missing_ohlcv": 0
-      }
+      ]
     },
     {
       "asset": "SOL",
       "status": "OK",
       "bars": 23040,
+      "data_quality": {
+        "duplicates": 0,
+        "missing_15m_bars": 0,
+        "missing_ohlcv": 0
+      },
       "start": "2024-10-02 00:00:00+00:00",
       "end": "2025-05-29 23:45:00+00:00",
       "train_end": "2025-01-30 00:00:00+00:00",
@@ -785,8 +790,8 @@
         "REDUCED_EXPOSURE_0.5": {
           "SHOCK": 0.0,
           "TREND": 0.0,
-          "HIGH_VOL": -0.0005665590523579405,
-          "RANGE": -0.00199875510675889
+          "HIGH_VOL": -0.0005803092878968844,
+          "RANGE": -0.0019432891213723741
         },
         "CASH": {
           "SHOCK": 0.0,
@@ -898,8 +903,8 @@
         },
         {
           "action": "REDUCED_EXPOSURE_0.5",
-          "full_compound_monthly_pct": 0.6807,
-          "test_compound_monthly_pct": 5.5388,
+          "full_compound_monthly_pct": 0.708,
+          "test_compound_monthly_pct": 5.5254,
           "test_monthly_history": [
             {
               "month": "2025-01",
@@ -909,19 +914,19 @@
             },
             {
               "month": "2025-02",
-              "return_pct": 19.7637,
+              "return_pct": 19.7121,
               "obs_days": 28,
               "is_partial": false
             },
             {
               "month": "2025-03",
-              "return_pct": 0.6029,
+              "return_pct": 0.6016,
               "obs_days": 31,
               "is_partial": false
             },
             {
               "month": "2025-04",
-              "return_pct": 2.6517,
+              "return_pct": 2.6459,
               "obs_days": 30,
               "is_partial": false
             },
@@ -932,16 +937,16 @@
               "is_partial": true
             }
           ],
-          "max_drawdown_pct": -18.22,
-          "sharpe": 0.54,
-          "cycles_total": 263,
-          "cycles_per_observed_month": 32.875,
+          "max_drawdown_pct": -18.0,
+          "sharpe": 0.56,
+          "cycles_total": 266,
+          "cycles_per_observed_month": 33.25,
           "exposure_pct": 94.98,
-          "avg_notional_usdt": 36.69,
+          "avg_notional_usdt": 36.92,
           "avg_effective_leverage": 0.078,
-          "fees_usdt": 12.5052,
-          "funding_usdt": -0.1916,
-          "net_return_pct": 4.47
+          "fees_usdt": 12.6897,
+          "funding_usdt": -0.1832,
+          "net_return_pct": 4.69
         },
         {
           "action": "CASH",
@@ -1014,8 +1019,8 @@
             "REDUCED_EXPOSURE_0.5": {
               "SHOCK": 0.0,
               "TREND": 0.0,
-              "HIGH_VOL": -0.0005665590523579405,
-              "RANGE": -0.00199875510675889
+              "HIGH_VOL": -0.0005803092878968844,
+              "RANGE": -0.0019432891213723741
             },
             "CASH": {
               "SHOCK": 0.0,
@@ -1115,19 +1120,19 @@
           "fees_usdt": 0.7,
           "funding_usdt": -13.114875,
           "net_return_pct": 15.7456,
-          "benchmark_note": "Daily close buy-and-hold proxy; funding fraction deducted; 7 bps each side (6 bps taker + 1 bp configured slippage)."
+          "benchmark_note": "Daily close buy/hold proxy; funding fraction deducted; 1.4bp each side based on base taker fee plus configured slippage."
         }
-      ],
-      "data_quality": {
-        "duplicates": 0,
-        "missing_15m_bars": 0,
-        "missing_ohlcv": 0
-      }
+      ]
     },
     {
       "asset": "BNB",
       "status": "OK",
       "bars": 23040,
+      "data_quality": {
+        "duplicates": 0,
+        "missing_15m_bars": 0,
+        "missing_ohlcv": 0
+      },
       "start": "2024-10-02 00:00:00+00:00",
       "end": "2025-05-29 23:45:00+00:00",
       "train_end": "2025-01-30 00:00:00+00:00",
@@ -1156,10 +1161,10 @@
           "RANGE": -1.6549508675848866e-05
         },
         "REDUCED_EXPOSURE_0.5": {
-          "SHOCK": -0.009310607211608524,
-          "TREND": 0.0030610606701402254,
-          "HIGH_VOL": 0.0014190601888243058,
-          "RANGE": 0.0016201272904494707
+          "SHOCK": -0.009313269821650861,
+          "TREND": 0.003058396544010078,
+          "HIGH_VOL": 0.0014616698218883227,
+          "RANGE": 0.0016616111576130876
         },
         "CASH": {
           "SHOCK": 0.0,
@@ -1271,50 +1276,50 @@
         },
         {
           "action": "REDUCED_EXPOSURE_0.5",
-          "full_compound_monthly_pct": 1.4837,
-          "test_compound_monthly_pct": -0.157,
+          "full_compound_monthly_pct": 1.5734,
+          "test_compound_monthly_pct": -0.0987,
           "test_monthly_history": [
             {
               "month": "2025-01",
-              "return_pct": -2.7417,
+              "return_pct": -2.6056,
               "obs_days": 2,
               "is_partial": true
             },
             {
               "month": "2025-02",
-              "return_pct": -3.2729,
+              "return_pct": -3.2248,
               "obs_days": 28,
               "is_partial": false
             },
             {
               "month": "2025-03",
-              "return_pct": 3.5196,
+              "return_pct": 3.5088,
               "obs_days": 31,
               "is_partial": false
             },
             {
               "month": "2025-04",
-              "return_pct": 2.5773,
+              "return_pct": 2.6064,
               "obs_days": 30,
               "is_partial": false
             },
             {
               "month": "2025-05",
-              "return_pct": -0.5142,
+              "return_pct": -0.4917,
               "obs_days": 29,
               "is_partial": true
             }
           ],
-          "max_drawdown_pct": -12.12,
-          "sharpe": 1.23,
-          "cycles_total": 459,
-          "cycles_per_observed_month": 57.375,
+          "max_drawdown_pct": -11.45,
+          "sharpe": 1.29,
+          "cycles_total": 465,
+          "cycles_per_observed_month": 58.125,
           "exposure_pct": 87.79,
-          "avg_notional_usdt": 111.3,
-          "avg_effective_leverage": 0.204,
-          "fees_usdt": 24.1567,
-          "funding_usdt": -1.1427,
-          "net_return_pct": 11.88
+          "avg_notional_usdt": 112.12,
+          "avg_effective_leverage": 0.205,
+          "fees_usdt": 24.5092,
+          "funding_usdt": -1.1452,
+          "net_return_pct": 12.66
         },
         {
           "action": "CASH",
@@ -1385,10 +1390,10 @@
               "RANGE": -1.6549508675848866e-05
             },
             "REDUCED_EXPOSURE_0.5": {
-              "SHOCK": -0.009310607211608524,
-              "TREND": 0.0030610606701402254,
-              "HIGH_VOL": 0.0014190601888243058,
-              "RANGE": 0.0016201272904494707
+              "SHOCK": -0.009313269821650861,
+              "TREND": 0.003058396544010078,
+              "HIGH_VOL": 0.0014616698218883227,
+              "RANGE": 0.0016616111576130876
             },
             "CASH": {
               "SHOCK": 0.0,
@@ -1488,14 +1493,9 @@
           "fees_usdt": 0.7,
           "funding_usdt": 2.91158,
           "net_return_pct": 24.9676,
-          "benchmark_note": "Daily close buy-and-hold proxy; funding fraction deducted; 7 bps each side (6 bps taker + 1 bp configured slippage)."
+          "benchmark_note": "Daily close buy/hold proxy; funding fraction deducted; 1.4bp each side based on base taker fee plus configured slippage."
         }
-      ],
-      "data_quality": {
-        "duplicates": 0,
-        "missing_15m_bars": 0,
-        "missing_ohlcv": 0
-      }
+      ]
     }
   ],
   "limitations": [
@@ -1503,9 +1503,5 @@
     "Walk-forward training chooses among four actions on one chronological training split; only subsequent half is test.",
     "No L2 queue, spread time series or partial fill model; no prospective confirmation.",
     "1m/5m not suitable for grid execution conclusions."
-  ],
-  "status_before_review": "HISTORICAL_EXPLORATORY_WALK_FORWARD",
-  "invalidated_at_utc": "2026-12-14T03:18:21Z",
-  "invalid_reason": "REDUCED_EXPOSURE_0.5 was leverage=1.5 in training/controls but exposure_scale=0.5 in the composite, so the learned mapping did not match the applied action.",
-  "rerun_requirement": "Raw datasets were discarded under the 2026-12-01 data policy; reacquire 15m/4h OHLCV and 8h funding for BTC/ETH/SOL/BNB and rerun q12_multi_regime_wf.py."
+  ]
 }

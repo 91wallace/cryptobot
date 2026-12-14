@@ -57,19 +57,19 @@ Em `q11_complementary_pilots.py`, o hedge BTC é `-hedge`; o funding era subtra�
 - `q11_intraday_pilot.py`: comentário de custo corrigido para 12 bps por unidade de turnover (24 bps ida e volta).
 - `artifacts/q11_results.json` recebeu `review_notes`; o PnL não muda.
 
-## Reprodução pendente (política de dados)
+## Reaquisição e reruns executados (2026-12-14)
 
-Os datasets brutos foram removidos em 2026-12-01 (`research/knowledge/data-cleanup-and-reacquisition-20261201.md`). Para reexecutar os scripts corrigidos é necessário reaquirir:
+Os datasets brutos haviam sido removidos em 2026-12-01 (`research/knowledge/data-cleanup-and-reacquisition-20261201.md`). Foram reaquiridos via `acquire_phase11_ccxt.py` (26 datasets CCXT Binance spot/USD-M) e `acquire_q14_16_klines.py` (klines 1m Binance Vision), sempre com corte estrito `< 2025-05-30`. O Q14-Q16 usou klines 1m em substituição aos aggTrades brutos: são as mesmas negociações agregadas por minuto (OHLCV, quote volume e VWAP idênticos por definição; `agg_trade_count` difere mas não é usado). Registro: `phase11/q14_16_data_source_amendment_03.json`.
 
-| Script corrigido | Entrada necessária |
+| Rerun | Resultado |
 |---|---|
-| `q14_16_volume_vwap_pilot.py` | Binance Vision UM Futures aggTrades-derived 1m bars (BTC/ETH/SOL), 2024-12-01..2025-05-29 |
-| `volatility_breakout_3y.py` | Binance USD-M 1h OHLCV + funding 8h (BTC/ETH/SOL), 2022-04-30..2025-05-29 |
-| `q12_multi_regime_wf.py` | Binance USD-M 15m/4h OHLCV + funding 8h (BTC/ETH/SOL/BNB), até 2025-05-29 |
-| `q11_complementary_pilots.py` | 15m OHLCV + funding (BTC/ETH/SOL) |
-| `run_q11.py`, `q11_intraday_pilot.py` | 1h/4h e 1m/5m/15m spot/perp (BTC/ETH/SOL/BNB) |
+| `q14_16_volume_vwap_pilot.py` | 36 modelos; 27 primários seguem majoritariamente negativos; `family_size=30` via BY |
+| `volatility_breakout_3y.py` | BTC `-0,9201%` a.m., ETH `-1,1368%`, SOL `-1,2062%`; `q_by_30` 0,93/0,93/1,00 → sem edge |
+| `q12_multi_regime_wf.py` | 4/4 ativos; seletor não venceu o melhor controle em nenhum ativo; mapeamento treinado idêntico ao anterior |
+| `q11_complementary_pilots.py` | 8 modelos; todos negativos após a correção do funding do hedge |
+| `run_q11.py` | 60 testes de lag, 108 portfólios; rótulos de custo e exposição corrigidos |
 
-Nenhum resultado novo deve ser promovido antes desses reruns.
+Nenhum resultado foi promovido. Os datasets brutos reaquiridos devem ser descartados após esta consolidação.
 
 ## Itens menores não corrigidos (documentados)
 
