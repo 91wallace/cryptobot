@@ -9,6 +9,7 @@ Zero dependência de Streamlit, Plotly ou Glide Grid.
 import os
 import sys
 import json
+import hashlib
 import time
 import threading
 from pathlib import Path
@@ -635,14 +636,17 @@ INDEX_HTML = """<!DOCTYPE html>
                 </div>
             </div>
             <div class="uptime-col">
-                <div style="display: flex; align-items: center; gap: 5px;">
-                    <span class="pulse-dot" id="pulse-indicator"></span>
-                    <span class="uptime-label" id="uptime-status-label">ATIVO</span>
+                <div id="active-status-box">
+                    <div style="display: flex; align-items: center; gap: 5px; justify-content: flex-end;">
+                        <span class="pulse-dot" id="pulse-indicator"></span>
+                        <span class="uptime-label" id="uptime-status-label">ATIVO</span>
+                    </div>
+                    <div class="uptime-display" id="uptime-display">--h --m</div>
+                    <div class="sync-time-client">
+                        Atualizado: <span id="sync-clock">--:--:--</span>
+                    </div>
                 </div>
-                <div class="uptime-display" id="uptime-display">--h --m</div>
-                <div class="sync-time-client">
-                    Atualizado: <span id="sync-clock">--:--:--</span>
-                </div>
+                <button id="start-strat-btn" onclick="startSelectedStrategy()" style="display: none; background: #0ecb81; color: #000; border: none; border-radius: 6px; padding: 6px 16px; font-weight: 700; font-size: 0.78rem; cursor: pointer;">Iniciar</button>
             </div>
         </div>
         <div class="capsule-subbar">
@@ -832,23 +836,21 @@ INDEX_HTML = """<!DOCTYPE html>
             let byDay = {};
             history.forEach(x => { byDay[x.day] = x; });
 
-            let sorted = [...history].sort((a,b) => a.day.localeCompare(b.day));
-            let startParts = sorted[0].day.split("-").map(Number);
-            let endParts = sorted[sorted.length - 1].day.split("-").map(Number);
-            let curr = new Date(Date.UTC(startParts[0], startParts[1] - 1, startParts[2]));
-            let end = new Date(Date.UTC(endParts[0], endParts[1] - 1, endParts[2]));
+            let todayStr = new Date().toISOString().slice(0, 10);
+            let days = Object.keys(byDay).sort();
+            if (!byDay[todayStr]) {
+                days.push(todayStr);
+            }
 
             let continuous = [];
             let cum = 0;
-            let lastEndBal = sorted[0].init_balance || 0;
+            let lastEndBal = byDay[days[0]] ? (byDay[days[0]].init_balance || 0) : 0;
 
-            while (curr <= end) {
-                let y = curr.getUTCFullYear();
-                let m = String(curr.getUTCMonth() + 1).padStart(2, "0");
-                let d = String(curr.getUTCDate()).padStart(2, "0");
+            days.forEach(dayStr => {
+                let parts = dayStr.split("-");
+                let y = parts[0], m = parts[1], d = parts[2];
                 let yy = String(y).slice(-2);
                 let dayFormatted = `${d}/${m}/${yy}`;
-                let dayStr = `${y}-${m}-${d}`;
 
                 if (byDay[dayStr]) {
                     let item = byDay[dayStr];
@@ -865,7 +867,7 @@ INDEX_HTML = """<!DOCTYPE html>
                         has_trade: true
                     });
                 } else {
-                    // Dia sem trade: mantém o mesmo PnL cumulativo do dia anterior (linha horizontal)
+                    // Dia atual sem trade: adiciona apenas o ponto de hoje ao cálculo
                     continuous.push({
                         day: dayStr,
                         dayFormatted: dayFormatted,
@@ -877,8 +879,7 @@ INDEX_HTML = """<!DOCTYPE html>
                         has_trade: false
                     });
                 }
-                curr.setUTCDate(curr.getUTCDate() + 1);
-            }
+            });
             return continuous;
         }
 
@@ -895,8 +896,8 @@ INDEX_HTML = """<!DOCTYPE html>
             if (continuous.length === 0) return "";
 
             let n = continuous.length;
-            let w = 580, h = 245;
-            let padX = 14, padTop = 38, padBottom = 28;
+            let w = 580, h = 290;
+            let padX = 14, padTop = 60, padBottom = 52;
             let usableW = w - 2 * padX;
             let usableH = h - padTop - padBottom;
 
@@ -916,7 +917,7 @@ INDEX_HTML = """<!DOCTYPE html>
             // Bounds com respiro para as tags flutuantes de Máx e Mín
             let rangeMin = Math.min(minVal, 0);
             let rangeMax = Math.max(maxVal, 0.01);
-            let marginY = (rangeMax - rangeMin) * 0.08 || 0.04;
+            let marginY = (rangeMax - rangeMin) * 0.15 || 0.06;
             rangeMax += marginY;
             rangeMin -= marginY;
             let range = rangeMax - rangeMin;
@@ -1006,11 +1007,9 @@ INDEX_HTML = """<!DOCTYPE html>
             // Ponto flutuante de seleção
             svg += `<circle id="svg-hover-dot" cx="0" cy="0" r="5" fill="#0ecb81" stroke="#ffffff" stroke-width="2" style="opacity:0; transition:all 0.15s ease;" />`;
 
-            // Balão interativo de alta visibilidade (Fonte Grande) ao clicar/tocar
-            svg += `<g id="svg-balloon" style="opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.15s ease;">
-                <rect id="svg-balloon-bg" x="-115" y="-44" width="230" height="36" rx="18" fill="#111620" fill-opacity="0.95" stroke="#363945" stroke-width="1.5" />
-                <text id="svg-balloon-txt" x="0" y="-21" fill="#f3f4f6" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle">--</text>
-            </g>`;
+            // Textos minimalistas nas extremidades da linha guia (sem modal flutuante)
+            svg += `<text id="svg-crosshair-pnl" x="0" y="16" fill="#e5e7eb" font-size="11.5" font-family="monospace" font-weight="600" text-anchor="middle" style="opacity:0; pointer-events:none; transition:opacity 0.15s ease;">--</text>`;
+            svg += `<text id="svg-crosshair-date" x="0" y="${h - 10}" fill="#d1d5db" font-size="11.5" font-family="monospace" font-weight="500" text-anchor="middle" style="opacity:0; pointer-events:none; transition:opacity 0.15s ease;">--</text>`;
 
             // Marcadores de pico e vale na curva (círculos discretos com anel externo)
             svg += `<circle cx="${maxPt.cx.toFixed(1)}" cy="${maxPt.cy.toFixed(1)}" r="5.5" fill="#0ecb81" stroke="#080a0e" stroke-width="2.5" class="wave-dot" />`;
@@ -1063,9 +1062,8 @@ INDEX_HTML = """<!DOCTYPE html>
 
                 let cross = document.getElementById("svg-crosshair");
                 let dot = document.getElementById("svg-hover-dot");
-                let balloon = document.getElementById("svg-balloon");
-                let balloonTxt = document.getElementById("svg-balloon-txt");
-                let balloonBg = document.getElementById("svg-balloon-bg");
+                let crossPnl = document.getElementById("svg-crosshair-pnl");
+                let crossDate = document.getElementById("svg-crosshair-date");
 
                 if (cross) {
                     cross.setAttribute("x1", closest.cx.toFixed(1));
@@ -1078,22 +1076,20 @@ INDEX_HTML = """<!DOCTYPE html>
                     dot.setAttribute("fill", closest.pnl_cum >= 0 ? "#0ecb81" : "#f6465d");
                     dot.style.opacity = "1";
                 }
-                if (balloon && balloonTxt) {
+                if (crossPnl) {
                     let sCum = closest.pnl_cum > 0 ? "+" : "";
-                    let color = closest.pnl_cum >= 0 ? "#0ecb81" : "#f6465d";
                     let curPct = calcWaveCumPct(closest.pnl_cum);
                     let sCurPct = curPct > 0 ? "+" : "";
-                    balloonTxt.innerHTML = `<tspan fill="#9ca3af" font-size="12">${closest.dayFormatted}</tspan> <tspan dx="6" fill="${color}" font-size="13.5" font-weight="800">${sCum}${fmtPt(closest.pnl_cum, 2)} USDT (${sCurPct}${fmtPt(curPct, 2)}%)</tspan>`;
-                    if (balloonBg) {
-                        balloonBg.setAttribute("stroke", closest.pnl_cum >= 0 ? "rgba(14,203,129,0.85)" : "rgba(246,70,93,0.85)");
-                        balloonBg.setAttribute("fill", "#0d1117");
-                        balloonBg.setAttribute("width", "236");
-                        balloonBg.setAttribute("x", "-118");
-                    }
-                    let bX = Math.max(122, Math.min(458, closest.cx));
-                    let bY = closest.cy < 45 ? closest.cy + 42 : closest.cy - 12;
-                    balloon.setAttribute("transform", `translate(${bX.toFixed(1)}, ${bY.toFixed(1)})`);
-                    balloon.style.opacity = "1";
+                    let topX = Math.max(75, Math.min(505, closest.cx));
+                    crossPnl.setAttribute("x", topX.toFixed(1));
+                    crossPnl.textContent = `${sCurPct}${fmtPt(curPct, 2)}%  ${sCum}${fmtPt(closest.pnl_cum, 2)} USDT`;
+                    crossPnl.style.opacity = "1";
+                }
+                if (crossDate) {
+                    let botX = Math.max(36, Math.min(544, closest.cx));
+                    crossDate.setAttribute("x", botX.toFixed(1));
+                    crossDate.textContent = closest.dayFormatted;
+                    crossDate.style.opacity = "1";
                 }
             }
 
@@ -1122,9 +1118,7 @@ INDEX_HTML = """<!DOCTYPE html>
 
         function onStrategyChange(stratId) {
             currentStrategyId = stratId;
-            if (lastSnapshotData) {
-                updateUI(lastSnapshotData);
-            }
+            fetchStatus();
         }
 
         function updateOrdersOverlay(pos, currentPrice) {
@@ -1220,6 +1214,14 @@ INDEX_HTML = """<!DOCTYPE html>
             let cleanSym = activeSymbol.split(":")[0];
             document.getElementById("symbol-badge").innerText = cleanSym;
             document.getElementById("timeframe-badge").innerText = activeTimeframe;
+
+            let isSelectedActive = (currentStrategyId === (data.strategy_id || "apex_dinamics"));
+            let activeBox = document.getElementById("active-status-box");
+            let startBtn = document.getElementById("start-strat-btn");
+            if (activeBox && startBtn) {
+                activeBox.style.display = isSelectedActive ? "block" : "none";
+                startBtn.style.display = isSelectedActive ? "none" : "inline-block";
+            }
 
             let isRunning = (data.uptime_str && data.uptime_str !== "Parado" && data.uptime_str !== "N/A");
             let pulseEl = document.getElementById("pulse-indicator");
@@ -1326,6 +1328,7 @@ INDEX_HTML = """<!DOCTYPE html>
                 let rowsHtml = "";
                 let rev = [...cont].reverse();
                 rev.forEach(item => {
+                    if (!item.has_trade) return;
                     let uDay = item.pnl_day || 0;
                     let uCum = item.pnl_cum || 0;
                     let sDay = uDay > 0 ? "+" : "";
@@ -1347,9 +1350,28 @@ INDEX_HTML = """<!DOCTYPE html>
             }
         }
 
+        async function startSelectedStrategy() {
+            let btn = document.getElementById("start-strat-btn");
+            if (btn) { btn.disabled = true; btn.innerText = "Iniciando..."; }
+            try {
+                let res = await fetch("/api/start_strategy", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ strategy_id: currentStrategyId })
+                });
+                if (res.ok) {
+                    setTimeout(fetchStatus, 1500);
+                }
+            } catch (e) {
+                console.error("Erro ao iniciar estrategia:", e);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = "Iniciar"; }
+            }
+        }
+
         async function fetchStatus() {
             try {
-                let res = await fetch("/api/status");
+                let res = await fetch("/api/status?strategy=" + encodeURIComponent(currentStrategyId));
                 if (res.ok) {
                     let data = await res.json();
                     updateUI(data);
@@ -1367,18 +1389,87 @@ INDEX_HTML = """<!DOCTYPE html>
 </html>
 """
 
+INDEX_ETAG = hashlib.md5(INDEX_HTML.encode("utf-8")).hexdigest()
+
+
 async def handle_index(request):
-    return web.Response(text=INDEX_HTML, content_type="text/html")
+    if request.headers.get("If-None-Match") == INDEX_ETAG:
+        return web.Response(status=304)
+    resp = web.Response(
+        text=INDEX_HTML,
+        content_type="text/html",
+        headers={"ETag": INDEX_ETAG, "Cache-Control": "no-cache"},
+    )
+    resp.enable_compression()
+    return resp
 
 
 async def handle_status(request):
     snap = state_mgr.get_snapshot()
     data = snap.__dict__.copy()
-    return web.json_response(data, dumps=lambda x: json.dumps(x, default=str))
+    req_strat = request.query.get("strategy", "").strip().lower()
+    if req_strat:
+        import sqlite3
+        from datetime import datetime, timezone
+        closed_days = set()
+        db_path = BASE_DIR / "data" / "bot.db"
+        if db_path.exists():
+            try:
+                conn = sqlite3.connect(str(db_path))
+                rows = conn.execute(
+                    "SELECT DISTINCT substr(ts, 1, 10) FROM ordens WHERE strategy = ? "
+                    "AND papel IN ('alvo', 'stop_executado', 'stop_manual', 'stop_trailing', 'grid_tp', 'trailing_stop', 'stop')",
+                    (req_strat,),
+                ).fetchall()
+                conn.close()
+                closed_days = {r[0] for r in rows if r and r[0]}
+            except Exception:
+                closed_days = set()
+        filtered_hist = [h for h in (data.get("daily_pnl_history") or []) if h.get("day") in closed_days]
+        today_str = datetime.now(timezone.utc).date().isoformat()
+        today_entry = next((h for h in filtered_hist if h.get("day") == today_str), None)
+        total_30d = sum(float(h.get("pnl_usdt") or 0.0) for h in filtered_hist)
+        init_bal = float(filtered_hist[0].get("init_balance") or 0.0) if filtered_hist else 0.0
+        total_30d_pct = (total_30d / init_bal * 100.0) if init_bal > 0 else 0.0
+        data["daily_pnl_history"] = filtered_hist
+        data["pnl_30d_usdt"] = round(total_30d, 4)
+        data["pnl_30d_pct"] = round(total_30d_pct, 2)
+        data["pnl_today_usdt"] = round(float(today_entry.get("pnl_usdt") or 0.0), 4) if today_entry else 0.0
+        data["pnl_today_pct"] = round(float(today_entry.get("pnl_pct") or 0.0), 2) if today_entry else 0.0
+        data["recent_trades"] = [t for t in (data.get("recent_trades") or []) if (t.get("strategy") or "").lower() == req_strat]
+    resp = web.json_response(data, dumps=lambda x: json.dumps(x, default=str))
+    resp.enable_compression()
+    return resp
 
 
 async def handle_health(request):
     return web.json_response({"status": "ok", "time": time.time()})
+
+
+async def handle_start_strategy(request):
+    try:
+        body = await request.json()
+        strat_id = str(body.get("strategy_id", "")).strip().lower()
+        if strat_id not in ("apex_dinamics", "news_action"):
+            return web.json_response({"ok": False, "error": "Estratégia inválida"}, status=400)
+        env_path = BASE_DIR / ".env"
+        if env_path.exists():
+            lines = env_path.read_text(encoding="utf-8").splitlines()
+            updated = False
+            for i, line in enumerate(lines):
+                if line.startswith("ESTRATEGIA="):
+                    lines[i] = f"ESTRATEGIA={strat_id}"
+                    updated = True
+                    break
+            if not updated:
+                lines.append(f"ESTRATEGIA={strat_id}")
+            env_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        os.environ["ESTRATEGIA"] = strat_id
+        import subprocess
+        subprocess.Popen(["bash", "-c", f"cd {BASE_DIR} && ./stop_bot.sh; ./start_bot.sh"])
+        return web.json_response({"ok": True, "strategy_id": strat_id})
+    except Exception as exc:
+        return web.json_response({"ok": False, "error": str(exc)}, status=500)
 
 
 def create_app():
@@ -1386,6 +1477,7 @@ def create_app():
     app.router.add_get("/", handle_index)
     app.router.add_get("/api/status", handle_status)
     app.router.add_get("/health", handle_health)
+    app.router.add_post("/api/start_strategy", handle_start_strategy)
     return app
 
 
