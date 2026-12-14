@@ -1,0 +1,267 @@
+{
+  "status": "HISTORICAL_EXPLORATORY",
+  "asset": "SOL perp",
+  "timeframe": "15m",
+  "start": "2024-10-29 11:45:00+00:00",
+  "end": "2025-05-29 23:45:00+00:00",
+  "cutoff_exclusive": "2025-05-30 00:00:00+00:00",
+  "regime": "ATR14/close above causal prior rolling 96-bar 80th percentile => STANDBY",
+  "reference_config": "GE_DYNAMIC_CAP8-like experimental config",
+  "findings": [
+    {
+      "variant": "reference",
+      "net_return_pct": -25.44,
+      "max_drawdown_pct": -25.79,
+      "sharpe": -2.39,
+      "cycles": 81,
+      "exposure_pct": 30.64,
+      "fees_usdt": 1.7119,
+      "funding_usdt": -0.0352,
+      "compound_monthly_return_pct": -3.9141,
+      "median_monthly_return_pct": 0.0,
+      "best_month": {
+        "month": "2025-05",
+        "return_pct": 0.0
+      },
+      "worst_month": {
+        "month": "2024-12",
+        "return_pct": -12.4911
+      },
+      "profitable_months_pct": 0.0,
+      "monthly_returns": [
+        {
+          "month": "2024-11",
+          "return_pct": -4.9967,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-12",
+          "return_pct": -12.4911,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-01",
+          "return_pct": -8.6789,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ]
+    },
+    {
+      "variant": "recenter_static",
+      "net_return_pct": -1.78,
+      "max_drawdown_pct": -2.24,
+      "sharpe": 0.0,
+      "cycles": 4,
+      "exposure_pct": 0.17,
+      "fees_usdt": 0.1624,
+      "funding_usdt": -0.0068,
+      "compound_monthly_return_pct": 0.0,
+      "median_monthly_return_pct": 0.0,
+      "best_month": {
+        "month": "2025-05",
+        "return_pct": 0.0
+      },
+      "worst_month": {
+        "month": "2024-11",
+        "return_pct": 0.0
+      },
+      "profitable_months_pct": 0.0,
+      "monthly_returns": [
+        {
+          "month": "2024-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ]
+    },
+    {
+      "variant": "volatility_regime_suspend_p80",
+      "net_return_pct": 34.42,
+      "max_drawdown_pct": -24.47,
+      "sharpe": 1.48,
+      "cycles": 389,
+      "exposure_pct": 87.17,
+      "fees_usdt": 8.4576,
+      "funding_usdt": -0.8322,
+      "compound_monthly_return_pct": 4.5915,
+      "median_monthly_return_pct": 7.3164,
+      "best_month": {
+        "month": "2024-12",
+        "return_pct": 20.5471
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -16.0513
+      },
+      "profitable_months_pct": 71.43,
+      "monthly_returns": [
+        {
+          "month": "2024-11",
+          "return_pct": 0.2891,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2024-12",
+          "return_pct": 20.5471,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-01",
+          "return_pct": -1.7551,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 14.2902,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 7.3164,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -16.0513,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 11.456,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ]
+    }
+  ],
+  "split_checks": [
+    {
+      "period": "early",
+      "start": "2024-10-31 13:45:00+00:00",
+      "end": "2025-01-31 23:45:00+00:00",
+      "variant": "reference",
+      "net_return_pct": -25.44,
+      "compound_monthly_return_pct": -8.7109,
+      "max_drawdown_pct": -25.79,
+      "cycles": 81,
+      "exposure_pct": 69.75,
+      "fees_usdt": 1.7119,
+      "funding_usdt": -0.0352
+    },
+    {
+      "period": "early",
+      "start": "2024-10-31 13:45:00+00:00",
+      "end": "2025-01-31 23:45:00+00:00",
+      "variant": "volatility_regime_suspend_p80",
+      "net_return_pct": 17.13,
+      "compound_monthly_return_pct": 5.8573,
+      "max_drawdown_pct": -8.67,
+      "cycles": 149,
+      "exposure_pct": 88.47,
+      "fees_usdt": 2.4701,
+      "funding_usdt": -0.6079
+    },
+    {
+      "period": "late",
+      "start": "2025-02-01 00:00:00+00:00",
+      "end": "2025-05-29 23:45:00+00:00",
+      "variant": "reference",
+      "net_return_pct": 27.27,
+      "compound_monthly_return_pct": 7.4191,
+      "max_drawdown_pct": -5.68,
+      "cycles": 113,
+      "exposure_pct": 97.22,
+      "fees_usdt": 1.6367,
+      "funding_usdt": -0.1045
+    },
+    {
+      "period": "late",
+      "start": "2025-02-01 00:00:00+00:00",
+      "end": "2025-05-29 23:45:00+00:00",
+      "variant": "volatility_regime_suspend_p80",
+      "net_return_pct": 7.97,
+      "compound_monthly_return_pct": 2.9204,
+      "max_drawdown_pct": -23.81,
+      "cycles": 240,
+      "exposure_pct": 86.14,
+      "fees_usdt": 4.544,
+      "funding_usdt": -0.1742
+    }
+  ],
+  "unsupported_by_engine": [
+    "asymmetric buy/sell ladder",
+    "variable per-order notional",
+    "asset selector",
+    "trend_only recenter semantics not implemented in run_grid_v2"
+  ]
+}

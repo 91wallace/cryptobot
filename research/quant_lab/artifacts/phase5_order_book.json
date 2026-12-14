@@ -1,0 +1,125 @@
+{
+  "generated_at_utc": "2026-11-29T14:35:05.380084+00:00",
+  "family": "Q08_B_ORDER_BOOK_IMBALANCE",
+  "classification": "DATA_INSUFFICIENT",
+  "multi_week_tick_l2_available_for_free": false,
+  "multi_week_pct_depth_available_for_free": true,
+  "public_historical_l2_audit": {
+    "probes": {
+      "binance_vision_um_bookTicker_2025_04_01": {
+        "url": "https://data.binance.vision/data/futures/um/daily/bookTicker/SOLUSDT/SOLUSDT-bookTicker-2025-04-01.zip",
+        "http_status": 404,
+        "available": false
+      },
+      "binance_vision_um_bookDepth_2025_04_01": {
+        "url": "https://data.binance.vision/data/futures/um/daily/bookDepth/SOLUSDT/SOLUSDT-bookDepth-2025-04-01.zip",
+        "http_status": 200,
+        "available": true,
+        "schema_type": "percentage_depth_snapshots_only (-5%..+5%, columns: timestamp,percentage,depth,notional; NOT tick L2 deltas)"
+      }
+    },
+    "kucoin_public_rest_depth": "Live snapshot only (depth20/depth100); no multi-week historical L2 delta archive",
+    "bybit_public_orderbook": "Historical L2 archives require institutional/commercial portal or live WebSocket capture",
+    "synthetic_l2_from_ohlcv_forbidden": true
+  },
+  "local_hft_capture_validation": {
+    "bbo_rows": 1708,
+    "trades_rows": 48,
+    "capture_duration_sec": 121.12,
+    "raw_bbo_monotonic": true,
+    "raw_trades_monotonic": true,
+    "crossed_book_count": 0,
+    "zero_or_neg_qty_count": 0,
+    "bbo_gaps_gt_2s": 1,
+    "mean_spread_bps": 0.57,
+    "median_spread_bps": 0.2808,
+    "mean_abs_obi_l1": 0.62,
+    "microprice_minus_mid_abs_mean": 0.001357,
+    "trades_aligned_to_prior_bbo": 48,
+    "trades_inside_or_at_touch": 48,
+    "trades_matching_touch_aggressor_side": 40,
+    "short_diagnostic_obi_lag10_corr": 0.224,
+    "statistically_inferential": false,
+    "diagnostic_caveat": "Sample spans ~2 minutes only; validates mechanics and alignment, NOT alpha/strategy viability."
+  },
+  "hftbacktest_npz_validation": {
+    "present": true,
+    "events_count": 120668,
+    "dtype_fields": [
+      "ev",
+      "exch_ts",
+      "local_ts",
+      "px",
+      "qty",
+      "order_id",
+      "ival",
+      "fval"
+    ],
+    "exch_ts_monotonic": false,
+    "local_ts_monotonic": false,
+    "min_exch_ts": 1795718464685000000,
+    "max_exch_ts": 1795718586046000000
+  },
+  "hft_bridge_smoke": {
+    "status": "OPERACIONAL",
+    "version": "2.4.4",
+    "asset_class": "BacktestAsset",
+    "live_feature": false,
+    "available_symbols": [
+      "BacktestAsset",
+      "HashMapMarketDepthBacktest",
+      "ROIVectorMarketDepthBacktest",
+      "Recorder"
+    ]
+  },
+  "independent_l2_collector": {
+    "module": "research/quant_lab/phase5/l2_collector.py",
+    "reuses_ws_engine": "tools/kucoin_ws_engine.py",
+    "persistent_daemon_started": false,
+    "touches_grid_expert": false,
+    "offline_reconstruction_smoke": {
+      "ws_engine_available": true,
+      "snapshot_delta_ok": true,
+      "gap_triggers_resync": true,
+      "crossed_book_triggers_resync": true,
+      "sequence_gaps": 1,
+      "crossed_events": 1,
+      "resync_count": 2
+    },
+    "capacity_estimates": {
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT"
+      ],
+      "per_asset_estimates": {
+        "BTCUSDT": {
+          "avg_msgs_per_sec": 35.0,
+          "bandwidth_kbps": 110.0,
+          "raw_mb_per_day": 950.0,
+          "parquet_zstd_mb_per_day": 140.0
+        },
+        "ETHUSDT": {
+          "avg_msgs_per_sec": 30.0,
+          "bandwidth_kbps": 95.0,
+          "raw_mb_per_day": 820.0,
+          "parquet_zstd_mb_per_day": 120.0
+        },
+        "SOLUSDT": {
+          "avg_msgs_per_sec": 22.0,
+          "bandwidth_kbps": 70.0,
+          "raw_mb_per_day": 600.0,
+          "parquet_zstd_mb_per_day": 90.0
+        }
+      },
+      "aggregate_bandwidth_kbps": 275.0,
+      "estimated_cpu_cores_single_async_loop": "0.15 - 0.35 cores (1 Python asyncio process)",
+      "estimated_ram_mb": 256,
+      "daily_compressed_zstd_mb": 350.0,
+      "monthly_compressed_zstd_gb": 10.25,
+      "rotation_policy": "Hourly Parquet shards with zstd compression (flush every 5,000 events or 60s)",
+      "retention_policy": "Keep compressed hourly Parquet shards up to 90 days; never commit to Git",
+      "reconnect_and_resync_protocol": "1) Buffer WS deltas during snapshot REST fetch; 2) Anchor L2 state at snapshot sequence S; 3) Replay deltas with seqEnd > S without gaps; 4) On gap or crossed book, clear book and re-fetch snapshot."
+    }
+  }
+}

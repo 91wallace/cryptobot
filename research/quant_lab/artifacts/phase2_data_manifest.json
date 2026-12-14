@@ -1,0 +1,308 @@
+{
+  "generated_at_utc": "2026-11-29T13:24:54.993455+00:00",
+  "holdout_30pct_status": "SEALED_AND_UNTOUCHED",
+  "datasets": {
+    "binanceusdm_mark_ETH_1h": {
+      "key": "binanceusdm_mark_ETH_1h",
+      "source": "binanceusdm",
+      "kind": "mark_price",
+      "asset": "ETH",
+      "rows": 43801,
+      "sha256": "9c3680d7a70e619097d167a6d0eddec0b299648cb8ab21f61c26c1a16195d9ec",
+      "splits": {
+        "n": 43801,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30660,
+        "start_utc": "2021-11-30T12:00:00+00:00",
+        "dev_end_utc": "2024-05-30T23:00:00+00:00",
+        "val_end_utc": "2025-05-30T23:00:00+00:00",
+        "holdout_start_utc": "2025-05-31T00:00:00+00:00",
+        "end_utc": "2026-11-29T12:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_index_ETH_1h": {
+      "key": "binanceusdm_index_ETH_1h",
+      "source": "binanceusdm",
+      "kind": "index_price",
+      "asset": "ETH",
+      "rows": 43801,
+      "sha256": "17d71ae59d0416a77fc378681cfc891a79529ef8bb394107601ba89ac27b2d3f",
+      "splits": {
+        "n": 43801,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30660,
+        "start_utc": "2021-11-30T12:00:00+00:00",
+        "dev_end_utc": "2024-05-30T23:00:00+00:00",
+        "val_end_utc": "2025-05-30T23:00:00+00:00",
+        "holdout_start_utc": "2025-05-31T00:00:00+00:00",
+        "end_utc": "2026-11-29T12:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_mark_SOL_1h": {
+      "key": "binanceusdm_mark_SOL_1h",
+      "source": "binanceusdm",
+      "kind": "mark_price",
+      "asset": "SOL",
+      "rows": 43801,
+      "sha256": "546ba17c02523d6c85e353d8878920c24877397d5f6db1eb3d00aa4939128501",
+      "splits": {
+        "n": 43801,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30660,
+        "start_utc": "2021-11-30T12:00:00+00:00",
+        "dev_end_utc": "2024-05-30T23:00:00+00:00",
+        "val_end_utc": "2025-05-30T23:00:00+00:00",
+        "holdout_start_utc": "2025-05-31T00:00:00+00:00",
+        "end_utc": "2026-11-29T12:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_index_SOL_1h": {
+      "key": "binanceusdm_index_SOL_1h",
+      "source": "binanceusdm",
+      "kind": "index_price",
+      "asset": "SOL",
+      "rows": 43801,
+      "sha256": "2e1d7c25813f13ce1b61f2cf1b81dd6198d0f1d242b3c1e7f91d6a76e4c1e2e3",
+      "splits": {
+        "n": 43801,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30660,
+        "start_utc": "2021-11-30T12:00:00+00:00",
+        "dev_end_utc": "2024-05-30T23:00:00+00:00",
+        "val_end_utc": "2025-05-30T23:00:00+00:00",
+        "holdout_start_utc": "2025-05-31T00:00:00+00:00",
+        "end_utc": "2026-11-29T12:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_mark_BTC_1h": {
+      "key": "binanceusdm_mark_BTC_1h",
+      "source": "binanceusdm",
+      "kind": "mark_price",
+      "asset": "BTC",
+      "rows": 43801,
+      "sha256": "2ff3abe8eaff024bc0327c5ba31a3f778d1d483f8fcd4dce7ddb4d28f8280cae",
+      "splits": {
+        "n": 43801,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30660,
+        "start_utc": "2021-11-30T12:00:00+00:00",
+        "dev_end_utc": "2024-05-30T23:00:00+00:00",
+        "val_end_utc": "2025-05-30T23:00:00+00:00",
+        "holdout_start_utc": "2025-05-31T00:00:00+00:00",
+        "end_utc": "2026-11-29T12:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_index_BTC_1h": {
+      "key": "binanceusdm_index_BTC_1h",
+      "source": "binanceusdm",
+      "kind": "index_price",
+      "asset": "BTC",
+      "rows": 43801,
+      "sha256": "ae0c3781561fe353423398ed268b9958456bc3b480c95443853ffb57911b81f2",
+      "splits": {
+        "n": 43801,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30660,
+        "start_utc": "2021-11-30T12:00:00+00:00",
+        "dev_end_utc": "2024-05-30T23:00:00+00:00",
+        "val_end_utc": "2025-05-30T23:00:00+00:00",
+        "holdout_start_utc": "2025-05-31T00:00:00+00:00",
+        "end_utc": "2026-11-29T12:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    }
+  },
+  "synchronization_audits": {
+    "ETH": {
+      "dev_val_1h_aligned_bars": 30659,
+      "start_utc": "2021-11-30T11:00:00+00:00",
+      "end_utc": "2025-05-30T22:00:00+00:00",
+      "mark_coverage_pct": 100.0,
+      "index_coverage_pct": 100.0,
+      "funding_settlements_dev_val": 3832,
+      "funding_settlement_hours_utc": [
+        0,
+        8,
+        16
+      ],
+      "non_8h_interval_count": 0,
+      "negative_funding_pct": 16.1,
+      "funding_rate_bps_stats": {
+        "p01": -1.869,
+        "p05": -0.675,
+        "median": 0.758,
+        "mean": 0.647,
+        "p95": 1.98,
+        "p99": 4.708
+      },
+      "observed_basis_bps": {
+        "p01": -8.52,
+        "p05": -6.69,
+        "median": -4.0,
+        "mean": -2.57,
+        "p95": 7.34,
+        "p99": 10.32,
+        "min": -252.25,
+        "max": 114.57
+      },
+      "observed_vs_estimated": {
+        "observed": [
+          "Spot 1h OHLCV (binance)",
+          "Perp 1h OHLCV (binanceusdm)",
+          "Mark 1h OHLCV (binanceusdm)",
+          "Index 1h OHLCV (binanceusdm)",
+          "Realized 8h Funding (binanceusdm)"
+        ],
+        "modeled_or_unavailable": [
+          "Historical 1h L1 Bid/Ask spread (modeled conservatively as asset slippage bps; live L1 not archived over 5 years)",
+          "Historical announced/predicted funding rate prior to settlement (unavailable historically -> decision strictly uses lagged realized MA21)",
+          "Spot-to-Perp cross-exchange transfer latency (mitigated by modeling same-ecosystem unified account / internal transfer)"
+        ]
+      }
+    },
+    "SOL": {
+      "dev_val_1h_aligned_bars": 30659,
+      "start_utc": "2021-11-30T11:00:00+00:00",
+      "end_utc": "2025-05-30T22:00:00+00:00",
+      "mark_coverage_pct": 100.0,
+      "index_coverage_pct": 100.0,
+      "funding_settlements_dev_val": 3884,
+      "funding_settlement_hours_utc": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22
+      ],
+      "non_8h_interval_count": 101,
+      "negative_funding_pct": 30.1,
+      "funding_rate_bps_stats": {
+        "p01": -19.505,
+        "p05": -3.24,
+        "median": 0.731,
+        "mean": -0.579,
+        "p95": 2.521,
+        "p99": 5.625
+      },
+      "observed_basis_bps": {
+        "p01": -19.26,
+        "p05": -10.59,
+        "median": -4.14,
+        "mean": -4.66,
+        "p95": 8.45,
+        "p99": 12.73,
+        "min": -2391.24,
+        "max": 60.55
+      },
+      "observed_vs_estimated": {
+        "observed": [
+          "Spot 1h OHLCV (binance)",
+          "Perp 1h OHLCV (binanceusdm)",
+          "Mark 1h OHLCV (binanceusdm)",
+          "Index 1h OHLCV (binanceusdm)",
+          "Realized 8h Funding (binanceusdm)"
+        ],
+        "modeled_or_unavailable": [
+          "Historical 1h L1 Bid/Ask spread (modeled conservatively as asset slippage bps; live L1 not archived over 5 years)",
+          "Historical announced/predicted funding rate prior to settlement (unavailable historically -> decision strictly uses lagged realized MA21)",
+          "Spot-to-Perp cross-exchange transfer latency (mitigated by modeling same-ecosystem unified account / internal transfer)"
+        ]
+      }
+    },
+    "BTC": {
+      "dev_val_1h_aligned_bars": 30659,
+      "start_utc": "2021-11-30T11:00:00+00:00",
+      "end_utc": "2025-05-30T22:00:00+00:00",
+      "mark_coverage_pct": 100.0,
+      "index_coverage_pct": 100.0,
+      "funding_settlements_dev_val": 3832,
+      "funding_settlement_hours_utc": [
+        0,
+        8,
+        16
+      ],
+      "non_8h_interval_count": 0,
+      "negative_funding_pct": 13.44,
+      "funding_rate_bps_stats": {
+        "p01": -0.995,
+        "p05": -0.378,
+        "median": 0.79,
+        "mean": 0.7,
+        "p95": 1.711,
+        "p99": 4.508
+      },
+      "observed_basis_bps": {
+        "p01": -7.36,
+        "p05": -6.23,
+        "median": -3.94,
+        "mean": -2.56,
+        "p95": 6.92,
+        "p99": 10.15,
+        "min": -185.75,
+        "max": 31.65
+      },
+      "observed_vs_estimated": {
+        "observed": [
+          "Spot 1h OHLCV (binance)",
+          "Perp 1h OHLCV (binanceusdm)",
+          "Mark 1h OHLCV (binanceusdm)",
+          "Index 1h OHLCV (binanceusdm)",
+          "Realized 8h Funding (binanceusdm)"
+        ],
+        "modeled_or_unavailable": [
+          "Historical 1h L1 Bid/Ask spread (modeled conservatively as asset slippage bps; live L1 not archived over 5 years)",
+          "Historical announced/predicted funding rate prior to settlement (unavailable historically -> decision strictly uses lagged realized MA21)",
+          "Spot-to-Perp cross-exchange transfer latency (mitigated by modeling same-ecosystem unified account / internal transfer)"
+        ]
+      }
+    }
+  }
+}

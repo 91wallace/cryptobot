@@ -1,0 +1,8 @@
+{
+  "amendment_id": "Q12_FROZEN_CANDIDATE_VALIDATION_01A",
+  "before_corrected_rerun": true,
+  "reason": "The initial three-year run lacked pre-start history for a valid warm-up in block 1.",
+  "change": "Fetch 45 calendar days before the declared 2022-05-30 evaluation start solely for causal indicator warm-up. No PnL/orders are evaluated before 2022-05-30.",
+  "discarded_artifact": "research/quant_lab/artifacts/q12_candidate_validation_initial_no_warmup_discarded.json",
+  "original_preregister_unchanged": "research/quant_lab/phase11/q12_candidate_validation_preregister.json"
+}

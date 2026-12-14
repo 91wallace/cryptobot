@@ -1,0 +1,31 @@
+{
+  "phase": 11,
+  "status": "PREREGISTERED_EXPLORATORY",
+  "created_utc": "2026-11-30",
+  "data_cutoff_utc": "2025-05-29T23:59:59Z",
+  "holdout_accessed": false,
+  "independent_confirmation": "Prospective only, after candidate freeze; no claim in this run",
+  "budget": {
+    "q11": "4 assets (BTC, ETH, SOL, BNB) x 2 markets (spot/perp) x 2 timeframes (1h/4h) x 5 lags; one fixed 72-bar rolling beta rule; no cartesian tuning",
+    "q12": "SOL 15m; frozen GE_DYNAMIC_CAP8 reference plus at most three cost/spacing variants; one historical window; no parameter optimization"
+  },
+  "q11_hypotheses": [
+    {"id":"Q11-A","claim":"Lagged BTC returns predict follower returns beyond own momentum and contemporaneous beta","decision":"BH-FDR q<=0.10 and positive net return required"},
+    {"id":"Q11-B","claim":"Causal 72-bar rolling BTC beta improves exposure sizing","decision":"Exploratory only; compare fixed 1x beta hedge and unhedged momentum"},
+    {"id":"Q11-C","claim":"BTC-beta residual reversion predicts next-bar returns","decision":"Exploratory regression, no promotion without cost-positive portfolio"},
+    {"id":"Q11-D/E/F/G","claim":"Shock response, asymmetric response, multi-leader and lagging relative strength add incremental value","decision":"Diagnostic subgroup analyses only; no parameter search"}
+  ],
+  "q12_hypotheses": [
+    {"id":"Q12-A/H","claim":"A causal volatility step with an economic cost floor changes net grid expectancy","decision":"Compare step multiplier and 1x/1.5x/2x costs"},
+    {"id":"Q12-I","claim":"A single qualified incremental change may improve frozen GE_DYNAMIC_CAP8","decision":"No combination unless component independently qualifies"}
+  ],
+  "overlap": {
+    "q02":"Mean reversion already 36 configs; residual reversal overlaps and will be diagnostic only",
+    "q03":"CS momentum 8 configs plus Q10 expansion; relative strength overlaps and is exploratory",
+    "q04":"Stat-arb 8 pair/horizon configs; beta residual overlaps, but BTC lead-lag timing is distinct incremental claim",
+    "q08a":"Trade-flow failed net costs; no trade-flow features reused",
+    "q12":"Grid phases 1-15 already tested ATR spacing, dynamic levels, order/inventory sizing, recentering, regime direction, cooldown, adverse guards; only novel cost-floor/capped volatility step examined"
+  },
+  "costs": {"q11_round_trip_bps": [12,18,24], "q12_engine_cost_multipliers": [1,1.5,2]},
+  "execution_assumptions": "OHLCV bar-close signal available next bar open; grid engine conservative intrabar fills, not queue/L2-confirmed; no real orders"
+}

@@ -1,0 +1,14 @@
+{
+  "amendment_id": "Q12_BTC_CAP8_EXECUTION_NORMALIZATION_20261130",
+  "status": "PREREGISTERED_BEFORE_NARROW_RECHECK",
+  "reason": "BTC CAP8 remains the sole economically promising frozen grid candidate and its existing passive leverage comparator was ex-post.",
+  "scope": [
+    "Re-run the exact frozen BTC CAP8 config once on cached OHLCV/funding to retain equity timestamps and reconcile canonical metrics.",
+    "Summarize all 11 already-run fill-probability seeds without selecting a seed.",
+    "Use prior-semester candidate exposure and prior-180-day candidate/BTC realized volatility only to size passive BTC controls for the next block.",
+    "Compare existing baseline maker-intended execution and all-taker result; do not alter frozen config or infer queue fill rates."
+  ],
+  "parameters_changed": false,
+  "max_new_grid_runs": 1,
+  "classification": "Historical reproducibility and causal-control diagnostic only; not independent confirmation."
+}

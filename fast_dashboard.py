@@ -627,7 +627,6 @@ INDEX_HTML = """<!DOCTYPE html>
                 <div style="display: flex; align-items: center; gap: 4px;">
                     <select id="strat-selector" class="strategy-title-select" onchange="onStrategyChange(this.value)" aria-label="Estratégia ativa">
                         <option value="apex_dinamics" selected>Apex Dinamics (Lite-3.8)</option>
-                        <option value="apex_dinamics_grid">Apex Dinamics Grid</option>
                     </select>
                     <span id="strat-arrow" style="font-size: 0.72rem; color: #9ca3af; pointer-events: none;">▾</span>
                 </div>
@@ -1194,8 +1193,7 @@ INDEX_HTML = """<!DOCTYPE html>
 
             // Sincronização de Estratégias Registradas
             let strats = data.available_strategies || [
-                { id: "apex_dinamics", name: "Apex Dinamics (Lite-3.8)", symbol: data.symbol || "SOL/USDT:USDT", timeframe: data.timeframe || "5m" },
-                { id: "apex_dinamics_grid", name: "Apex Dinamics Grid", symbol: data.symbol || "SOL/USDT:USDT", timeframe: data.timeframe || "5m" }
+                { id: "apex_dinamics", name: "Apex Dinamics (Lite-3.8)", symbol: data.symbol || "SOL/USDT:USDT", timeframe: data.timeframe || "5m" }
             ];
 
             let selEl = document.getElementById("strat-selector");
@@ -1452,7 +1450,7 @@ async def handle_start_strategy(request):
     try:
         body = await request.json()
         strat_id = str(body.get("strategy_id", "")).strip().lower()
-        if strat_id not in ("apex_dinamics", "apex_dinamics_grid", "news_action"):
+        if strat_id not in ("apex_dinamics", "news_action"):
             return web.json_response({"ok": False, "error": "Estratégia inválida"}, status=400)
         env_path = BASE_DIR / ".env"
         if env_path.exists():

@@ -28,7 +28,7 @@ for p in [str(BASE_DIR), str(BASE_DIR / "core"), str(BASE_DIR / "strategies")]:
 
 from exchange import Exchange
 from risk import GerenciadorRisco, ParametrosRisco
-from strategy import Direcao, EstrategiaApexDinamicsGrid, EstrategiaFimathe, Sinal
+from strategy import Direcao, EstrategiaFimathe, Sinal
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -152,7 +152,7 @@ class Persistencia:
 # ---------------------------------------------------------------------- #
 # Bot
 # ---------------------------------------------------------------------- #
-ESTRATEGIAS_VALIDAS = ("apex_dinamics", "apex_dinamics_grid")
+ESTRATEGIAS_VALIDAS = ("apex_dinamics",)
 LITE38_FATOR_DEGRAU = 1.00
 CB_JANELA_HORAS = float(os.getenv("CB_JANELA_HORAS", "24.0"))
 CB_PAUSA_HORAS = float(os.getenv("CB_PAUSA_HORAS", "6.0"))
@@ -178,12 +178,6 @@ class Posicao:
     trailing_ativo: bool = False
     trig: float = 0.0      # avanço absoluto (no preço) que ativa o trailing
     espaco: float = 0.0    # espaçamento absoluto do stop a partir do extremo
-    # Estado do Grid de Recuperação (Apex Dinamics Grid)
-    grid_ativo: bool = False
-    grid_niveis: int = 0
-    grid_ultimo_preco: float = 0.0
-    grid_stop_ref: float = 0.0
-    grid_lote_base: float = 0.0
 
 
 class Bot:
@@ -193,11 +187,10 @@ class Bot:
         estrategia_nome = os.getenv("ESTRATEGIA", "apex_dinamics").strip().lower()
         if estrategia_nome not in ESTRATEGIAS_VALIDAS:
             estrategia_nome = "apex_dinamics"
-        self.perfil = "Apex Dinamics Grid" if estrategia_nome == "apex_dinamics_grid" else "Apex Dinamics"
+        self.perfil = "Apex Dinamics"
 
-        # Estratégia Apex Dinamics / Apex Dinamics Grid: rompimento com trailing stop (e grid de recuperação).
-        strat_cls = EstrategiaApexDinamicsGrid if estrategia_nome == "apex_dinamics_grid" else EstrategiaFimathe
-        self.estrategia = strat_cls(
+        # Estratégia Apex Dinamics: rompimento com trailing stop.
+        self.estrategia = EstrategiaFimathe(
             janela_pivo=int(os.getenv("JANELA_PIVO", "4")),
             qtd_niveis=int(os.getenv("QTD_NIVEIS", "4")),
             folga_stop=float(os.getenv("FOLGA_STOP", "0.10")),
@@ -582,53 +575,6 @@ class Bot:
         self._atualizar_trailing(p, preco)
 
         compra = p.side == "buy"
-        if isinstance(self.estrategia, EstrategiaApexDinamicsGrid):
-            if not p.grid_ativo:
-                atingiu_stop = preco <= p.stop if compra else preco >= p.stop
-                if atingiu_stop:
-                    if p.stop_order_id:
-                        self.exchange.cancelar_ordem(p.stop_order_id, p.symbol, params_stop)
-                        p.stop_order_id = None
-                    p.grid_ativo = True
-                    p.grid_stop_ref = p.stop
-                    p.grid_lote_base = p.amount
-                    p.grid_niveis = 0
-                    p.grid_ultimo_preco = p.stop
-                    p.alvo = p.entrada * (1 + self.estrategia.grid_tp_pct) if compra else p.entrada * (1 - self.estrategia.grid_tp_pct)
-                    self._salvar_posicao()
-                    log.info("Grid ativado no stop %.8g | Aguardando +2.0%% para Grid 1 | Alvo: %.8g", p.stop, p.alvo)
-                    return
-            else:
-                # Gerencia níveis do Grid (início em 2% do stop, depois step de 1%)
-                prox_gatilho = (
-                    (p.grid_stop_ref * (1 - self.estrategia.grid_start_offset_pct) if compra else p.grid_stop_ref * (1 + self.estrategia.grid_start_offset_pct))
-                    if p.grid_niveis == 0
-                    else (p.grid_ultimo_preco * (1 - self.estrategia.grid_step_pct) if compra else p.grid_ultimo_preco * (1 + self.estrategia.grid_step_pct))
-                )
-                disparou_grid = (preco <= prox_gatilho) if compra else (preco >= prox_gatilho)
-                if p.grid_niveis < self.estrategia.grid_max_levels and disparou_grid:
-                    novo_nivel = p.grid_niveis + 1
-                    novo_lote = round(p.grid_lote_base * (self.estrategia.grid_mult ** novo_nivel), 4)
-                    ordem_grid = self.exchange.abrir_posicao(p.symbol, p.side, novo_lote)
-                    self.db.registrar_ordem(ordem_grid, f"grid_{novo_nivel}")
-                    preco_exec = float(ordem_grid.get("average") or preco)
-                    nova_qtd = float(ordem_grid.get("filled") or novo_lote)
-                    p.entrada = ((p.amount * p.entrada) + (nova_qtd * preco_exec)) / (p.amount + nova_qtd)
-                    p.amount += nova_qtd
-                    p.quantidade += nova_qtd
-                    p.grid_niveis = novo_nivel
-                    p.grid_ultimo_preco = preco_exec
-                    p.alvo = p.entrada * (1 + self.estrategia.grid_tp_pct) if compra else p.entrada * (1 - self.estrategia.grid_tp_pct)
-                    self._salvar_posicao()
-                    log.info("Grid %d executado @ %.8g | Novo PM: %.8g | Total: %.4f | Alvo: %.8g",
-                             novo_nivel, preco_exec, p.entrada, p.amount, p.alvo)
-                atingiu_alvo = preco >= p.alvo if compra else preco <= p.alvo
-                if atingiu_alvo:
-                    saida = self.exchange.fechar_posicao(p.symbol, p.side, p.amount)
-                    self.db.registrar_ordem(saida, "grid_tp")
-                    self._encerrar(p, float(saida.get("average") or preco), "grid_tp")
-                return
-
         atingiu_stop = preco <= p.stop if compra else preco >= p.stop
         atingiu_alvo = preco >= p.alvo if compra else preco <= p.alvo
         if not (atingiu_stop or atingiu_alvo):

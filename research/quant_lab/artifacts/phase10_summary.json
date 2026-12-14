@@ -1,0 +1,23 @@
+{
+  "generated_at_utc": "2026-11-30T02:04:51.687074+00:00",
+  "project": "CryptoBot Quant Research Lab",
+  "phase": 10,
+  "baseline_commit": "9af334e",
+  "status": "MONTHLY_METRICS_STANDARDIZED_DASHBOARD_PRESERVED",
+  "contract_version": "1.0.0",
+  "tsmom_candidates_reported": [
+    "TSM-A",
+    "TSM-B",
+    "TSM-C"
+  ],
+  "tsmom_prospective_status": "AWAITING_FIRST_OBSERVATION",
+  "local_bot_db_status": "INSUFFICIENT_LOCAL_DB_TRADES",
+  "operations": {
+    "dashboard_modified": false,
+    "db_schema_modified": false,
+    "grid_expert_modified": false,
+    "grid_expert_interrupted": false,
+    "prior_ledgers_modified": false,
+    "real_capital_authorized": false
+  }
+}

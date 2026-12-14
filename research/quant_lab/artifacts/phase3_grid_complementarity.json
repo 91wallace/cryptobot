@@ -1,0 +1,73 @@
+{
+  "aligned_window": "2024-11-01..2025-05-29",
+  "aligned_days": 210,
+  "pairwise_daily_correlation_matrix": {
+    "TSM-A": {
+      "TSM-A": 1.0,
+      "TSM-B": 0.4292,
+      "TSM-C": 0.6832,
+      "GRID": 0.2146
+    },
+    "TSM-B": {
+      "TSM-A": 0.4292,
+      "TSM-B": 1.0,
+      "TSM-C": -0.1365,
+      "GRID": 0.1142
+    },
+    "TSM-C": {
+      "TSM-A": 0.6832,
+      "TSM-B": -0.1365,
+      "TSM-C": 1.0,
+      "GRID": 0.1658
+    },
+    "GRID": {
+      "TSM-A": 0.2146,
+      "TSM-B": 0.1142,
+      "TSM-C": 0.1658,
+      "GRID": 1.0
+    }
+  },
+  "tsm_a_vs_tsm_c_sol_correlation": 0.6832,
+  "drawdown_regime_corr_with_grid": {
+    "TSM-A": 0.1738,
+    "TSM-B": 0.0574,
+    "TSM-C": 0.1398
+  },
+  "consolidated_50_50_diagnostics": [
+    {
+      "combination": "50% GE_DYNAMIC_CAP8 + 50% TSM-A",
+      "aligned_days": 210,
+      "sol_concentration_pct": 100.0,
+      "consolidated_sharpe": 0.9445,
+      "consolidated_max_dd_pct": -15.8791,
+      "consolidated_cvar_95_pct": -3.7712,
+      "tsmom_active_exposure_mean": 0.5384
+    },
+    {
+      "combination": "50% GE_DYNAMIC_CAP8 + 50% TSM-B",
+      "aligned_days": 210,
+      "sol_concentration_pct": 50.0,
+      "consolidated_sharpe": 1.3197,
+      "consolidated_max_dd_pct": -14.5281,
+      "consolidated_cvar_95_pct": -3.4516,
+      "tsmom_active_exposure_mean": 0.9962
+    },
+    {
+      "combination": "50% GE_DYNAMIC_CAP8 + 50% TSM-C",
+      "aligned_days": 210,
+      "sol_concentration_pct": 100.0,
+      "consolidated_sharpe": 0.3583,
+      "consolidated_max_dd_pct": -9.1721,
+      "consolidated_cvar_95_pct": -1.9722,
+      "tsmom_active_exposure_mean": 0.1094
+    }
+  ],
+  "concentration_warning": "TSM-A (SOL Spot) and TSM-C (SOL Perp) both trade SOL and correlate with each other (r=0.6832); combining GE_DYNAMIC_CAP8 (SOL) + TSM-A + TSM-C yields 100% single-asset SOL exposure.",
+  "grid_prospective_paper_readonly_snapshot": {
+    "symbol": "SOL/USDT:USDT",
+    "realized_pnl": 0.0,
+    "last_updated_utc": "2026-11-28T11:30:02.674436+00:00",
+    "grid_expert_modified": false
+  },
+  "prospective_alignment_protocol": "Compare daily realized Grid Paper Runner UTC PnL returns vs prospective TSMOM cohort daily returns on overlapping UTC dates > 2026-11-29T13:27:27+00:00 without touching grid-paper-runner.service."
+}

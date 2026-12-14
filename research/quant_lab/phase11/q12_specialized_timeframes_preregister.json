@@ -1,0 +1,40 @@
+{
+  "id": "Q12_SPECIALIZED_TIMEFRAME_PILOT_01",
+  "status": "PREREGISTERED_EXPLORATORY",
+  "cutoff_exclusive_utc": "2025-05-30T00:00:00Z",
+  "window_days": 365,
+  "assets": [
+    "BTC",
+    "ETH",
+    "SOL"
+  ],
+  "timeframes": [
+    "5m",
+    "30m",
+    "1h"
+  ],
+  "reference_timeframe": "15m matrix already completed for all nine assets; included as comparator, not rerun",
+  "mechanisms": [
+    "CAP8",
+    "ATR_P80"
+  ],
+  "nominal_leverage": [
+    1.0,
+    1.5,
+    2.0,
+    3.0
+  ],
+  "walk_forward": "Per asset/timeframe chronological 50/50; choose mechanism/leverage by training compound monthly return and report later half.",
+  "execution": "Same 500 USDT, fixed config values, fees, slippage and historical funding. CCXT market lot/minimum. Native OHLCV timeframe. Closed 4h direction signal and ATR p80 state delayed causally.",
+  "budget": {
+    "assets": 3,
+    "additional_timeframes": 3,
+    "mechanisms": 2,
+    "leverage_cells": 4,
+    "splits": 2,
+    "maximum_runs": 144
+  },
+  "multiple_testing": "One fixed matrix; no parameter changes and no promotion from this pilot.",
+  "caveat": "Parameters including cooldown_bars=4 and ATR window=14 remain unchanged. Their real-time meaning varies by timeframe; comparison is sensitivity to timeframe under fixed bar parameters, not equal wall-clock execution semantics. OHLCV fill limitations persist.",
+  "holdout": "No candle at or after 2025-05-30 may be read."
+}

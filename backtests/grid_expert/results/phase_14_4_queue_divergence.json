@@ -1,0 +1,59 @@
+{
+  "capture_window_s": 121.12,
+  "trades_in_capture": 48,
+  "grid_open_mid": 71.15950000000001,
+  "grid_close_mid": 71.23400000000001,
+  "capture_low": 71.159,
+  "capture_high": 71.259,
+  "candle_penetration_entries": 1,
+  "counterfactual_models": {
+    "penetration": {
+      "equity_mtm": 100.0121,
+      "realized_pnl": -0.0028,
+      "fees_paid": 0.0028,
+      "fills_total": 1,
+      "partial_fills": 1,
+      "maker_fills": 1,
+      "taker_fills": 0,
+      "completed_cycles": 0,
+      "open_slots_count": 1,
+      "avg_time_to_fill_ms": 14984.0
+    },
+    "sufficient_volume": {
+      "equity_mtm": 100.0121,
+      "realized_pnl": -0.0028,
+      "fees_paid": 0.0028,
+      "fills_total": 1,
+      "partial_fills": 1,
+      "maker_fills": 1,
+      "taker_fills": 0,
+      "completed_cycles": 0,
+      "open_slots_count": 1,
+      "avg_time_to_fill_ms": 14984.0
+    },
+    "volume_ahead": {
+      "equity_mtm": 100.0121,
+      "realized_pnl": -0.0028,
+      "fees_paid": 0.0028,
+      "fills_total": 1,
+      "partial_fills": 1,
+      "maker_fills": 1,
+      "taker_fills": 0,
+      "completed_cycles": 0,
+      "open_slots_count": 1,
+      "avg_time_to_fill_ms": 14984.0
+    },
+    "adverse_queue": {
+      "equity_mtm": 100.0,
+      "realized_pnl": 0.0,
+      "fees_paid": 0.0,
+      "fills_total": 0,
+      "partial_fills": 0,
+      "maker_fills": 0,
+      "taker_fills": 0,
+      "completed_cycles": 0,
+      "open_slots_count": 0,
+      "avg_time_to_fill_ms": null
+    }
+  }
+}

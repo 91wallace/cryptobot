@@ -1,0 +1,195 @@
+{
+  "manifest": {
+    "manifest_name": "APEX_BASELINE_LITE38",
+    "strategy_id": "STRAT_APEX_DINAMICS_V1",
+    "profile": "Apex Dinamics (Lite-3.8)",
+    "code_version": "phase_1_v1.0.0",
+    "source_commit_reference": "afb9cf4",
+    "config_hash_sha256_16": "c2f8f53f59907d18",
+    "research_simulation_only": true,
+    "market": {
+      "exchange": "kucoinfutures",
+      "market_type": "futures",
+      "margin_mode": "cross",
+      "symbol": "SOL/USDT:USDT",
+      "quote_currency": "USDT",
+      "timeframe": "5m",
+      "candle_limit": 300,
+      "loop_interval_sec": 60
+    },
+    "declared_effective_parameters": {
+      "janela_pivo": 4,
+      "qtd_niveis": 4,
+      "romper_no_canal": true,
+      "usar_filtro_50": false,
+      "amplitude_min_pct": 0.4,
+      "amplitude_max_pct": 1.0,
+      "stop_modo": "fora_caixinha",
+      "folga_stop": 0.1,
+      "ker_filtro_ativo": true,
+      "ker_minimo": 0.25,
+      "ker_periodo": 12,
+      "atr_filtro_ativo": false,
+      "atr_periodo": 14,
+      "fator_min_atr": 0.8,
+      "fator_max_atr": 3.5,
+      "laya_veto_ativo": true,
+      "laya_bm25_min": 12.0,
+      "tipo_ordem": "LIMIT_RETESTE",
+      "post_only": true,
+      "prazo_reteste_candles": 4,
+      "politica_saida": "P90",
+      "p90_stop_pct": 2.052,
+      "p90_trigger_pct": 0.859,
+      "p90_espaco_mult": 1.0,
+      "fracao_banca": 0.333,
+      "alavancagem_max": 5,
+      "max_posicoes_abertas": 1,
+      "risco_por_trade_pct": 1.0,
+      "perda_diaria_max_pct": 30.0,
+      "rr_minimo": 1.0,
+      "cb_max_losses": 2,
+      "cb_janela_horas": 6.0,
+      "cb_pausa_horas": 6.0,
+      "apex": true
+    },
+    "audit_divergences_from_code": {
+      "active_parameters": [
+        "SYMBOL=SOL/USDT:USDT",
+        "TIMEFRAME=5m",
+        "JANELA_PIVO=4 (default in EstrategiaFimathe=3, overridden to 4 by main.py/.env)",
+        "QTD_NIVEIS=4",
+        "romper_no_canal=true (hardcoded in main.py line 203)",
+        "AMPLITUDE_MIN_PCT=0.40 (default=0.30, overridden to 0.40 by .env)",
+        "KER_FILTRO_ATIVO=true",
+        "KER_MINIMO=0.25",
+        "KER_PERIODO=12 (default=12; env var read cleanly)",
+        "TIPO_ORDEM=LIMIT_RETESTE",
+        "post_only=true (passed only in live exchange.criar_ordem, not enforced against bar open in LIMIT_RETESTE paper mode)",
+        "PRAZO_RETESTE_CANDLES=4",
+        "POLITICA_SAIDA=P90",
+        "P90_STOP_PCT=2.052",
+        "P90_TRIGGER_PCT=0.859",
+        "P90_ESPACO_MULT=1.0",
+        "FRACAO_BANCA=0.333",
+        "ALAVANCAGEM_MAX=5",
+        "PERDA_DIARIA_MAX_PCT=30.0",
+        "RR_MINIMO=1.0",
+        "CB_MAX_LOSSES=2",
+        "CB_JANELA_HORAS=6.0",
+        "CB_PAUSA_HORAS=6.0"
+      ],
+      "ignored_parameters": [
+        "amplitude_max_pct=1.0 (stored on self.amplitude_max_pct in strategies/strategy.py line 133, never checked in avaliar())",
+        "LAYA_VETO_ATIVO=true & LAYA_BM25_MIN=12.0 (present in VM .env, zero references in main.py or strategies/strategy.py; only exists in unused core/laya_telemetry.py path requiring external /home/opc/system1-reflexive)",
+        "usar_filtro_50=false (ignored whenever romper_no_canal=true)"
+      ],
+      "overridden_parameters": [
+        "risco_por_trade_pct=1.0 (completely bypassed when APEX=true or FRACAO_BANCA>0 in main.py lines 343-345, sizing uses capital*0.333*5/price = 166.5% notional)",
+        "STOP_MODO=fora_caixinha & FOLGA_STOP=0.10 (used in Sinal signal generation/MAX_STOP_PCT/R:R validation, then OVERRIDDEN at execution by P90_STOP_PCT=2.052% in _preencher_reteste / _stop_entrada)",
+        "ATR_FILTRO_ATIVO=false (disabled)"
+      ],
+      "hidden_or_implicit_behaviors": [
+        "MAX_STOP_PCT=1.5 default in main.py line 327 (not declared in .env, silently filters signals whose structural stop distance > 1.5%)",
+        "_calcular_stop_protecao_pct inside _trailing_p90 (main.py lines 646-679): silently activates BE +0.1% at +0.6% move and tightens trailing to 0.5% at +1.0% move even under P90!",
+        "tolerance R:R 0.90 in core/risk.py line 72: accepts R:R >= 0.90 when rr_minimo=1.0",
+        "detectar_pivos uses rolling(..., center=True) in strategies/strategy.py line 43-44: safe only for last index if -1..-(janela_pivo) cannot become pivots, wait—actually rolling(center=True) IS SAFE retroactively ONLY if historical signals aren't re-evaluated without causal truncation, wait: future bars inside df[:t] don't exist at bar t, and at bar t pivot at t-janela_pivo IS confirmed. We verify exact prefix invariance explicitly!",
+        "LIMIT_RETESTE vs MARKET target bug: MARKET + APEX uses sinal.alvos[-1] (main.py line 381), whereas LIMIT_RETESTE in _preencher_reteste ALWAYS uses sinal.alvos[0] (main.py line 524)",
+        "_preencher_reteste updates open_candle timestamp using int(time.time()//tf)*tf wall-clock and iterates closed candles df.iloc[:-1] with <= / >= OHLC touch (no penetration/queue model)"
+      ]
+    }
+  },
+  "dataset_integrity": {
+    "source": "binanceusdm_historical_proxy_for_kucoinfutures",
+    "symbol": "SOL/USDT:USDT",
+    "contract_type": "linear_usdt_perpetual",
+    "timeframe": "5m",
+    "timezone": "UTC",
+    "rows": 210240,
+    "start_utc": "2024-11-28 19:35:00+00:00",
+    "end_utc": "2026-11-28 19:30:00+00:00",
+    "span_days": 730.0,
+    "is_monotonic": true,
+    "duplicates": 0,
+    "gap_events": 0,
+    "missing_bars": 0,
+    "nan_ohlcv": 0,
+    "funding_points_in_window": 2189,
+    "expected_8h_funding_events": 2189,
+    "funding_coverage_pct": 100.0,
+    "gaps_filled_artificially": false,
+    "valid": true,
+    "ohlcv_cache_path": "backtests/apex_dinamics/datasets/binanceusdm_SOL_USDT_USDT_5m_730d.csv",
+    "funding_cache_path": "backtests/apex_dinamics/datasets/binanceusdm_SOL_USDT_USDT_funding_730d.csv"
+  },
+  "validation_protocol": {
+    "total_bars": 210240,
+    "development": {
+      "bars": 105120,
+      "start_utc": "2024-11-28 19:35:00+00:00",
+      "end_utc": "2025-11-28 19:30:00+00:00",
+      "pct": 50.0
+    },
+    "validation": {
+      "bars": 42048,
+      "start_utc": "2025-11-28 19:35:00+00:00",
+      "end_utc": "2026-04-23 19:30:00+00:00",
+      "pct": 20.0
+    },
+    "walk_forward_dev_val": {
+      "windows": 4,
+      "span_start_utc": "2024-11-28 19:35:00+00:00",
+      "span_end_utc": "2026-04-23 19:30:00+00:00",
+      "scheme": "anchored/rolling causal windows inside first 70% only"
+    },
+    "final_holdout": {
+      "bars": 63072,
+      "start_utc": "2026-04-23 19:35:00+00:00",
+      "end_utc": "2026-11-28 19:30:00+00:00",
+      "pct": 30.0,
+      "untouched_for_param_selection": true,
+      "prior_exposure_note": "Live VM operated SOL/USDT:USDT 5m during 2026-10-29..2026-11-25; holdout overlaps recent regime and must not be claimed as unseen for manual ideas already tested in live."
+    }
+  },
+  "causality_audit": {
+    "fractal_window": "janela_pivo=4 -> 9-bar centered window -> confirmed strictly at occ + 4 close",
+    "prefix_invariance_checked": 30,
+    "prefix_invariance_mismatches": 0,
+    "ker_reconciliation": "ker_periodo=12 uses last 12 closes (=11 consecutive diffs); same interval span for numerator & denominator; zero-denom -> ker=0.0",
+    "retroactive_fills_allowed": false
+  },
+  "risk_audit": {
+    "original_fracao_banca": 0.333,
+    "original_leverage": 5.0,
+    "original_notional_pct": 166.5,
+    "original_p90_stop_pct": 2.052,
+    "original_effective_risk_pct_before_costs": 3.4166,
+    "configured_risco_por_trade_pct_ignored_by_apex_flag": 1.0,
+    "original_daily_loss_limit_pct": 30.0,
+    "corrected_daily_loss_limit_pct": 3.0,
+    "daily_limit_semantics_A1": "resets at 00:00 UTC; tracks net realized PnL (gross - fees + funding) and blocks new entries when daily drawdown or open unrealized MTM reaches 3%; gaps/slippage can exceed 3%"
+  },
+  "p90_audit": {
+    "initial_stop_pct": 2.052,
+    "trailing_trigger_pct": 0.859,
+    "trailing_distance_mult": 1.0,
+    "stop_offset_relative_to_breakeven_at_trigger_pct": -1.193,
+    "pure_p90_protects_breakeven_on_trigger": false,
+    "hidden_protection_in_main_py": "main.py:_trailing_p90 falls back to _calcular_stop_protecao_pct (+0.6% -> +0.1% BE, +1.0% -> 0.5% trail), tightening stop ahead of pure P90",
+    "structural_stop_interaction": "stop_modo/folga_stop used ONLY for R:R & MAX_STOP_PCT=1.5% filtering at signal time, then OVERRIDDEN by P90_STOP_PCT=2.052% at fill time"
+  },
+  "laya_audit": {
+    "env_flags": {
+      "LAYA_VETO_ATIVO": true,
+      "LAYA_BM25_MIN": 12.0
+    },
+    "used_in_main_py_or_strategy_py": false,
+    "external_service_path_on_vm": "/home/opc/.system1-reflexive/context_memory.py",
+    "local_corpus_files_on_vm": [
+      "data/laya_trade_feedback.jsonl (1230 rows)",
+      ".system1-reflexive/data/default_memory.json"
+    ],
+    "historically_reproducible": false,
+    "lookahead_risk": "Mutable graveyard BM25 corpus lacks point-in-time historical snapshots; retrospective replay would inject future failure vetoes"
+  }
+}

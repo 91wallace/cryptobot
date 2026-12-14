@@ -1,0 +1,30 @@
+{
+  "family": "Q06_VOL_RISK_PREMIUM",
+  "status": "DATA_INSUFFICIENT",
+  "record": {
+    "experiment_id": "07fcf32a6125e60a",
+    "timestamp_utc": "2026-11-29T12:55:35.820217+00:00",
+    "family": "Q06_VOL_RISK_PREMIUM",
+    "variant": "VRP_OPTIONS_AUDIT",
+    "asset": "BTC_ETH",
+    "market": "options_iv_surface",
+    "timeframe": "1d",
+    "split": "audit_only",
+    "dataset_hash": "none",
+    "config_hash": "85682f8c6971298f",
+    "adaptive_attempt": 1,
+    "params": {},
+    "cost_model": "none",
+    "prior_exposure": {},
+    "metrics": {
+      "iv_surface_available": false,
+      "realized_vol_only": true
+    },
+    "failures": [
+      "Historical options Implied Volatility surface and Greeks (e.g., Deribit historical options chain) are absent in local datasets and CCXT KuCoin/Binance spot/perp feeds."
+    ],
+    "classification": "DATA_INSUFFICIENT",
+    "decision": "BLOCKED_DATA_INSUFFICIENT",
+    "notes": "Strictly prohibited from fabricating IV history."
+  }
+}

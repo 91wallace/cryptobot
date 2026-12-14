@@ -1,0 +1,43 @@
+{
+  "all_migration_delays_seconds": {
+    "max": 66745.0,
+    "median": 155.5,
+    "n": 1352,
+    "p10": 0.0,
+    "p90": 1572.2000000000007,
+    "p99": 23160.320000000003
+  },
+  "by_day": {
+    "2026-11-28": {
+      "launches": 37751,
+      "migration_delay_seconds": {
+        "max": 66745.0,
+        "median": 156.0,
+        "p10": 6.0,
+        "p90": 2112.3,
+        "p99": 25772.28
+      },
+      "migrations_observed": 710,
+      "share_migrated_at_extract": 0.018807448809303066
+    },
+    "2026-11-29": {
+      "launches": 36240,
+      "migration_delay_seconds": {
+        "max": 55838.0,
+        "median": 154.0,
+        "p10": 0.0,
+        "p90": 1146.1,
+        "p99": 15617.0
+      },
+      "migrations_observed": 642,
+      "share_migrated_at_extract": 0.01771523178807947
+    }
+  },
+  "classification": "EVENT_TIMESTAMP_DESCRIPTIVE_NO_EVENT_RETURN",
+  "event_return": null,
+  "invalid_migration_before_create": 0,
+  "pilot_id": "D03-PUMPFUN-MIGRATION-EVENT-001",
+  "reason": "No event-aligned market price, executed trades, liquidity depth, or costs are present in launch feeds.",
+  "source_rows": 73991,
+  "unique_mints": 73991
+}

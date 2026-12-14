@@ -1,0 +1,2934 @@
+{
+  "status": "INVALID_EXECUTION_DISCARDED",
+  "freeze_file": "research\\quant_lab\\phase11\\q12_candidate_freeze.json",
+  "preregistration": "research/quant_lab/phase11/q12_candidate_validation_preregister.json",
+  "cutoff_exclusive": "2025-05-30 00:00:00+00:00",
+  "history_start": "2022-05-30 00:00:00+00:00",
+  "blocks_regime_descriptions": [
+    {
+      "start": "2022-05-30 00:00:00+00:00",
+      "end_exclusive": "2022-11-30 00:00:00+00:00",
+      "btc_return_pct": -48.204,
+      "btc_realized_vol_annualized_pct": 65.457,
+      "btc_max_drawdown_pct": -50.396,
+      "trend_label": "BEAR",
+      "volatility_label": "HIGH_VOL",
+      "stress_flag": true
+    },
+    {
+      "start": "2022-11-30 00:00:00+00:00",
+      "end_exclusive": "2023-05-30 00:00:00+00:00",
+      "btc_return_pct": 61.613,
+      "btc_realized_vol_annualized_pct": 47.173,
+      "btc_max_drawdown_pct": -18.952,
+      "trend_label": "BULL",
+      "volatility_label": "MID_VOL",
+      "stress_flag": false
+    },
+    {
+      "start": "2023-05-30 00:00:00+00:00",
+      "end_exclusive": "2023-11-30 00:00:00+00:00",
+      "btc_return_pct": 36.694,
+      "btc_realized_vol_annualized_pct": 38.986,
+      "btc_max_drawdown_pct": -20.009,
+      "trend_label": "BULL",
+      "volatility_label": "MID_VOL",
+      "stress_flag": true
+    },
+    {
+      "start": "2023-11-30 00:00:00+00:00",
+      "end_exclusive": "2024-05-30 00:00:00+00:00",
+      "btc_return_pct": 79.46,
+      "btc_realized_vol_annualized_pct": 56.221,
+      "btc_max_drawdown_pct": -20.266,
+      "trend_label": "BULL",
+      "volatility_label": "MID_VOL",
+      "stress_flag": true
+    },
+    {
+      "start": "2024-05-30 00:00:00+00:00",
+      "end_exclusive": "2024-11-30 00:00:00+00:00",
+      "btc_return_pct": 42.562,
+      "btc_realized_vol_annualized_pct": 50.407,
+      "btc_max_drawdown_pct": -24.188,
+      "trend_label": "BULL",
+      "volatility_label": "MID_VOL",
+      "stress_flag": true
+    },
+    {
+      "start": "2024-11-30 00:00:00+00:00",
+      "end_exclusive": "2025-05-30 00:00:00+00:00",
+      "btc_return_pct": 9.396,
+      "btc_realized_vol_annualized_pct": 48.5,
+      "btc_max_drawdown_pct": -28.099,
+      "trend_label": "SIDEWAYS",
+      "volatility_label": "MID_VOL",
+      "stress_flag": true
+    }
+  ],
+  "assets": [
+    {
+      "asset": "ETH",
+      "mechanism": "ATR_P80",
+      "config_hash": "d2eefa5d2131325c",
+      "config": {
+        "capital_usdt": 500,
+        "leverage": 3.0,
+        "range_atr_mult": 6,
+        "step_atr_mult": 1,
+        "min_step_pct": 0.35,
+        "max_levels": 20,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "maker_to_taker_prob": 0.0,
+        "fill_prob": 1.0,
+        "intrabar_mode": "conservative",
+        "strict_fill": true,
+        "use_funding": true,
+        "funding_mult": 1.0,
+        "contract_size": 0.001,
+        "min_contracts": 1.0,
+        "min_order_notional_usdt": 20.0,
+        "maintenance_margin_rate": 0.005,
+        "stop_mode": "atr_2.0",
+        "cooldown_bars": 4,
+        "progressive_cooldown": true,
+        "recenter_mode": "original",
+        "drain_timeout_bars": null,
+        "drain_mode": "natural",
+        "drain_risk_stop_pct": 0.03,
+        "use_glft_skew": false,
+        "dynamic_levels": true,
+        "dynamic_cap_levels": 8,
+        "fixed_l10_fallback": false,
+        "margin_reserve_pct": 0.1,
+        "min_econ_notional_usdt": 15,
+        "economic_filter": false,
+        "econ_safety_mult": 1.5,
+        "warmup": 200,
+        "seed": 42,
+        "adverse_fill_corr": 0.0,
+        "enforce_risk_limits": true,
+        "max_exposure_mult": 3.0,
+        "max_margin_util_pct": 0.85,
+        "min_liq_dist_pct": 0.15,
+        "dd_circuit_breaker_pct": 0.25,
+        "post_only_init": "strict_post_only",
+        "adverse_guard_mode": "none"
+      },
+      "data_quality": {
+        "bars": 105216,
+        "start": "2022-05-30 00:00:00+00:00",
+        "end": "2025-05-29 23:45:00+00:00",
+        "gap_count": 0,
+        "duplicates": 0,
+        "missing_ohlcv": 0
+      },
+      "blocks": [
+        {
+          "status": "INSUFFICIENT_BLOCK_BARS",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BEAR",
+            "volatility_label": "HIGH_VOL",
+            "stress_flag": true,
+            "btc_return_pct": -48.204,
+            "btc_realized_vol_annualized_pct": 65.457,
+            "btc_max_drawdown_pct": -50.396
+          }
+        },
+        {
+          "compound_monthly_pct": 1.0175,
+          "median_monthly_pct": -0.056,
+          "monthly_history": [
+            {
+              "month": "2022-12",
+              "return_pct": 5.1784,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-01",
+              "return_pct": 12.6662,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-02",
+              "return_pct": -5.2904,
+              "obs_days": 28,
+              "is_partial": false
+            },
+            {
+              "month": "2023-03",
+              "return_pct": 15.8531,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-04",
+              "return_pct": -7.4672,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-05",
+              "return_pct": -11.7565,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2023-03",
+            "return_pct": 15.8531
+          },
+          "worst_month": {
+            "month": "2023-05",
+            "return_pct": -11.7565
+          },
+          "profitable_months_pct": 50.0,
+          "max_drawdown_pct": -20.262941,
+          "sharpe": 0.461459,
+          "sortino": 0.606523,
+          "calmar": 0.431463,
+          "net_return_pct": 4.79,
+          "net_pnl_usdt": 23.9579,
+          "cycles": 396,
+          "fees_usdt": 48.1238,
+          "maker_fees_usdt": 37.7647,
+          "taker_fees_usdt": 10.3591,
+          "slippage_usdt": 1.7266,
+          "funding_usdt": -1.7905,
+          "exposure_pct": 76.35,
+          "effective_leverage_avg": 0.474,
+          "effective_leverage_max": 2.361,
+          "avg_notional_usdt": 269.25,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 50.44,
+          "idle_capital_pct": 84.19,
+          "orders_filled": 477,
+          "turnover_usdt": 206089.15,
+          "status": "FEASIBLE",
+          "start": "2022-11-30 00:00:00+00:00",
+          "end_exclusive": "2023-05-30 00:00:00+00:00",
+          "bars": 17376,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": false,
+            "btc_return_pct": 61.613,
+            "btc_realized_vol_annualized_pct": 47.173,
+            "btc_max_drawdown_pct": -18.952
+          }
+        },
+        {
+          "compound_monthly_pct": -3.7979,
+          "median_monthly_pct": -4.4063,
+          "monthly_history": [
+            {
+              "month": "2023-05",
+              "return_pct": -0.7463,
+              "obs_days": 1,
+              "is_partial": true
+            },
+            {
+              "month": "2023-06",
+              "return_pct": -6.4763,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-07",
+              "return_pct": -4.4063,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-08",
+              "return_pct": 1.7369,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-09",
+              "return_pct": -4.6689,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-10",
+              "return_pct": -7.9359,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-11",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2023-08",
+            "return_pct": 1.7369
+          },
+          "worst_month": {
+            "month": "2023-10",
+            "return_pct": -7.9359
+          },
+          "profitable_months_pct": 14.29,
+          "max_drawdown_pct": -23.713004,
+          "sharpe": -1.76868,
+          "sortino": -2.146284,
+          "calmar": -1.156577,
+          "net_return_pct": -20.25,
+          "net_pnl_usdt": -101.2421,
+          "cycles": 262,
+          "fees_usdt": 30.5851,
+          "maker_fees_usdt": 21.2933,
+          "taker_fees_usdt": 9.2919,
+          "slippage_usdt": 1.5486,
+          "funding_usdt": -0.9964,
+          "exposure_pct": 60.11,
+          "effective_leverage_avg": 0.38,
+          "effective_leverage_max": 2.429,
+          "avg_notional_usdt": 171.52,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 50.44,
+          "idle_capital_pct": 87.33,
+          "orders_filled": 350,
+          "turnover_usdt": 121952.2,
+          "status": "FEASIBLE",
+          "start": "2023-05-30 00:00:00+00:00",
+          "end_exclusive": "2023-11-30 00:00:00+00:00",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 36.694,
+            "btc_realized_vol_annualized_pct": 38.986,
+            "btc_max_drawdown_pct": -20.009
+          }
+        },
+        {
+          "compound_monthly_pct": -0.6743,
+          "median_monthly_pct": -1.5742,
+          "monthly_history": [
+            {
+              "month": "2023-12",
+              "return_pct": -4.8642,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-01",
+              "return_pct": 0.861,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-02",
+              "return_pct": 17.392,
+              "obs_days": 29,
+              "is_partial": false
+            },
+            {
+              "month": "2024-03",
+              "return_pct": -3.1484,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-04",
+              "return_pct": -11.9528,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-05",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2024-02",
+            "return_pct": 17.392
+          },
+          "worst_month": {
+            "month": "2024-04",
+            "return_pct": -11.9528
+          },
+          "profitable_months_pct": 33.33,
+          "max_drawdown_pct": -24.322098,
+          "sharpe": -0.130239,
+          "sortino": -0.175283,
+          "calmar": -0.223962,
+          "net_return_pct": -2.9,
+          "net_pnl_usdt": -14.5148,
+          "cycles": 270,
+          "fees_usdt": 29.3446,
+          "maker_fees_usdt": 23.5674,
+          "taker_fees_usdt": 5.7772,
+          "slippage_usdt": 0.9629,
+          "funding_usdt": -15.5232,
+          "exposure_pct": 59.01,
+          "effective_leverage_avg": 0.352,
+          "effective_leverage_max": 2.318,
+          "avg_notional_usdt": 184.76,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 50.77,
+          "idle_capital_pct": 88.28,
+          "orders_filled": 319,
+          "turnover_usdt": 127466.28,
+          "status": "FEASIBLE",
+          "start": "2023-11-30 00:00:00+00:00",
+          "end_exclusive": "2024-05-30 00:00:00+00:00",
+          "bars": 17472,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 79.46,
+            "btc_realized_vol_annualized_pct": 56.221,
+            "btc_max_drawdown_pct": -20.266
+          }
+        },
+        {
+          "compound_monthly_pct": 3.8508,
+          "median_monthly_pct": -0.3538,
+          "monthly_history": [
+            {
+              "month": "2024-05",
+              "return_pct": -0.3538,
+              "obs_days": 1,
+              "is_partial": true
+            },
+            {
+              "month": "2024-06",
+              "return_pct": -5.0835,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-07",
+              "return_pct": -3.8383,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-08",
+              "return_pct": 6.2553,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-09",
+              "return_pct": 3.6279,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-10",
+              "return_pct": -1.9332,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-11",
+              "return_pct": 27.7933,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2024-11",
+            "return_pct": 27.7933
+          },
+          "worst_month": {
+            "month": "2024-06",
+            "return_pct": -5.0835
+          },
+          "profitable_months_pct": 42.86,
+          "max_drawdown_pct": -13.742501,
+          "sharpe": 1.087592,
+          "sortino": 1.5753,
+          "calmar": 2.6727,
+          "net_return_pct": 26.5,
+          "net_pnl_usdt": 132.4813,
+          "cycles": 350,
+          "fees_usdt": 38.4233,
+          "maker_fees_usdt": 30.2895,
+          "taker_fees_usdt": 8.1338,
+          "slippage_usdt": 1.3556,
+          "funding_usdt": -2.8033,
+          "exposure_pct": 85.74,
+          "effective_leverage_avg": 0.577,
+          "effective_leverage_max": 2.435,
+          "avg_notional_usdt": 290.81,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 40.57,
+          "idle_capital_pct": 80.76,
+          "orders_filled": 419,
+          "turnover_usdt": 165003.46,
+          "status": "FEASIBLE",
+          "start": "2024-05-30 00:00:00+00:00",
+          "end_exclusive": "2024-11-30 00:00:00+00:00",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 42.562,
+            "btc_realized_vol_annualized_pct": 50.407,
+            "btc_max_drawdown_pct": -24.188
+          }
+        },
+        {
+          "compound_monthly_pct": 10.4612,
+          "median_monthly_pct": 9.1375,
+          "monthly_history": [
+            {
+              "month": "2024-12",
+              "return_pct": 1.7192,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-01",
+              "return_pct": -4.8644,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-02",
+              "return_pct": 21.0293,
+              "obs_days": 28,
+              "is_partial": false
+            },
+            {
+              "month": "2025-03",
+              "return_pct": 33.7332,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-04",
+              "return_pct": -1.3442,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2025-05",
+              "return_pct": 16.5558,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2025-03",
+            "return_pct": 33.7332
+          },
+          "worst_month": {
+            "month": "2025-01",
+            "return_pct": -4.8644
+          },
+          "profitable_months_pct": 66.67,
+          "max_drawdown_pct": -18.758742,
+          "sharpe": 2.087405,
+          "sortino": 3.142668,
+          "calmar": 6.818168,
+          "net_return_pct": 82.4,
+          "net_pnl_usdt": 411.987,
+          "cycles": 399,
+          "fees_usdt": 52.8966,
+          "maker_fees_usdt": 43.226,
+          "taker_fees_usdt": 9.6706,
+          "slippage_usdt": 1.6117,
+          "funding_usdt": -0.1071,
+          "exposure_pct": 87.44,
+          "effective_leverage_avg": 0.515,
+          "effective_leverage_max": 2.059,
+          "avg_notional_usdt": 341.06,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 48.06,
+          "idle_capital_pct": 82.83,
+          "orders_filled": 468,
+          "turnover_usdt": 232247.15,
+          "status": "FEASIBLE",
+          "start": "2024-11-30 00:00:00+00:00",
+          "end_exclusive": "2025-05-30 00:00:00+00:00",
+          "bars": 17376,
+          "market_regime": {
+            "trend_label": "SIDEWAYS",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 9.396,
+            "btc_realized_vol_annualized_pct": 48.5,
+            "btc_max_drawdown_pct": -28.099
+          }
+        }
+      ],
+      "cost_multipliers_full_window": [
+        {
+          "multiplier": 1.0,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "multiplier": 1.5,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "multiplier": 2.0,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        }
+      ],
+      "all_taker_full_window": {
+        "status": "INSUFFICIENT_BLOCK_BARS",
+        "bars": 105216
+      },
+      "conservative_fill_probability_70_full_window": {
+        "status": "INSUFFICIENT_BLOCK_BARS",
+        "bars": 105216
+      },
+      "parameter_sensitivities_full_window": [
+        {
+          "parameter": "step_atr_mult",
+          "value": 0.9,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "step_atr_mult",
+          "value": 1.1,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "min_step_pct",
+          "value": 0.315,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "min_step_pct",
+          "value": 0.385,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        }
+      ]
+    },
+    {
+      "asset": "SOL",
+      "mechanism": "CAP8",
+      "config_hash": "7a7550edf1aadbe3",
+      "config": {
+        "capital_usdt": 500,
+        "leverage": 3.0,
+        "range_atr_mult": 6,
+        "step_atr_mult": 1,
+        "min_step_pct": 0.35,
+        "max_levels": 20,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "maker_to_taker_prob": 0.0,
+        "fill_prob": 1.0,
+        "intrabar_mode": "conservative",
+        "strict_fill": true,
+        "use_funding": true,
+        "funding_mult": 1.0,
+        "contract_size": 0.01,
+        "min_contracts": 1.0,
+        "min_order_notional_usdt": 5.0,
+        "maintenance_margin_rate": 0.005,
+        "stop_mode": "atr_2.0",
+        "cooldown_bars": 4,
+        "progressive_cooldown": true,
+        "recenter_mode": "original",
+        "drain_timeout_bars": null,
+        "drain_mode": "natural",
+        "drain_risk_stop_pct": 0.03,
+        "use_glft_skew": false,
+        "dynamic_levels": true,
+        "dynamic_cap_levels": 8,
+        "fixed_l10_fallback": false,
+        "margin_reserve_pct": 0.1,
+        "min_econ_notional_usdt": 15,
+        "economic_filter": false,
+        "econ_safety_mult": 1.5,
+        "warmup": 200,
+        "seed": 42,
+        "adverse_fill_corr": 0.0,
+        "enforce_risk_limits": true,
+        "max_exposure_mult": 3.0,
+        "max_margin_util_pct": 0.85,
+        "min_liq_dist_pct": 0.15,
+        "dd_circuit_breaker_pct": 0.25,
+        "post_only_init": "strict_post_only",
+        "adverse_guard_mode": "none"
+      },
+      "data_quality": {
+        "bars": 105216,
+        "start": "2022-05-30 00:00:00+00:00",
+        "end": "2025-05-29 23:45:00+00:00",
+        "gap_count": 0,
+        "duplicates": 0,
+        "missing_ohlcv": 0
+      },
+      "blocks": [
+        {
+          "status": "INSUFFICIENT_BLOCK_BARS",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BEAR",
+            "volatility_label": "HIGH_VOL",
+            "stress_flag": true,
+            "btc_return_pct": -48.204,
+            "btc_realized_vol_annualized_pct": 65.457,
+            "btc_max_drawdown_pct": -50.396
+          }
+        },
+        {
+          "compound_monthly_pct": 0.8627,
+          "median_monthly_pct": 0.0,
+          "monthly_history": [
+            {
+              "month": "2022-12",
+              "return_pct": 19.2372,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-01",
+              "return_pct": 14.6862,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-02",
+              "return_pct": -23.0625,
+              "obs_days": 28,
+              "is_partial": false
+            },
+            {
+              "month": "2023-03",
+              "return_pct": 0.0,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-04",
+              "return_pct": 0.0,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-05",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2022-12",
+            "return_pct": 19.2372
+          },
+          "worst_month": {
+            "month": "2023-02",
+            "return_pct": -23.0625
+          },
+          "profitable_months_pct": 33.33,
+          "max_drawdown_pct": -26.071319,
+          "sharpe": 0.380497,
+          "sortino": 0.582993,
+          "calmar": 0.282706,
+          "net_return_pct": -4.77,
+          "net_pnl_usdt": -23.8715,
+          "cycles": 98,
+          "fees_usdt": 12.3566,
+          "maker_fees_usdt": 8.9124,
+          "taker_fees_usdt": 3.4442,
+          "slippage_usdt": 0.574,
+          "funding_usdt": 0.4559,
+          "exposure_pct": 42.12,
+          "effective_leverage_avg": 0.149,
+          "effective_leverage_max": 2.617,
+          "avg_notional_usdt": 79.68,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 58.56,
+          "idle_capital_pct": 95.05,
+          "orders_filled": 124,
+          "turnover_usdt": 50301.86,
+          "status": "FEASIBLE",
+          "start": "2022-11-30 00:00:00+00:00",
+          "end_exclusive": "2023-05-30 00:00:00+00:00",
+          "bars": 17376,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": false,
+            "btc_return_pct": 61.613,
+            "btc_realized_vol_annualized_pct": 47.173,
+            "btc_max_drawdown_pct": -18.952
+          }
+        },
+        {
+          "compound_monthly_pct": 0.9487,
+          "median_monthly_pct": 0.0,
+          "monthly_history": [
+            {
+              "month": "2023-05",
+              "return_pct": -2.6814,
+              "obs_days": 1,
+              "is_partial": true
+            },
+            {
+              "month": "2023-06",
+              "return_pct": -10.5379,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-07",
+              "return_pct": 14.1349,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-08",
+              "return_pct": -1.9756,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-09",
+              "return_pct": 1.0874,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-10",
+              "return_pct": 7.4908,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-11",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2023-07",
+            "return_pct": 14.1349
+          },
+          "worst_month": {
+            "month": "2023-06",
+            "return_pct": -10.5379
+          },
+          "profitable_months_pct": 42.86,
+          "max_drawdown_pct": -13.02482,
+          "sharpe": 0.450212,
+          "sortino": 0.553238,
+          "calmar": 0.624311,
+          "net_return_pct": 5.84,
+          "net_pnl_usdt": 29.2074,
+          "cycles": 162,
+          "fees_usdt": 17.8586,
+          "maker_fees_usdt": 13.4966,
+          "taker_fees_usdt": 4.362,
+          "slippage_usdt": 0.727,
+          "funding_usdt": -0.6272,
+          "exposure_pct": 93.78,
+          "effective_leverage_avg": 0.141,
+          "effective_leverage_max": 2.534,
+          "avg_notional_usdt": 68.58,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 128.36,
+          "idle_capital_pct": 95.3,
+          "orders_filled": 201,
+          "turnover_usdt": 74753.11,
+          "status": "FEASIBLE",
+          "start": "2023-05-30 00:00:00+00:00",
+          "end_exclusive": "2023-11-30 00:00:00+00:00",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 36.694,
+            "btc_realized_vol_annualized_pct": 38.986,
+            "btc_max_drawdown_pct": -20.009
+          }
+        },
+        {
+          "compound_monthly_pct": 0.455,
+          "median_monthly_pct": 0.0,
+          "monthly_history": [
+            {
+              "month": "2023-12",
+              "return_pct": 13.4359,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-01",
+              "return_pct": -9.4322,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-02",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": false
+            },
+            {
+              "month": "2024-03",
+              "return_pct": 0.0,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-04",
+              "return_pct": 0.0,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-05",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2023-12",
+            "return_pct": 13.4359
+          },
+          "worst_month": {
+            "month": "2024-01",
+            "return_pct": -9.4322
+          },
+          "profitable_months_pct": 16.67,
+          "max_drawdown_pct": -28.469077,
+          "sharpe": 0.296963,
+          "sortino": 0.399442,
+          "calmar": 0.134534,
+          "net_return_pct": 4.38,
+          "net_pnl_usdt": 21.8874,
+          "cycles": 118,
+          "fees_usdt": 13.992,
+          "maker_fees_usdt": 11.359,
+          "taker_fees_usdt": 2.633,
+          "slippage_usdt": 0.4389,
+          "funding_usdt": -1.6754,
+          "exposure_pct": 31.03,
+          "effective_leverage_avg": 0.106,
+          "effective_leverage_max": 2.508,
+          "avg_notional_usdt": 66.12,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 129.07,
+          "idle_capital_pct": 96.46,
+          "orders_filled": 137,
+          "turnover_usdt": 61183.34,
+          "status": "FEASIBLE",
+          "start": "2023-11-30 00:00:00+00:00",
+          "end_exclusive": "2024-05-30 00:00:00+00:00",
+          "bars": 17472,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 79.46,
+            "btc_realized_vol_annualized_pct": 56.221,
+            "btc_max_drawdown_pct": -20.266
+          }
+        },
+        {
+          "compound_monthly_pct": 2.6717,
+          "median_monthly_pct": 0.4952,
+          "monthly_history": [
+            {
+              "month": "2024-05",
+              "return_pct": 0.4952,
+              "obs_days": 1,
+              "is_partial": true
+            },
+            {
+              "month": "2024-06",
+              "return_pct": 11.6218,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-07",
+              "return_pct": -0.9257,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-08",
+              "return_pct": 3.4567,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-09",
+              "return_pct": 1.9138,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-10",
+              "return_pct": 0.0,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-11",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2024-06",
+            "return_pct": 11.6218
+          },
+          "worst_month": {
+            "month": "2024-07",
+            "return_pct": -0.9257
+          },
+          "profitable_months_pct": 57.14,
+          "max_drawdown_pct": -24.718433,
+          "sharpe": 0.694285,
+          "sortino": 1.051164,
+          "calmar": 0.986942,
+          "net_return_pct": 16.77,
+          "net_pnl_usdt": 83.8732,
+          "cycles": 231,
+          "fees_usdt": 27.5889,
+          "maker_fees_usdt": 21.3148,
+          "taker_fees_usdt": 6.2742,
+          "slippage_usdt": 1.0457,
+          "funding_usdt": -0.9877,
+          "exposure_pct": 56.56,
+          "effective_leverage_avg": 0.327,
+          "effective_leverage_max": 2.576,
+          "avg_notional_usdt": 183.32,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 39.2,
+          "idle_capital_pct": 89.1,
+          "orders_filled": 278,
+          "turnover_usdt": 117030.83,
+          "status": "FEASIBLE",
+          "start": "2024-05-30 00:00:00+00:00",
+          "end_exclusive": "2024-11-30 00:00:00+00:00",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 42.562,
+            "btc_realized_vol_annualized_pct": 50.407,
+            "btc_max_drawdown_pct": -24.188
+          }
+        },
+        {
+          "compound_monthly_pct": 7.7565,
+          "median_monthly_pct": 5.8689,
+          "monthly_history": [
+            {
+              "month": "2024-12",
+              "return_pct": 5.0449,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-01",
+              "return_pct": 7.7026,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-02",
+              "return_pct": 22.6668,
+              "obs_days": 28,
+              "is_partial": false
+            },
+            {
+              "month": "2025-03",
+              "return_pct": 5.634,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-04",
+              "return_pct": 6.1038,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2025-05",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2025-02",
+            "return_pct": 22.6668
+          },
+          "worst_month": {
+            "month": "2025-05",
+            "return_pct": 0.0
+          },
+          "profitable_months_pct": 83.33,
+          "max_drawdown_pct": -17.463326,
+          "sharpe": 1.880753,
+          "sortino": 3.036719,
+          "calmar": 4.902422,
+          "net_return_pct": 54.37,
+          "net_pnl_usdt": 271.8448,
+          "cycles": 223,
+          "fees_usdt": 24.7931,
+          "maker_fees_usdt": 20.3589,
+          "taker_fees_usdt": 4.4342,
+          "slippage_usdt": 0.739,
+          "funding_usdt": -1.7316,
+          "exposure_pct": 97.61,
+          "effective_leverage_avg": 0.248,
+          "effective_leverage_max": 2.604,
+          "avg_notional_usdt": 142.57,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 56.98,
+          "idle_capital_pct": 91.74,
+          "orders_filled": 260,
+          "turnover_usdt": 109184.75,
+          "status": "FEASIBLE",
+          "start": "2024-11-30 00:00:00+00:00",
+          "end_exclusive": "2025-05-30 00:00:00+00:00",
+          "bars": 17376,
+          "market_regime": {
+            "trend_label": "SIDEWAYS",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 9.396,
+            "btc_realized_vol_annualized_pct": 48.5,
+            "btc_max_drawdown_pct": -28.099
+          }
+        }
+      ],
+      "cost_multipliers_full_window": [
+        {
+          "multiplier": 1.0,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "multiplier": 1.5,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "multiplier": 2.0,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        }
+      ],
+      "all_taker_full_window": {
+        "status": "INSUFFICIENT_BLOCK_BARS",
+        "bars": 105216
+      },
+      "conservative_fill_probability_70_full_window": {
+        "status": "INSUFFICIENT_BLOCK_BARS",
+        "bars": 105216
+      },
+      "parameter_sensitivities_full_window": [
+        {
+          "parameter": "step_atr_mult",
+          "value": 0.9,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "step_atr_mult",
+          "value": 1.1,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "min_step_pct",
+          "value": 0.315,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "min_step_pct",
+          "value": 0.385,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        }
+      ]
+    },
+    {
+      "asset": "BTC",
+      "mechanism": "CAP8",
+      "config_hash": "ba8db7bfd4424e52",
+      "config": {
+        "capital_usdt": 500,
+        "leverage": 3.0,
+        "range_atr_mult": 6,
+        "step_atr_mult": 1,
+        "min_step_pct": 0.35,
+        "max_levels": 20,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "maker_to_taker_prob": 0.0,
+        "fill_prob": 1.0,
+        "intrabar_mode": "conservative",
+        "strict_fill": true,
+        "use_funding": true,
+        "funding_mult": 1.0,
+        "contract_size": 0.001,
+        "min_contracts": 1.0,
+        "min_order_notional_usdt": 50.0,
+        "maintenance_margin_rate": 0.005,
+        "stop_mode": "atr_2.0",
+        "cooldown_bars": 4,
+        "progressive_cooldown": true,
+        "recenter_mode": "original",
+        "drain_timeout_bars": null,
+        "drain_mode": "natural",
+        "drain_risk_stop_pct": 0.03,
+        "use_glft_skew": false,
+        "dynamic_levels": true,
+        "dynamic_cap_levels": 8,
+        "fixed_l10_fallback": false,
+        "margin_reserve_pct": 0.1,
+        "min_econ_notional_usdt": 15,
+        "economic_filter": false,
+        "econ_safety_mult": 1.5,
+        "warmup": 200,
+        "seed": 42,
+        "adverse_fill_corr": 0.0,
+        "enforce_risk_limits": true,
+        "max_exposure_mult": 3.0,
+        "max_margin_util_pct": 0.85,
+        "min_liq_dist_pct": 0.15,
+        "dd_circuit_breaker_pct": 0.25,
+        "post_only_init": "strict_post_only",
+        "adverse_guard_mode": "none"
+      },
+      "data_quality": {
+        "bars": 105216,
+        "start": "2022-05-30 00:00:00+00:00",
+        "end": "2025-05-29 23:45:00+00:00",
+        "gap_count": 0,
+        "duplicates": 0,
+        "missing_ohlcv": 0
+      },
+      "blocks": [
+        {
+          "status": "INSUFFICIENT_BLOCK_BARS",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BEAR",
+            "volatility_label": "HIGH_VOL",
+            "stress_flag": true,
+            "btc_return_pct": -48.204,
+            "btc_realized_vol_annualized_pct": 65.457,
+            "btc_max_drawdown_pct": -50.396
+          }
+        },
+        {
+          "compound_monthly_pct": 2.3624,
+          "median_monthly_pct": -0.0422,
+          "monthly_history": [
+            {
+              "month": "2022-12",
+              "return_pct": -0.3406,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-01",
+              "return_pct": 0.2562,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-02",
+              "return_pct": -2.0039,
+              "obs_days": 28,
+              "is_partial": false
+            },
+            {
+              "month": "2023-03",
+              "return_pct": 14.4115,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-04",
+              "return_pct": -0.3477,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-05",
+              "return_pct": 2.8426,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2023-03",
+            "return_pct": 14.4115
+          },
+          "worst_month": {
+            "month": "2023-02",
+            "return_pct": -2.0039
+          },
+          "profitable_months_pct": 50.0,
+          "max_drawdown_pct": -9.437756,
+          "sharpe": 1.08824,
+          "sortino": 1.531781,
+          "calmar": 2.259713,
+          "net_return_pct": 14.12,
+          "net_pnl_usdt": 70.5908,
+          "cycles": 301,
+          "fees_usdt": 32.5117,
+          "maker_fees_usdt": 25.0126,
+          "taker_fees_usdt": 7.4991,
+          "slippage_usdt": 1.2498,
+          "funding_usdt": 0.3898,
+          "exposure_pct": 87.7,
+          "effective_leverage_avg": 0.326,
+          "effective_leverage_max": 2.565,
+          "avg_notional_usdt": 166.11,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 42.58,
+          "idle_capital_pct": 89.14,
+          "orders_filled": 368,
+          "turnover_usdt": 137560.94,
+          "status": "FEASIBLE",
+          "start": "2022-11-30 00:00:00+00:00",
+          "end_exclusive": "2023-05-30 00:00:00+00:00",
+          "bars": 17376,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": false,
+            "btc_return_pct": 61.613,
+            "btc_realized_vol_annualized_pct": 47.173,
+            "btc_max_drawdown_pct": -18.952
+          }
+        },
+        {
+          "compound_monthly_pct": 0.1863,
+          "median_monthly_pct": 0.1144,
+          "monthly_history": [
+            {
+              "month": "2023-05",
+              "return_pct": 0.0,
+              "obs_days": 1,
+              "is_partial": true
+            },
+            {
+              "month": "2023-06",
+              "return_pct": -2.3449,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-07",
+              "return_pct": 0.1144,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-08",
+              "return_pct": 0.408,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-09",
+              "return_pct": 2.7462,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-10",
+              "return_pct": 0.2615,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-11",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2023-09",
+            "return_pct": 2.7462
+          },
+          "worst_month": {
+            "month": "2023-06",
+            "return_pct": -2.3449
+          },
+          "profitable_months_pct": 57.14,
+          "max_drawdown_pct": -7.727795,
+          "sharpe": 0.177504,
+          "sortino": 0.235783,
+          "calmar": 0.200954,
+          "net_return_pct": 1.13,
+          "net_pnl_usdt": 5.6267,
+          "cycles": 170,
+          "fees_usdt": 16.8256,
+          "maker_fees_usdt": 13.1431,
+          "taker_fees_usdt": 3.6824,
+          "slippage_usdt": 0.6137,
+          "funding_usdt": 0.8456,
+          "exposure_pct": 70.46,
+          "effective_leverage_avg": 0.268,
+          "effective_leverage_max": 2.516,
+          "avg_notional_usdt": 134.79,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 47.84,
+          "idle_capital_pct": 91.06,
+          "orders_filled": 204,
+          "turnover_usdt": 71852.81,
+          "status": "FEASIBLE",
+          "start": "2023-05-30 00:00:00+00:00",
+          "end_exclusive": "2023-11-30 00:00:00+00:00",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 36.694,
+            "btc_realized_vol_annualized_pct": 38.986,
+            "btc_max_drawdown_pct": -20.009
+          }
+        },
+        {
+          "compound_monthly_pct": 2.3691,
+          "median_monthly_pct": 2.1027,
+          "monthly_history": [
+            {
+              "month": "2023-12",
+              "return_pct": 1.8423,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-01",
+              "return_pct": -10.3351,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-02",
+              "return_pct": 2.3632,
+              "obs_days": 29,
+              "is_partial": false
+            },
+            {
+              "month": "2024-03",
+              "return_pct": 0.379,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-04",
+              "return_pct": 12.9541,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-05",
+              "return_pct": 8.4502,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2024-04",
+            "return_pct": 12.9541
+          },
+          "worst_month": {
+            "month": "2024-01",
+            "return_pct": -10.3351
+          },
+          "profitable_months_pct": 83.33,
+          "max_drawdown_pct": -16.223688,
+          "sharpe": 1.08548,
+          "sortino": 1.498933,
+          "calmar": 1.318557,
+          "net_return_pct": 15.34,
+          "net_pnl_usdt": 76.6772,
+          "cycles": 270,
+          "fees_usdt": 23.5074,
+          "maker_fees_usdt": 19.3749,
+          "taker_fees_usdt": 4.1325,
+          "slippage_usdt": 0.6887,
+          "funding_usdt": -2.168,
+          "exposure_pct": 92.96,
+          "effective_leverage_avg": 0.283,
+          "effective_leverage_max": 2.254,
+          "avg_notional_usdt": 145.98,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 43.98,
+          "idle_capital_pct": 90.55,
+          "orders_filled": 313,
+          "turnover_usdt": 103761.83,
+          "status": "FEASIBLE",
+          "start": "2023-11-30 00:00:00+00:00",
+          "end_exclusive": "2024-05-30 00:00:00+00:00",
+          "bars": 17472,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 79.46,
+            "btc_realized_vol_annualized_pct": 56.221,
+            "btc_max_drawdown_pct": -20.266
+          }
+        },
+        {
+          "compound_monthly_pct": 4.0452,
+          "median_monthly_pct": 4.6626,
+          "monthly_history": [
+            {
+              "month": "2024-05",
+              "return_pct": -0.0157,
+              "obs_days": 1,
+              "is_partial": true
+            },
+            {
+              "month": "2024-06",
+              "return_pct": 4.6626,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-07",
+              "return_pct": 7.591,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-08",
+              "return_pct": 7.3681,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-09",
+              "return_pct": 8.2625,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-10",
+              "return_pct": -3.0179,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-11",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2024-09",
+            "return_pct": 8.2625
+          },
+          "worst_month": {
+            "month": "2024-10",
+            "return_pct": -3.0179
+          },
+          "profitable_months_pct": 57.14,
+          "max_drawdown_pct": -13.389557,
+          "sharpe": 2.198669,
+          "sortino": 3.309179,
+          "calmar": 2.902466,
+          "net_return_pct": 28.57,
+          "net_pnl_usdt": 142.8385,
+          "cycles": 364,
+          "fees_usdt": 35.3615,
+          "maker_fees_usdt": 29.2752,
+          "taker_fees_usdt": 6.0862,
+          "slippage_usdt": 1.0144,
+          "funding_usdt": -0.8062,
+          "exposure_pct": 89.92,
+          "effective_leverage_avg": 0.193,
+          "effective_leverage_max": 2.268,
+          "avg_notional_usdt": 114.54,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 56.53,
+          "idle_capital_pct": 93.58,
+          "orders_filled": 415,
+          "turnover_usdt": 156520.02,
+          "status": "FEASIBLE",
+          "start": "2024-05-30 00:00:00+00:00",
+          "end_exclusive": "2024-11-30 00:00:00+00:00",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 42.562,
+            "btc_realized_vol_annualized_pct": 50.407,
+            "btc_max_drawdown_pct": -24.188
+          }
+        },
+        {
+          "compound_monthly_pct": 4.9634,
+          "median_monthly_pct": 2.3575,
+          "monthly_history": [
+            {
+              "month": "2024-12",
+              "return_pct": 4.7149,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-01",
+              "return_pct": 19.9877,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-02",
+              "return_pct": -2.9672,
+              "obs_days": 28,
+              "is_partial": false
+            },
+            {
+              "month": "2025-03",
+              "return_pct": 17.6308,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-04",
+              "return_pct": -7.1403,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2025-05",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2025-01",
+            "return_pct": 19.9877
+          },
+          "worst_month": {
+            "month": "2025-04",
+            "return_pct": -7.1403
+          },
+          "profitable_months_pct": 50.0,
+          "max_drawdown_pct": -15.658894,
+          "sharpe": 1.569851,
+          "sortino": 2.286429,
+          "calmar": 3.150944,
+          "net_return_pct": 33.01,
+          "net_pnl_usdt": 165.0486,
+          "cycles": 274,
+          "fees_usdt": 27.1672,
+          "maker_fees_usdt": 22.17,
+          "taker_fees_usdt": 4.9972,
+          "slippage_usdt": 0.8328,
+          "funding_usdt": -0.7075,
+          "exposure_pct": 97.67,
+          "effective_leverage_avg": 0.454,
+          "effective_leverage_max": 2.485,
+          "avg_notional_usdt": 282.28,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 62.04,
+          "idle_capital_pct": 84.86,
+          "orders_filled": 316,
+          "turnover_usdt": 119178.15,
+          "status": "FEASIBLE",
+          "start": "2024-11-30 00:00:00+00:00",
+          "end_exclusive": "2025-05-30 00:00:00+00:00",
+          "bars": 17376,
+          "market_regime": {
+            "trend_label": "SIDEWAYS",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 9.396,
+            "btc_realized_vol_annualized_pct": 48.5,
+            "btc_max_drawdown_pct": -28.099
+          }
+        }
+      ],
+      "cost_multipliers_full_window": [
+        {
+          "multiplier": 1.0,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "multiplier": 1.5,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "multiplier": 2.0,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        }
+      ],
+      "all_taker_full_window": {
+        "status": "INSUFFICIENT_BLOCK_BARS",
+        "bars": 105216
+      },
+      "conservative_fill_probability_70_full_window": {
+        "status": "INSUFFICIENT_BLOCK_BARS",
+        "bars": 105216
+      },
+      "parameter_sensitivities_full_window": [
+        {
+          "parameter": "step_atr_mult",
+          "value": 0.9,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "step_atr_mult",
+          "value": 1.1,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "min_step_pct",
+          "value": 0.315,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "min_step_pct",
+          "value": 0.385,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        }
+      ]
+    },
+    {
+      "asset": "BNB",
+      "mechanism": "CAP8",
+      "config_hash": "7a7550edf1aadbe3",
+      "config": {
+        "capital_usdt": 500,
+        "leverage": 3.0,
+        "range_atr_mult": 6,
+        "step_atr_mult": 1,
+        "min_step_pct": 0.35,
+        "max_levels": 20,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "maker_to_taker_prob": 0.0,
+        "fill_prob": 1.0,
+        "intrabar_mode": "conservative",
+        "strict_fill": true,
+        "use_funding": true,
+        "funding_mult": 1.0,
+        "contract_size": 0.01,
+        "min_contracts": 1.0,
+        "min_order_notional_usdt": 5.0,
+        "maintenance_margin_rate": 0.005,
+        "stop_mode": "atr_2.0",
+        "cooldown_bars": 4,
+        "progressive_cooldown": true,
+        "recenter_mode": "original",
+        "drain_timeout_bars": null,
+        "drain_mode": "natural",
+        "drain_risk_stop_pct": 0.03,
+        "use_glft_skew": false,
+        "dynamic_levels": true,
+        "dynamic_cap_levels": 8,
+        "fixed_l10_fallback": false,
+        "margin_reserve_pct": 0.1,
+        "min_econ_notional_usdt": 15,
+        "economic_filter": false,
+        "econ_safety_mult": 1.5,
+        "warmup": 200,
+        "seed": 42,
+        "adverse_fill_corr": 0.0,
+        "enforce_risk_limits": true,
+        "max_exposure_mult": 3.0,
+        "max_margin_util_pct": 0.85,
+        "min_liq_dist_pct": 0.15,
+        "dd_circuit_breaker_pct": 0.25,
+        "post_only_init": "strict_post_only",
+        "adverse_guard_mode": "none"
+      },
+      "data_quality": {
+        "bars": 105216,
+        "start": "2022-05-30 00:00:00+00:00",
+        "end": "2025-05-29 23:45:00+00:00",
+        "gap_count": 0,
+        "duplicates": 0,
+        "missing_ohlcv": 0
+      },
+      "blocks": [
+        {
+          "status": "INSUFFICIENT_BLOCK_BARS",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BEAR",
+            "volatility_label": "HIGH_VOL",
+            "stress_flag": true,
+            "btc_return_pct": -48.204,
+            "btc_realized_vol_annualized_pct": 65.457,
+            "btc_max_drawdown_pct": -50.396
+          }
+        },
+        {
+          "compound_monthly_pct": -2.3535,
+          "median_monthly_pct": -1.7645,
+          "monthly_history": [
+            {
+              "month": "2022-12",
+              "return_pct": -3.6841,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-01",
+              "return_pct": 5.4569,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-02",
+              "return_pct": -19.4328,
+              "obs_days": 28,
+              "is_partial": false
+            },
+            {
+              "month": "2023-03",
+              "return_pct": -3.529,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-04",
+              "return_pct": 10.0282,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-05",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2023-04",
+            "return_pct": 10.0282
+          },
+          "worst_month": {
+            "month": "2023-02",
+            "return_pct": -19.4328
+          },
+          "profitable_months_pct": 33.33,
+          "max_drawdown_pct": -25.840013,
+          "sharpe": -0.699918,
+          "sortino": -0.82278,
+          "calmar": -0.69257,
+          "net_return_pct": -9.91,
+          "net_pnl_usdt": -49.56,
+          "cycles": 126,
+          "fees_usdt": 14.5286,
+          "maker_fees_usdt": 10.3828,
+          "taker_fees_usdt": 4.1459,
+          "slippage_usdt": 0.691,
+          "funding_usdt": 2.7527,
+          "exposure_pct": 62.98,
+          "effective_leverage_avg": 0.323,
+          "effective_leverage_max": 2.357,
+          "avg_notional_usdt": 137.79,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 49.67,
+          "idle_capital_pct": 89.23,
+          "orders_filled": 164,
+          "turnover_usdt": 58823.68,
+          "status": "FEASIBLE",
+          "start": "2022-11-30 00:00:00+00:00",
+          "end_exclusive": "2023-05-30 00:00:00+00:00",
+          "bars": 17376,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": false,
+            "btc_return_pct": 61.613,
+            "btc_realized_vol_annualized_pct": 47.173,
+            "btc_max_drawdown_pct": -18.952
+          }
+        },
+        {
+          "compound_monthly_pct": 2.4502,
+          "median_monthly_pct": 2.3146,
+          "monthly_history": [
+            {
+              "month": "2023-05",
+              "return_pct": -0.054,
+              "obs_days": 1,
+              "is_partial": true
+            },
+            {
+              "month": "2023-06",
+              "return_pct": 2.3146,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-07",
+              "return_pct": 6.7334,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-08",
+              "return_pct": 4.1173,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-09",
+              "return_pct": -2.0925,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-10",
+              "return_pct": -3.4343,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-11",
+              "return_pct": 7.6565,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2023-11",
+            "return_pct": 7.6565
+          },
+          "worst_month": {
+            "month": "2023-10",
+            "return_pct": -3.4343
+          },
+          "profitable_months_pct": 57.14,
+          "max_drawdown_pct": -12.686349,
+          "sharpe": 1.500851,
+          "sortino": 2.022817,
+          "calmar": 1.749169,
+          "net_return_pct": 15.67,
+          "net_pnl_usdt": 78.3303,
+          "cycles": 190,
+          "fees_usdt": 18.9691,
+          "maker_fees_usdt": 16.3764,
+          "taker_fees_usdt": 2.5926,
+          "slippage_usdt": 0.4321,
+          "funding_usdt": 0.4583,
+          "exposure_pct": 81.9,
+          "effective_leverage_avg": 0.243,
+          "effective_leverage_max": 2.419,
+          "avg_notional_usdt": 132.24,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 40.99,
+          "idle_capital_pct": 91.89,
+          "orders_filled": 212,
+          "turnover_usdt": 86202.68,
+          "status": "FEASIBLE",
+          "start": "2023-05-30 00:00:00+00:00",
+          "end_exclusive": "2023-11-30 00:00:00+00:00",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 36.694,
+            "btc_realized_vol_annualized_pct": 38.986,
+            "btc_max_drawdown_pct": -20.009
+          }
+        },
+        {
+          "compound_monthly_pct": -1.9934,
+          "median_monthly_pct": -2.0379,
+          "monthly_history": [
+            {
+              "month": "2023-12",
+              "return_pct": -6.9616,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-01",
+              "return_pct": -6.2054,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-02",
+              "return_pct": 2.3994,
+              "obs_days": 29,
+              "is_partial": false
+            },
+            {
+              "month": "2024-03",
+              "return_pct": 0.0,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-04",
+              "return_pct": 3.4986,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-05",
+              "return_pct": -4.0759,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2024-04",
+            "return_pct": 3.4986
+          },
+          "worst_month": {
+            "month": "2023-12",
+            "return_pct": -6.9616
+          },
+          "profitable_months_pct": 33.33,
+          "max_drawdown_pct": -16.443182,
+          "sharpe": -0.715993,
+          "sortino": -0.890451,
+          "calmar": -0.933819,
+          "net_return_pct": -10.82,
+          "net_pnl_usdt": -54.111,
+          "cycles": 229,
+          "fees_usdt": 23.0327,
+          "maker_fees_usdt": 17.5168,
+          "taker_fees_usdt": 5.5159,
+          "slippage_usdt": 0.9193,
+          "funding_usdt": 5.7008,
+          "exposure_pct": 90.66,
+          "effective_leverage_avg": 0.262,
+          "effective_leverage_max": 2.517,
+          "avg_notional_usdt": 120.16,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 40.84,
+          "idle_capital_pct": 91.28,
+          "orders_filled": 284,
+          "turnover_usdt": 96777.06,
+          "status": "FEASIBLE",
+          "start": "2023-11-30 00:00:00+00:00",
+          "end_exclusive": "2024-05-30 00:00:00+00:00",
+          "bars": 17472,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 79.46,
+            "btc_realized_vol_annualized_pct": 56.221,
+            "btc_max_drawdown_pct": -20.266
+          }
+        },
+        {
+          "compound_monthly_pct": 3.6029,
+          "median_monthly_pct": 0.0,
+          "monthly_history": [
+            {
+              "month": "2024-05",
+              "return_pct": 0.0,
+              "obs_days": 1,
+              "is_partial": true
+            },
+            {
+              "month": "2024-06",
+              "return_pct": 7.752,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-07",
+              "return_pct": 3.5854,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-08",
+              "return_pct": -4.9776,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-09",
+              "return_pct": -5.9643,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-10",
+              "return_pct": -0.9513,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-11",
+              "return_pct": 25.2364,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2024-11",
+            "return_pct": 25.2364
+          },
+          "worst_month": {
+            "month": "2024-09",
+            "return_pct": -5.9643
+          },
+          "profitable_months_pct": 42.86,
+          "max_drawdown_pct": -22.93302,
+          "sharpe": 1.19809,
+          "sortino": 1.736875,
+          "calmar": 1.484798,
+          "net_return_pct": 23.71,
+          "net_pnl_usdt": 118.5746,
+          "cycles": 468,
+          "fees_usdt": 51.7492,
+          "maker_fees_usdt": 40.8376,
+          "taker_fees_usdt": 10.9116,
+          "slippage_usdt": 1.8187,
+          "funding_usdt": -2.252,
+          "exposure_pct": 88.26,
+          "effective_leverage_avg": 0.439,
+          "effective_leverage_max": 2.456,
+          "avg_notional_usdt": 236.09,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 41.38,
+          "idle_capital_pct": 85.36,
+          "orders_filled": 561,
+          "turnover_usdt": 222374.62,
+          "status": "FEASIBLE",
+          "start": "2024-05-30 00:00:00+00:00",
+          "end_exclusive": "2024-11-30 00:00:00+00:00",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 42.562,
+            "btc_realized_vol_annualized_pct": 50.407,
+            "btc_max_drawdown_pct": -24.188
+          }
+        },
+        {
+          "compound_monthly_pct": 3.8206,
+          "median_monthly_pct": 4.2878,
+          "monthly_history": [
+            {
+              "month": "2024-12",
+              "return_pct": 13.7533,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-01",
+              "return_pct": -6.2403,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-02",
+              "return_pct": 2.9096,
+              "obs_days": 28,
+              "is_partial": false
+            },
+            {
+              "month": "2025-03",
+              "return_pct": 8.7402,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-04",
+              "return_pct": 5.666,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2025-05",
+              "return_pct": -1.0226,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2024-12",
+            "return_pct": 13.7533
+          },
+          "worst_month": {
+            "month": "2025-01",
+            "return_pct": -6.2403
+          },
+          "profitable_months_pct": 66.67,
+          "max_drawdown_pct": -14.276995,
+          "sharpe": 1.448489,
+          "sortino": 1.883873,
+          "calmar": 2.549605,
+          "net_return_pct": 25.77,
+          "net_pnl_usdt": 128.8352,
+          "cycles": 309,
+          "fees_usdt": 33.0744,
+          "maker_fees_usdt": 27.2844,
+          "taker_fees_usdt": 5.7901,
+          "slippage_usdt": 0.965,
+          "funding_usdt": -0.5489,
+          "exposure_pct": 91.34,
+          "effective_leverage_avg": 0.392,
+          "effective_leverage_max": 2.55,
+          "avg_notional_usdt": 231.22,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 52.6,
+          "idle_capital_pct": 86.92,
+          "orders_filled": 355,
+          "turnover_usdt": 146071.91,
+          "status": "FEASIBLE",
+          "start": "2024-11-30 00:00:00+00:00",
+          "end_exclusive": "2025-05-30 00:00:00+00:00",
+          "bars": 17376,
+          "market_regime": {
+            "trend_label": "SIDEWAYS",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 9.396,
+            "btc_realized_vol_annualized_pct": 48.5,
+            "btc_max_drawdown_pct": -28.099
+          }
+        }
+      ],
+      "cost_multipliers_full_window": [
+        {
+          "multiplier": 1.0,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "multiplier": 1.5,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "multiplier": 2.0,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        }
+      ],
+      "all_taker_full_window": {
+        "status": "INSUFFICIENT_BLOCK_BARS",
+        "bars": 105216
+      },
+      "conservative_fill_probability_70_full_window": {
+        "status": "INSUFFICIENT_BLOCK_BARS",
+        "bars": 105216
+      },
+      "parameter_sensitivities_full_window": [
+        {
+          "parameter": "step_atr_mult",
+          "value": 0.9,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "step_atr_mult",
+          "value": 1.1,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "min_step_pct",
+          "value": 0.315,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "min_step_pct",
+          "value": 0.385,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        }
+      ]
+    },
+    {
+      "asset": "AVAX",
+      "mechanism": "CAP8",
+      "config_hash": "41d89d23325b323d",
+      "config": {
+        "capital_usdt": 500,
+        "leverage": 1.0,
+        "range_atr_mult": 6,
+        "step_atr_mult": 1,
+        "min_step_pct": 0.35,
+        "max_levels": 20,
+        "maker_fee": 0.0002,
+        "taker_fee": 0.0006,
+        "slippage": 0.0001,
+        "maker_to_taker_prob": 0.0,
+        "fill_prob": 1.0,
+        "intrabar_mode": "conservative",
+        "strict_fill": true,
+        "use_funding": true,
+        "funding_mult": 1.0,
+        "contract_size": 1.0,
+        "min_contracts": 1.0,
+        "min_order_notional_usdt": 5.0,
+        "maintenance_margin_rate": 0.005,
+        "stop_mode": "atr_2.0",
+        "cooldown_bars": 4,
+        "progressive_cooldown": true,
+        "recenter_mode": "original",
+        "drain_timeout_bars": null,
+        "drain_mode": "natural",
+        "drain_risk_stop_pct": 0.03,
+        "use_glft_skew": false,
+        "dynamic_levels": true,
+        "dynamic_cap_levels": 8,
+        "fixed_l10_fallback": false,
+        "margin_reserve_pct": 0.1,
+        "min_econ_notional_usdt": 15,
+        "economic_filter": false,
+        "econ_safety_mult": 1.5,
+        "warmup": 200,
+        "seed": 42,
+        "adverse_fill_corr": 0.0,
+        "enforce_risk_limits": true,
+        "max_exposure_mult": 3.0,
+        "max_margin_util_pct": 0.85,
+        "min_liq_dist_pct": 0.15,
+        "dd_circuit_breaker_pct": 0.25,
+        "post_only_init": "strict_post_only",
+        "adverse_guard_mode": "none"
+      },
+      "data_quality": {
+        "bars": 105216,
+        "start": "2022-05-30 00:00:00+00:00",
+        "end": "2025-05-29 23:45:00+00:00",
+        "gap_count": 0,
+        "duplicates": 0,
+        "missing_ohlcv": 0
+      },
+      "blocks": [
+        {
+          "status": "INSUFFICIENT_BLOCK_BARS",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BEAR",
+            "volatility_label": "HIGH_VOL",
+            "stress_flag": true,
+            "btc_return_pct": -48.204,
+            "btc_realized_vol_annualized_pct": 65.457,
+            "btc_max_drawdown_pct": -50.396
+          }
+        },
+        {
+          "compound_monthly_pct": -0.7401,
+          "median_monthly_pct": -0.4407,
+          "monthly_history": [
+            {
+              "month": "2022-12",
+              "return_pct": -2.1408,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-01",
+              "return_pct": 1.2429,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-02",
+              "return_pct": -6.4933,
+              "obs_days": 28,
+              "is_partial": false
+            },
+            {
+              "month": "2023-03",
+              "return_pct": -2.1242,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-04",
+              "return_pct": 2.5351,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-05",
+              "return_pct": 2.9356,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2023-05",
+            "return_pct": 2.9356
+          },
+          "worst_month": {
+            "month": "2023-02",
+            "return_pct": -6.4933
+          },
+          "profitable_months_pct": 50.0,
+          "max_drawdown_pct": -12.135242,
+          "sharpe": -0.449759,
+          "sortino": -0.541015,
+          "calmar": -0.491519,
+          "net_return_pct": -5.0,
+          "net_pnl_usdt": -25.01,
+          "cycles": 340,
+          "fees_usdt": 11.0,
+          "maker_fees_usdt": 8.1403,
+          "taker_fees_usdt": 2.8598,
+          "slippage_usdt": 0.4766,
+          "funding_usdt": 0.1398,
+          "exposure_pct": 92.15,
+          "effective_leverage_avg": 0.106,
+          "effective_leverage_max": 0.82,
+          "avg_notional_usdt": 49.44,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 172.0,
+          "idle_capital_pct": 89.4,
+          "orders_filled": 428,
+          "turnover_usdt": 45467.47,
+          "status": "FEASIBLE",
+          "start": "2022-11-30 00:00:00+00:00",
+          "end_exclusive": "2023-05-30 00:00:00+00:00",
+          "bars": 17376,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": false,
+            "btc_return_pct": 61.613,
+            "btc_realized_vol_annualized_pct": 47.173,
+            "btc_max_drawdown_pct": -18.952
+          }
+        },
+        {
+          "compound_monthly_pct": -2.0805,
+          "median_monthly_pct": 0.0,
+          "monthly_history": [
+            {
+              "month": "2023-05",
+              "return_pct": 0.3581,
+              "obs_days": 1,
+              "is_partial": true
+            },
+            {
+              "month": "2023-06",
+              "return_pct": -1.4875,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-07",
+              "return_pct": -5.931,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-08",
+              "return_pct": 0.0,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-09",
+              "return_pct": 0.0,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2023-10",
+              "return_pct": -5.243,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2023-11",
+              "return_pct": 0.0,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2023-05",
+            "return_pct": 0.3581
+          },
+          "worst_month": {
+            "month": "2023-07",
+            "return_pct": -5.931
+          },
+          "profitable_months_pct": 14.29,
+          "max_drawdown_pct": -16.198123,
+          "sharpe": -1.531498,
+          "sortino": -1.684134,
+          "calmar": -0.986303,
+          "net_return_pct": -11.54,
+          "net_pnl_usdt": -57.6778,
+          "cycles": 242,
+          "fees_usdt": 8.421,
+          "maker_fees_usdt": 6.0898,
+          "taker_fees_usdt": 2.3312,
+          "slippage_usdt": 0.3885,
+          "funding_usdt": -0.1721,
+          "exposure_pct": 95.77,
+          "effective_leverage_avg": 0.085,
+          "effective_leverage_max": 0.83,
+          "avg_notional_usdt": 40.33,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 143.83,
+          "idle_capital_pct": 91.46,
+          "orders_filled": 311,
+          "turnover_usdt": 34334.44,
+          "status": "FEASIBLE",
+          "start": "2023-05-30 00:00:00+00:00",
+          "end_exclusive": "2023-11-30 00:00:00+00:00",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 36.694,
+            "btc_realized_vol_annualized_pct": 38.986,
+            "btc_max_drawdown_pct": -20.009
+          }
+        },
+        {
+          "compound_monthly_pct": -0.7207,
+          "median_monthly_pct": -1.0265,
+          "monthly_history": [
+            {
+              "month": "2023-12",
+              "return_pct": 1.9878,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-01",
+              "return_pct": -4.2856,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-02",
+              "return_pct": -2.3282,
+              "obs_days": 29,
+              "is_partial": false
+            },
+            {
+              "month": "2024-03",
+              "return_pct": 5.2638,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-04",
+              "return_pct": 0.2752,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-05",
+              "return_pct": -4.8182,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2024-03",
+            "return_pct": 5.2638
+          },
+          "worst_month": {
+            "month": "2024-05",
+            "return_pct": -4.8182
+          },
+          "profitable_months_pct": 50.0,
+          "max_drawdown_pct": -8.410805,
+          "sharpe": -0.679017,
+          "sortino": -0.811834,
+          "calmar": -0.691053,
+          "net_return_pct": -3.6,
+          "net_pnl_usdt": -17.9879,
+          "cycles": 233,
+          "fees_usdt": 5.9844,
+          "maker_fees_usdt": 4.336,
+          "taker_fees_usdt": 1.6484,
+          "slippage_usdt": 0.2747,
+          "funding_usdt": -0.56,
+          "exposure_pct": 95.23,
+          "effective_leverage_avg": 0.053,
+          "effective_leverage_max": 0.792,
+          "avg_notional_usdt": 26.22,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 269.68,
+          "idle_capital_pct": 94.67,
+          "orders_filled": 306,
+          "turnover_usdt": 24427.26,
+          "status": "FEASIBLE",
+          "start": "2023-11-30 00:00:00+00:00",
+          "end_exclusive": "2024-05-30 00:00:00+00:00",
+          "bars": 17472,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 79.46,
+            "btc_realized_vol_annualized_pct": 56.221,
+            "btc_max_drawdown_pct": -20.266
+          }
+        },
+        {
+          "compound_monthly_pct": 0.6148,
+          "median_monthly_pct": -0.4066,
+          "monthly_history": [
+            {
+              "month": "2024-05",
+              "return_pct": 0.4273,
+              "obs_days": 1,
+              "is_partial": true
+            },
+            {
+              "month": "2024-06",
+              "return_pct": 5.3151,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-07",
+              "return_pct": -1.2704,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-08",
+              "return_pct": -0.4066,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-09",
+              "return_pct": -0.6699,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2024-10",
+              "return_pct": 1.0652,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2024-11",
+              "return_pct": -0.6194,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2024-06",
+            "return_pct": 5.3151
+          },
+          "worst_month": {
+            "month": "2024-07",
+            "return_pct": -1.2704
+          },
+          "profitable_months_pct": 42.86,
+          "max_drawdown_pct": -7.565853,
+          "sharpe": 0.56922,
+          "sortino": 0.733192,
+          "calmar": 0.688026,
+          "net_return_pct": 3.73,
+          "net_pnl_usdt": 18.6579,
+          "cycles": 340,
+          "fees_usdt": 10.0891,
+          "maker_fees_usdt": 7.8408,
+          "taker_fees_usdt": 2.2483,
+          "slippage_usdt": 0.3747,
+          "funding_usdt": 0.394,
+          "exposure_pct": 91.55,
+          "effective_leverage_avg": 0.096,
+          "effective_leverage_max": 0.747,
+          "avg_notional_usdt": 49.75,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 160.37,
+          "idle_capital_pct": 90.36,
+          "orders_filled": 412,
+          "turnover_usdt": 42951.34,
+          "status": "FEASIBLE",
+          "start": "2024-05-30 00:00:00+00:00",
+          "end_exclusive": "2024-11-30 00:00:00+00:00",
+          "bars": 17664,
+          "market_regime": {
+            "trend_label": "BULL",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 42.562,
+            "btc_realized_vol_annualized_pct": 50.407,
+            "btc_max_drawdown_pct": -24.188
+          }
+        },
+        {
+          "compound_monthly_pct": -1.0052,
+          "median_monthly_pct": -0.885,
+          "monthly_history": [
+            {
+              "month": "2024-12",
+              "return_pct": -5.6583,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-01",
+              "return_pct": -4.015,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-02",
+              "return_pct": 0.0,
+              "obs_days": 28,
+              "is_partial": false
+            },
+            {
+              "month": "2025-03",
+              "return_pct": -1.7699,
+              "obs_days": 31,
+              "is_partial": false
+            },
+            {
+              "month": "2025-04",
+              "return_pct": 2.0687,
+              "obs_days": 30,
+              "is_partial": false
+            },
+            {
+              "month": "2025-05",
+              "return_pct": 3.755,
+              "obs_days": 29,
+              "is_partial": true
+            }
+          ],
+          "best_month": {
+            "month": "2025-05",
+            "return_pct": 3.755
+          },
+          "worst_month": {
+            "month": "2024-12",
+            "return_pct": -5.6583
+          },
+          "profitable_months_pct": 33.33,
+          "max_drawdown_pct": -15.623903,
+          "sharpe": -0.601607,
+          "sortino": -0.70415,
+          "calmar": -0.513572,
+          "net_return_pct": -5.52,
+          "net_pnl_usdt": -27.5856,
+          "cycles": 249,
+          "fees_usdt": 6.1184,
+          "maker_fees_usdt": 4.6708,
+          "taker_fees_usdt": 1.4476,
+          "slippage_usdt": 0.2413,
+          "funding_usdt": 0.1776,
+          "exposure_pct": 97.72,
+          "effective_leverage_avg": 0.071,
+          "effective_leverage_max": 0.682,
+          "avg_notional_usdt": 32.77,
+          "liquidations": 0,
+          "min_liquidation_distance_pct": 146.08,
+          "idle_capital_pct": 92.94,
+          "orders_filled": 309,
+          "turnover_usdt": 25766.9,
+          "status": "FEASIBLE",
+          "start": "2024-11-30 00:00:00+00:00",
+          "end_exclusive": "2025-05-30 00:00:00+00:00",
+          "bars": 17376,
+          "market_regime": {
+            "trend_label": "SIDEWAYS",
+            "volatility_label": "MID_VOL",
+            "stress_flag": true,
+            "btc_return_pct": 9.396,
+            "btc_realized_vol_annualized_pct": 48.5,
+            "btc_max_drawdown_pct": -28.099
+          }
+        }
+      ],
+      "cost_multipliers_full_window": [
+        {
+          "multiplier": 1.0,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "multiplier": 1.5,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "multiplier": 2.0,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        }
+      ],
+      "all_taker_full_window": {
+        "status": "INSUFFICIENT_BLOCK_BARS",
+        "bars": 105216
+      },
+      "conservative_fill_probability_70_full_window": {
+        "status": "INSUFFICIENT_BLOCK_BARS",
+        "bars": 105216
+      },
+      "parameter_sensitivities_full_window": [
+        {
+          "parameter": "step_atr_mult",
+          "value": 0.9,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "step_atr_mult",
+          "value": 1.1,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "min_step_pct",
+          "value": 0.315,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        },
+        {
+          "parameter": "min_step_pct",
+          "value": 0.385,
+          "result": {
+            "status": "INSUFFICIENT_BLOCK_BARS",
+            "bars": 105216
+          }
+        }
+      ]
+    }
+  ],
+  "backtest_runs": 75,
+  "cash_return_pct": 0.0,
+  "limitations": [
+    "All history predates cutoff but overlaps previous research; no independent confirmation.",
+    "Block results reset capital and inventory at block boundaries; they are not a continuous compounded account.",
+    "OHLCV conservatism and strict touch do not model queue priority, L2, or partial fills.",
+    "The frozen engine is not declared equivalent to Paper Runner v15.",
+    "Risk-matched B&H uses each block's realized effective leverage ex post as a descriptive control, not for strategy selection.",
+    "Funding remains observed and unscaled in fee/slippage stress multipliers."
+  ],
+  "validity": "INVALID_FOR_CANDIDATE_METRICS",
+  "discard_reason": "First 6-month block lacked 200 pre-evaluation bars for engine indicator warm-up. Later blocks are retained as diagnostic only; entire output is superseded by q12_candidate_validation.json.",
+  "superseded_by": "research/quant_lab/artifacts/q12_candidate_validation.json"
+}

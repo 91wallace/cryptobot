@@ -1,0 +1,28 @@
+{
+  "amendment_id": "D01-SIMULATION-AMENDMENT-01",
+  "created_utc": "2026-11-30T18:32:00Z",
+  "parent_preregistration": "D01-QUOTE-SNAPSHOT-001",
+  "reason": "Initial endpoint-only snapshot could not quantify whole-route economics. Add bounded read-only sequential quote pilots with explicit venue and pool IDs.",
+  "additions": {
+    "solana": {
+      "pair": "SOL/USDT",
+      "sizes_usd": [5, 10, 25, 50, 100, 250, 500],
+      "venue_filters": ["Raydium CLMM", "Whirlpool", "Meteora DLMM", "Raydium", "Orca V2"],
+      "cross_venue_sizes_usd": [5, 25, 100, 500],
+      "required_fields": ["outAmount chained exactly", "AMM pool IDs", "context slot", "price impact", "failed/no-route outcomes"],
+      "cost_rule": "Deduct two base signature fees as a lower-bound network cost; priority fee, CU, landing risk, slippage after quote and failure cost remain unknown, so net return remains N/A unless fully priced."
+    },
+    "bnb": {
+      "venues": ["PancakeSwap V3 QuoterV2", "Uniswap V3 QuoterV2"],
+      "sizes_usd": [5, 10, 25, 50, 100, 250, 500],
+      "same_venue_fee_tiers": [100, 500, 2500, 10000],
+      "stable_pair": "USDT/USDC",
+      "stable_fee_tiers": [100, 500],
+      "cross_fee_tier_sizes_usd": [5, 25, 100, 500],
+      "three_asset_triangle": "WBNB -> USDT -> USDC -> WBNB at fee tiers 100 and 500; sizes $5, $100, $500",
+      "atomicity": "eth_call quotes only; latest tag is sequential and does not apply prior leg's state mutation. No transaction execution simulation."
+    }
+  },
+  "classification": "EXPLORATORY_SNAPSHOT_ONLY_NO_MONTHLY_INFERENCE",
+  "no_live_execution": true
+}

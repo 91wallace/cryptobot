@@ -1,0 +1,14 @@
+{
+  "amendment_id": "Q11_CROSS_EXCHANGE_4H_PILOT_20261130",
+  "status": "PREREGISTERED_BEFORE_CLEAN_RUN",
+  "reason": "A local inventory check found synchronized Binance USD-M and KuCoin Futures 4h BTC/ETH/SOL OHLCV with a pre-cutoff overlap.",
+  "cutoff_exclusive_utc": "2025-05-30T00:00:00Z",
+  "evaluation_overlap": "2024-11-29 through 2025-05-29 UTC, exact common timestamps only",
+  "runs": "Six fixed leader/follower directions (BTC, ETH, SOL on each venue); each reported beside same-venue own-momentum and cash controls.",
+  "rule": "At each new 4h bar open, use the previous completed 4h close/open return of one venue to take the same-direction exposure on the other venue for that bar. No threshold or parameter search.",
+  "execution": "12bp cost per unit turnover. Funding omitted symmetrically because a comparable historical KuCoin Futures funding series is not available in the cached research inputs; this omission is a limitation and results are not candidate economics.",
+  "data_read_filter": "Apply Parquet timestamp >= 2024-11-29 and timestamp < 2025-05-30 predicates at read; exact inner join; discard any post-cutoff data.",
+  "incident": "A prior read-only data coverage check materialized the final source row dated after cutoff. No strategy calculation used it. That inspection is invalid and is excluded; clean run filters pre-cutoff rows only.",
+  "max_models": 18,
+  "classification": "Historical exploratory pilot only; six-month overlap is not independent confirmation."
+}

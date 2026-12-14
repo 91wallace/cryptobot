@@ -1,0 +1,10 @@
+{
+  "status": "INVALID_EXECUTION_DISCARDED",
+  "superseded_by": "research/quant_lab/artifacts/volatility_breakout_3y.json",
+  "reason": "The first 3-year replay omitted close-to-next-open gaps for carried positions. The same frozen rule was rerun with gap returns allocated to prior exposure and intrabar returns to current exposure.",
+  "preliminary_compound_monthly_pct": {
+    "BTC": {"compound_monthly_pct":-0.9204,"median_monthly_pct":-0.4729,"worst_month_pct":-11.233,"profitable_months_pct":35.14,"max_drawdown_pct":-32.684542,"sharpe":-0.795733,"events":359},
+    "ETH": {"compound_monthly_pct":-1.1384,"median_monthly_pct":-0.8179,"worst_month_pct":-14.9336,"profitable_months_pct":40.54,"max_drawdown_pct":-45.239314,"sharpe":-0.76087,"events":377},
+    "SOL": {"compound_monthly_pct":-1.2176,"median_monthly_pct":-1.2524,"worst_month_pct":-15.451,"profitable_months_pct":37.84,"max_drawdown_pct":-51.961112,"sharpe":-0.510892,"events":417}
+  }
+}

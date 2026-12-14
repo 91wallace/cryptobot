@@ -1,0 +1,359 @@
+{
+  "prospective_freeze_utc": "2026-11-29T13:27:27+00:00",
+  "first_eligible_1d_candle_open_utc": "2026-11-30T00:00:00+00:00",
+  "first_eligible_1d_candle_close_utc": "2026-12-01T00:00:00+00:00",
+  "no_portfolio_pooling_rule": "Each cohort tracks an independent 1,000 USDT simulated ledger; never sum as a combined executable portfolio.",
+  "cohorts": {
+    "TSM-A_E1_00": {
+      "cohort_id": "TSM-A_E1_00",
+      "kind": "STRATEGY",
+      "candidate_id": "TSM-A",
+      "role": "PRIMARY_HYPOTHESIS",
+      "exposure_mult": 1.0,
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "phase1_experiment_id": "246074d1fdd93670",
+        "variant": "TSM01_CLASSIC",
+        "asset": "SOL",
+        "market": "spot",
+        "symbol": "SOL/USDT",
+        "exchange": "binance",
+        "timeframe": "1d",
+        "lookback": 30,
+        "allow_short": false,
+        "exposure": 1.0,
+        "exposure_mult": 1.0
+      },
+      "config_hash": "f7423ac6d48f7125"
+    },
+    "TSM-A_E0_50": {
+      "cohort_id": "TSM-A_E0_50",
+      "kind": "STRATEGY",
+      "candidate_id": "TSM-A",
+      "role": "SECONDARY_RISK_CHARACTERIZATION",
+      "exposure_mult": 0.5,
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "phase1_experiment_id": "246074d1fdd93670",
+        "variant": "TSM01_CLASSIC",
+        "asset": "SOL",
+        "market": "spot",
+        "symbol": "SOL/USDT",
+        "exchange": "binance",
+        "timeframe": "1d",
+        "lookback": 30,
+        "allow_short": false,
+        "exposure": 1.0,
+        "exposure_mult": 0.5
+      },
+      "config_hash": "08529518c7bbe495"
+    },
+    "TSM-A_E0_25": {
+      "cohort_id": "TSM-A_E0_25",
+      "kind": "STRATEGY",
+      "candidate_id": "TSM-A",
+      "role": "SECONDARY_RISK_CHARACTERIZATION",
+      "exposure_mult": 0.25,
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "phase1_experiment_id": "246074d1fdd93670",
+        "variant": "TSM01_CLASSIC",
+        "asset": "SOL",
+        "market": "spot",
+        "symbol": "SOL/USDT",
+        "exchange": "binance",
+        "timeframe": "1d",
+        "lookback": 30,
+        "allow_short": false,
+        "exposure": 1.0,
+        "exposure_mult": 0.25
+      },
+      "config_hash": "89d4e9abfd350bae"
+    },
+    "TSM-B_E1_00": {
+      "cohort_id": "TSM-B_E1_00",
+      "kind": "STRATEGY",
+      "candidate_id": "TSM-B",
+      "role": "PRIMARY_HYPOTHESIS",
+      "exposure_mult": 1.0,
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "phase1_experiment_id": "a17e135e4f334065",
+        "variant": "TSM01_CLASSIC",
+        "asset": "BTC",
+        "market": "spot",
+        "symbol": "BTC/USDT",
+        "exchange": "binance",
+        "timeframe": "1d",
+        "lookback": 365,
+        "allow_short": false,
+        "exposure": 1.0,
+        "exposure_mult": 1.0
+      },
+      "config_hash": "f6a8e755025101c5"
+    },
+    "TSM-B_E0_50": {
+      "cohort_id": "TSM-B_E0_50",
+      "kind": "STRATEGY",
+      "candidate_id": "TSM-B",
+      "role": "SECONDARY_RISK_CHARACTERIZATION",
+      "exposure_mult": 0.5,
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "phase1_experiment_id": "a17e135e4f334065",
+        "variant": "TSM01_CLASSIC",
+        "asset": "BTC",
+        "market": "spot",
+        "symbol": "BTC/USDT",
+        "exchange": "binance",
+        "timeframe": "1d",
+        "lookback": 365,
+        "allow_short": false,
+        "exposure": 1.0,
+        "exposure_mult": 0.5
+      },
+      "config_hash": "d1f636977a660d36"
+    },
+    "TSM-B_E0_25": {
+      "cohort_id": "TSM-B_E0_25",
+      "kind": "STRATEGY",
+      "candidate_id": "TSM-B",
+      "role": "SECONDARY_RISK_CHARACTERIZATION",
+      "exposure_mult": 0.25,
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "phase1_experiment_id": "a17e135e4f334065",
+        "variant": "TSM01_CLASSIC",
+        "asset": "BTC",
+        "market": "spot",
+        "symbol": "BTC/USDT",
+        "exchange": "binance",
+        "timeframe": "1d",
+        "lookback": 365,
+        "allow_short": false,
+        "exposure": 1.0,
+        "exposure_mult": 0.25
+      },
+      "config_hash": "082078c86f52eabe"
+    },
+    "TSM-C_E1_00": {
+      "cohort_id": "TSM-C_E1_00",
+      "kind": "STRATEGY",
+      "candidate_id": "TSM-C",
+      "role": "PRIMARY_HYPOTHESIS",
+      "exposure_mult": 1.0,
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "phase1_experiment_id": "654e280fa939d4e3",
+        "variant": "TSM03_VOL_SCALING",
+        "asset": "SOL",
+        "market": "perp",
+        "symbol": "SOL/USDT:USDT",
+        "exchange": "binanceusdm",
+        "timeframe": "1d",
+        "lookback": 30,
+        "allow_short": true,
+        "target_ann_vol": 0.1,
+        "vol_floor": 0.1,
+        "max_lev": 1.5,
+        "exposure_mult": 1.0
+      },
+      "config_hash": "30f7ee7489c6447a"
+    },
+    "TSM-C_E0_50": {
+      "cohort_id": "TSM-C_E0_50",
+      "kind": "STRATEGY",
+      "candidate_id": "TSM-C",
+      "role": "SECONDARY_RISK_CHARACTERIZATION",
+      "exposure_mult": 0.5,
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "phase1_experiment_id": "654e280fa939d4e3",
+        "variant": "TSM03_VOL_SCALING",
+        "asset": "SOL",
+        "market": "perp",
+        "symbol": "SOL/USDT:USDT",
+        "exchange": "binanceusdm",
+        "timeframe": "1d",
+        "lookback": 30,
+        "allow_short": true,
+        "target_ann_vol": 0.1,
+        "vol_floor": 0.1,
+        "max_lev": 1.5,
+        "exposure_mult": 0.5
+      },
+      "config_hash": "8a5fa0e661e06138"
+    },
+    "TSM-C_E0_25": {
+      "cohort_id": "TSM-C_E0_25",
+      "kind": "STRATEGY",
+      "candidate_id": "TSM-C",
+      "role": "SECONDARY_RISK_CHARACTERIZATION",
+      "exposure_mult": 0.25,
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "phase1_experiment_id": "654e280fa939d4e3",
+        "variant": "TSM03_VOL_SCALING",
+        "asset": "SOL",
+        "market": "perp",
+        "symbol": "SOL/USDT:USDT",
+        "exchange": "binanceusdm",
+        "timeframe": "1d",
+        "lookback": 30,
+        "allow_short": true,
+        "target_ann_vol": 0.1,
+        "vol_floor": 0.1,
+        "max_lev": 1.5,
+        "exposure_mult": 0.25
+      },
+      "config_hash": "39ec4b759c8e49f3"
+    },
+    "CTRL_BH_SOL": {
+      "cohort_id": "CTRL_BH_SOL",
+      "kind": "CONTROL",
+      "role": "PROSPECTIVE_CONTROL",
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "kind": "CONTROL",
+        "asset": "SOL",
+        "market": "spot",
+        "symbol": "SOL/USDT",
+        "exchange": "binance",
+        "rule": "always_long_1x"
+      },
+      "config_hash": "148bc0ab231e223c"
+    },
+    "CTRL_BH_BTC": {
+      "cohort_id": "CTRL_BH_BTC",
+      "kind": "CONTROL",
+      "role": "PROSPECTIVE_CONTROL",
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "kind": "CONTROL",
+        "asset": "BTC",
+        "market": "spot",
+        "symbol": "BTC/USDT",
+        "exchange": "binance",
+        "rule": "always_long_1x"
+      },
+      "config_hash": "336d927d7fb7aae8"
+    },
+    "CTRL_CASH": {
+      "cohort_id": "CTRL_CASH",
+      "kind": "CONTROL",
+      "role": "PROSPECTIVE_CONTROL",
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "kind": "CONTROL",
+        "asset": "USDT",
+        "market": "cash",
+        "symbol": "USDT",
+        "exchange": "none",
+        "rule": "flat_0pct"
+      },
+      "config_hash": "c920bfb175cb68c1"
+    },
+    "CTRL_EXP_MATCHED_BH_SOL": {
+      "cohort_id": "CTRL_EXP_MATCHED_BH_SOL",
+      "kind": "CONTROL",
+      "role": "PROSPECTIVE_CONTROL",
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "kind": "CONTROL",
+        "asset": "SOL",
+        "market": "spot",
+        "symbol": "SOL/USDT",
+        "exchange": "binance",
+        "rule": "constant_0.4648x"
+      },
+      "config_hash": "9380f467d80ecbbc"
+    },
+    "CTRL_EMA50_SOL": {
+      "cohort_id": "CTRL_EMA50_SOL",
+      "kind": "CONTROL",
+      "role": "PROSPECTIVE_CONTROL",
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "kind": "CONTROL",
+        "asset": "SOL",
+        "market": "spot",
+        "symbol": "SOL/USDT",
+        "exchange": "binance",
+        "rule": "long_above_ema50"
+      },
+      "config_hash": "65662dbee7232cfc"
+    },
+    "CTRL_EMA200_BTC": {
+      "cohort_id": "CTRL_EMA200_BTC",
+      "kind": "CONTROL",
+      "role": "PROSPECTIVE_CONTROL",
+      "init_capital_usdt": 1000.0,
+      "config": {
+        "kind": "CONTROL",
+        "asset": "BTC",
+        "market": "spot",
+        "symbol": "BTC/USDT",
+        "exchange": "binance",
+        "rule": "long_above_ema200"
+      },
+      "config_hash": "d884498f63ecb49b"
+    }
+  },
+  "statistical_protocol": {
+    "primary_metric": "Annualized Sharpe (365d calendar) & Timing Alpha vs Exposure-Matched B&H",
+    "confirmation_horizons_days": {
+      "TSM-A": 180,
+      "TSM-B": 365,
+      "TSM-C": 180
+    },
+    "min_effective_sample_n_eff": {
+      "TSM-A": 120,
+      "TSM-B": 250,
+      "TSM-C": 120
+    },
+    "evaluation_frequency": "Daily UTC close check; formal interim looks strictly at O'Brien-Fleming milestones",
+    "sequential_obrien_fleming_milestones": {
+      "TSM-A_and_TSM-C": [
+        {
+          "day": 60,
+          "alpha_spend": 0.001,
+          "purpose": "Futility / catastrophic drawdown check only"
+        },
+        {
+          "day": 120,
+          "alpha_spend": 0.015,
+          "purpose": "Interim stability check"
+        },
+        {
+          "day": 180,
+          "alpha_spend": 0.045,
+          "purpose": "Primary confirmation decision"
+        }
+      ],
+      "TSM-B": [
+        {
+          "day": 180,
+          "alpha_spend": 0.005,
+          "purpose": "Interim regime/signal check (low flip frequency L=365)"
+        },
+        {
+          "day": 365,
+          "alpha_spend": 0.048,
+          "purpose": "Primary confirmation decision"
+        }
+      ]
+    },
+    "multiplicity_control": "Cumulative BH-FDR across Phase 1/2 (352 prior trials) + prospective evaluations; no FDR reset.",
+    "anti_peeking_rule": "Do NOT terminate early on favorable interim Sharpe before milestone; only catastrophic failure or futility stops allowed.",
+    "pass_criteria": [
+      "Primary hypothesis (1.0x) prospective Sharpe > 0.50 over full confirmation horizon",
+      "Beats exposure-matched B&H and cash controls net of fees/funding",
+      "Cumulative BH-FDR q <= 0.10"
+    ],
+    "fail_criteria": [
+      "Prospective net return <= 0 at confirmation horizon",
+      "Drawdown > 1.5x Dev+Val MaxDD or structural execution divergence"
+    ]
+  },
+  "manifest_lock_hash": "d65bba8d5c6cd4a5a8c6ebf55082fc3ecd126bd34d0d7b4e8d92559d71665c87"
+}

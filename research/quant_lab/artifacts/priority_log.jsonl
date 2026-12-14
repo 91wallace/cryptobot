@@ -1,0 +1,44 @@
+{"timestamp_utc": "2026-11-29T12:52:36.365045+00:00", "wave": 0, "family_id": "SHARED_INFRA", "action": "START", "reason": "Build immutable datasets, KuCoin specs & manifest", "details": {}}
+{"timestamp_utc": "2026-11-29T12:52:38.098346+00:00", "wave": 1, "family_id": "WAVE_1", "action": "START", "reason": "Launch Q01_TSMOM, Q02_MEAN_REVERSION, Q03_CSMOM in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T12:53:28.443809+00:00", "wave": 1, "family_id": "Q03_CSMOM", "action": "COMPLETE", "reason": "Q03_CSMOM finished Wave 1 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:53:32.568884+00:00", "wave": 1, "family_id": "Q02_MEAN_REVERSION", "action": "COMPLETE", "reason": "Q02_MEAN_REVERSION finished Wave 1 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:33.488555+00:00", "wave": 1, "family_id": "Q01_TSMOM", "action": "COMPLETE", "reason": "Q01_TSMOM finished Wave 1 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:33.492388+00:00", "wave": 2, "family_id": "WAVE_2", "action": "START", "reason": "Launch Q04_STAT_ARB and Q05_FUNDING_CARRY in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:35.754610+00:00", "wave": 2, "family_id": "Q04_STAT_ARB", "action": "COMPLETE", "reason": "Q04_STAT_ARB finished Wave 2 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:35.817083+00:00", "wave": 2, "family_id": "Q05_FUNDING_CARRY", "action": "COMPLETE", "reason": "Q05_FUNDING_CARRY finished Wave 2 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:35.819064+00:00", "wave": 3, "family_id": "WAVE_3", "action": "START", "reason": "Launch Q06_VOL_RISK_PREMIUM, Q07_LIQUIDITY_SWEEP, Q08_OFI in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:35.822005+00:00", "wave": 3, "family_id": "Q06_VOL_RISK_PREMIUM", "action": "COMPLETE", "reason": "Q06_VOL_RISK_PREMIUM finished Wave 3 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:35.823676+00:00", "wave": 3, "family_id": "Q08_OFI", "action": "COMPLETE", "reason": "Q08_OFI finished Wave 3 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T12:55:39.738076+00:00", "wave": 3, "family_id": "Q07_LIQUIDITY_SWEEP", "action": "COMPLETE", "reason": "Q07_LIQUIDITY_SWEEP finished Wave 3 execution", "details": {}}
+{"timestamp_utc": "2026-11-29T13:24:53.803022+00:00", "wave": 2, "family_id": "PHASE2_AUDIT", "action": "START", "reason": "Audit Phase 1 (437d402) across 12 dimensions & synchronize 1h Mark/Index/Spot/Perp data", "details": {}}
+{"timestamp_utc": "2026-11-29T13:24:54.995926+00:00", "wave": 2, "family_id": "PHASE2_PARALLEL", "action": "START", "reason": "Run Frente A (Q05_FUNDING_CARRY) and Frente B (Q01_TSMOM) in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T13:25:27.149760+00:00", "wave": 2, "family_id": "FRENTE_B", "action": "COMPLETE", "reason": "FRENTE_B completed Phase 2 deep validation", "details": {}}
+{"timestamp_utc": "2026-11-29T13:26:16.272856+00:00", "wave": 2, "family_id": "FRENTE_A", "action": "COMPLETE", "reason": "FRENTE_A completed Phase 2 deep validation", "details": {}}
+{"timestamp_utc": "2026-11-29T13:26:16.284172+00:00", "wave": 2, "family_id": "PHASE2_COMPLETE", "action": "COMPLETE", "reason": "Phase 2 complete. Registry records: 346 -> 352", "details": {}}
+{"timestamp_utc": "2026-11-29T13:51:32.431302+00:00", "wave": 3, "family_id": "PHASE3_AUDIT", "action": "START", "reason": "Run Phase 2 final audit (native Nautilus independence & SOL perm carry root cause)", "details": {}}
+{"timestamp_utc": "2026-11-29T13:51:38.519315+00:00", "wave": 3, "family_id": "PHASE3_FRENTES", "action": "START", "reason": "Initialize TSMOM prospective tracker and run Carry Efficiency, Future Discovery & Grid Complementarity", "details": {}}
+{"timestamp_utc": "2026-11-29T13:52:28.594118+00:00", "wave": 3, "family_id": "PHASE3_AUDIT", "action": "START", "reason": "Run Phase 2 final audit (native Nautilus independence & SOL perm carry root cause)", "details": {}}
+{"timestamp_utc": "2026-11-29T13:52:34.950060+00:00", "wave": 3, "family_id": "PHASE3_FRENTES", "action": "START", "reason": "Initialize TSMOM prospective tracker and run Carry Efficiency, Future Discovery & Grid Complementarity", "details": {}}
+{"timestamp_utc": "2026-11-29T13:52:44.115992+00:00", "wave": 3, "family_id": "FUTURE_DISC", "action": "COMPLETE", "reason": "Phase 3 FUTURE_DISC complete", "details": {}}
+{"timestamp_utc": "2026-11-29T13:52:46.452419+00:00", "wave": 3, "family_id": "GRID_COMP", "action": "COMPLETE", "reason": "Phase 3 GRID_COMP complete", "details": {}}
+{"timestamp_utc": "2026-11-29T13:53:00.847900+00:00", "wave": 3, "family_id": "CARRY_EFF", "action": "COMPLETE", "reason": "Phase 3 CARRY_EFF complete", "details": {}}
+{"timestamp_utc": "2026-11-29T13:53:00.853330+00:00", "wave": 3, "family_id": "PHASE3_COMPLETE", "action": "COMPLETE", "reason": "Phase 3 complete. Registry: 352 -> 353", "details": {}}
+{"timestamp_utc": "2026-11-29T13:53:50.877956+00:00", "wave": 3, "family_id": "PHASE3_AUDIT", "action": "START", "reason": "Run Phase 2 final audit (native Nautilus independence & SOL perm carry root cause)", "details": {}}
+{"timestamp_utc": "2026-11-29T13:53:56.917096+00:00", "wave": 3, "family_id": "PHASE3_FRENTES", "action": "START", "reason": "Initialize TSMOM prospective tracker and run Carry Efficiency, Future Discovery & Grid Complementarity", "details": {}}
+{"timestamp_utc": "2026-11-29T13:54:06.240157+00:00", "wave": 3, "family_id": "FUTURE_DISC", "action": "COMPLETE", "reason": "Phase 3 FUTURE_DISC complete", "details": {}}
+{"timestamp_utc": "2026-11-29T13:54:08.603895+00:00", "wave": 3, "family_id": "GRID_COMP", "action": "COMPLETE", "reason": "Phase 3 GRID_COMP complete", "details": {}}
+{"timestamp_utc": "2026-11-29T13:54:22.913603+00:00", "wave": 3, "family_id": "CARRY_EFF", "action": "COMPLETE", "reason": "Phase 3 CARRY_EFF complete", "details": {}}
+{"timestamp_utc": "2026-11-29T13:54:22.920945+00:00", "wave": 3, "family_id": "PHASE3_COMPLETE", "action": "COMPLETE", "reason": "Phase 3 complete. Registry: 353 -> 356", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:00.759431+00:00", "wave": 4, "family_id": "PHASE4_START", "action": "START", "reason": "Run Frente A (TSMOM Native Audit), Frente B/C (Qlib+Alpha+RD-Agent), Frente D (Specialized Data) in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:00.772378+00:00", "wave": 4, "family_id": "FRENTE_D", "action": "COMPLETE", "reason": "Phase 4 FRENTE_D complete", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:33.539571+00:00", "wave": 4, "family_id": "PHASE4_START", "action": "START", "reason": "Run Frente A (TSMOM Native Audit), Frente B/C (Qlib+Alpha+RD-Agent), Frente D (Specialized Data) in parallel", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:33.547669+00:00", "wave": 4, "family_id": "FRENTE_D", "action": "COMPLETE", "reason": "Phase 4 FRENTE_D complete", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:41.087470+00:00", "wave": 4, "family_id": "FRENTE_A", "action": "COMPLETE", "reason": "Phase 4 FRENTE_A complete", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:51.577267+00:00", "wave": 4, "family_id": "FRENTE_BC", "action": "COMPLETE", "reason": "Phase 4 FRENTE_BC complete", "details": {}}
+{"timestamp_utc": "2026-11-29T14:09:51.583675+00:00", "wave": 4, "family_id": "PHASE4_COMPLETE", "action": "COMPLETE", "reason": "Phase 4 complete. Registry: 356 -> 361", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:47.991549+00:00", "wave": 5, "family_id": "PHASE5_START", "action": "START", "reason": "Phase 5 Market Microstructure Research: Frente A, B (Q08-A), C (Q08-B), D", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:47.992666+00:00", "wave": 5, "family_id": "FRENTE_A_INTEGRITY", "action": "COMPLETE", "reason": "Native Nautilus QuoteTick + SimulationModule reconciliation & hypothesis ledger complete", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:47.997945+00:00", "wave": 5, "family_id": "Q08_A_TRADE_FLOW", "action": "EDGE_NOT_DEMONSTRATED", "reason": "30d pilot (2025-04-01..2025-04-30), 210 pre-registered tests; cumulative BH-FDR qual=0", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:47.998808+00:00", "wave": 5, "family_id": "Q08_B_ORDER_BOOK", "action": "DATA_INSUFFICIENT", "reason": "Local HFT L2 mechanics validated; free multi-week tick L2 deltas unavailable -> DATA_INSUFFICIENT", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:48.472104+00:00", "wave": 5, "family_id": "FRENTE_D_CONTINUITY", "action": "COMPLETE", "reason": "TSMOM prospective (0 obs, 15 cohorts intact), Deribit IV snapshot audit & Qlib <=3.12 spec", "details": {}}
+{"timestamp_utc": "2026-11-29T14:40:48.477376+00:00", "wave": 5, "family_id": "PHASE5_COMPLETE", "action": "COMPLETE", "reason": "Phase 5 complete. Registry: 361 -> 367", "details": {}}

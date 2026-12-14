@@ -1,0 +1,35 @@
+{
+  "generated_at_utc": "2026-11-30T01:50:50.458646+00:00",
+  "project": "CryptoBot Quant Research Lab",
+  "phase": 9,
+  "baseline_commit": "68ee750",
+  "status": "RESEARCH_CONSOLIDATED_PROSPECTIVE_VALIDATION_PENDING",
+  "families_consolidated": 12,
+  "preservation_audit": {
+    "ledger_total_entries": 1215,
+    "ledger_cumulative_active": 987,
+    "registry_jsonl_records": 367,
+    "fdr_reset_occurred": false,
+    "holdouts_preserved": true,
+    "grid_expert_modified": false,
+    "grid_expert_interrupted": false
+  },
+  "tsmom_status": "INCONCLUSIVE (0 observations; awaiting 2026-12-01T00:00:00Z)",
+  "q08_a_status": "CLOSE_Q08_A_NO_ECONOMIC_EDGE",
+  "q08_b_status": "DATA_INSUFFICIENT",
+  "q09_status": "EDGE_NOT_DEMONSTRATED",
+  "q10_status": "EDGE_NOT_DEMONSTRATED",
+  "operations": {
+    "grid_expert_modified": false,
+    "grid_expert_interrupted": false,
+    "persistent_l2_daemon_started": false,
+    "prospective_scheduler_activated": false,
+    "real_capital_authorized": false
+  },
+  "report_paths": {
+    "master_report": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase9-master-report.md",
+    "strategy_catalog": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase9-strategy-catalog.md",
+    "reopening_protocol": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase9-reopening-protocol.md",
+    "handoff": "C:\\Users\\USER\\Projects\\cryptobot\\docs\\quant-lab\\phase9-handoff.md"
+  }
+}

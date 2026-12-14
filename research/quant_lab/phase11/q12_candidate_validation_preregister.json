@@ -1,0 +1,59 @@
+{
+  "id": "Q12_FROZEN_CANDIDATE_VALIDATION_01",
+  "status": "PREREGISTERED_BEFORE_EXPANSION",
+  "freeze_file": "research/quant_lab/phase11/q12_candidate_freeze.json",
+  "cutoff_exclusive_utc": "2025-05-30T00:00:00Z",
+  "history_start_utc": "2022-05-30T00:00:00Z",
+  "universe": [
+    "ETH",
+    "SOL",
+    "BTC",
+    "BNB",
+    "AVAX"
+  ],
+  "timeframe": "15m",
+  "blocks": [
+    "2022-05-30/2022-11-30",
+    "2022-11-30/2023-05-30",
+    "2023-05-30/2023-11-30",
+    "2023-11-30/2024-05-30",
+    "2024-05-30/2024-11-30",
+    "2024-11-30/2025-05-30"
+  ],
+  "selection": "No selection or re-optimization. All five frozen candidate parameter sets are evaluated in every block. BTC block return/realized volatility are descriptive labels only, not inputs to strategy selection.",
+  "market_regime_labels": "Post-hoc reporting only: 6m BTC close return >+20% bull, <-20% bear, otherwise sideways; annualized BTC realized vol >65% high, <35% low, otherwise medium; stress flag if BTC 30d drawdown crosses -20% in block.",
+  "base_costs": "Exact frozen fees maker 2bp/taker 6bp/slippage 1bp; historical funding timestamps; conservative intrabar + strict touch; lot/min from CCXT.",
+  "stress_tests": {
+    "cost_multipliers": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "scaling": "Scale maker/taker fee and slippage only; keep observed funding rates unchanged. Run over full 3y window per candidate.",
+    "execution_modes": [
+      "frozen_maker_entries_taker_risk_exits",
+      "all_fills_taker via maker_to_taker_prob=1"
+    ],
+    "fill_sensitivity": "fill_prob=0.70, strict_fill=true, conservative intrabar; one full-window run/candidate.",
+    "moderate_parameter_sensitivity": [
+      "step_atr_mult 0.9 and 1.1 one at a time",
+      "min_step_pct 0.315 and 0.385 one at a time; frozen candidate remains control"
+    ]
+  },
+  "comparators": [
+    "cash 0%",
+    "daily close long-only B&H perpetual with actual funding proxy and costs",
+    "ex-post diagnostic B&H scaled to candidate block effective leverage; descriptive only, not selection input"
+  ],
+  "budget": {
+    "base_candidate_block_runs": 30,
+    "cost_scenarios_including_1x": 15,
+    "execution_mode_runs": 10,
+    "fill_sensitivity_runs": 5,
+    "parameter_sensitivity_runs": 20,
+    "maximum_backtest_runs": 80
+  },
+  "independent_validation": "Only if a frozen candidate remains promising across blocks and stresses; assess NautilusTrader feasibility. HftBacktest requires suitable historical L2 and is not presumed available.",
+  "classification": "Historical exploratory replication only; reused dates/data are not independent confirmation.",
+  "holdout": "No candle at/after 2025-05-30 may be accessed."
+}

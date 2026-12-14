@@ -1,0 +1,37 @@
+{
+  "15m": {
+    "rows": 72960,
+    "start_utc": "2024-10-29 11:45:00+00:00",
+    "end_utc": "2026-11-28 11:30:00+00:00",
+    "timezone": "UTC",
+    "is_monotonic": true,
+    "duplicates": 0,
+    "gap_events": 0,
+    "missing_bars": 0,
+    "nan_ohlcv": 0
+  },
+  "1h": {
+    "rows": 18600,
+    "start_utc": "2024-10-14 12:00:00+00:00",
+    "end_utc": "2026-11-28 11:00:00+00:00",
+    "timezone": "UTC",
+    "is_monotonic": true,
+    "duplicates": 0,
+    "gap_events": 0,
+    "missing_bars": 0,
+    "nan_ohlcv": 0
+  },
+  "4h": {
+    "rows": 5400,
+    "start_utc": "2024-06-11 12:00:00+00:00",
+    "end_utc": "2026-11-28 08:00:00+00:00",
+    "timezone": "UTC",
+    "is_monotonic": true,
+    "duplicates": 0,
+    "gap_events": 0,
+    "missing_bars": 0,
+    "nan_ohlcv": 0
+  },
+  "eval_start_idx": 2879,
+  "eval_start_utc": "2024-11-28 11:30:00+00:00"
+}

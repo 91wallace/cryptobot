@@ -1,0 +1,1198 @@
+{
+  "generated_at_utc": "2026-11-29T12:52:38.095589+00:00",
+  "universe": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB"
+  ],
+  "split_ratios": {
+    "dev": 0.5,
+    "val": 0.2,
+    "holdout": 0.3
+  },
+  "kucoin_specs_assets": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "BNB"
+  ],
+  "datasets": {
+    "binance_spot_BTC_1d": {
+      "key": "binance_spot_BTC_1d",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "BTC",
+      "symbol": "BTC/USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/binance_spot_BTC_1d.parquet",
+      "sha256": "3c1e6e9bc47da20f111fc7bd11ef67a0f70d1b319343be5d0ffc446f1e229279",
+      "integrity": {
+        "rows": 1826,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 1826,
+        "dev_end_idx": 913,
+        "val_end_idx": 1278,
+        "start_utc": "2021-11-29T00:00:00+00:00",
+        "dev_end_utc": "2024-05-29T00:00:00+00:00",
+        "val_end_utc": "2025-05-29T00:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_BTC_1d": {
+      "key": "binanceusdm_perp_BTC_1d",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "BTC",
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_BTC_1d.parquet",
+      "sha256": "08f44396cf562ffaf2f72135ace0f69d38073fd3b1aaf85b726350abc0b60dc3",
+      "integrity": {
+        "rows": 1826,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 1826,
+        "dev_end_idx": 913,
+        "val_end_idx": 1278,
+        "start_utc": "2021-11-29T00:00:00+00:00",
+        "dev_end_utc": "2024-05-29T00:00:00+00:00",
+        "val_end_utc": "2025-05-29T00:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binance_spot_BTC_4h": {
+      "key": "binance_spot_BTC_4h",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "BTC",
+      "symbol": "BTC/USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/binance_spot_BTC_4h.parquet",
+      "sha256": "ac3e1077bc29c5b31459ff5f1781aa9ae195ec6993dfebcac16dfaa8a4ef3171",
+      "integrity": {
+        "rows": 10951,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 10951,
+        "dev_end_idx": 5475,
+        "val_end_idx": 7665,
+        "start_utc": "2021-11-30T08:00:00+00:00",
+        "dev_end_utc": "2024-05-30T16:00:00+00:00",
+        "val_end_utc": "2025-05-30T16:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T20:00:00+00:00",
+        "end_utc": "2026-11-29T08:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_BTC_4h": {
+      "key": "binanceusdm_perp_BTC_4h",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "BTC",
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_BTC_4h.parquet",
+      "sha256": "4f4492f0638b7598ff3f98268494a4fde954acbd2f5c1f964361ab3065581eb5",
+      "integrity": {
+        "rows": 10951,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 10951,
+        "dev_end_idx": 5475,
+        "val_end_idx": 7665,
+        "start_utc": "2021-11-30T08:00:00+00:00",
+        "dev_end_utc": "2024-05-30T16:00:00+00:00",
+        "val_end_utc": "2025-05-30T16:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T20:00:00+00:00",
+        "end_utc": "2026-11-29T08:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binance_spot_BTC_1h": {
+      "key": "binance_spot_BTC_1h",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "BTC",
+      "symbol": "BTC/USDT",
+      "timeframe": "1h",
+      "path": "research/quant_lab/datasets/binance_spot_BTC_1h.parquet",
+      "sha256": "05d2c3dc19c7d32cb11768d2df0b022149b3f6df1ee3e3fb08bdac01aec76e21",
+      "integrity": {
+        "rows": 43800,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 1,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 43800,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30659,
+        "start_utc": "2021-11-30T11:00:00+00:00",
+        "dev_end_utc": "2024-05-30T23:00:00+00:00",
+        "val_end_utc": "2025-05-30T22:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T23:00:00+00:00",
+        "end_utc": "2026-11-29T11:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_BTC_1h": {
+      "key": "binanceusdm_perp_BTC_1h",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "BTC",
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "1h",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_BTC_1h.parquet",
+      "sha256": "eccca5dae278c96242632d74d44270b5125daa0ee14e5f6ccfd75a2e6d04419b",
+      "integrity": {
+        "rows": 43801,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 43801,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30660,
+        "start_utc": "2021-11-30T11:00:00+00:00",
+        "dev_end_utc": "2024-05-30T22:00:00+00:00",
+        "val_end_utc": "2025-05-30T22:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T23:00:00+00:00",
+        "end_utc": "2026-11-29T11:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "kucoinfutures_perp_BTC_1d": {
+      "key": "kucoinfutures_perp_BTC_1d",
+      "source": "kucoinfutures",
+      "proxy_note": "Primary operational reference",
+      "market": "perp",
+      "asset": "BTC",
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/kucoinfutures_perp_BTC_1d.parquet",
+      "sha256": "33b3eb35139b31dce89a43992f858e7e9db020c3a5cea9764db1047b44ed4ea5",
+      "integrity": {
+        "rows": 731,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 731,
+        "dev_end_idx": 365,
+        "val_end_idx": 511,
+        "start_utc": "2024-11-28T00:00:00+00:00",
+        "dev_end_utc": "2025-11-27T00:00:00+00:00",
+        "val_end_utc": "2026-04-22T00:00:00+00:00",
+        "holdout_start_utc": "2026-04-23T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "kucoinfutures_perp_BTC_4h": {
+      "key": "kucoinfutures_perp_BTC_4h",
+      "source": "kucoinfutures",
+      "proxy_note": "Primary operational reference",
+      "market": "perp",
+      "asset": "BTC",
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/kucoinfutures_perp_BTC_4h.parquet",
+      "sha256": "bad7741593d39d1801e39e69009bf800897b98a3e1c6cd227340b0d5334196a6",
+      "integrity": {
+        "rows": 2400,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 2400,
+        "dev_end_idx": 1200,
+        "val_end_idx": 1680,
+        "start_utc": "2024-11-29T08:00:00+00:00",
+        "dev_end_utc": "2025-06-17T04:00:00+00:00",
+        "val_end_utc": "2025-09-05T04:00:00+00:00",
+        "holdout_start_utc": "2025-09-05T08:00:00+00:00",
+        "end_utc": "2026-01-03T04:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binance_spot_ETH_1d": {
+      "key": "binance_spot_ETH_1d",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "ETH",
+      "symbol": "ETH/USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/binance_spot_ETH_1d.parquet",
+      "sha256": "3f66365979ed1eaed5189d1032b8e8cd11c31920bbeee2c1b770a4fab8c28fd7",
+      "integrity": {
+        "rows": 1826,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 1826,
+        "dev_end_idx": 913,
+        "val_end_idx": 1278,
+        "start_utc": "2021-11-29T00:00:00+00:00",
+        "dev_end_utc": "2024-05-29T00:00:00+00:00",
+        "val_end_utc": "2025-05-29T00:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_ETH_1d": {
+      "key": "binanceusdm_perp_ETH_1d",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "ETH",
+      "symbol": "ETH/USDT:USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_ETH_1d.parquet",
+      "sha256": "e47c01e50c3890c653909e180db021dc7d723461be723d23ee4595622652fdb1",
+      "integrity": {
+        "rows": 1826,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 1826,
+        "dev_end_idx": 913,
+        "val_end_idx": 1278,
+        "start_utc": "2021-11-29T00:00:00+00:00",
+        "dev_end_utc": "2024-05-29T00:00:00+00:00",
+        "val_end_utc": "2025-05-29T00:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binance_spot_ETH_4h": {
+      "key": "binance_spot_ETH_4h",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "ETH",
+      "symbol": "ETH/USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/binance_spot_ETH_4h.parquet",
+      "sha256": "03d3cb2321140c07887f8b60dea1d7689c72280487d9e4b1aeced0cdbf663bd9",
+      "integrity": {
+        "rows": 10951,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 10951,
+        "dev_end_idx": 5475,
+        "val_end_idx": 7665,
+        "start_utc": "2021-11-30T08:00:00+00:00",
+        "dev_end_utc": "2024-05-30T16:00:00+00:00",
+        "val_end_utc": "2025-05-30T16:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T20:00:00+00:00",
+        "end_utc": "2026-11-29T08:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_ETH_4h": {
+      "key": "binanceusdm_perp_ETH_4h",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "ETH",
+      "symbol": "ETH/USDT:USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_ETH_4h.parquet",
+      "sha256": "a17a8b59589906606e88bc0f2cbc717f679d50610eda13b21c4f024c395ebb44",
+      "integrity": {
+        "rows": 10951,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 10951,
+        "dev_end_idx": 5475,
+        "val_end_idx": 7665,
+        "start_utc": "2021-11-30T08:00:00+00:00",
+        "dev_end_utc": "2024-05-30T16:00:00+00:00",
+        "val_end_utc": "2025-05-30T16:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T20:00:00+00:00",
+        "end_utc": "2026-11-29T08:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binance_spot_ETH_1h": {
+      "key": "binance_spot_ETH_1h",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "ETH",
+      "symbol": "ETH/USDT",
+      "timeframe": "1h",
+      "path": "research/quant_lab/datasets/binance_spot_ETH_1h.parquet",
+      "sha256": "52e0233cfbb266d6682d38a77a48f2efc154690a66e4c0cb9005ee2f4d24dfd5",
+      "integrity": {
+        "rows": 43800,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 1,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 43800,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30659,
+        "start_utc": "2021-11-30T11:00:00+00:00",
+        "dev_end_utc": "2024-05-30T23:00:00+00:00",
+        "val_end_utc": "2025-05-30T22:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T23:00:00+00:00",
+        "end_utc": "2026-11-29T11:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_ETH_1h": {
+      "key": "binanceusdm_perp_ETH_1h",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "ETH",
+      "symbol": "ETH/USDT:USDT",
+      "timeframe": "1h",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_ETH_1h.parquet",
+      "sha256": "b8785fcc86ee986cfe99470c76334b43c89f2b5cc2cf84ac83528047606d037d",
+      "integrity": {
+        "rows": 43801,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 43801,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30660,
+        "start_utc": "2021-11-30T11:00:00+00:00",
+        "dev_end_utc": "2024-05-30T22:00:00+00:00",
+        "val_end_utc": "2025-05-30T22:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T23:00:00+00:00",
+        "end_utc": "2026-11-29T11:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "kucoinfutures_perp_ETH_1d": {
+      "key": "kucoinfutures_perp_ETH_1d",
+      "source": "kucoinfutures",
+      "proxy_note": "Primary operational reference",
+      "market": "perp",
+      "asset": "ETH",
+      "symbol": "ETH/USDT:USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/kucoinfutures_perp_ETH_1d.parquet",
+      "sha256": "bc836b362db026c2fafa5d66420818ad7c807cc762e3b2fd7242d1afe9cc5e1c",
+      "integrity": {
+        "rows": 731,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 731,
+        "dev_end_idx": 365,
+        "val_end_idx": 511,
+        "start_utc": "2024-11-28T00:00:00+00:00",
+        "dev_end_utc": "2025-11-27T00:00:00+00:00",
+        "val_end_utc": "2026-04-22T00:00:00+00:00",
+        "holdout_start_utc": "2026-04-23T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "kucoinfutures_perp_ETH_4h": {
+      "key": "kucoinfutures_perp_ETH_4h",
+      "source": "kucoinfutures",
+      "proxy_note": "Primary operational reference",
+      "market": "perp",
+      "asset": "ETH",
+      "symbol": "ETH/USDT:USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/kucoinfutures_perp_ETH_4h.parquet",
+      "sha256": "b3fd200f7005c6fe738d9c90d71dff832c4e9857a5529408280ee3a84e1af55d",
+      "integrity": {
+        "rows": 2400,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 2400,
+        "dev_end_idx": 1200,
+        "val_end_idx": 1680,
+        "start_utc": "2024-11-29T08:00:00+00:00",
+        "dev_end_utc": "2025-06-17T04:00:00+00:00",
+        "val_end_utc": "2025-09-05T04:00:00+00:00",
+        "holdout_start_utc": "2025-09-05T08:00:00+00:00",
+        "end_utc": "2026-01-03T04:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binance_spot_SOL_1d": {
+      "key": "binance_spot_SOL_1d",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "SOL",
+      "symbol": "SOL/USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/binance_spot_SOL_1d.parquet",
+      "sha256": "2de323cc76567f7ded679786136e0c171bfdfd88cf833a423fd0764582716867",
+      "integrity": {
+        "rows": 1826,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 1826,
+        "dev_end_idx": 913,
+        "val_end_idx": 1278,
+        "start_utc": "2021-11-29T00:00:00+00:00",
+        "dev_end_utc": "2024-05-29T00:00:00+00:00",
+        "val_end_utc": "2025-05-29T00:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_SOL_1d": {
+      "key": "binanceusdm_perp_SOL_1d",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "SOL",
+      "symbol": "SOL/USDT:USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_SOL_1d.parquet",
+      "sha256": "8276e761511584c6525af7ee12921e52dbc24b751ad0632911b7e8f2b2b2912d",
+      "integrity": {
+        "rows": 1826,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 1826,
+        "dev_end_idx": 913,
+        "val_end_idx": 1278,
+        "start_utc": "2021-11-29T00:00:00+00:00",
+        "dev_end_utc": "2024-05-29T00:00:00+00:00",
+        "val_end_utc": "2025-05-29T00:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binance_spot_SOL_4h": {
+      "key": "binance_spot_SOL_4h",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "SOL",
+      "symbol": "SOL/USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/binance_spot_SOL_4h.parquet",
+      "sha256": "9a6267b491213638128469d0c34c97b9eacf96306e2207acea0be4bded9f3f62",
+      "integrity": {
+        "rows": 10951,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 10951,
+        "dev_end_idx": 5475,
+        "val_end_idx": 7665,
+        "start_utc": "2021-11-30T08:00:00+00:00",
+        "dev_end_utc": "2024-05-30T16:00:00+00:00",
+        "val_end_utc": "2025-05-30T16:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T20:00:00+00:00",
+        "end_utc": "2026-11-29T08:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_SOL_4h": {
+      "key": "binanceusdm_perp_SOL_4h",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "SOL",
+      "symbol": "SOL/USDT:USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_SOL_4h.parquet",
+      "sha256": "f2b6b30f8d32e2fb2b88870b82ca70f780e4587692db78d54a08e7d63a08022d",
+      "integrity": {
+        "rows": 10951,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 10951,
+        "dev_end_idx": 5475,
+        "val_end_idx": 7665,
+        "start_utc": "2021-11-30T08:00:00+00:00",
+        "dev_end_utc": "2024-05-30T16:00:00+00:00",
+        "val_end_utc": "2025-05-30T16:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T20:00:00+00:00",
+        "end_utc": "2026-11-29T08:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binance_spot_SOL_1h": {
+      "key": "binance_spot_SOL_1h",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "SOL",
+      "symbol": "SOL/USDT",
+      "timeframe": "1h",
+      "path": "research/quant_lab/datasets/binance_spot_SOL_1h.parquet",
+      "sha256": "9eb663b35c0afb625f5b68e8d221e41f77aed01ea05145f621521453b718ea90",
+      "integrity": {
+        "rows": 43800,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 1,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 43800,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30659,
+        "start_utc": "2021-11-30T11:00:00+00:00",
+        "dev_end_utc": "2024-05-30T23:00:00+00:00",
+        "val_end_utc": "2025-05-30T22:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T23:00:00+00:00",
+        "end_utc": "2026-11-29T11:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_SOL_1h": {
+      "key": "binanceusdm_perp_SOL_1h",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "SOL",
+      "symbol": "SOL/USDT:USDT",
+      "timeframe": "1h",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_SOL_1h.parquet",
+      "sha256": "1254af5eb4baa9d40b2116f6640926b208ff4e70ce2b51d50139d3358f4dbd85",
+      "integrity": {
+        "rows": 43801,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 43801,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30660,
+        "start_utc": "2021-11-30T11:00:00+00:00",
+        "dev_end_utc": "2024-05-30T22:00:00+00:00",
+        "val_end_utc": "2025-05-30T22:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T23:00:00+00:00",
+        "end_utc": "2026-11-29T11:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "kucoinfutures_perp_SOL_1d": {
+      "key": "kucoinfutures_perp_SOL_1d",
+      "source": "kucoinfutures",
+      "proxy_note": "Primary operational reference",
+      "market": "perp",
+      "asset": "SOL",
+      "symbol": "SOL/USDT:USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/kucoinfutures_perp_SOL_1d.parquet",
+      "sha256": "25d4bec397425052de411b6310f7dd495bf2e2a73f3adc1787a4e2c6aaa03903",
+      "integrity": {
+        "rows": 731,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 731,
+        "dev_end_idx": 365,
+        "val_end_idx": 511,
+        "start_utc": "2024-11-28T00:00:00+00:00",
+        "dev_end_utc": "2025-11-27T00:00:00+00:00",
+        "val_end_utc": "2026-04-22T00:00:00+00:00",
+        "holdout_start_utc": "2026-04-23T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "kucoinfutures_perp_SOL_4h": {
+      "key": "kucoinfutures_perp_SOL_4h",
+      "source": "kucoinfutures",
+      "proxy_note": "Primary operational reference",
+      "market": "perp",
+      "asset": "SOL",
+      "symbol": "SOL/USDT:USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/kucoinfutures_perp_SOL_4h.parquet",
+      "sha256": "a1f12d9f7c2f3b4bd16ff360b102b8103346b9f3fe9dff2f57ccdf41c6b15ee0",
+      "integrity": {
+        "rows": 2400,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 2400,
+        "dev_end_idx": 1200,
+        "val_end_idx": 1680,
+        "start_utc": "2024-11-29T08:00:00+00:00",
+        "dev_end_utc": "2025-06-17T04:00:00+00:00",
+        "val_end_utc": "2025-09-05T04:00:00+00:00",
+        "holdout_start_utc": "2025-09-05T08:00:00+00:00",
+        "end_utc": "2026-01-03T04:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binance_spot_BNB_1d": {
+      "key": "binance_spot_BNB_1d",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "BNB",
+      "symbol": "BNB/USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/binance_spot_BNB_1d.parquet",
+      "sha256": "0dcb229a5da7383573819a1e886a6cda2ac3597264072d1f468ab69499e4ad62",
+      "integrity": {
+        "rows": 1826,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 1826,
+        "dev_end_idx": 913,
+        "val_end_idx": 1278,
+        "start_utc": "2021-11-29T00:00:00+00:00",
+        "dev_end_utc": "2024-05-29T00:00:00+00:00",
+        "val_end_utc": "2025-05-29T00:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_BNB_1d": {
+      "key": "binanceusdm_perp_BNB_1d",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "BNB",
+      "symbol": "BNB/USDT:USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_BNB_1d.parquet",
+      "sha256": "b94bf6fd5a03cd474ad7d0c3d8cacf17962e1db0e6ca650226cd00c82202c973",
+      "integrity": {
+        "rows": 1826,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 1826,
+        "dev_end_idx": 913,
+        "val_end_idx": 1278,
+        "start_utc": "2021-11-29T00:00:00+00:00",
+        "dev_end_utc": "2024-05-29T00:00:00+00:00",
+        "val_end_utc": "2025-05-29T00:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binance_spot_BNB_4h": {
+      "key": "binance_spot_BNB_4h",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "BNB",
+      "symbol": "BNB/USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/binance_spot_BNB_4h.parquet",
+      "sha256": "3f5547d2377ca85aa9a99ac6db40390bb4cc474240712f1e01a9c0070893c547",
+      "integrity": {
+        "rows": 10951,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 10951,
+        "dev_end_idx": 5475,
+        "val_end_idx": 7665,
+        "start_utc": "2021-11-30T08:00:00+00:00",
+        "dev_end_utc": "2024-05-30T16:00:00+00:00",
+        "val_end_utc": "2025-05-30T16:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T20:00:00+00:00",
+        "end_utc": "2026-11-29T08:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_BNB_4h": {
+      "key": "binanceusdm_perp_BNB_4h",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "BNB",
+      "symbol": "BNB/USDT:USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_BNB_4h.parquet",
+      "sha256": "665768573f227ee2a288a01d481783ceff50ceb50ba6ae9b744adb2581f4e594",
+      "integrity": {
+        "rows": 10951,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 10951,
+        "dev_end_idx": 5475,
+        "val_end_idx": 7665,
+        "start_utc": "2021-11-30T08:00:00+00:00",
+        "dev_end_utc": "2024-05-30T16:00:00+00:00",
+        "val_end_utc": "2025-05-30T16:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T20:00:00+00:00",
+        "end_utc": "2026-11-29T08:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binance_spot_BNB_1h": {
+      "key": "binance_spot_BNB_1h",
+      "source": "binance",
+      "proxy_note": "Explicit proxy (binance) for deep multi-year point-in-time history",
+      "market": "spot",
+      "asset": "BNB",
+      "symbol": "BNB/USDT",
+      "timeframe": "1h",
+      "path": "research/quant_lab/datasets/binance_spot_BNB_1h.parquet",
+      "sha256": "539a03fb564fc3a56ead619d2fdc44e4126af394c2544755a5930de523beb966",
+      "integrity": {
+        "rows": 43800,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 1,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 43800,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30659,
+        "start_utc": "2021-11-30T11:00:00+00:00",
+        "dev_end_utc": "2024-05-30T23:00:00+00:00",
+        "val_end_utc": "2025-05-30T22:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T23:00:00+00:00",
+        "end_utc": "2026-11-29T11:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_perp_BNB_1h": {
+      "key": "binanceusdm_perp_BNB_1h",
+      "source": "binanceusdm",
+      "proxy_note": "Explicit proxy (binanceusdm) for deep multi-year point-in-time history",
+      "market": "perp",
+      "asset": "BNB",
+      "symbol": "BNB/USDT:USDT",
+      "timeframe": "1h",
+      "path": "research/quant_lab/datasets/binanceusdm_perp_BNB_1h.parquet",
+      "sha256": "b6173d2c651573b4eaba7146af73fb3a6db2a462fbbec389321ccacda0c11a96",
+      "integrity": {
+        "rows": 43801,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 43801,
+        "dev_end_idx": 21900,
+        "val_end_idx": 30660,
+        "start_utc": "2021-11-30T11:00:00+00:00",
+        "dev_end_utc": "2024-05-30T22:00:00+00:00",
+        "val_end_utc": "2025-05-30T22:00:00+00:00",
+        "holdout_start_utc": "2025-05-30T23:00:00+00:00",
+        "end_utc": "2026-11-29T11:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "kucoinfutures_perp_BNB_1d": {
+      "key": "kucoinfutures_perp_BNB_1d",
+      "source": "kucoinfutures",
+      "proxy_note": "Primary operational reference",
+      "market": "perp",
+      "asset": "BNB",
+      "symbol": "BNB/USDT:USDT",
+      "timeframe": "1d",
+      "path": "research/quant_lab/datasets/kucoinfutures_perp_BNB_1d.parquet",
+      "sha256": "462a5e91c9e71f320ab74790025c061d89a73c053bd0ccdb7a8a0a4d153a7a48",
+      "integrity": {
+        "rows": 731,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 731,
+        "dev_end_idx": 365,
+        "val_end_idx": 511,
+        "start_utc": "2024-11-28T00:00:00+00:00",
+        "dev_end_utc": "2025-11-27T00:00:00+00:00",
+        "val_end_utc": "2026-04-22T00:00:00+00:00",
+        "holdout_start_utc": "2026-04-23T00:00:00+00:00",
+        "end_utc": "2026-11-28T00:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "kucoinfutures_perp_BNB_4h": {
+      "key": "kucoinfutures_perp_BNB_4h",
+      "source": "kucoinfutures",
+      "proxy_note": "Primary operational reference",
+      "market": "perp",
+      "asset": "BNB",
+      "symbol": "BNB/USDT:USDT",
+      "timeframe": "4h",
+      "path": "research/quant_lab/datasets/kucoinfutures_perp_BNB_4h.parquet",
+      "sha256": "723ec81f8e86f3afc6c0b9a297d07e71aef5cf449c4f6afb09f9e8e3dabf9a74",
+      "integrity": {
+        "rows": 2400,
+        "duplicates": 0,
+        "nan_count": 0,
+        "gap_count": 0,
+        "monotonic": true
+      },
+      "splits": {
+        "n": 2400,
+        "dev_end_idx": 1200,
+        "val_end_idx": 1680,
+        "start_utc": "2024-11-29T08:00:00+00:00",
+        "dev_end_utc": "2025-06-17T04:00:00+00:00",
+        "val_end_utc": "2025-09-05T04:00:00+00:00",
+        "holdout_start_utc": "2025-09-05T08:00:00+00:00",
+        "end_utc": "2026-01-03T04:00:00+00:00",
+        "prior_exposed_projects": [
+          "grid_expert",
+          "apex_dinamics",
+          "fimathe_ca_c1"
+        ],
+        "holdout_overlaps_prior_research": true,
+        "prospective_holdout_note": "Holdout overlaps 2024-2026 period examined in Grid Expert/Apex/Fimathe; reserve dates > 2026-11-29 as strictly untouched prospective validation."
+      }
+    },
+    "binanceusdm_funding_BTC_8h": {
+      "key": "binanceusdm_funding_BTC_8h",
+      "source": "binanceusdm",
+      "proxy_note": "Historical 8h funding rate series from Binance USDM (proxy for multi-year perp carry/funding)",
+      "market": "perp_funding",
+      "asset": "BTC",
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "8h",
+      "path": "research/quant_lab/datasets/binanceusdm_funding_BTC_8h.parquet",
+      "sha256": "346748a36ab4f0e69fd03696e2c0dafcd9d4984aec4137a2b2fcbb1875cb5686",
+      "rows": 5475,
+      "start_utc": "2021-11-30T16:00:00+00:00",
+      "end_utc": "2026-11-29T08:00:00.002000+00:00"
+    },
+    "binanceusdm_funding_ETH_8h": {
+      "key": "binanceusdm_funding_ETH_8h",
+      "source": "binanceusdm",
+      "proxy_note": "Historical 8h funding rate series from Binance USDM (proxy for multi-year perp carry/funding)",
+      "market": "perp_funding",
+      "asset": "ETH",
+      "symbol": "ETH/USDT:USDT",
+      "timeframe": "8h",
+      "path": "research/quant_lab/datasets/binanceusdm_funding_ETH_8h.parquet",
+      "sha256": "61a8f5ae4a8c7cf9d1df58e054a49caf0f2dbec0829893e184010c54a8cd2f5c",
+      "rows": 5475,
+      "start_utc": "2021-11-30T16:00:00+00:00",
+      "end_utc": "2026-11-29T08:00:00.002000+00:00"
+    },
+    "binanceusdm_funding_SOL_8h": {
+      "key": "binanceusdm_funding_SOL_8h",
+      "source": "binanceusdm",
+      "proxy_note": "Historical 8h funding rate series from Binance USDM (proxy for multi-year perp carry/funding)",
+      "market": "perp_funding",
+      "asset": "SOL",
+      "symbol": "SOL/USDT:USDT",
+      "timeframe": "8h",
+      "path": "research/quant_lab/datasets/binanceusdm_funding_SOL_8h.parquet",
+      "sha256": "2a0fce1045e0a971aa572b591ee3c31219e9d090d915a5570c74ac9972eaaf76",
+      "rows": 5550,
+      "start_utc": "2021-11-30T16:00:00+00:00",
+      "end_utc": "2026-11-29T08:00:00.002000+00:00"
+    },
+    "binanceusdm_funding_BNB_8h": {
+      "key": "binanceusdm_funding_BNB_8h",
+      "source": "binanceusdm",
+      "proxy_note": "Historical 8h funding rate series from Binance USDM (proxy for multi-year perp carry/funding)",
+      "market": "perp_funding",
+      "asset": "BNB",
+      "symbol": "BNB/USDT:USDT",
+      "timeframe": "8h",
+      "path": "research/quant_lab/datasets/binanceusdm_funding_BNB_8h.parquet",
+      "sha256": "ab5a8c4274fde145093479a14f8ba50b2050718b05a2ce5d49975ade192f1659",
+      "rows": 5475,
+      "start_utc": "2021-11-30T16:00:00+00:00",
+      "end_utc": "2026-11-29T08:00:00.002000+00:00"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "Q12_CANDIDATE_PORTFOLIO_01",
+  "status": "PREREGISTERED_BEFORE_RUN",
+  "source": "Frozen candidate 3y run; candidate inclusion requires positive net outcomes in at least 5 of 6 semiannual blocks and positive 1x cost full-window.",
+  "included_candidates": [
+    "BTC_CAP8_3x",
+    "SOL_CAP8_3x"
+  ],
+  "excluded_candidates": [
+    "ETH: only 3/6 positive semiannual blocks",
+    "BNB: 3/6",
+    "AVAX: 2/6"
+  ],
+  "data": "36 calendar monthly returns from each continuous full-window frozen engine run, pre-2025-05-30 only; one previous 12-month lookback, next-month OOS, 24 OOS months.",
+  "methods": [
+    "equal_weight",
+    "inverse_volatility",
+    "Riskfolio Risk Parity (MV)",
+    "Riskfolio HRP (MV)"
+  ],
+  "risk_limits": {
+    "max_weight_per_asset": 0.7,
+    "long_only": true
+  },
+  "rebalance_cost": "Taker plus slippage 7bp per traded notional; strategy components already include their own costs/funding.",
+  "selection": "For each OOS month use only prior 12 monthly strategy returns; no optimizing on OOS.",
+  "reporting": "Use tools/metrics.py for canonical monthly metrics; monthly-frequency Sharpe/Sortino annualized by sqrt(12); drawdown from portfolio monthly equity.",
+  "limitations": [
+    "Weights linearly combine independently simulated fixed-capital strategy returns; portfolio positions are not jointly re-simulated.",
+    "Risk matched effective leverage is estimated from per-block effective leverage and target weights.",
+    "Historical reuse is exploratory, not independent confirmation."
+  ]
+}

@@ -469,7 +469,6 @@ class BotDataFetcher:
 
         strat_list = [
             {"id": "apex_dinamics", "name": "Apex Dinamics (Lite-3.8)", "symbol": symbol, "timeframe": timeframe},
-            {"id": "apex_dinamics_grid", "name": "Apex Dinamics Grid", "symbol": symbol, "timeframe": timeframe},
             {"id": "news_action", "name": "News Action (Laya S1)", "symbol": "BTC/USDT:USDT", "timeframe": "1m"},
         ]
         active_strat = os.getenv("ESTRATEGIA", "apex_dinamics").strip().lower()

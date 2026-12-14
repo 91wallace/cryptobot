@@ -1,0 +1,10 @@
+{
+  "id": "VOL_BREAKOUT_COMPRESSION_3Y_FIXED_REPLICATION_20261130",
+  "status": "PREREGISTERED_BEFORE_REPLICATION",
+  "selection_basis": "The original fixed 24h-compression breakout showed positive 5-month exploratory compound returns for ETH (+2.50% a.m., 43 events) and SOL (+3.4954% a.m., 61 events), but neither survived BY over the original 27 tests. This is a bounded persistence check, not parameter optimization.",
+  "parameters_frozen": {"timeframe":"1h","prior_range_bars":24,"compression_quantile":0.20,"compression_lookback_bars":720,"event_hold_bars":4,"exposure":1.0,"turnover_cost_bps":{"BTC":6.5,"ETH":7.0,"SOL":9.2}},
+  "data": {"source":"cached Binance USD-M 1h OHLCV and observed 8h funding","read_start_inclusive":"2022-04-30T00:00:00Z","evaluation_start_inclusive":"2022-05-30T00:00:00Z","end_exclusive":"2025-05-30T00:00:00Z","strict_parquet_timestamp_filters":true},
+  "comparators": ["cash","1x buy-and-hold with observed funding and costs","same-asset prior-4h momentum","same-asset prior-4h mean reversion"],
+  "multiplicity": "Report HAC p-value, then combine these three tests with the 27 primary Q14/Q15/Q16/vol-breakout pilot tests and recalculate Benjamini-Yekutieli across all 30; no selection or fitting on the replication window.",
+  "classification": "Historical exploratory replication only; OHLCV history overlaps prior research and the 5-month discovery interval."
+}

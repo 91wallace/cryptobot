@@ -1,0 +1,2918 @@
+{
+  "status": "CONTINUOUS_EQUITY_DESCRIPTIVE_REGIME_ATTRIBUTION",
+  "source": "Each strategy is run continuously from 2022-05-30 through 2025-05-29 with no block resets; canonical monthly return history from tools/metrics.py.",
+  "regime_labels": "BTC calendar-month return >+10% bull, <-10% bear, else sideways; annualized daily realized vol >65% high, <35% low, else medium; stress if intra-month drawdown<-10% or worst daily BTC return<-8%. Labels descriptive only.",
+  "excluded_partial_months_from_summary": true,
+  "assets": [
+    {
+      "asset": "ETH",
+      "mechanism": "ATR_P80",
+      "config_hash": "d2eefa5d2131325c",
+      "continuous_monthly_returns": [
+        {
+          "month": "2022-05",
+          "return_pct": 2.3359,
+          "obs_days": 1,
+          "is_partial": true,
+          "btc_regime": {
+            "btc_return_pct": -17.28,
+            "btc_realized_vol_annualized_pct": 80.733,
+            "btc_max_drawdown_pct": -27.872,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-06",
+          "return_pct": 11.1873,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -33.136,
+            "btc_realized_vol_annualized_pct": 86.791,
+            "btc_max_drawdown_pct": -39.544,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-07",
+          "return_pct": -14.9222,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 20.849,
+            "btc_realized_vol_annualized_pct": 62.568,
+            "btc_max_drawdown_pct": -10.598,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-08",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -13.828,
+            "btc_realized_vol_annualized_pct": 53.012,
+            "btc_max_drawdown_pct": -19.982,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.532,
+            "btc_realized_vol_annualized_pct": 66.071,
+            "btc_max_drawdown_pct": -17.594,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-10",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 6.102,
+            "btc_realized_vol_annualized_pct": 32.285,
+            "btc_max_drawdown_pct": -6.385,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2022-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -16.211,
+            "btc_realized_vol_annualized_pct": 81.916,
+            "btc_max_drawdown_pct": -25.913,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -2.551,
+            "btc_realized_vol_annualized_pct": 28.301,
+            "btc_max_drawdown_pct": -7.721,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 39.187,
+            "btc_realized_vol_annualized_pct": 45.127,
+            "btc_max_drawdown_pct": -3.877,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -2.53,
+            "btc_realized_vol_annualized_pct": 52.256,
+            "btc_max_drawdown_pct": -8.898,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 20.471,
+            "btc_realized_vol_annualized_pct": 71.147,
+            "btc_max_drawdown_pct": -14.731,
+            "trend": "BULL",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 2.739,
+            "btc_realized_vol_annualized_pct": 40.298,
+            "btc_max_drawdown_pct": -10.51,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-05",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.042,
+            "btc_realized_vol_annualized_pct": 31.922,
+            "btc_max_drawdown_pct": -10.775,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-06",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 13.635,
+            "btc_realized_vol_annualized_pct": 48.653,
+            "btc_max_drawdown_pct": -7.756,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-07",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -4.425,
+            "btc_realized_vol_annualized_pct": 25.333,
+            "btc_max_drawdown_pct": -7.245,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-08",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -12.704,
+            "btc_realized_vol_annualized_pct": 40.767,
+            "btc_max_drawdown_pct": -12.873,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 4.479,
+            "btc_realized_vol_annualized_pct": 22.638,
+            "btc_max_drawdown_pct": -4.155,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-10",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 23.837,
+            "btc_realized_vol_annualized_pct": 44.717,
+            "btc_max_drawdown_pct": -4.422,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 6.432,
+            "btc_realized_vol_annualized_pct": 43.087,
+            "btc_max_drawdown_pct": -5.671,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 9.452,
+            "btc_realized_vol_annualized_pct": 44.709,
+            "btc_max_drawdown_pct": -6.647,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.775,
+            "btc_realized_vol_annualized_pct": 53.697,
+            "btc_max_drawdown_pct": -15.766,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-02",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 42.093,
+            "btc_realized_vol_annualized_pct": 48.171,
+            "btc_max_drawdown_pct": -2.917,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 14.308,
+            "btc_realized_vol_annualized_pct": 75.958,
+            "btc_max_drawdown_pct": -15.252,
+            "trend": "BULL",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -12.982,
+            "btc_realized_vol_annualized_pct": 53.047,
+            "btc_max_drawdown_pct": -15.384,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-05",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 15.899,
+            "btc_realized_vol_annualized_pct": 53.421,
+            "btc_max_drawdown_pct": -5.441,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-06",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -7.424,
+            "btc_realized_vol_annualized_pct": 33.123,
+            "btc_max_drawdown_pct": -15.267,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-07",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 2.732,
+            "btc_realized_vol_annualized_pct": 47.436,
+            "btc_max_drawdown_pct": -11.215,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-08",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -9.777,
+            "btc_realized_vol_annualized_pct": 70.439,
+            "btc_max_drawdown_pct": -17.337,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 10.549,
+            "btc_realized_vol_annualized_pct": 41.815,
+            "btc_max_drawdown_pct": -8.77,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-10",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 15.705,
+            "btc_realized_vol_annualized_pct": 36.376,
+            "btc_max_drawdown_pct": -3.975,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 38.822,
+            "btc_realized_vol_annualized_pct": 62.102,
+            "btc_max_drawdown_pct": -6.975,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.821,
+            "btc_realized_vol_annualized_pct": 44.251,
+            "btc_max_drawdown_pct": -12.553,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 8.246,
+            "btc_realized_vol_annualized_pct": 43.357,
+            "btc_max_drawdown_pct": -9.468,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -16.206,
+            "btc_realized_vol_annualized_pct": 38.774,
+            "btc_max_drawdown_pct": -16.867,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -4.058,
+            "btc_realized_vol_annualized_pct": 67.577,
+            "btc_max_drawdown_pct": -16.615,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 10.578,
+            "btc_realized_vol_annualized_pct": 55.105,
+            "btc_max_drawdown_pct": -10.365,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": true,
+          "btc_regime": {
+            "btc_return_pct": 9.455,
+            "btc_realized_vol_annualized_pct": 36.887,
+            "btc_max_drawdown_pct": -5.483,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        }
+      ],
+      "regime_summary": {
+        "trend": {
+          "BEAR": {
+            "full_months": 6,
+            "mean_monthly_pct": 1.8646,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 16.67
+          },
+          "BULL": {
+            "full_months": 12,
+            "mean_monthly_pct": -1.2435,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          },
+          "SIDEWAYS": {
+            "full_months": 17,
+            "mean_monthly_pct": 0.0,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          }
+        },
+        "volatility": {
+          "HIGH_VOL": {
+            "full_months": 7,
+            "mean_monthly_pct": 1.5982,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 14.29
+          },
+          "LOW_VOL": {
+            "full_months": 6,
+            "mean_monthly_pct": 0.0,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          },
+          "MID_VOL": {
+            "full_months": 22,
+            "mean_monthly_pct": -0.6783,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          }
+        },
+        "stress": {
+          "False": {
+            "full_months": 16,
+            "mean_monthly_pct": 0.0,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          },
+          "True": {
+            "full_months": 19,
+            "mean_monthly_pct": -0.1966,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 5.26
+          }
+        }
+      }
+    },
+    {
+      "asset": "SOL",
+      "mechanism": "CAP8",
+      "config_hash": "7a7550edf1aadbe3",
+      "continuous_monthly_returns": [
+        {
+          "month": "2022-05",
+          "return_pct": 2.5965,
+          "obs_days": 1,
+          "is_partial": true,
+          "btc_regime": {
+            "btc_return_pct": -17.28,
+            "btc_realized_vol_annualized_pct": 80.733,
+            "btc_max_drawdown_pct": -27.872,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-06",
+          "return_pct": 11.99,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -33.136,
+            "btc_realized_vol_annualized_pct": 86.791,
+            "btc_max_drawdown_pct": -39.544,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-07",
+          "return_pct": -11.251,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 20.849,
+            "btc_realized_vol_annualized_pct": 62.568,
+            "btc_max_drawdown_pct": -10.598,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-08",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -13.828,
+            "btc_realized_vol_annualized_pct": 53.012,
+            "btc_max_drawdown_pct": -19.982,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.532,
+            "btc_realized_vol_annualized_pct": 66.071,
+            "btc_max_drawdown_pct": -17.594,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-10",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 6.102,
+            "btc_realized_vol_annualized_pct": 32.285,
+            "btc_max_drawdown_pct": -6.385,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2022-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -16.211,
+            "btc_realized_vol_annualized_pct": 81.916,
+            "btc_max_drawdown_pct": -25.913,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -2.551,
+            "btc_realized_vol_annualized_pct": 28.301,
+            "btc_max_drawdown_pct": -7.721,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 39.187,
+            "btc_realized_vol_annualized_pct": 45.127,
+            "btc_max_drawdown_pct": -3.877,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -2.53,
+            "btc_realized_vol_annualized_pct": 52.256,
+            "btc_max_drawdown_pct": -8.898,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 20.471,
+            "btc_realized_vol_annualized_pct": 71.147,
+            "btc_max_drawdown_pct": -14.731,
+            "trend": "BULL",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 2.739,
+            "btc_realized_vol_annualized_pct": 40.298,
+            "btc_max_drawdown_pct": -10.51,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-05",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.042,
+            "btc_realized_vol_annualized_pct": 31.922,
+            "btc_max_drawdown_pct": -10.775,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-06",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 13.635,
+            "btc_realized_vol_annualized_pct": 48.653,
+            "btc_max_drawdown_pct": -7.756,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-07",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -4.425,
+            "btc_realized_vol_annualized_pct": 25.333,
+            "btc_max_drawdown_pct": -7.245,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-08",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -12.704,
+            "btc_realized_vol_annualized_pct": 40.767,
+            "btc_max_drawdown_pct": -12.873,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 4.479,
+            "btc_realized_vol_annualized_pct": 22.638,
+            "btc_max_drawdown_pct": -4.155,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-10",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 23.837,
+            "btc_realized_vol_annualized_pct": 44.717,
+            "btc_max_drawdown_pct": -4.422,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 6.432,
+            "btc_realized_vol_annualized_pct": 43.087,
+            "btc_max_drawdown_pct": -5.671,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 9.452,
+            "btc_realized_vol_annualized_pct": 44.709,
+            "btc_max_drawdown_pct": -6.647,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.775,
+            "btc_realized_vol_annualized_pct": 53.697,
+            "btc_max_drawdown_pct": -15.766,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-02",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 42.093,
+            "btc_realized_vol_annualized_pct": 48.171,
+            "btc_max_drawdown_pct": -2.917,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 14.308,
+            "btc_realized_vol_annualized_pct": 75.958,
+            "btc_max_drawdown_pct": -15.252,
+            "trend": "BULL",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -12.982,
+            "btc_realized_vol_annualized_pct": 53.047,
+            "btc_max_drawdown_pct": -15.384,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-05",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 15.899,
+            "btc_realized_vol_annualized_pct": 53.421,
+            "btc_max_drawdown_pct": -5.441,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-06",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -7.424,
+            "btc_realized_vol_annualized_pct": 33.123,
+            "btc_max_drawdown_pct": -15.267,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-07",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 2.732,
+            "btc_realized_vol_annualized_pct": 47.436,
+            "btc_max_drawdown_pct": -11.215,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-08",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -9.777,
+            "btc_realized_vol_annualized_pct": 70.439,
+            "btc_max_drawdown_pct": -17.337,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 10.549,
+            "btc_realized_vol_annualized_pct": 41.815,
+            "btc_max_drawdown_pct": -8.77,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-10",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 15.705,
+            "btc_realized_vol_annualized_pct": 36.376,
+            "btc_max_drawdown_pct": -3.975,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 38.822,
+            "btc_realized_vol_annualized_pct": 62.102,
+            "btc_max_drawdown_pct": -6.975,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.821,
+            "btc_realized_vol_annualized_pct": 44.251,
+            "btc_max_drawdown_pct": -12.553,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 8.246,
+            "btc_realized_vol_annualized_pct": 43.357,
+            "btc_max_drawdown_pct": -9.468,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -16.206,
+            "btc_realized_vol_annualized_pct": 38.774,
+            "btc_max_drawdown_pct": -16.867,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -4.058,
+            "btc_realized_vol_annualized_pct": 67.577,
+            "btc_max_drawdown_pct": -16.615,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 10.578,
+            "btc_realized_vol_annualized_pct": 55.105,
+            "btc_max_drawdown_pct": -10.365,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": true,
+          "btc_regime": {
+            "btc_return_pct": 9.455,
+            "btc_realized_vol_annualized_pct": 36.887,
+            "btc_max_drawdown_pct": -5.483,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        }
+      ],
+      "regime_summary": {
+        "trend": {
+          "BEAR": {
+            "full_months": 6,
+            "mean_monthly_pct": 1.9983,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 16.67
+          },
+          "BULL": {
+            "full_months": 12,
+            "mean_monthly_pct": -0.9376,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          },
+          "SIDEWAYS": {
+            "full_months": 17,
+            "mean_monthly_pct": 0.0,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          }
+        },
+        "volatility": {
+          "HIGH_VOL": {
+            "full_months": 7,
+            "mean_monthly_pct": 1.7129,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 14.29
+          },
+          "LOW_VOL": {
+            "full_months": 6,
+            "mean_monthly_pct": 0.0,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          },
+          "MID_VOL": {
+            "full_months": 22,
+            "mean_monthly_pct": -0.5114,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          }
+        },
+        "stress": {
+          "False": {
+            "full_months": 16,
+            "mean_monthly_pct": 0.0,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          },
+          "True": {
+            "full_months": 19,
+            "mean_monthly_pct": 0.0389,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 5.26
+          }
+        }
+      }
+    },
+    {
+      "asset": "BTC",
+      "mechanism": "CAP8",
+      "config_hash": "ba8db7bfd4424e52",
+      "continuous_monthly_returns": [
+        {
+          "month": "2022-05",
+          "return_pct": 0.7958,
+          "obs_days": 1,
+          "is_partial": true,
+          "btc_regime": {
+            "btc_return_pct": -17.28,
+            "btc_realized_vol_annualized_pct": 80.733,
+            "btc_max_drawdown_pct": -27.872,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-06",
+          "return_pct": 9.2069,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -33.136,
+            "btc_realized_vol_annualized_pct": 86.791,
+            "btc_max_drawdown_pct": -39.544,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-07",
+          "return_pct": -13.6737,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 20.849,
+            "btc_realized_vol_annualized_pct": 62.568,
+            "btc_max_drawdown_pct": -10.598,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-08",
+          "return_pct": 16.5553,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -13.828,
+            "btc_realized_vol_annualized_pct": 53.012,
+            "btc_max_drawdown_pct": -19.982,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-09",
+          "return_pct": -5.2519,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.532,
+            "btc_realized_vol_annualized_pct": 66.071,
+            "btc_max_drawdown_pct": -17.594,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-10",
+          "return_pct": -0.1119,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 6.102,
+            "btc_realized_vol_annualized_pct": 32.285,
+            "btc_max_drawdown_pct": -6.385,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2022-11",
+          "return_pct": 10.6519,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -16.211,
+            "btc_realized_vol_annualized_pct": 81.916,
+            "btc_max_drawdown_pct": -25.913,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-12",
+          "return_pct": 1.4189,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -2.551,
+            "btc_realized_vol_annualized_pct": 28.301,
+            "btc_max_drawdown_pct": -7.721,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-01",
+          "return_pct": 0.2858,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 39.187,
+            "btc_realized_vol_annualized_pct": 45.127,
+            "btc_max_drawdown_pct": -3.877,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-02",
+          "return_pct": -1.7976,
+          "obs_days": 28,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -2.53,
+            "btc_realized_vol_annualized_pct": 52.256,
+            "btc_max_drawdown_pct": -8.898,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-03",
+          "return_pct": 13.866,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 20.471,
+            "btc_realized_vol_annualized_pct": 71.147,
+            "btc_max_drawdown_pct": -14.731,
+            "trend": "BULL",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-04",
+          "return_pct": -0.6016,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 2.739,
+            "btc_realized_vol_annualized_pct": 40.298,
+            "btc_max_drawdown_pct": -10.51,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-05",
+          "return_pct": 3.2216,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.042,
+            "btc_realized_vol_annualized_pct": 31.922,
+            "btc_max_drawdown_pct": -10.775,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-06",
+          "return_pct": -1.9623,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 13.635,
+            "btc_realized_vol_annualized_pct": 48.653,
+            "btc_max_drawdown_pct": -7.756,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-07",
+          "return_pct": 0.1155,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -4.425,
+            "btc_realized_vol_annualized_pct": 25.333,
+            "btc_max_drawdown_pct": -7.245,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-08",
+          "return_pct": 0.5435,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -12.704,
+            "btc_realized_vol_annualized_pct": 40.767,
+            "btc_max_drawdown_pct": -12.873,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-09",
+          "return_pct": 2.6696,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 4.479,
+            "btc_realized_vol_annualized_pct": 22.638,
+            "btc_max_drawdown_pct": -4.155,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-10",
+          "return_pct": -1.4754,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 23.837,
+            "btc_realized_vol_annualized_pct": 44.717,
+            "btc_max_drawdown_pct": -4.422,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 6.432,
+            "btc_realized_vol_annualized_pct": 43.087,
+            "btc_max_drawdown_pct": -5.671,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-12",
+          "return_pct": 0.5015,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 9.452,
+            "btc_realized_vol_annualized_pct": 44.709,
+            "btc_max_drawdown_pct": -6.647,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-01",
+          "return_pct": -9.7038,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.775,
+            "btc_realized_vol_annualized_pct": 53.697,
+            "btc_max_drawdown_pct": -15.766,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-02",
+          "return_pct": 2.5972,
+          "obs_days": 29,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 42.093,
+            "btc_realized_vol_annualized_pct": 48.171,
+            "btc_max_drawdown_pct": -2.917,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-03",
+          "return_pct": 0.4361,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 14.308,
+            "btc_realized_vol_annualized_pct": 75.958,
+            "btc_max_drawdown_pct": -15.252,
+            "trend": "BULL",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-04",
+          "return_pct": 15.0278,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -12.982,
+            "btc_realized_vol_annualized_pct": 53.047,
+            "btc_max_drawdown_pct": -15.384,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-05",
+          "return_pct": 10.3693,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 15.899,
+            "btc_realized_vol_annualized_pct": 53.421,
+            "btc_max_drawdown_pct": -5.441,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-06",
+          "return_pct": 10.3473,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -7.424,
+            "btc_realized_vol_annualized_pct": 33.123,
+            "btc_max_drawdown_pct": -15.267,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-07",
+          "return_pct": 7.7949,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 2.732,
+            "btc_realized_vol_annualized_pct": 47.436,
+            "btc_max_drawdown_pct": -11.215,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-08",
+          "return_pct": 8.4317,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -9.777,
+            "btc_realized_vol_annualized_pct": 70.439,
+            "btc_max_drawdown_pct": -17.337,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-09",
+          "return_pct": 9.9061,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 10.549,
+            "btc_realized_vol_annualized_pct": 41.815,
+            "btc_max_drawdown_pct": -8.77,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-10",
+          "return_pct": -3.6594,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 15.705,
+            "btc_realized_vol_annualized_pct": 36.376,
+            "btc_max_drawdown_pct": -3.975,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 38.822,
+            "btc_realized_vol_annualized_pct": 62.102,
+            "btc_max_drawdown_pct": -6.975,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-12",
+          "return_pct": -5.6599,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.821,
+            "btc_realized_vol_annualized_pct": 44.251,
+            "btc_max_drawdown_pct": -12.553,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-01",
+          "return_pct": -1.4466,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 8.246,
+            "btc_realized_vol_annualized_pct": 43.357,
+            "btc_max_drawdown_pct": -9.468,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -6.6533,
+          "obs_days": 28,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -16.206,
+            "btc_realized_vol_annualized_pct": 38.774,
+            "btc_max_drawdown_pct": -16.867,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 9.2182,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -4.058,
+            "btc_realized_vol_annualized_pct": 67.577,
+            "btc_max_drawdown_pct": -16.615,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 10.578,
+            "btc_realized_vol_annualized_pct": 55.105,
+            "btc_max_drawdown_pct": -10.365,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": true,
+          "btc_regime": {
+            "btc_return_pct": 9.455,
+            "btc_realized_vol_annualized_pct": 36.887,
+            "btc_max_drawdown_pct": -5.483,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        }
+      ],
+      "regime_summary": {
+        "trend": {
+          "BEAR": {
+            "full_months": 6,
+            "mean_monthly_pct": 7.5553,
+            "median_monthly_pct": 9.9294,
+            "profitable_months_pct": 83.33
+          },
+          "BULL": {
+            "full_months": 12,
+            "mean_monthly_pct": 1.3908,
+            "median_monthly_pct": 0.1429,
+            "profitable_months_pct": 50.0
+          },
+          "SIDEWAYS": {
+            "full_months": 17,
+            "mean_monthly_pct": 1.1262,
+            "median_monthly_pct": 0.1155,
+            "profitable_months_pct": 52.94
+          }
+        },
+        "volatility": {
+          "HIGH_VOL": {
+            "full_months": 7,
+            "mean_monthly_pct": 6.6513,
+            "median_monthly_pct": 9.2069,
+            "profitable_months_pct": 85.71
+          },
+          "LOW_VOL": {
+            "full_months": 6,
+            "mean_monthly_pct": 2.9435,
+            "median_monthly_pct": 2.0442,
+            "profitable_months_pct": 83.33
+          },
+          "MID_VOL": {
+            "full_months": 22,
+            "mean_monthly_pct": 0.7704,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 40.91
+          }
+        },
+        "stress": {
+          "False": {
+            "full_months": 16,
+            "mean_monthly_pct": 1.0882,
+            "median_monthly_pct": 0.0578,
+            "profitable_months_pct": 50.0
+          },
+          "True": {
+            "full_months": 19,
+            "mean_monthly_pct": 3.3556,
+            "median_monthly_pct": 3.2216,
+            "profitable_months_pct": 63.16
+          }
+        }
+      }
+    },
+    {
+      "asset": "BNB",
+      "mechanism": "CAP8",
+      "config_hash": "7a7550edf1aadbe3",
+      "continuous_monthly_returns": [
+        {
+          "month": "2022-05",
+          "return_pct": 2.952,
+          "obs_days": 1,
+          "is_partial": true,
+          "btc_regime": {
+            "btc_return_pct": -17.28,
+            "btc_realized_vol_annualized_pct": 80.733,
+            "btc_max_drawdown_pct": -27.872,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-06",
+          "return_pct": 5.3557,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -33.136,
+            "btc_realized_vol_annualized_pct": 86.791,
+            "btc_max_drawdown_pct": -39.544,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-07",
+          "return_pct": -1.0171,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 20.849,
+            "btc_realized_vol_annualized_pct": 62.568,
+            "btc_max_drawdown_pct": -10.598,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-08",
+          "return_pct": -19.1379,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -13.828,
+            "btc_realized_vol_annualized_pct": 53.012,
+            "btc_max_drawdown_pct": -19.982,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.532,
+            "btc_realized_vol_annualized_pct": 66.071,
+            "btc_max_drawdown_pct": -17.594,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-10",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 6.102,
+            "btc_realized_vol_annualized_pct": 32.285,
+            "btc_max_drawdown_pct": -6.385,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2022-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -16.211,
+            "btc_realized_vol_annualized_pct": 81.916,
+            "btc_max_drawdown_pct": -25.913,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -2.551,
+            "btc_realized_vol_annualized_pct": 28.301,
+            "btc_max_drawdown_pct": -7.721,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 39.187,
+            "btc_realized_vol_annualized_pct": 45.127,
+            "btc_max_drawdown_pct": -3.877,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -2.53,
+            "btc_realized_vol_annualized_pct": 52.256,
+            "btc_max_drawdown_pct": -8.898,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 20.471,
+            "btc_realized_vol_annualized_pct": 71.147,
+            "btc_max_drawdown_pct": -14.731,
+            "trend": "BULL",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 2.739,
+            "btc_realized_vol_annualized_pct": 40.298,
+            "btc_max_drawdown_pct": -10.51,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-05",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.042,
+            "btc_realized_vol_annualized_pct": 31.922,
+            "btc_max_drawdown_pct": -10.775,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-06",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 13.635,
+            "btc_realized_vol_annualized_pct": 48.653,
+            "btc_max_drawdown_pct": -7.756,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-07",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -4.425,
+            "btc_realized_vol_annualized_pct": 25.333,
+            "btc_max_drawdown_pct": -7.245,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-08",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -12.704,
+            "btc_realized_vol_annualized_pct": 40.767,
+            "btc_max_drawdown_pct": -12.873,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 4.479,
+            "btc_realized_vol_annualized_pct": 22.638,
+            "btc_max_drawdown_pct": -4.155,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-10",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 23.837,
+            "btc_realized_vol_annualized_pct": 44.717,
+            "btc_max_drawdown_pct": -4.422,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 6.432,
+            "btc_realized_vol_annualized_pct": 43.087,
+            "btc_max_drawdown_pct": -5.671,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 9.452,
+            "btc_realized_vol_annualized_pct": 44.709,
+            "btc_max_drawdown_pct": -6.647,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.775,
+            "btc_realized_vol_annualized_pct": 53.697,
+            "btc_max_drawdown_pct": -15.766,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-02",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 42.093,
+            "btc_realized_vol_annualized_pct": 48.171,
+            "btc_max_drawdown_pct": -2.917,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 14.308,
+            "btc_realized_vol_annualized_pct": 75.958,
+            "btc_max_drawdown_pct": -15.252,
+            "trend": "BULL",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -12.982,
+            "btc_realized_vol_annualized_pct": 53.047,
+            "btc_max_drawdown_pct": -15.384,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-05",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 15.899,
+            "btc_realized_vol_annualized_pct": 53.421,
+            "btc_max_drawdown_pct": -5.441,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-06",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -7.424,
+            "btc_realized_vol_annualized_pct": 33.123,
+            "btc_max_drawdown_pct": -15.267,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-07",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 2.732,
+            "btc_realized_vol_annualized_pct": 47.436,
+            "btc_max_drawdown_pct": -11.215,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-08",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -9.777,
+            "btc_realized_vol_annualized_pct": 70.439,
+            "btc_max_drawdown_pct": -17.337,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 10.549,
+            "btc_realized_vol_annualized_pct": 41.815,
+            "btc_max_drawdown_pct": -8.77,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-10",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 15.705,
+            "btc_realized_vol_annualized_pct": 36.376,
+            "btc_max_drawdown_pct": -3.975,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 38.822,
+            "btc_realized_vol_annualized_pct": 62.102,
+            "btc_max_drawdown_pct": -6.975,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.821,
+            "btc_realized_vol_annualized_pct": 44.251,
+            "btc_max_drawdown_pct": -12.553,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 8.246,
+            "btc_realized_vol_annualized_pct": 43.357,
+            "btc_max_drawdown_pct": -9.468,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -16.206,
+            "btc_realized_vol_annualized_pct": 38.774,
+            "btc_max_drawdown_pct": -16.867,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -4.058,
+            "btc_realized_vol_annualized_pct": 67.577,
+            "btc_max_drawdown_pct": -16.615,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 10.578,
+            "btc_realized_vol_annualized_pct": 55.105,
+            "btc_max_drawdown_pct": -10.365,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": true,
+          "btc_regime": {
+            "btc_return_pct": 9.455,
+            "btc_realized_vol_annualized_pct": 36.887,
+            "btc_max_drawdown_pct": -5.483,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        }
+      ],
+      "regime_summary": {
+        "trend": {
+          "BEAR": {
+            "full_months": 6,
+            "mean_monthly_pct": -2.297,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 16.67
+          },
+          "BULL": {
+            "full_months": 12,
+            "mean_monthly_pct": -0.0848,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          },
+          "SIDEWAYS": {
+            "full_months": 17,
+            "mean_monthly_pct": 0.0,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          }
+        },
+        "volatility": {
+          "HIGH_VOL": {
+            "full_months": 7,
+            "mean_monthly_pct": 0.7651,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 14.29
+          },
+          "LOW_VOL": {
+            "full_months": 6,
+            "mean_monthly_pct": 0.0,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          },
+          "MID_VOL": {
+            "full_months": 22,
+            "mean_monthly_pct": -0.9161,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          }
+        },
+        "stress": {
+          "False": {
+            "full_months": 16,
+            "mean_monthly_pct": 0.0,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 0.0
+          },
+          "True": {
+            "full_months": 19,
+            "mean_monthly_pct": -0.7789,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 5.26
+          }
+        }
+      }
+    },
+    {
+      "asset": "AVAX",
+      "mechanism": "CAP8",
+      "config_hash": "41d89d23325b323d",
+      "continuous_monthly_returns": [
+        {
+          "month": "2022-05",
+          "return_pct": 2.9704,
+          "obs_days": 1,
+          "is_partial": true,
+          "btc_regime": {
+            "btc_return_pct": -17.28,
+            "btc_realized_vol_annualized_pct": 80.733,
+            "btc_max_drawdown_pct": -27.872,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-06",
+          "return_pct": 2.6054,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -33.136,
+            "btc_realized_vol_annualized_pct": 86.791,
+            "btc_max_drawdown_pct": -39.544,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-07",
+          "return_pct": -8.6534,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 20.849,
+            "btc_realized_vol_annualized_pct": 62.568,
+            "btc_max_drawdown_pct": -10.598,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-08",
+          "return_pct": 2.0457,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -13.828,
+            "btc_realized_vol_annualized_pct": 53.012,
+            "btc_max_drawdown_pct": -19.982,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-09",
+          "return_pct": 3.9596,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.532,
+            "btc_realized_vol_annualized_pct": 66.071,
+            "btc_max_drawdown_pct": -17.594,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-10",
+          "return_pct": 1.8806,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 6.102,
+            "btc_realized_vol_annualized_pct": 32.285,
+            "btc_max_drawdown_pct": -6.385,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2022-11",
+          "return_pct": 2.6126,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -16.211,
+            "btc_realized_vol_annualized_pct": 81.916,
+            "btc_max_drawdown_pct": -25.913,
+            "trend": "BEAR",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2022-12",
+          "return_pct": 0.8344,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -2.551,
+            "btc_realized_vol_annualized_pct": 28.301,
+            "btc_max_drawdown_pct": -7.721,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-01",
+          "return_pct": 1.5303,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 39.187,
+            "btc_realized_vol_annualized_pct": 45.127,
+            "btc_max_drawdown_pct": -3.877,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-02",
+          "return_pct": -6.291,
+          "obs_days": 28,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -2.53,
+            "btc_realized_vol_annualized_pct": 52.256,
+            "btc_max_drawdown_pct": -8.898,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-03",
+          "return_pct": -2.35,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 20.471,
+            "btc_realized_vol_annualized_pct": 71.147,
+            "btc_max_drawdown_pct": -14.731,
+            "trend": "BULL",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-04",
+          "return_pct": 2.3572,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 2.739,
+            "btc_realized_vol_annualized_pct": 40.298,
+            "btc_max_drawdown_pct": -10.51,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-05",
+          "return_pct": 2.7344,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.042,
+            "btc_realized_vol_annualized_pct": 31.922,
+            "btc_max_drawdown_pct": -10.775,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-06",
+          "return_pct": -1.5972,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 13.635,
+            "btc_realized_vol_annualized_pct": 48.653,
+            "btc_max_drawdown_pct": -7.756,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-07",
+          "return_pct": -5.9921,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -4.425,
+            "btc_realized_vol_annualized_pct": 25.333,
+            "btc_max_drawdown_pct": -7.245,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-08",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -12.704,
+            "btc_realized_vol_annualized_pct": 40.767,
+            "btc_max_drawdown_pct": -12.873,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2023-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 4.479,
+            "btc_realized_vol_annualized_pct": 22.638,
+            "btc_max_drawdown_pct": -4.155,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-10",
+          "return_pct": -5.2844,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 23.837,
+            "btc_realized_vol_annualized_pct": 44.717,
+            "btc_max_drawdown_pct": -4.422,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 6.432,
+            "btc_realized_vol_annualized_pct": 43.087,
+            "btc_max_drawdown_pct": -5.671,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2023-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 9.452,
+            "btc_realized_vol_annualized_pct": 44.709,
+            "btc_max_drawdown_pct": -6.647,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-01",
+          "return_pct": -4.0166,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.775,
+            "btc_realized_vol_annualized_pct": 53.697,
+            "btc_max_drawdown_pct": -15.766,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-02",
+          "return_pct": -2.6719,
+          "obs_days": 29,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 42.093,
+            "btc_realized_vol_annualized_pct": 48.171,
+            "btc_max_drawdown_pct": -2.917,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-03",
+          "return_pct": 6.0622,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 14.308,
+            "btc_realized_vol_annualized_pct": 75.958,
+            "btc_max_drawdown_pct": -15.252,
+            "trend": "BULL",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-04",
+          "return_pct": 0.3145,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -12.982,
+            "btc_realized_vol_annualized_pct": 53.047,
+            "btc_max_drawdown_pct": -15.384,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-05",
+          "return_pct": -5.5459,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 15.899,
+            "btc_realized_vol_annualized_pct": 53.421,
+            "btc_max_drawdown_pct": -5.441,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-06",
+          "return_pct": -1.1315,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -7.424,
+            "btc_realized_vol_annualized_pct": 33.123,
+            "btc_max_drawdown_pct": -15.267,
+            "trend": "SIDEWAYS",
+            "volatility": "LOW_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-07",
+          "return_pct": -2.3222,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 2.732,
+            "btc_realized_vol_annualized_pct": 47.436,
+            "btc_max_drawdown_pct": -11.215,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-08",
+          "return_pct": -2.8418,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -9.777,
+            "btc_realized_vol_annualized_pct": 70.439,
+            "btc_max_drawdown_pct": -17.337,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2024-09",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 10.549,
+            "btc_realized_vol_annualized_pct": 41.815,
+            "btc_max_drawdown_pct": -8.77,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-10",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 15.705,
+            "btc_realized_vol_annualized_pct": 36.376,
+            "btc_max_drawdown_pct": -3.975,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-11",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 38.822,
+            "btc_realized_vol_annualized_pct": 62.102,
+            "btc_max_drawdown_pct": -6.975,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2024-12",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -3.821,
+            "btc_realized_vol_annualized_pct": 44.251,
+            "btc_max_drawdown_pct": -12.553,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-01",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 8.246,
+            "btc_realized_vol_annualized_pct": 43.357,
+            "btc_max_drawdown_pct": -9.468,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -16.206,
+            "btc_realized_vol_annualized_pct": 38.774,
+            "btc_max_drawdown_pct": -16.867,
+            "trend": "BEAR",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": -4.058,
+            "btc_realized_vol_annualized_pct": 67.577,
+            "btc_max_drawdown_pct": -16.615,
+            "trend": "SIDEWAYS",
+            "volatility": "HIGH_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": false,
+          "btc_regime": {
+            "btc_return_pct": 10.578,
+            "btc_realized_vol_annualized_pct": 55.105,
+            "btc_max_drawdown_pct": -10.365,
+            "trend": "BULL",
+            "volatility": "MID_VOL",
+            "stress": true
+          }
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": true,
+          "btc_regime": {
+            "btc_return_pct": 9.455,
+            "btc_realized_vol_annualized_pct": 36.887,
+            "btc_max_drawdown_pct": -5.483,
+            "trend": "SIDEWAYS",
+            "volatility": "MID_VOL",
+            "stress": false
+          }
+        }
+      ],
+      "regime_summary": {
+        "trend": {
+          "BEAR": {
+            "full_months": 6,
+            "mean_monthly_pct": 1.263,
+            "median_monthly_pct": 1.1801,
+            "profitable_months_pct": 66.67
+          },
+          "BULL": {
+            "full_months": 12,
+            "mean_monthly_pct": -1.5425,
+            "median_monthly_pct": -0.7986,
+            "profitable_months_pct": 16.67
+          },
+          "SIDEWAYS": {
+            "full_months": 17,
+            "mean_monthly_pct": -0.637,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 29.41
+          }
+        },
+        "volatility": {
+          "HIGH_VOL": {
+            "full_months": 7,
+            "mean_monthly_pct": 1.4354,
+            "median_monthly_pct": 2.6054,
+            "profitable_months_pct": 57.14
+          },
+          "LOW_VOL": {
+            "full_months": 6,
+            "mean_monthly_pct": -0.279,
+            "median_monthly_pct": 0.4172,
+            "profitable_months_pct": 50.0
+          },
+          "MID_VOL": {
+            "full_months": 22,
+            "mean_monthly_pct": -1.3698,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 18.18
+          }
+        },
+        "stress": {
+          "False": {
+            "full_months": 16,
+            "mean_monthly_pct": -1.4461,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 18.75
+          },
+          "True": {
+            "full_months": 19,
+            "mean_monthly_pct": 0.0724,
+            "median_monthly_pct": 0.0,
+            "profitable_months_pct": 42.11
+          }
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Historical regime descriptions and strategy outcomes are reused data, not independent confirmation.",
+    "Regime labels are BTC-wide and are not signal inputs.",
+    "Small counts per regime; summaries are descriptive, with no significance tests."
+  ]
+}

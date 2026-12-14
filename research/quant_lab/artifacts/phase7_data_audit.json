@@ -1,0 +1,160 @@
+{
+  "generated_at_utc": "2026-11-30T00:51:17.936620+00:00",
+  "baseline_commit": "c174ea5",
+  "holdout_cutoff_utc": "2025-05-30T00:00:00+00:00",
+  "window": {
+    "start_date": "2022-01-01",
+    "end_date": "2025-05-29",
+    "days": 1245
+  },
+  "liquidation_data_audit": {
+    "liquidations_available": false,
+    "q09_09_classification": "DATA_INSUFFICIENT",
+    "probes": {
+      "BTCUSDT": {
+        "url": "https://data.binance.vision/data/futures/um/daily/liquidationSnapshot/BTCUSDT/BTCUSDT-liquidationSnapshot-2024-06-01.zip",
+        "status": 404,
+        "available": false
+      },
+      "ETHUSDT": {
+        "url": "https://data.binance.vision/data/futures/um/daily/liquidationSnapshot/ETHUSDT/ETHUSDT-liquidationSnapshot-2024-06-01.zip",
+        "status": 404,
+        "available": false
+      },
+      "SOLUSDT": {
+        "url": "https://data.binance.vision/data/futures/um/daily/liquidationSnapshot/SOLUSDT/SOLUSDT-liquidationSnapshot-2024-06-01.zip",
+        "status": 404,
+        "available": false
+      },
+      "BNBUSDT": {
+        "url": "https://data.binance.vision/data/futures/um/daily/liquidationSnapshot/BNBUSDT/BNBUSDT-liquidationSnapshot-2024-06-01.zip",
+        "status": 404,
+        "available": false
+      }
+    },
+    "note": "Public Binance Vision liquidationSnapshot archives return HTTP 404; synthetic liquidations forbidden."
+  },
+  "assets": {
+    "BTC": {
+      "asset": "BTC",
+      "symbol": "BTCUSDT",
+      "requested_days": 1245,
+      "ok_days": 1245,
+      "missing_404_count": 0,
+      "missing_404_sample": [],
+      "error_count": 0,
+      "checksum_verified_days": 1245,
+      "raw_5m_rows": 358430,
+      "parquet_path": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\derivatives_positioning\\BTC_metrics_1h_20220101_20250529.parquet",
+      "parquet_sha256": "129b346be392a8ca443df4135ef96a0cd7e919d950601dc8757dba8db0645fda",
+      "parquet_size_mb": 1.598,
+      "bars_1h": 29870,
+      "start_utc": "2022-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 23:00:00+00:00",
+      "coverage_pct": 100.0,
+      "nan_oi_rows": 0,
+      "local_sources": {
+        "perp_4h": true,
+        "perp_1d": true,
+        "spot_4h": true,
+        "spot_1d": true,
+        "funding_8h": true,
+        "mark_1h": true,
+        "index_1h": true
+      },
+      "resumed_from_cache": false
+    },
+    "ETH": {
+      "asset": "ETH",
+      "symbol": "ETHUSDT",
+      "requested_days": 1245,
+      "ok_days": 1245,
+      "missing_404_count": 0,
+      "missing_404_sample": [],
+      "error_count": 0,
+      "checksum_verified_days": 1245,
+      "raw_5m_rows": 358430,
+      "parquet_path": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\derivatives_positioning\\ETH_metrics_1h_20220101_20250529.parquet",
+      "parquet_sha256": "9ff6a7426bf3cf8bd5c87732c3e021b2eb2ab7b76ffb345be18333a6cc888f33",
+      "parquet_size_mb": 1.652,
+      "bars_1h": 29870,
+      "start_utc": "2022-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 23:00:00+00:00",
+      "coverage_pct": 100.0,
+      "nan_oi_rows": 0,
+      "local_sources": {
+        "perp_4h": true,
+        "perp_1d": true,
+        "spot_4h": true,
+        "spot_1d": true,
+        "funding_8h": true,
+        "mark_1h": true,
+        "index_1h": true
+      },
+      "resumed_from_cache": false
+    },
+    "SOL": {
+      "asset": "SOL",
+      "symbol": "SOLUSDT",
+      "requested_days": 1245,
+      "ok_days": 1245,
+      "missing_404_count": 0,
+      "missing_404_sample": [],
+      "error_count": 0,
+      "checksum_verified_days": 1245,
+      "raw_5m_rows": 358413,
+      "parquet_path": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\derivatives_positioning\\SOL_metrics_1h_20220101_20250529.parquet",
+      "parquet_sha256": "54b5adc2906459ebd17f62fa3dccaf1d446056f293898b3e5436cdb684f1effe",
+      "parquet_size_mb": 1.563,
+      "bars_1h": 29870,
+      "start_utc": "2022-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 23:00:00+00:00",
+      "coverage_pct": 100.0,
+      "nan_oi_rows": 0,
+      "local_sources": {
+        "perp_4h": true,
+        "perp_1d": true,
+        "spot_4h": true,
+        "spot_1d": true,
+        "funding_8h": true,
+        "mark_1h": true,
+        "index_1h": true
+      },
+      "resumed_from_cache": false
+    },
+    "BNB": {
+      "asset": "BNB",
+      "symbol": "BNBUSDT",
+      "requested_days": 1245,
+      "ok_days": 1245,
+      "missing_404_count": 0,
+      "missing_404_sample": [],
+      "error_count": 0,
+      "checksum_verified_days": 1245,
+      "raw_5m_rows": 358430,
+      "parquet_path": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\datasets\\derivatives_positioning\\BNB_metrics_1h_20220101_20250529.parquet",
+      "parquet_sha256": "e08b393fd31570bf74ca547d5234068f8bab9eab42d789fa8d3ff6e3d848c73b",
+      "parquet_size_mb": 1.581,
+      "bars_1h": 29870,
+      "start_utc": "2022-01-01 00:00:00+00:00",
+      "end_utc": "2025-05-29 23:00:00+00:00",
+      "coverage_pct": 100.0,
+      "nan_oi_rows": 0,
+      "local_sources": {
+        "perp_4h": true,
+        "perp_1d": true,
+        "spot_4h": true,
+        "spot_1d": true,
+        "funding_8h": true,
+        "mark_1h": false,
+        "index_1h": false
+      },
+      "resumed_from_cache": false
+    }
+  },
+  "provenance_notes": [
+    "Open Interest, Top Trader L/S Ratio, Global Account L/S Ratio & Taker Buy/Sell Vol Ratio fetched from Binance Vision UM Futures daily metrics (5m -> causal 1h).",
+    "Funding (8h realized), Spot & Perp OHLCV, and Mark/Index 1h (BTC/ETH/SOL) loaded from verified local Parquet datasets filtered strictly < 2025-05-30T00:00:00Z.",
+    "BNB lacks local mark_1h/index_1h Parquet; spot/perp basis is computed directly from Perp vs Spot close without fabricating mark/index."
+  ]
+}

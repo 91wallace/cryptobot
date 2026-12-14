@@ -1,0 +1,17 @@
+{
+  "amendment_id": "D02-PUMPDATA-RECENT-COHORT-AMENDMENT-01",
+  "created_utc": "2026-11-30T19:55:00Z",
+  "parent_preregistration": "D02-PUMPDATA-RECENT-COHORT-001",
+  "reason": "The two-day feed exposed a right-censoring problem. Add a fixed-horizon migration proxy for the subset with at least 24 hours of observation at extraction.",
+  "frozen_rule": {
+    "cutoff_utc": "2026-11-29T19:54:20Z",
+    "signal_time": "launch creation + 10 seconds",
+    "outcome_horizon": "migration timestamp <= creation + 24 hours",
+    "eligible_if": "creation timestamp <= 2026-11-29T19:54:20Z, the extract time minus 24 hours",
+    "cohort": "All rows from the already captured launch feeds; do not add, remove, or select rows by migration outcome.",
+    "signals": "Use the four thresholds frozen in D02_HISTORY_PREREGISTER_01 without retuning."
+  },
+  "interpretation": "A fixed-horizon migration/completion proxy only. It is not a price-return, liquidity, sellability, or trade-profit outcome.",
+  "no_trade": true,
+  "no_new_network_calls": true
+}

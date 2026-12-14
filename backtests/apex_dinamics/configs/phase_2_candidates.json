@@ -1,0 +1,91 @@
+{
+  "BASE_A1_LITE38": {
+    "config_hash": "3f54f8c6261173f9",
+    "config": {
+      "capital_usdt": 1000.0,
+      "leverage": 5.0,
+      "use_structure_trend": true,
+      "ker_filtro_ativo": true,
+      "ker_minimo": 0.25,
+      "ker_periodo": 12,
+      "tipo_ordem": "LIMIT_RETESTE",
+      "post_only": true,
+      "enforce_post_only": true,
+      "fill_model": "F1_min_penetration",
+      "intrabar_mode": "conservative",
+      "risk_mode": "A1_RISK_CORRECTED",
+      "risco_por_trade_pct": 1.0,
+      "perda_diaria_max_pct": 3.0,
+      "exit_policy": "P90_pure"
+    }
+  },
+  "CAND_STAGE_D_NO_MACRO": {
+    "config_hash": "371ebc6e77a209d0",
+    "config": {
+      "capital_usdt": 1000.0,
+      "leverage": 5.0,
+      "use_structure_trend": true,
+      "ker_filtro_ativo": true,
+      "ker_minimo": 0.25,
+      "ker_periodo": 12,
+      "tipo_ordem": "LIMIT_RETESTE",
+      "post_only": true,
+      "enforce_post_only": true,
+      "fill_model": "F1_min_penetration",
+      "intrabar_mode": "conservative",
+      "risk_mode": "A1_RISK_CORRECTED",
+      "risco_por_trade_pct": 1.0,
+      "perda_diaria_max_pct": 3.0,
+      "entry_mode": "E0_limit_retest",
+      "exit_policy": "X6_channel_projection",
+      "channel_target_idx": -1
+    }
+  },
+  "CAND_PRIMARY": {
+    "config_hash": "9ec85ffdbca61c93",
+    "config": {
+      "capital_usdt": 1000.0,
+      "leverage": 5.0,
+      "use_structure_trend": true,
+      "ker_filtro_ativo": true,
+      "ker_minimo": 0.25,
+      "ker_periodo": 12,
+      "tipo_ordem": "LIMIT_RETESTE",
+      "post_only": true,
+      "enforce_post_only": true,
+      "fill_model": "F1_min_penetration",
+      "intrabar_mode": "conservative",
+      "risk_mode": "A1_RISK_CORRECTED",
+      "risco_por_trade_pct": 1.0,
+      "perda_diaria_max_pct": 3.0,
+      "entry_mode": "E0_limit_retest",
+      "exit_policy": "X6_channel_projection",
+      "channel_target_idx": -1,
+      "macro_filter": "M3_ema200_4h_slope",
+      "quality_filter": "Q4_economic_channel"
+    }
+  },
+  "CAND_ALT_E": {
+    "config_hash": "e00aea0379a4201e",
+    "config": {
+      "capital_usdt": 1000.0,
+      "leverage": 5.0,
+      "use_structure_trend": true,
+      "ker_filtro_ativo": true,
+      "ker_minimo": 0.25,
+      "ker_periodo": 12,
+      "tipo_ordem": "LIMIT_RETESTE",
+      "post_only": true,
+      "enforce_post_only": true,
+      "fill_model": "F1_min_penetration",
+      "intrabar_mode": "conservative",
+      "risk_mode": "A1_RISK_CORRECTED",
+      "risco_por_trade_pct": 1.0,
+      "perda_diaria_max_pct": 3.0,
+      "entry_mode": "E0_limit_retest",
+      "exit_policy": "X6_channel_projection",
+      "channel_target_idx": -1,
+      "macro_filter": "M3_ema200_4h_slope"
+    }
+  }
+}

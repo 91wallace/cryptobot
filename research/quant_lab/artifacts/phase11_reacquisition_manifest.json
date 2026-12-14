@@ -1,0 +1,163 @@
+{
+  "acquired_at_utc": "2026-12-14T03:40:23.463596+00:00",
+  "cutoff_exclusive": "2025-05-30 00:00:00+00:00",
+  "source": "CCXT Binance spot/USD-M (proxies for KuCoin operational data)",
+  "datasets": {
+    "spot_BTC_1h": {
+      "path": "research\\quant_lab\\datasets\\binance_spot_BTC_1h.parquet",
+      "rows": 30635,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 23:00:00+00:00"
+    },
+    "perp_BTC_1h": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_perp_BTC_1h.parquet",
+      "rows": 30636,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 23:00:00+00:00"
+    },
+    "spot_BTC_4h": {
+      "path": "research\\quant_lab\\datasets\\binance_spot_BTC_4h.parquet",
+      "rows": 7659,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00"
+    },
+    "perp_BTC_4h": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_perp_BTC_4h.parquet",
+      "rows": 7659,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00"
+    },
+    "funding_BTC": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_funding_BTC_8h.parquet",
+      "rows": 3829,
+      "start": "2021-11-30 16:00:00+00:00",
+      "end": "2025-05-29 16:00:00+00:00"
+    },
+    "q12val_funding_BTC": {
+      "path": "research\\quant_lab\\datasets\\q12_candidate_validation\\BTC_funding.parquet",
+      "rows": 3829,
+      "start": "2021-11-30 16:00:00+00:00",
+      "end": "2025-05-29 16:00:00+00:00"
+    },
+    "q12val_15m_BTC": {
+      "path": "research\\quant_lab\\datasets\\q12_candidate_validation\\BTC_15m.parquet",
+      "rows": 110880,
+      "start": "2022-04-01 00:00:00+00:00",
+      "end": "2025-05-29 23:45:00+00:00"
+    },
+    "spot_ETH_1h": {
+      "path": "research\\quant_lab\\datasets\\binance_spot_ETH_1h.parquet",
+      "rows": 30635,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 23:00:00+00:00"
+    },
+    "perp_ETH_1h": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_perp_ETH_1h.parquet",
+      "rows": 30636,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 23:00:00+00:00"
+    },
+    "spot_ETH_4h": {
+      "path": "research\\quant_lab\\datasets\\binance_spot_ETH_4h.parquet",
+      "rows": 7659,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00"
+    },
+    "perp_ETH_4h": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_perp_ETH_4h.parquet",
+      "rows": 7659,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00"
+    },
+    "funding_ETH": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_funding_ETH_8h.parquet",
+      "rows": 3829,
+      "start": "2021-11-30 16:00:00+00:00",
+      "end": "2025-05-29 16:00:00+00:00"
+    },
+    "q12val_funding_ETH": {
+      "path": "research\\quant_lab\\datasets\\q12_candidate_validation\\ETH_funding.parquet",
+      "rows": 3829,
+      "start": "2021-11-30 16:00:00+00:00",
+      "end": "2025-05-29 16:00:00+00:00"
+    },
+    "q12val_15m_ETH": {
+      "path": "research\\quant_lab\\datasets\\q12_candidate_validation\\ETH_15m.parquet",
+      "rows": 110880,
+      "start": "2022-04-01 00:00:00+00:00",
+      "end": "2025-05-29 23:45:00+00:00"
+    },
+    "spot_SOL_1h": {
+      "path": "research\\quant_lab\\datasets\\binance_spot_SOL_1h.parquet",
+      "rows": 30635,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 23:00:00+00:00"
+    },
+    "perp_SOL_1h": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_perp_SOL_1h.parquet",
+      "rows": 30636,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 23:00:00+00:00"
+    },
+    "spot_SOL_4h": {
+      "path": "research\\quant_lab\\datasets\\binance_spot_SOL_4h.parquet",
+      "rows": 7659,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00"
+    },
+    "perp_SOL_4h": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_perp_SOL_4h.parquet",
+      "rows": 7659,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00"
+    },
+    "funding_SOL": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_funding_SOL_8h.parquet",
+      "rows": 3904,
+      "start": "2021-11-30 16:00:00+00:00",
+      "end": "2025-05-29 16:00:00+00:00"
+    },
+    "q12val_funding_SOL": {
+      "path": "research\\quant_lab\\datasets\\q12_candidate_validation\\SOL_funding.parquet",
+      "rows": 3904,
+      "start": "2021-11-30 16:00:00+00:00",
+      "end": "2025-05-29 16:00:00+00:00"
+    },
+    "q12val_15m_SOL": {
+      "path": "research\\quant_lab\\datasets\\q12_candidate_validation\\SOL_15m.parquet",
+      "rows": 110880,
+      "start": "2022-04-01 00:00:00+00:00",
+      "end": "2025-05-29 23:45:00+00:00"
+    },
+    "spot_BNB_1h": {
+      "path": "research\\quant_lab\\datasets\\binance_spot_BNB_1h.parquet",
+      "rows": 30635,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 23:00:00+00:00"
+    },
+    "perp_BNB_1h": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_perp_BNB_1h.parquet",
+      "rows": 30636,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 23:00:00+00:00"
+    },
+    "spot_BNB_4h": {
+      "path": "research\\quant_lab\\datasets\\binance_spot_BNB_4h.parquet",
+      "rows": 7659,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00"
+    },
+    "perp_BNB_4h": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_perp_BNB_4h.parquet",
+      "rows": 7659,
+      "start": "2021-11-30 12:00:00+00:00",
+      "end": "2025-05-29 20:00:00+00:00"
+    },
+    "funding_BNB": {
+      "path": "research\\quant_lab\\datasets\\binanceusdm_funding_BNB_8h.parquet",
+      "rows": 3829,
+      "start": "2021-11-30 16:00:00+00:00",
+      "end": "2025-05-29 16:00:00+00:00"
+    }
+  }
+}

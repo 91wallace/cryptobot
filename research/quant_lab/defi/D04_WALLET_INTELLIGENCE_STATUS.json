@@ -1,0 +1,24 @@
+{
+  "updated_utc": "2026-11-30T20:04:00Z",
+  "classification": "DATA_INSUFFICIENT_FOR_SMART_MONEY_COPY_TEST",
+  "source_dataset": "d02_pumpfun_launch_cohorts.jsonl.gz",
+  "observed_point_in_time_creator_fields": [
+    "creator address",
+    "deployer_launches_before",
+    "deployer_graduations_before",
+    "deployer_launches_last_day",
+    "deployer_gap_s"
+  ],
+  "tested_signal": "deployer_graduations_before >= 1; frozen in D02_HISTORY_PREREGISTER_01",
+  "observed_result": "The 24-hour migration proxy was lower than the all-launch baseline for this rule. Migration is not trading PnL.",
+  "unavailable_for_temporal_wallet_qualification": [
+    "first-10-second buyer wallet addresses",
+    "historical per-wallet swaps/transfers and transaction signatures",
+    "realized and unrealized PnL with token inventories",
+    "wallet win rate, holding time, concentration of profits",
+    "wallet history snapshots available strictly before each historical signal",
+    "event-time executable prices and latency-adjusted copy fills"
+  ],
+  "decision": "Do not label any address smart money or simulate copying from this dataset. Creator launch history is not wallet investment performance.",
+  "next_eligible_data": "Free, legally usable point-in-time trade-level history with wallet addresses across bonding curve and post-migration venues, including transfers to reconstruct balances."
+}

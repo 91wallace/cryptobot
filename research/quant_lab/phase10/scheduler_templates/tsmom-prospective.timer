@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily 00:05 UTC Trigger for CryptoBot TSMOM Prospective Observation
+
+[Timer]
+OnCalendar=*-*-* 00:05:00 UTC
+Persistent=true
+AccuracySec=15s
+Unit=tsmom-prospective.service
+
+[Install]
+WantedBy=timers.target

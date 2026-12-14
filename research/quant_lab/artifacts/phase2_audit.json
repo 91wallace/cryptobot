@@ -1,0 +1,185 @@
+{
+  "audited_at_utc": "2026-11-29T13:24:53.829623+00:00",
+  "baseline_commit": "437d402",
+  "preserved_phase1_totals": {
+    "total_experiments": 346,
+    "event_study_count": 456,
+    "by_family": {
+      "Q03_CSMOM": 8,
+      "Q02_MEAN_REVERSION": 36,
+      "Q01_TSMOM": 264,
+      "Q04_STAT_ARB": 8,
+      "Q05_FUNDING_CARRY": 12,
+      "Q06_VOL_RISK_PREMIUM": 1,
+      "Q08_OFI": 1,
+      "Q07_LIQUIDITY_SWEEP": 16
+    },
+    "by_classification": {
+      "EDGE_NOT_DEMONSTRATED": 238,
+      "INCONCLUSIVE": 63,
+      "CONTROL": 40,
+      "PROMISING_RESEARCH": 3,
+      "DATA_INSUFFICIENT": 2
+    }
+  },
+  "carry_fdr_reconciliation": [
+    {
+      "asset": "ETH",
+      "experiment_id": "3ee068f60e61601f",
+      "variant": "CARRY_MA21_THR1.0bps",
+      "phase1_net_return_pct": 3.6365,
+      "phase1_sharpe": 3.0675,
+      "q_fdr_family": 0.013005,
+      "q_fdr_global": 0.05491,
+      "passes_family_fdr_0_10": true,
+      "passes_global_fdr_0_10": true,
+      "phase2_role": "PRIMARY_CONFIRMATION_CANDIDATE"
+    },
+    {
+      "asset": "SOL",
+      "experiment_id": "0d4edf13e027104c",
+      "variant": "CARRY_MA21_THR1.0bps",
+      "phase1_net_return_pct": 4.2108,
+      "phase1_sharpe": 2.8106,
+      "q_fdr_family": 0.014824,
+      "q_fdr_global": 0.078668,
+      "passes_family_fdr_0_10": true,
+      "passes_global_fdr_0_10": true,
+      "phase2_role": "PRIMARY_CONFIRMATION_CANDIDATE"
+    },
+    {
+      "asset": "BTC",
+      "experiment_id": "3c0653a7eb0c7065",
+      "variant": "CARRY_MA21_THR1.0bps",
+      "phase1_net_return_pct": 2.9864,
+      "phase1_sharpe": 2.5815,
+      "q_fdr_family": 0.024831,
+      "q_fdr_global": 0.133438,
+      "passes_family_fdr_0_10": true,
+      "passes_global_fdr_0_10": false,
+      "phase2_role": "EXPLORATORY_SECONDARY"
+    }
+  ],
+  "frozen_tsmom_candidates": {
+    "TSM-A": {
+      "phase1_experiment_id": "246074d1fdd93670",
+      "variant": "TSM01_CLASSIC",
+      "asset": "SOL",
+      "market": "spot",
+      "timeframe": "1d",
+      "lookback": 30,
+      "allow_short": false,
+      "exposure": 1.0
+    },
+    "TSM-B": {
+      "phase1_experiment_id": "a17e135e4f334065",
+      "variant": "TSM01_CLASSIC",
+      "asset": "BTC",
+      "market": "spot",
+      "timeframe": "1d",
+      "lookback": 365,
+      "allow_short": false,
+      "exposure": 1.0
+    },
+    "TSM-C": {
+      "phase1_experiment_id": "654e280fa939d4e3",
+      "variant": "TSM03_VOL_SCALING",
+      "asset": "SOL",
+      "market": "perp",
+      "timeframe": "1d",
+      "lookback": 30,
+      "allow_short": true,
+      "target_ann_vol": 0.1,
+      "vol_floor": 0.1,
+      "max_lev": 1.5
+    }
+  },
+  "engine_discrepancy_audit": [
+    {
+      "candidate": "TSM-A (SOL Spot 1d L=30)",
+      "phase1_exec_sim_pct": 897.4572,
+      "phase1_vectorbt_pct": 928.8209,
+      "phase1_nautilus_pct": 713.9988,
+      "root_causes": [
+        "Phase 1 Nautilus adapter used notional_fraction=0.95 instead of 1.0 (compounding drag over 3.5 years).",
+        "Phase 1 Nautilus adapter executed at bar close[t] with bar_execution=True vs ExecSim/VectorBT open[t+1] fill price.",
+        "VectorBT used single-rate fees without KuCoin lot quantization and slightly different open-to-open order alignment vs ExecSim cash/lot accounting."
+      ]
+    },
+    {
+      "candidate": "TSM-B (BTC Spot 1d L=365)",
+      "phase1_exec_sim_pct": 302.5727,
+      "phase1_vectorbt_pct": 315.0983,
+      "phase1_nautilus_pct": -0.0949,
+      "root_causes": [
+        "Phase 1 Nautilus adapter reported acct.balance_total(USDT), which excludes unrealized PnL on the single open position held at period end (1 entry fill, 0 closes -> only entry commission -0.0949% reflected)."
+      ]
+    },
+    {
+      "candidate": "TSM-C (SOL Perp 1d L=30 Vol-Scaled 10%)",
+      "phase1_exec_sim_pct": 49.5787,
+      "phase1_vectorbt_pct": 57.6364,
+      "phase1_nautilus_pct": 1545.3314,
+      "root_causes": [
+        "Phase 1 Nautilus adapter did NOT implement EWMA Volatility Scaling (ran fixed 0.95x unscaled instead of 10% vol target) and omitted 8h realized funding cashflows."
+      ]
+    }
+  ],
+  "twelve_point_audit": [
+    {
+      "dimension": "signal_causality",
+      "status": "PASS",
+      "detail": "TSMOM uses closed close[t]/close[t-L] -> open[t+1]; Q05 Phase 1 used shift(1) on 8h funding, audited in Phase 2 at 1h granularity."
+    },
+    {
+      "dimension": "temporal_data_availability",
+      "status": "PASS_WITH_PROXY_NOTE",
+      "detail": "36 immutable datasets; Spot=binance, Perp=binanceusdm proxy calibrated with KuCoin contract specs."
+    },
+    {
+      "dimension": "instrument_calendars",
+      "status": "PASS",
+      "detail": "24/7 UTC crypto calendar (365d/yr), 0 gaps on binanceusdm Perp and 1d/4h Spot."
+    },
+    {
+      "dimension": "cost_modeling",
+      "status": "PASS_IN_Q01_NEEDS_BASIS_IN_Q05",
+      "detail": "Q01 models fees+slippage+funding+liquidation; Q05 Phase 1 omitted simultaneous Spot/Perp basis MtM and borrow/margin costs (addressed in Phase 2 A3/A4)."
+    },
+    {
+      "dimension": "sizing_and_quantization",
+      "status": "PASS",
+      "detail": "KuCoin lot_size/contract_size enforced in ExecSim; Q05 multi-capital min-lot feasibility tested in Phase 2 A5."
+    },
+    {
+      "dimension": "funding_modeling",
+      "status": "AUDIT_UPGRADE_REQUIRED",
+      "detail": "Q01 Perp applies 8h funding; Q05 Phase 1 modeled funding at 8h steps without 1h intraday basis/margin MtM (addressed in Phase 2)."
+    },
+    {
+      "dimension": "compounding_and_exposure",
+      "status": "PASS",
+      "detail": "ExecSim compounds on equity; Q05 Phase 1 used 0.5x per leg (non-duplicated 50/50 capital), explicitly audited in ledger A3."
+    },
+    {
+      "dimension": "annualization",
+      "status": "PASS",
+      "detail": "Full-calendar 365-day daily returns (idle days = 0.0%) used for Sharpe/Sortino/CAGR."
+    },
+    {
+      "dimension": "temporal_dependence",
+      "status": "PASS",
+      "detail": "Newey-West HAC, N_eff, and Politis-Romano stationary block bootstrap applied."
+    },
+    {
+      "dimension": "fdr_family_vs_global",
+      "status": "RECONCILED",
+      "detail": "ETH & SOL Funding Carry pass global FDR <= 0.10; BTC passes family FDR (0.0248) but fails global FDR (0.1334) -> EXPLORATORY_SECONDARY; TSM-A/B/C remain INCONCLUSIVE (q_fam=0.256..0.401)."
+    },
+    {
+      "dimension": "engine_equivalence",
+      "status": "DISCREPANCY_EXPLAINED_AND_FIX_SCHEDULED",
+      "detail": "Three root causes identified in Phase 1 Nautilus adapter (0.95x vs 1.0x, close vs open[t+1] + unrealized PnL omission, missing vol-scaling/funding)."
+    }
+  ]
+}

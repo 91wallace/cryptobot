@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "provider": {
+    "name": "Gemini Notebook / NotebookLM",
+    "adapter": "NotebookLMCLIProvider",
+    "cli_package": "notebooklm-mcp-cli",
+    "installed_version": "0.16.9",
+    "license": "MIT",
+    "authentication": "PENDING_USER_LOGIN",
+    "credential_storage": "Use Windows Credential Manager via nlm login --storage protected",
+    "mcp_server": "gemini-notebook-mcp",
+    "codex_registered": true
+  },
+  "notebooks": [
+    {
+      "slug": "master",
+      "title": "CryptoBot Master Research",
+      "notebook_id": null,
+      "responsibility": "Cross-domain research index, current decisions, frozen candidates, and links to specialist notebooks. Private; never share publicly."
+    },
+    {
+      "slug": "cex",
+      "title": "CryptoBot CEX Research",
+      "notebook_id": null,
+      "responsibility": "CEX strategies, quantitative methods, execution studies, consolidated backtests, and prospectively frozen candidates."
+    },
+    {
+      "slug": "defi",
+      "title": "CryptoBot DeFi Research",
+      "notebook_id": null,
+      "responsibility": "D01 arbitrage, D02 launch trading, D03 event trading, and evidence-based DeFi outcomes."
+    },
+    {
+      "slug": "onchain",
+      "title": "CryptoBot On-Chain Intelligence",
+      "notebook_id": null,
+      "responsibility": "Wallet intelligence, raw-event decoding methodology, bonding curves, migrations, and causal on-chain signals."
+    },
+    {
+      "slug": "scientific",
+      "title": "CryptoBot Scientific Research",
+      "notebook_id": null,
+      "responsibility": "Preregistration, holdouts, temporal boundaries, metrics contracts, reproducibility, and methodological limitations."
+    }
+  ],
+  "documents": [
+    {"path": "TRADING_TOOLS_CATALOG.md", "notebooks": ["master"]},
+    {"path": "docs/quant-lab/handoff-summary.md", "notebooks": ["master", "scientific"]},
+    {"path": "docs/quant-lab/phase9-master-report.md", "notebooks": ["master", "cex"]},
+    {"path": "docs/quant-lab/phase9-strategy-catalog.md", "notebooks": ["master", "cex", "scientific"]},
+    {"path": "docs/quant-lab/phase9-reopening-protocol.md", "notebooks": ["scientific"]},
+    {"path": "docs/quant-lab/phase10-monthly-metrics-contract.md", "notebooks": ["scientific"]},
+    {"path": "research/quant_lab/reports/q12_candidate_validation_20261130.md", "notebooks": ["master", "cex"]},
+    {"path": "research/quant_lab/reports/q14_q15_q16_research_20261130.md", "notebooks": ["cex"]},
+    {"path": "research/quant_lab/reports/defi-d01-d02-economic-sim-20261130.md", "notebooks": ["master", "defi"]},
+    {"path": "research/quant_lab/reports/defi-d02-launch-onchain-20261130.md", "notebooks": ["master", "defi", "onchain"]},
+    {"path": "research/quant_lab/reports/defi-onchain-data-engine-20261130.md", "notebooks": ["defi", "onchain"]}
+  ],
+  "published_sources": {},
+  "policy": {
+    "publish_only_allowlisted_markdown_text_pdf": true,
+    "never_publish_operational_databases_raw_datasets_credentials_or_configs": true,
+    "report_hash_marker": "[cryptobot-sha256:<full_sha256>]",
+    "source_processing_must_be_active_before_marking_published": true,
+    "reproduction_requires_reacquisition_if_temporary_raw_data_was_discarded": true
+  }
+}

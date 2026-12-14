@@ -1,0 +1,8 @@
+{
+  "amendment_id": "Q12_CANDIDATE_PORTFOLIO_01A",
+  "before_corrected_rerun": true,
+  "reason": "Zero-variance strategy-return windows produced singular Riskfolio covariance and HRP distance matrices.",
+  "change": "Use Ledoit-Wolf covariance for RP and HRP. On an optimizer error, carry prior weights (initial equal weights if none valid), and record each error; never use current OOS returns to choose weights.",
+  "original_preregister_unchanged": "research/quant_lab/phase11/q12_candidate_portfolio_preregister.json",
+  "discarded_attempt": "research/quant_lab/artifacts/q12_candidate_portfolio_initial_singular_covariance_discarded.json"
+}

@@ -1,0 +1,238 @@
+{
+  "generated_at_utc": "2026-11-29T18:56:38.868000+00:00",
+  "baseline_commit": "e5493f7",
+  "ledger_reconciliation": {
+    "prior_reconstructed_entries": 493,
+    "prior_active_fdr_entries": 447,
+    "phase5_trade_flow_active_entries": 210,
+    "phase5_trade_flow_control_entries": 105,
+    "total_ledger_entries": 808,
+    "cumulative_active_denominator": 657,
+    "registry_jsonl_records": 367,
+    "registry_preserved": true,
+    "fdr_reset_occurred": false,
+    "all_105_controls_individually_persisted": true
+  },
+  "p_value_validity_audit": {
+    "prior_active_total": 447,
+    "prior_missing_pvalue_count": 8,
+    "prior_missing_pvalue_ids": [
+      "H_REG_0353_8b9b81d4a6d99d19",
+      "H_REG_0354_4a15f50355cb7067",
+      "H_REG_0355_1618bae542739fa4",
+      "H_REG_0356_acfb6612029f3325",
+      "H_REG_0357_3f737a3fa9ddb8e3",
+      "H_REG_0358_8146a11424bc8fc4",
+      "H_REG_0359_7f0d57a83ed600cb",
+      "H_REG_0360_16994132d7ed02dc"
+    ],
+    "prior_exact_zero_pvalue_count": 5,
+    "prior_exact_zero_pvalue_ids": [
+      "H_REG_0117_30ec04abdbada077",
+      "H_REG_0129_87f2da0669b9d8e7",
+      "H_REG_0323_615654260fd45861",
+      "H_REG_0326_1bbdb7dbe1b9c031",
+      "H_REG_0331_3e5684c789bdfa1e"
+    ],
+    "trade_flow_active_total": 210,
+    "trade_flow_missing_pvalue_count": 0,
+    "trade_flow_valid_hac_pvalues": 210,
+    "prior_imputed_as_1_0_count": 8
+  },
+  "family_coherence_and_dependence_audit": {
+    "coherent_q08_a_family_size": 210,
+    "pooled_cumulative_size": 657,
+    "valid_pvalue_pooled_size": 649,
+    "by_harmonic_number_m210": 5.926702,
+    "by_harmonic_number_m657": 7.065661,
+    "bh_distortion_detected": true,
+    "bh_distortion_explanation": "Pooling 447 heterogeneous daily/multi-hour hypotheses (containing 34 strong rejections with p<=0.01, including 5 exact-zero and 8 None p-values) with 210 Trade Flow hypotheses artificially lowers Trade Flow BH q-values (e.g., BTCUSDT 5m F06 h=3 drops from q_bh_family=0.0415 to q_bh_cum=0.0164), even though 17 survive BH<=0.10 in both pools. Moreover, the 210 Trade Flow tests share overlapping bars, 3 correlated assets, and 7 nested timeframe/horizon pairs, violating BH independence: under dependent Benjamini-Yekutieli (BY) or Holm-Bonferroni, 0 of the 17 survive at <=0.10 (best BY q=0.2457 family / 0.1159 cumulative; best Holm p=0.1205 family / 0.3645 cumulative).",
+    "survivors_at_q_or_p_le_0_10": {
+      "bh_coherent_family_210": 17,
+      "bh_pooled_cumulative_657": 17,
+      "bh_pooled_valid_only_649": 17,
+      "by_coherent_family_210_dependent": 0,
+      "by_pooled_cumulative_657_dependent": 0,
+      "by_pooled_valid_only_649_dependent": 0,
+      "holm_bonferroni_family_210": 0,
+      "holm_bonferroni_cumulative_657": 0
+    },
+    "phase5_17_survivors_under_conservative_methods": [
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_5m_F06_AGGR_PERSISTENCE_h3",
+        "p_value": 0.000574,
+        "q_bh_family_210": 0.041454,
+        "q_bh_cumulative_657": 0.016396,
+        "q_by_family_210": 0.245686,
+        "q_by_cumulative_657": 0.115852,
+        "p_holm_family_210": 0.12054,
+        "p_holm_cumulative_657": 0.36449
+      },
+      {
+        "hypothesis_id": "H_P5_TF_SOLUSDT_1m_F01_TFI_h15",
+        "p_value": 0.00063,
+        "q_bh_family_210": 0.041454,
+        "q_bh_cumulative_657": 0.016951,
+        "q_by_family_210": 0.245686,
+        "q_by_cumulative_657": 0.119767,
+        "p_holm_family_210": 0.13167,
+        "p_holm_cumulative_657": 0.39942
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_1m_F01_TFI_h15",
+        "p_value": 0.000787,
+        "q_bh_family_210": 0.041454,
+        "q_bh_cumulative_657": 0.019887,
+        "q_by_family_210": 0.245686,
+        "q_by_cumulative_657": 0.140514,
+        "p_holm_family_210": 0.163696,
+        "p_holm_cumulative_657": 0.497384
+      },
+      {
+        "hypothesis_id": "H_P5_TF_SOLUSDT_1m_F06_AGGR_PERSISTENCE_h5",
+        "p_value": 0.000878,
+        "q_bh_family_210": 0.041454,
+        "q_bh_cumulative_657": 0.021365,
+        "q_by_family_210": 0.245686,
+        "q_by_cumulative_657": 0.150955,
+        "p_holm_family_210": 0.181746,
+        "p_holm_cumulative_657": 0.554018
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_1m_F06_AGGR_PERSISTENCE_h5",
+        "p_value": 0.000987,
+        "q_bh_family_210": 0.041454,
+        "q_bh_cumulative_657": 0.023159,
+        "q_by_family_210": 0.245686,
+        "q_by_cumulative_657": 0.163635,
+        "p_holm_family_210": 0.203322,
+        "p_holm_cumulative_657": 0.62181
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_1m_F02_CVD_h5",
+        "p_value": 0.001376,
+        "q_bh_family_210": 0.04816,
+        "q_bh_cumulative_657": 0.029162,
+        "q_by_family_210": 0.28543,
+        "q_by_cumulative_657": 0.206051,
+        "p_holm_family_210": 0.28208,
+        "p_holm_cumulative_657": 0.862752
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_1m_F09_APPARENT_ABSORPTION_PROXY_h15",
+        "p_value": 0.003167,
+        "q_bh_family_210": 0.086376,
+        "q_bh_cumulative_657": 0.057798,
+        "q_by_family_210": 0.511923,
+        "q_by_cumulative_657": 0.408379,
+        "p_holm_family_210": 0.646068,
+        "p_holm_cumulative_657": 1.0
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_1m_F06_AGGR_PERSISTENCE_h15",
+        "p_value": 0.003292,
+        "q_bh_family_210": 0.086376,
+        "q_bh_cumulative_657": 0.058455,
+        "q_by_family_210": 0.511923,
+        "q_by_cumulative_657": 0.413025,
+        "p_holm_family_210": 0.668276,
+        "p_holm_cumulative_657": 1.0
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_15m_F09_APPARENT_ABSORPTION_PROXY_h4",
+        "p_value": 0.003894,
+        "q_bh_family_210": 0.086376,
+        "q_bh_cumulative_657": 0.067325,
+        "q_by_family_210": 0.511923,
+        "q_by_cumulative_657": 0.475697,
+        "p_holm_family_210": 0.786588,
+        "p_holm_cumulative_657": 1.0
+      },
+      {
+        "hypothesis_id": "H_P5_TF_SOLUSDT_1m_F02_CVD_h5",
+        "p_value": 0.00476,
+        "q_bh_family_210": 0.086376,
+        "q_bh_cumulative_657": 0.077964,
+        "q_by_family_210": 0.511923,
+        "q_by_cumulative_657": 0.550867,
+        "p_holm_family_210": 0.95676,
+        "p_holm_cumulative_657": 1.0
+      },
+      {
+        "hypothesis_id": "H_P5_TF_SOLUSDT_1m_F03_REL_AGGR_VOL_h15",
+        "p_value": 0.004872,
+        "q_bh_family_210": 0.086376,
+        "q_bh_cumulative_657": 0.077964,
+        "q_by_family_210": 0.511923,
+        "q_by_cumulative_657": 0.550867,
+        "p_holm_family_210": 0.9744,
+        "p_holm_cumulative_657": 1.0
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_5m_F09_APPARENT_ABSORPTION_PROXY_h3",
+        "p_value": 0.004984,
+        "q_bh_family_210": 0.086376,
+        "q_bh_cumulative_657": 0.077964,
+        "q_by_family_210": 0.511923,
+        "q_by_cumulative_657": 0.550867,
+        "p_holm_family_210": 0.991816,
+        "p_holm_cumulative_657": 1.0
+      },
+      {
+        "hypothesis_id": "H_P5_TF_ETHUSDT_1m_F08_FLOW_PRICE_IMPACT_h5",
+        "p_value": 0.005436,
+        "q_bh_family_210": 0.086376,
+        "q_bh_cumulative_657": 0.083057,
+        "q_by_family_210": 0.511923,
+        "q_by_cumulative_657": 0.586853,
+        "p_holm_family_210": 1.0,
+        "p_holm_cumulative_657": 1.0
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_5m_F09_APPARENT_ABSORPTION_PROXY_h12",
+        "p_value": 0.005811,
+        "q_bh_family_210": 0.086376,
+        "q_bh_cumulative_657": 0.085658,
+        "q_by_family_210": 0.511923,
+        "q_by_cumulative_657": 0.605232,
+        "p_holm_family_210": 1.0,
+        "p_holm_cumulative_657": 1.0
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_5m_F01_TFI_h12",
+        "p_value": 0.006337,
+        "q_bh_family_210": 0.086376,
+        "q_bh_cumulative_657": 0.090509,
+        "q_by_family_210": 0.511923,
+        "q_by_cumulative_657": 0.639505,
+        "p_holm_family_210": 1.0,
+        "p_holm_cumulative_657": 1.0
+      },
+      {
+        "hypothesis_id": "H_P5_TF_BTCUSDT_1m_F03_REL_AGGR_VOL_h15",
+        "p_value": 0.006581,
+        "q_bh_family_210": 0.086376,
+        "q_bh_cumulative_657": 0.091994,
+        "q_by_family_210": 0.511923,
+        "q_by_cumulative_657": 0.649998,
+        "p_holm_family_210": 1.0,
+        "p_holm_cumulative_657": 1.0
+      },
+      {
+        "hypothesis_id": "H_P5_TF_ETHUSDT_1m_F10_EXTREME_FLOW_REV_h5",
+        "p_value": 0.007031,
+        "q_bh_family_210": 0.086854,
+        "q_bh_cumulative_657": 0.092387,
+        "q_by_family_210": 0.514755,
+        "q_by_cumulative_657": 0.652778,
+        "p_holm_family_210": 1.0,
+        "p_holm_cumulative_657": 1.0
+      }
+    ]
+  },
+  "holdouts_preserved": {
+    "holdout_start_utc": "2025-05-30T00:00:00+00:00",
+    "holdout_untouched": true,
+    "prospective_first_eligible_utc": "2026-12-01T00:00:00+00:00"
+  }
+}

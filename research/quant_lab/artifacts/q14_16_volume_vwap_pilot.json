@@ -1,0 +1,2479 @@
+{
+  "status": "HISTORICAL_EXPLORATORY_Q14_Q15_Q16_PILOT",
+  "preregistration": "research/quant_lab/phase11/q14_16_preregister.json",
+  "post_run_multiplicity_amendment": "research/quant_lab/phase11/q14_16_multiplicity_amendment_01.json",
+  "read_start_inclusive_utc": "2024-12-01 00:00:00+00:00",
+  "evaluation_start_utc": "2025-01-01 00:00:00+00:00",
+  "cutoff_exclusive_utc": "2025-05-30 00:00:00+00:00",
+  "data_source": "Binance Vision UM Futures aggTrades-derived 1m compact parquets; strict timestamp predicates at read",
+  "data_quality": {
+    "BTC": {
+      "minute_rows": 259200,
+      "start": "2024-12-01 00:00:00+00:00",
+      "end": "2025-05-29 23:59:00+00:00",
+      "duplicates": 0,
+      "gaps": 0,
+      "missing_values": 19,
+      "hourly_bars": 4320,
+      "evaluation_hours": 3576,
+      "profile_source": "aggTrades-derived 1m vwap and base volume; individual aggTrade rows unavailable"
+    },
+    "ETH": {
+      "minute_rows": 259200,
+      "start": "2024-12-01 00:00:00+00:00",
+      "end": "2025-05-29 23:59:00+00:00",
+      "duplicates": 0,
+      "gaps": 0,
+      "missing_values": 20,
+      "hourly_bars": 4320,
+      "evaluation_hours": 3576,
+      "profile_source": "aggTrades-derived 1m vwap and base volume; individual aggTrade rows unavailable"
+    },
+    "SOL": {
+      "minute_rows": 259200,
+      "start": "2024-12-01 00:00:00+00:00",
+      "end": "2025-05-29 23:59:00+00:00",
+      "duplicates": 0,
+      "gaps": 0,
+      "missing_values": 20,
+      "hourly_bars": 4320,
+      "evaluation_hours": 3576,
+      "profile_source": "aggTrades-derived 1m vwap and base volume; individual aggTrade rows unavailable"
+    }
+  },
+  "feature_summary": {
+    "BTC": {
+      "profile_valid_hours": 4296,
+      "mean_hvn_count": 6.126163873370578,
+      "mean_lvn_count": 6.780649926144756,
+      "median_value_width_pct": 1.815381906858593,
+      "daily_vwap_std_median_pct": 0.387004516444118,
+      "weekly_vwap_std_median_pct": 1.667924751522638,
+      "profile_bin_log_width_pct": 0.1,
+      "value_area_volume_fraction": 0.7
+    },
+    "ETH": {
+      "profile_valid_hours": 4296,
+      "mean_hvn_count": 8.33705772811918,
+      "mean_lvn_count": 11.324596302363679,
+      "median_value_width_pct": 2.7353942631026973,
+      "daily_vwap_std_median_pct": 0.6616293943551077,
+      "weekly_vwap_std_median_pct": 2.4099170571665596,
+      "profile_bin_log_width_pct": 0.1,
+      "value_area_volume_fraction": 0.7
+    },
+    "SOL": {
+      "profile_valid_hours": 4296,
+      "mean_hvn_count": 9.79562383612663,
+      "mean_lvn_count": 14.296106318489159,
+      "median_value_width_pct": 3.4567030655606956,
+      "daily_vwap_std_median_pct": 0.8979744480118176,
+      "weekly_vwap_std_median_pct": 2.8395867296597004,
+      "profile_bin_log_width_pct": 0.1,
+      "value_area_volume_fraction": 0.7
+    }
+  },
+  "results": [
+    {
+      "name": "Q14_POC_RETURN_BTC",
+      "compound_monthly_pct": -11.6899,
+      "median_monthly_pct": -9.7525,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -6.0061,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -16.6891,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -14.4059,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -9.6766,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -9.7525,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 0.0,
+      "best_month": {
+        "month": "2025-01",
+        "return_pct": -6.0061
+      },
+      "worst_month": {
+        "month": "2025-02",
+        "return_pct": -16.6891
+      },
+      "return_last_30d_pct": -8.1762,
+      "max_drawdown_pct": -45.363771,
+      "sharpe": -3.120208,
+      "sortino": -3.781989,
+      "calmar": -1.416815,
+      "hac_daily_mean_t": -2.8249035376335736,
+      "hac_daily_mean_p": 0.00540500396186308,
+      "hac_effective_daily_n": 144.18488639816513,
+      "events": 436,
+      "events_per_month": 89.065,
+      "average_abs_exposure_pct": 48.769574944071586,
+      "trades_per_month": 89.065,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -56.68,
+      "funding_contribution_unit_notional_pct": 0.08393200000000002,
+      "calendar_hours": 3576,
+      "hypothesis": "Outside prior rolling 24h value area, trade toward prior POC for 4h.",
+      "feature": "POC/HVN; 70% contiguous VA",
+      "q_by_27_primary": 0.1419750393890378,
+      "q_by_30_global": 0.1619469095266255
+    },
+    {
+      "name": "Q14_LVN_TRANSITION_BTC",
+      "compound_monthly_pct": -14.1832,
+      "median_monthly_pct": -9.4665,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -9.4665,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -0.7661,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -29.8169,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -8.2887,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -17.7994,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 0.0,
+      "best_month": {
+        "month": "2025-02",
+        "return_pct": -0.7661
+      },
+      "worst_month": {
+        "month": "2025-03",
+        "return_pct": -29.8169
+      },
+      "return_last_30d_pct": -18.5142,
+      "max_drawdown_pct": -53.740998,
+      "sharpe": -3.768955,
+      "sortino": -4.507697,
+      "calmar": -1.336307,
+      "hac_daily_mean_t": -2.8968103509008922,
+      "hac_daily_mean_p": 0.00437994565486592,
+      "hac_effective_daily_n": 140.1724967046283,
+      "events": 401,
+      "events_per_month": 81.916,
+      "average_abs_exposure_pct": 44.85458612975391,
+      "trades_per_month": 81.916,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -52.129999999999995,
+      "funding_contribution_unit_notional_pct": -0.0012179999999999982,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue after a completed hourly close crosses a low-volume node from prior 24h profile.",
+      "feature": "Local valley <35% of POC bin volume",
+      "q_by_27_primary": 0.1419750393890378,
+      "q_by_30_global": 0.1619469095266255
+    },
+    {
+      "name": "Q16_VALUE_EDGE_REJECTION_BTC",
+      "compound_monthly_pct": -7.6232,
+      "median_monthly_pct": -9.1339,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": 0.1834,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -12.5847,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 9.2303,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -21.7609,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -9.1339,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 40.0,
+      "best_month": {
+        "month": "2025-03",
+        "return_pct": 9.2303
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -21.7609
+      },
+      "return_last_30d_pct": -9.7707,
+      "max_drawdown_pct": -35.521575,
+      "sharpe": -2.250976,
+      "sortino": -2.913822,
+      "calmar": -1.355053,
+      "hac_daily_mean_t": -1.6410194073241875,
+      "hac_daily_mean_p": 0.10327516579325922,
+      "hac_effective_daily_n": 127.61717614399763,
+      "events": 343,
+      "events_per_month": 70.068,
+      "average_abs_exposure_pct": 38.3668903803132,
+      "trades_per_month": 70.068,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -44.589999999999996,
+      "funding_contribution_unit_notional_pct": 0.08488,
+      "calendar_hours": 3576,
+      "hypothesis": "Fade wick through prior value edge when the completed hour closes back inside.",
+      "q_by_27_primary": 0.9042543930811658,
+      "q_by_30_global": 0.9322381506706242
+    },
+    {
+      "name": "Q16_TWO_HOUR_ACCEPTANCE_BTC",
+      "compound_monthly_pct": -9.5627,
+      "median_monthly_pct": -9.4244,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -7.2529,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -11.8829,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -3.2574,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -14.3448,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -9.4244,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 0.0,
+      "best_month": {
+        "month": "2025-03",
+        "return_pct": -3.2574
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -14.3448
+      },
+      "return_last_30d_pct": -9.9582,
+      "max_drawdown_pct": -41.779194,
+      "sharpe": -3.419102,
+      "sortino": -4.263307,
+      "calmar": -1.352106,
+      "hac_daily_mean_t": -2.609387100531609,
+      "hac_daily_mean_p": 0.010157058514516194,
+      "hac_effective_daily_n": 128.28651902459603,
+      "events": 331,
+      "events_per_month": 67.616,
+      "average_abs_exposure_pct": 37.024608501118564,
+      "trades_per_month": 67.616,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -43.029999999999994,
+      "funding_contribution_unit_notional_pct": -0.015153000000000008,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue after two consecutive hourly closes outside their respective prior 24h value areas.",
+      "q_by_27_primary": 0.15245647951946378,
+      "q_by_30_global": 0.17390279165784675
+    },
+    {
+      "name": "Q16_BALANCE_EXPANSION_BTC",
+      "compound_monthly_pct": -3.87,
+      "median_monthly_pct": -2.2972,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -8.1261,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -2.2972,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 1.4841,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -8.589,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -0.8808,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-03",
+        "return_pct": 1.4841
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -8.589
+      },
+      "return_last_30d_pct": -3.0971,
+      "max_drawdown_pct": -19.412549,
+      "sharpe": -2.517466,
+      "sortino": -3.019993,
+      "calmar": -1.435926,
+      "hac_daily_mean_t": -1.6719003179227832,
+      "hac_daily_mean_p": 0.0974812224150365,
+      "hac_effective_daily_n": 107.44294383533199,
+      "events": 134,
+      "events_per_month": 27.373,
+      "average_abs_exposure_pct": 14.988814317673377,
+      "trades_per_month": 27.373,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -17.419999999999998,
+      "funding_contribution_unit_notional_pct": -0.050686,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue through value edge only when prior 24h value width is below its causal prior-30d 20th percentile.",
+      "q_by_27_primary": 0.9042543930811658,
+      "q_by_30_global": 0.9322381506706242
+    },
+    {
+      "name": "Q15_DAILY_VWAP_REVERSION_BTC",
+      "compound_monthly_pct": -0.2973,
+      "median_monthly_pct": 0.0,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 0.0,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -1.4372,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 0.0,
+      "best_month": {
+        "month": "2025-05",
+        "return_pct": 0.0
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -1.4372
+      },
+      "return_last_30d_pct": 0.0,
+      "max_drawdown_pct": -1.43717,
+      "sharpe": -1.304877,
+      "sortino": -1.304877,
+      "calmar": -1.694093,
+      "hac_daily_mean_t": -1.0175246434733798,
+      "hac_daily_mean_p": 0.3105756789882433,
+      "hac_effective_daily_n": 148.0,
+      "events": 1,
+      "events_per_month": 0.204,
+      "average_abs_exposure_pct": 0.11185682326621924,
+      "trades_per_month": 0.204,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -0.13,
+      "funding_contribution_unit_notional_pct": -0.0,
+      "calendar_hours": 3576,
+      "hypothesis": "Fade >=2 volume-weighted daily VWAP dispersion/volatility units; all bands causal.",
+      "weighted_band_observations": 4320,
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "Q15_WEEKLY_VWAP_RECLAIM_BTC",
+      "compound_monthly_pct": -3.5974,
+      "median_monthly_pct": -3.5399,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": 2.8049,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -3.0676,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -3.5399,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -6.0932,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -7.2944,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-01",
+        "return_pct": 2.8049
+      },
+      "worst_month": {
+        "month": "2025-05",
+        "return_pct": -7.2944
+      },
+      "return_last_30d_pct": -7.7518,
+      "max_drawdown_pct": -20.710129,
+      "sharpe": -1.435211,
+      "sortino": -2.102878,
+      "calmar": -1.26335,
+      "hac_daily_mean_t": -1.2982458369236272,
+      "hac_daily_mean_p": 0.1963989509986509,
+      "hac_effective_daily_n": 137.07381880309265,
+      "events": 163,
+      "events_per_month": 33.297,
+      "average_abs_exposure_pct": 18.232662192393736,
+      "trades_per_month": 33.297,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -21.189999999999998,
+      "funding_contribution_unit_notional_pct": -0.03986699999999999,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue for 4h after a completed hourly close crosses the causal UTC weekly VWAP.",
+      "weekly_weighted_band_observations": 4320,
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "Q15_EVENT_ANCHORED_VWAP_RECLAIM_BTC",
+      "compound_monthly_pct": -6.4662,
+      "median_monthly_pct": -7.315,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -13.782,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 4.734,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -5.7131,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -7.315,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -8.4429,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-02",
+        "return_pct": 4.734
+      },
+      "worst_month": {
+        "month": "2025-01",
+        "return_pct": -13.782
+      },
+      "return_last_30d_pct": -8.0074,
+      "max_drawdown_pct": -30.47979,
+      "sharpe": -2.473735,
+      "sortino": -2.911272,
+      "calmar": -1.394474,
+      "hac_daily_mean_t": -1.7868998158663425,
+      "hac_daily_mean_p": 0.07631821523066178,
+      "hac_effective_daily_n": 129.12489128801607,
+      "events": 202,
+      "events_per_month": 41.264,
+      "average_abs_exposure_pct": 22.595078299776286,
+      "trades_per_month": 41.264,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -26.26,
+      "funding_contribution_unit_notional_pct": 0.024535999999999995,
+      "calendar_hours": 3576,
+      "hypothesis": "After a causal prior-24h range breakout, wait for price to cross event-anchored VWAP in breakout direction.",
+      "anchors": 734,
+      "anchored_weighted_band_observations": 4054,
+      "anchored_weighted_band_median_pct": 0.26241884457283304,
+      "q_by_27_primary": 0.8018703919498626,
+      "q_by_30_global": 0.9146708631039191
+    },
+    {
+      "name": "VOLATILITY_BREAKOUT_COMPRESSION_BTC",
+      "compound_monthly_pct": -1.5197,
+      "median_monthly_pct": -1.2345,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -5.9827,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -1.2345,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 2.2825,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -0.2772,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -1.9938,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-03",
+        "return_pct": 2.2825
+      },
+      "worst_month": {
+        "month": "2025-01",
+        "return_pct": -5.9827
+      },
+      "return_last_30d_pct": -3.7264,
+      "max_drawdown_pct": -9.064655,
+      "sharpe": -1.204109,
+      "sortino": -1.441144,
+      "calmar": -1.31361,
+      "hac_daily_mean_t": -0.8598444885530565,
+      "hac_daily_mean_p": 0.39152222470889486,
+      "hac_effective_daily_n": 125.89568351828683,
+      "events": 59,
+      "events_per_month": 12.052,
+      "average_abs_exposure_pct": 6.599552572706935,
+      "trades_per_month": 12.052,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -7.669999999999999,
+      "funding_contribution_unit_notional_pct": -0.026048000000000005,
+      "calendar_hours": 3576,
+      "hypothesis": "Break prior-24h high/low only when previous range is below causal prior-30d 20th percentile.",
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "CONTROL_OWN_4H_MOMENTUM_BTC",
+      "compound_monthly_pct": -18.0508,
+      "median_monthly_pct": -18.1302,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -17.4849,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -28.281,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 2.4926,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -23.505,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -18.1302,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-03",
+        "return_pct": 2.4926
+      },
+      "worst_month": {
+        "month": "2025-02",
+        "return_pct": -28.281
+      },
+      "return_last_30d_pct": -21.548,
+      "max_drawdown_pct": -64.64724,
+      "sharpe": -4.032559,
+      "sortino": -4.866605,
+      "calmar": -1.249236,
+      "hac_daily_mean_t": -3.1651164602037025,
+      "hac_daily_mean_p": 0.0019102819582146912,
+      "hac_effective_daily_n": 138.07676256327315,
+      "events": 715,
+      "events_per_month": 146.059,
+      "average_abs_exposure_pct": 79.97762863534675,
+      "trades_per_month": 146.059,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -92.95,
+      "funding_contribution_unit_notional_pct": -0.12365100000000001,
+      "calendar_hours": 3576,
+      "hypothesis": "Generic causal four-hour own-price control; identical four-hour hold."
+    },
+    {
+      "name": "CONTROL_OWN_4H_MEAN_REVERSION_BTC",
+      "compound_monthly_pct": -18.0902,
+      "median_monthly_pct": -15.7906,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -18.3718,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -3.3547,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -35.368,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -11.7381,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -15.7906,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 0.0,
+      "best_month": {
+        "month": "2025-02",
+        "return_pct": -3.3547
+      },
+      "worst_month": {
+        "month": "2025-03",
+        "return_pct": -35.368
+      },
+      "return_last_30d_pct": -13.1781,
+      "max_drawdown_pct": -62.285778,
+      "sharpe": -4.025388,
+      "sortino": -4.742797,
+      "calmar": -1.297825,
+      "hac_daily_mean_t": -3.1252692006075806,
+      "hac_daily_mean_p": 0.0021763484188631324,
+      "hac_effective_daily_n": 135.6351227347462,
+      "events": 715,
+      "events_per_month": 146.059,
+      "average_abs_exposure_pct": 79.97762863534675,
+      "trades_per_month": 146.059,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -92.95,
+      "funding_contribution_unit_notional_pct": 0.12365100000000001,
+      "calendar_hours": 3576,
+      "hypothesis": "Generic causal four-hour own-price control; identical four-hour hold."
+    },
+    {
+      "name": "CONTROL_BUY_HOLD_BTC",
+      "compound_monthly_pct": 1.9543,
+      "median_monthly_pct": 7.5852,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": 7.5852,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -17.9305,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -2.2831,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 13.8297,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 11.8692,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 60.0,
+      "best_month": {
+        "month": "2025-04",
+        "return_pct": 13.8297
+      },
+      "worst_month": {
+        "month": "2025-02",
+        "return_pct": -17.9305
+      },
+      "return_last_30d_pct": 11.7769,
+      "max_drawdown_pct": -28.685274,
+      "sharpe": 0.5923,
+      "sortino": 0.890682,
+      "calmar": 0.605848,
+      "hac_daily_mean_t": 0.5282040633088271,
+      "hac_daily_mean_p": 0.5981801622832913,
+      "hac_effective_daily_n": 143.35405215852984,
+      "events": 1,
+      "events_per_month": 0.204,
+      "average_abs_exposure_pct": 100.0,
+      "trades_per_month": 0.204,
+      "cost_per_turnover_pct": 0.065,
+      "cost_contribution_unit_notional_pct": -0.13,
+      "funding_contribution_unit_notional_pct": -1.496328,
+      "calendar_hours": 3576,
+      "hypothesis": "1x long perpetual over evaluation interval; entry and exit costs included."
+    },
+    {
+      "name": "Q14_POC_RETURN_ETH",
+      "compound_monthly_pct": -20.7631,
+      "median_monthly_pct": -20.5186,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -11.755,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -22.9678,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -20.5186,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -29.3829,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -15.4713,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 0.0,
+      "best_month": {
+        "month": "2025-01",
+        "return_pct": -11.755
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -29.3829
+      },
+      "return_last_30d_pct": -15.5115,
+      "max_drawdown_pct": -69.967877,
+      "sharpe": -3.3074,
+      "sortino": -3.878139,
+      "calmar": -1.221116,
+      "hac_daily_mean_t": -2.660888442130136,
+      "hac_daily_mean_p": 0.008689541722178434,
+      "hac_effective_daily_n": 143.20283896207917,
+      "events": 418,
+      "events_per_month": 85.388,
+      "average_abs_exposure_pct": 46.75615212527964,
+      "trades_per_month": 85.388,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -58.519999999999996,
+      "funding_contribution_unit_notional_pct": 0.23553,
+      "calendar_hours": 3576,
+      "hypothesis": "Outside prior rolling 24h value area, trade toward prior POC for 4h.",
+      "feature": "POC/HVN; 70% contiguous VA",
+      "q_by_27_primary": 0.15216739117846648,
+      "q_by_30_global": 0.17357303676849326
+    },
+    {
+      "name": "Q14_LVN_TRANSITION_ETH",
+      "compound_monthly_pct": -0.9733,
+      "median_monthly_pct": -5.2306,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -5.2306,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 21.3469,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 9.4919,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -11.8445,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -14.095,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 40.0,
+      "best_month": {
+        "month": "2025-02",
+        "return_pct": 21.3469
+      },
+      "worst_month": {
+        "month": "2025-05",
+        "return_pct": -14.095
+      },
+      "return_last_30d_pct": -16.6576,
+      "max_drawdown_pct": -35.96561,
+      "sharpe": 0.121134,
+      "sortino": 0.193622,
+      "calmar": -0.216267,
+      "hac_daily_mean_t": 0.09242487258439924,
+      "hac_daily_mean_p": 0.9265021991096123,
+      "hac_effective_daily_n": 131.512679859513,
+      "events": 518,
+      "events_per_month": 105.816,
+      "average_abs_exposure_pct": 57.94183445190156,
+      "trades_per_month": 105.816,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -72.52,
+      "funding_contribution_unit_notional_pct": -0.01903600000000001,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue after a completed hourly close crosses a low-volume node from prior 24h profile.",
+      "feature": "Local valley <35% of POC bin volume",
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "Q16_VALUE_EDGE_REJECTION_ETH",
+      "compound_monthly_pct": -16.3429,
+      "median_monthly_pct": -17.3384,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": 4.5207,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -29.7018,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -12.7201,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -17.3384,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -20.7842,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-01",
+        "return_pct": 4.5207
+      },
+      "worst_month": {
+        "month": "2025-02",
+        "return_pct": -29.7018
+      },
+      "return_last_30d_pct": -19.2214,
+      "max_drawdown_pct": -63.422843,
+      "sharpe": -3.08863,
+      "sortino": -3.501499,
+      "calmar": -1.216858,
+      "hac_daily_mean_t": -2.287428564670173,
+      "hac_daily_mean_p": 0.02377286127691234,
+      "hac_effective_daily_n": 132.0787006893725,
+      "events": 309,
+      "events_per_month": 63.122,
+      "average_abs_exposure_pct": 34.56375838926174,
+      "trades_per_month": 63.122,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -43.26,
+      "funding_contribution_unit_notional_pct": 0.103947,
+      "calendar_hours": 3576,
+      "hypothesis": "Fade wick through prior value edge when the completed hour closes back inside.",
+      "q_by_27_primary": 0.3122248327655584,
+      "q_by_30_global": 0.3561460307490768
+    },
+    {
+      "name": "Q16_TWO_HOUR_ACCEPTANCE_ETH",
+      "compound_monthly_pct": -7.0533,
+      "median_monthly_pct": -3.5795,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -6.5397,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -0.7104,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -22.0292,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -3.5795,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 0.4405,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-05",
+        "return_pct": 0.4405
+      },
+      "worst_month": {
+        "month": "2025-03",
+        "return_pct": -22.0292
+      },
+      "return_last_30d_pct": -2.0481,
+      "max_drawdown_pct": -41.527764,
+      "sharpe": -1.165363,
+      "sortino": -1.754698,
+      "calmar": -1.09382,
+      "hac_daily_mean_t": -0.9549751685238167,
+      "hac_daily_mean_p": 0.3412435936242124,
+      "hac_effective_daily_n": 140.38103005298387,
+      "events": 325,
+      "events_per_month": 66.391,
+      "average_abs_exposure_pct": 36.35346756152125,
+      "trades_per_month": 66.391,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -45.5,
+      "funding_contribution_unit_notional_pct": -0.184116,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue after two consecutive hourly closes outside their respective prior 24h value areas.",
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "Q16_BALANCE_EXPANSION_ETH",
+      "compound_monthly_pct": -1.6552,
+      "median_monthly_pct": -1.6308,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -4.2321,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -1.6308,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 2.0839,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -0.3557,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -3.7798,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-03",
+        "return_pct": 2.0839
+      },
+      "worst_month": {
+        "month": "2025-01",
+        "return_pct": -4.2321
+      },
+      "return_last_30d_pct": -3.5652,
+      "max_drawdown_pct": -12.500461,
+      "sharpe": -0.871835,
+      "sortino": -1.101518,
+      "calmar": -1.032435,
+      "hac_daily_mean_t": -0.669881591488175,
+      "hac_daily_mean_p": 0.5040080326068194,
+      "hac_effective_daily_n": 144.73369569988273,
+      "events": 111,
+      "events_per_month": 22.675,
+      "average_abs_exposure_pct": 12.416107382550337,
+      "trades_per_month": 22.675,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -15.540000000000001,
+      "funding_contribution_unit_notional_pct": -0.09478800000000001,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue through value edge only when prior 24h value width is below its causal prior-30d 20th percentile.",
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "Q15_DAILY_VWAP_REVERSION_ETH",
+      "compound_monthly_pct": 0.4506,
+      "median_monthly_pct": 0.0,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 2.8216,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 2.868,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -2.5212,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -0.8669,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 40.0,
+      "best_month": {
+        "month": "2025-03",
+        "return_pct": 2.868
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -2.5212
+      },
+      "return_last_30d_pct": -0.8669,
+      "max_drawdown_pct": -3.579925,
+      "sharpe": 0.647615,
+      "sortino": 1.089214,
+      "calmar": 1.059308,
+      "hac_daily_mean_t": 0.48160366863581994,
+      "hac_daily_mean_p": 0.6308565209362523,
+      "hac_effective_daily_n": 137.89307268603204,
+      "events": 5,
+      "events_per_month": 1.021,
+      "average_abs_exposure_pct": 0.5592841163310962,
+      "trades_per_month": 1.021,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -0.7000000000000001,
+      "funding_contribution_unit_notional_pct": -0.010653,
+      "calendar_hours": 3576,
+      "hypothesis": "Fade >=2 volume-weighted daily VWAP dispersion/volatility units; all bands causal.",
+      "weighted_band_observations": 4320,
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "Q15_WEEKLY_VWAP_RECLAIM_ETH",
+      "compound_monthly_pct": 3.1868,
+      "median_monthly_pct": 0.1618,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -0.4026,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 0.1618,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 5.897,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -1.2338,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 11.6362,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 60.0,
+      "best_month": {
+        "month": "2025-05",
+        "return_pct": 11.6362
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -1.2338
+      },
+      "return_last_30d_pct": 10.0158,
+      "max_drawdown_pct": -11.214727,
+      "sharpe": 1.142638,
+      "sortino": 1.962392,
+      "calmar": 2.644544,
+      "hac_daily_mean_t": 0.907978875085061,
+      "hac_daily_mean_p": 0.365428119038943,
+      "hac_effective_daily_n": 142.9651195089345,
+      "events": 142,
+      "events_per_month": 29.008,
+      "average_abs_exposure_pct": 15.883668903803134,
+      "trades_per_month": 29.008,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -19.88,
+      "funding_contribution_unit_notional_pct": 0.057449,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue for 4h after a completed hourly close crosses the causal UTC weekly VWAP.",
+      "weekly_weighted_band_observations": 4320,
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "Q15_EVENT_ANCHORED_VWAP_RECLAIM_ETH",
+      "compound_monthly_pct": -6.5401,
+      "median_monthly_pct": -4.4061,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -25.9253,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 8.2501,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -9.6782,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 3.9555,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -4.4061,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 40.0,
+      "best_month": {
+        "month": "2025-02",
+        "return_pct": 8.2501
+      },
+      "worst_month": {
+        "month": "2025-01",
+        "return_pct": -25.9253
+      },
+      "return_last_30d_pct": -5.5573,
+      "max_drawdown_pct": -29.855184,
+      "sharpe": -1.39125,
+      "sortino": -2.229048,
+      "calmar": -1.43621,
+      "hac_daily_mean_t": -1.0741593676306962,
+      "hac_daily_mean_p": 0.2846759528638984,
+      "hac_effective_daily_n": 135.40138764579635,
+      "events": 182,
+      "events_per_month": 37.179,
+      "average_abs_exposure_pct": 20.3579418344519,
+      "trades_per_month": 37.179,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -25.479999999999997,
+      "funding_contribution_unit_notional_pct": -0.06982000000000001,
+      "calendar_hours": 3576,
+      "hypothesis": "After a causal prior-24h range breakout, wait for price to cross event-anchored VWAP in breakout direction.",
+      "anchors": 648,
+      "anchored_weighted_band_observations": 4036,
+      "anchored_weighted_band_median_pct": 0.4344201798289605,
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "VOLATILITY_BREAKOUT_COMPRESSION_ETH",
+      "compound_monthly_pct": 2.503,
+      "median_monthly_pct": 1.7707,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": 5.0946,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 1.4737,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 2.5503,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 1.7707,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 1.3243,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 100.0,
+      "best_month": {
+        "month": "2025-01",
+        "return_pct": 5.0946
+      },
+      "worst_month": {
+        "month": "2025-05",
+        "return_pct": 1.3243
+      },
+      "return_last_30d_pct": 1.5503,
+      "max_drawdown_pct": -3.708943,
+      "sharpe": 1.783288,
+      "sortino": 2.976988,
+      "calmar": 6.123995,
+      "hac_daily_mean_t": 1.4564654240123653,
+      "hac_daily_mean_p": 0.14751139283223258,
+      "hac_effective_daily_n": 140.48103018707351,
+      "events": 43,
+      "events_per_month": 8.784,
+      "average_abs_exposure_pct": 4.809843400447427,
+      "trades_per_month": 8.784,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -6.02,
+      "funding_contribution_unit_notional_pct": -0.060459,
+      "calendar_hours": 3576,
+      "hypothesis": "Break prior-24h high/low only when previous range is below causal prior-30d 20th percentile.",
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "CONTROL_OWN_4H_MOMENTUM_ETH",
+      "compound_monthly_pct": -1.6694,
+      "median_monthly_pct": -7.3606,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -19.4425,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 21.1562,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -7.3606,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -12.6905,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 16.7186,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 40.0,
+      "best_month": {
+        "month": "2025-02",
+        "return_pct": 21.1562
+      },
+      "worst_month": {
+        "month": "2025-01",
+        "return_pct": -19.4425
+      },
+      "return_last_30d_pct": 8.9699,
+      "max_drawdown_pct": -31.195362,
+      "sharpe": 0.116675,
+      "sortino": 0.192599,
+      "calmar": -0.417062,
+      "hac_daily_mean_t": 0.10332182114149138,
+      "hac_daily_mean_p": 0.9178483803698371,
+      "hac_effective_daily_n": 148.0,
+      "events": 715,
+      "events_per_month": 146.059,
+      "average_abs_exposure_pct": 79.97762863534675,
+      "trades_per_month": 146.059,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -100.1,
+      "funding_contribution_unit_notional_pct": -0.163757,
+      "calendar_hours": 3576,
+      "hypothesis": "Generic causal four-hour own-price control; identical four-hour hold."
+    },
+    {
+      "name": "CONTROL_OWN_4H_MEAN_REVERSION_ETH",
+      "compound_monthly_pct": -35.5222,
+      "median_monthly_pct": -32.1263,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -19.6869,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -46.7589,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -32.1263,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -26.9022,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -44.2002,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 0.0,
+      "best_month": {
+        "month": "2025-01",
+        "return_pct": -19.6869
+      },
+      "worst_month": {
+        "month": "2025-02",
+        "return_pct": -46.7589
+      },
+      "return_last_30d_pct": -41.0425,
+      "max_drawdown_pct": -88.162182,
+      "sharpe": -5.23311,
+      "sortino": -5.622022,
+      "calmar": -1.104297,
+      "hac_daily_mean_t": -4.760129579748429,
+      "hac_daily_mean_p": 4.586186466482083e-06,
+      "hac_effective_daily_n": 148.0,
+      "events": 715,
+      "events_per_month": 146.059,
+      "average_abs_exposure_pct": 79.97762863534675,
+      "trades_per_month": 146.059,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -100.1,
+      "funding_contribution_unit_notional_pct": 0.163757,
+      "calendar_hours": 3576,
+      "hypothesis": "Generic causal four-hour own-price control; identical four-hour hold."
+    },
+    {
+      "name": "CONTROL_BUY_HOLD_ETH",
+      "compound_monthly_pct": -5.1883,
+      "median_monthly_pct": -2.4476,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -2.4476,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -32.3405,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -18.6927,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -1.7195,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 46.3292,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-05",
+        "return_pct": 46.3292
+      },
+      "worst_month": {
+        "month": "2025-02",
+        "return_pct": -32.3405
+      },
+      "return_last_30d_pct": 46.0135,
+      "max_drawdown_pct": -60.414691,
+      "sharpe": -0.276804,
+      "sortino": -0.412642,
+      "calmar": -0.590365,
+      "hac_daily_mean_t": -0.22347541251830144,
+      "hac_daily_mean_p": 0.8235109429030878,
+      "hac_effective_daily_n": 133.02166362300372,
+      "events": 1,
+      "events_per_month": 0.204,
+      "average_abs_exposure_pct": 100.0,
+      "trades_per_month": 0.204,
+      "cost_per_turnover_pct": 0.06999999999999999,
+      "cost_contribution_unit_notional_pct": -0.13999999999999999,
+      "funding_contribution_unit_notional_pct": -1.3795410000000001,
+      "calendar_hours": 3576,
+      "hypothesis": "1x long perpetual over evaluation interval; entry and exit costs included."
+    },
+    {
+      "name": "Q14_POC_RETURN_SOL",
+      "compound_monthly_pct": -22.9669,
+      "median_monthly_pct": -22.694,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -39.7172,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -37.7,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 8.7705,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -22.694,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -10.9625,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-03",
+        "return_pct": 8.7705
+      },
+      "worst_month": {
+        "month": "2025-01",
+        "return_pct": -39.7172
+      },
+      "return_last_30d_pct": -10.8586,
+      "max_drawdown_pct": -73.185895,
+      "sharpe": -3.076337,
+      "sortino": -3.782839,
+      "calmar": -1.208859,
+      "hac_daily_mean_t": -2.6935749010363543,
+      "hac_daily_mean_p": 0.007913744011318922,
+      "hac_effective_daily_n": 144.14844036431842,
+      "events": 466,
+      "events_per_month": 95.194,
+      "average_abs_exposure_pct": 52.12527964205817,
+      "trades_per_month": 95.194,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -85.744,
+      "funding_contribution_unit_notional_pct": 0.5382979999999999,
+      "calendar_hours": 3576,
+      "hypothesis": "Outside prior rolling 24h value area, trade toward prior POC for 4h.",
+      "feature": "POC/HVN; 70% contiguous VA",
+      "q_by_27_primary": 0.15216739117846648,
+      "q_by_30_global": 0.17357303676849326
+    },
+    {
+      "name": "Q14_LVN_TRANSITION_SOL",
+      "compound_monthly_pct": -33.2669,
+      "median_monthly_pct": -36.2769,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -46.0247,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -9.3803,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -47.0761,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -36.2769,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -15.1785,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 0.0,
+      "best_month": {
+        "month": "2025-02",
+        "return_pct": -9.3803
+      },
+      "worst_month": {
+        "month": "2025-03",
+        "return_pct": -47.0761
+      },
+      "return_last_30d_pct": -13.6053,
+      "max_drawdown_pct": -86.640477,
+      "sharpe": -4.559793,
+      "sortino": -4.814024,
+      "calmar": -1.113648,
+      "hac_daily_mean_t": -3.5343753364944916,
+      "hac_daily_mean_p": 0.0005943851617877269,
+      "hac_effective_daily_n": 113.47623247222457,
+      "events": 560,
+      "events_per_month": 114.396,
+      "average_abs_exposure_pct": 62.639821029082775,
+      "trades_per_month": 114.396,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -103.03999999999999,
+      "funding_contribution_unit_notional_pct": -0.10492400000000003,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue after a completed hourly close crosses a low-volume node from prior 24h profile.",
+      "feature": "Local valley <35% of POC bin volume",
+      "q_by_27_primary": 0.062451652100535396,
+      "q_by_30_global": 0.0712368321645601
+    },
+    {
+      "name": "Q16_VALUE_EDGE_REJECTION_SOL",
+      "compound_monthly_pct": -17.4788,
+      "median_monthly_pct": -21.6706,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -35.0559,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -21.6706,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 15.0288,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -23.0097,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -12.7833,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-03",
+        "return_pct": 15.0288
+      },
+      "worst_month": {
+        "month": "2025-01",
+        "return_pct": -35.0559
+      },
+      "return_last_30d_pct": -14.4077,
+      "max_drawdown_pct": -61.691123,
+      "sharpe": -3.211962,
+      "sortino": -3.848496,
+      "calmar": -1.290607,
+      "hac_daily_mean_t": -2.198428964159288,
+      "hac_daily_mean_p": 0.029932604166385733,
+      "hac_effective_daily_n": 115.34795069251865,
+      "events": 330,
+      "events_per_month": 67.412,
+      "average_abs_exposure_pct": 36.91275167785235,
+      "trades_per_month": 67.412,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -60.720000000000006,
+      "funding_contribution_unit_notional_pct": 0.137889,
+      "calendar_hours": 3576,
+      "hypothesis": "Fade wick through prior value edge when the completed hour closes back inside.",
+      "q_by_27_primary": 0.34944430387710956,
+      "q_by_30_global": 0.39860122813215026
+    },
+    {
+      "name": "Q16_TWO_HOUR_ACCEPTANCE_SOL",
+      "compound_monthly_pct": -3.1724,
+      "median_monthly_pct": -4.3089,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -11.2842,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 16.8514,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 10.0546,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -21.6918,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -4.3089,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 40.0,
+      "best_month": {
+        "month": "2025-02",
+        "return_pct": 16.8514
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -21.6918
+      },
+      "return_last_30d_pct": -7.9391,
+      "max_drawdown_pct": -30.366005,
+      "sharpe": -0.305964,
+      "sortino": -0.493932,
+      "calmar": -0.771445,
+      "hac_daily_mean_t": -0.24739882546812036,
+      "hac_daily_mean_p": 0.8049592977379025,
+      "hac_effective_daily_n": 142.0660287849666,
+      "events": 356,
+      "events_per_month": 72.723,
+      "average_abs_exposure_pct": 39.821029082774054,
+      "trades_per_month": 72.723,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -65.504,
+      "funding_contribution_unit_notional_pct": -0.426207,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue after two consecutive hourly closes outside their respective prior 24h value areas.",
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "Q16_BALANCE_EXPANSION_SOL",
+      "compound_monthly_pct": -0.6681,
+      "median_monthly_pct": -3.0343,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": 6.9262,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -3.0343,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 6.6603,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -9.7053,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -3.0659,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 40.0,
+      "best_month": {
+        "month": "2025-01",
+        "return_pct": 6.9262
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -9.7053
+      },
+      "return_last_30d_pct": -4.786,
+      "max_drawdown_pct": -19.021551,
+      "sharpe": -0.117276,
+      "sortino": -0.173546,
+      "calmar": -0.283826,
+      "hac_daily_mean_t": -0.08414105167614737,
+      "hac_daily_mean_p": 0.9330886943780076,
+      "hac_effective_daily_n": 117.5059770175081,
+      "events": 135,
+      "events_per_month": 27.578,
+      "average_abs_exposure_pct": 15.100671140939598,
+      "trades_per_month": 27.578,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -24.84,
+      "funding_contribution_unit_notional_pct": -0.120109,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue through value edge only when prior 24h value width is below its causal prior-30d 20th percentile.",
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "Q15_DAILY_VWAP_REVERSION_SOL",
+      "compound_monthly_pct": 0.0593,
+      "median_monthly_pct": 0.0,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": 0.0,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 0.7329,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 0.0,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -0.4409,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 0.0,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-02",
+        "return_pct": 0.7329
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -0.4409
+      },
+      "return_last_30d_pct": 0.0,
+      "max_drawdown_pct": -0.724752,
+      "sharpe": 0.334156,
+      "sortino": 0.732946,
+      "calmar": 0.679144,
+      "hac_daily_mean_t": 0.32001428669514187,
+      "hac_daily_mean_p": 0.7494118958328361,
+      "hac_effective_daily_n": 148.0,
+      "events": 2,
+      "events_per_month": 0.409,
+      "average_abs_exposure_pct": 0.22371364653243847,
+      "trades_per_month": 0.409,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -0.368,
+      "funding_contribution_unit_notional_pct": -0.002735,
+      "calendar_hours": 3576,
+      "hypothesis": "Fade >=2 volume-weighted daily VWAP dispersion/volatility units; all bands causal.",
+      "weighted_band_observations": 4320,
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "Q15_WEEKLY_VWAP_RECLAIM_SOL",
+      "compound_monthly_pct": -15.2386,
+      "median_monthly_pct": -11.5938,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -8.1579,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -13.3639,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -31.7626,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -6.7556,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -11.5938,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 0.0,
+      "best_month": {
+        "month": "2025-04",
+        "return_pct": -6.7556
+      },
+      "worst_month": {
+        "month": "2025-03",
+        "return_pct": -31.7626
+      },
+      "return_last_30d_pct": -11.4166,
+      "max_drawdown_pct": -55.24224,
+      "sharpe": -3.257087,
+      "sortino": -3.671683,
+      "calmar": -1.349675,
+      "hac_daily_mean_t": -2.847335457248787,
+      "hac_daily_mean_p": 0.005064008160105412,
+      "hac_effective_daily_n": 142.81954787167348,
+      "events": 143,
+      "events_per_month": 29.212,
+      "average_abs_exposure_pct": 15.995525727069351,
+      "trades_per_month": 29.212,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -26.312,
+      "funding_contribution_unit_notional_pct": -0.06561,
+      "calendar_hours": 3576,
+      "hypothesis": "Continue for 4h after a completed hourly close crosses the causal UTC weekly VWAP.",
+      "weekly_weighted_band_observations": 4320,
+      "q_by_27_primary": 0.1419750393890378,
+      "q_by_30_global": 0.1619469095266255
+    },
+    {
+      "name": "Q15_EVENT_ANCHORED_VWAP_RECLAIM_SOL",
+      "compound_monthly_pct": -6.2704,
+      "median_monthly_pct": -9.3231,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -9.3231,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": 8.2084,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -10.6143,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -14.976,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -2.1217,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-02",
+        "return_pct": 8.2084
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -14.976
+      },
+      "return_last_30d_pct": -3.3213,
+      "max_drawdown_pct": -30.395009,
+      "sharpe": -1.212475,
+      "sortino": -1.625346,
+      "calmar": -1.365328,
+      "hac_daily_mean_t": -1.090091642418769,
+      "hac_daily_mean_p": 0.27745646758325127,
+      "hac_effective_daily_n": 148.0,
+      "events": 198,
+      "events_per_month": 40.447,
+      "average_abs_exposure_pct": 22.14765100671141,
+      "trades_per_month": 40.447,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -36.432,
+      "funding_contribution_unit_notional_pct": -0.16524299999999997,
+      "calendar_hours": 3576,
+      "hypothesis": "After a causal prior-24h range breakout, wait for price to cross event-anchored VWAP in breakout direction.",
+      "anchors": 828,
+      "anchored_weighted_band_observations": 4100,
+      "anchored_weighted_band_median_pct": 0.5019799872884491,
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "VOLATILITY_BREAKOUT_COMPRESSION_SOL",
+      "compound_monthly_pct": 3.5285,
+      "median_monthly_pct": -1.5586,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": 7.9034,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -1.5586,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 23.6571,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -4.5469,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -5.5926,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 40.0,
+      "best_month": {
+        "month": "2025-03",
+        "return_pct": 23.6571
+      },
+      "worst_month": {
+        "month": "2025-05",
+        "return_pct": -5.5926
+      },
+      "return_last_30d_pct": -4.7032,
+      "max_drawdown_pct": -10.762849,
+      "sharpe": 1.542351,
+      "sortino": 3.414336,
+      "calmar": 3.089854,
+      "hac_daily_mean_t": 1.073453262347815,
+      "hac_daily_mean_p": 0.2852322031556893,
+      "hac_effective_daily_n": 120.4149160079646,
+      "events": 61,
+      "events_per_month": 12.461,
+      "average_abs_exposure_pct": 6.823266219239374,
+      "trades_per_month": 12.461,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -11.224,
+      "funding_contribution_unit_notional_pct": -0.07691899999999999,
+      "calendar_hours": 3576,
+      "hypothesis": "Break prior-24h high/low only when previous range is below causal prior-30d 20th percentile.",
+      "q_by_27_primary": 1.0,
+      "q_by_30_global": 1.0
+    },
+    {
+      "name": "CONTROL_OWN_4H_MOMENTUM_SOL",
+      "compound_monthly_pct": -24.3423,
+      "median_monthly_pct": -18.6503,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -34.0811,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -18.6503,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": 2.515,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": -53.3746,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 0.4979,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 40.0,
+      "best_month": {
+        "month": "2025-03",
+        "return_pct": 2.515
+      },
+      "worst_month": {
+        "month": "2025-04",
+        "return_pct": -53.3746
+      },
+      "return_last_30d_pct": -7.6736,
+      "max_drawdown_pct": -76.808147,
+      "sharpe": -2.556681,
+      "sortino": -3.288526,
+      "calmar": -1.172649,
+      "hac_daily_mean_t": -1.9769660077574662,
+      "hac_daily_mean_p": 0.05012276177113867,
+      "hac_effective_daily_n": 133.42362382997248,
+      "events": 715,
+      "events_per_month": 146.059,
+      "average_abs_exposure_pct": 79.97762863534675,
+      "trades_per_month": 146.059,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -131.56,
+      "funding_contribution_unit_notional_pct": -0.33535499999999996,
+      "calendar_hours": 3576,
+      "hypothesis": "Generic causal four-hour own-price control; identical four-hour hold."
+    },
+    {
+      "name": "CONTROL_OWN_4H_MEAN_REVERSION_SOL",
+      "compound_monthly_pct": -28.118,
+      "median_monthly_pct": -30.5759,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": -19.2115,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -30.5759,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -47.3831,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 18.332,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": -42.4905,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 20.0,
+      "best_month": {
+        "month": "2025-04",
+        "return_pct": 18.332
+      },
+      "worst_month": {
+        "month": "2025-03",
+        "return_pct": -47.3831
+      },
+      "return_last_30d_pct": -38.5376,
+      "max_drawdown_pct": -80.086698,
+      "sharpe": -3.100442,
+      "sortino": -3.829461,
+      "calmar": -1.167483,
+      "hac_daily_mean_t": -2.377619896113727,
+      "hac_daily_mean_p": 0.01889505847570762,
+      "hac_effective_daily_n": 129.82542592782747,
+      "events": 715,
+      "events_per_month": 146.059,
+      "average_abs_exposure_pct": 79.97762863534675,
+      "trades_per_month": 146.059,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -131.56,
+      "funding_contribution_unit_notional_pct": 0.33535499999999996,
+      "calendar_hours": 3576,
+      "hypothesis": "Generic causal four-hour own-price control; identical four-hour hold."
+    },
+    {
+      "name": "CONTROL_BUY_HOLD_SOL",
+      "compound_monthly_pct": -3.0563,
+      "median_monthly_pct": 12.7957,
+      "monthly_returns_history": [
+        {
+          "month": "2025-01",
+          "return_pct": 19.0991,
+          "obs_days": 30,
+          "is_partial": true
+        },
+        {
+          "month": "2025-02",
+          "return_pct": -35.8923,
+          "obs_days": 28,
+          "is_partial": false
+        },
+        {
+          "month": "2025-03",
+          "return_pct": -15.8474,
+          "obs_days": 31,
+          "is_partial": false
+        },
+        {
+          "month": "2025-04",
+          "return_pct": 18.6513,
+          "obs_days": 30,
+          "is_partial": false
+        },
+        {
+          "month": "2025-05",
+          "return_pct": 12.7957,
+          "obs_days": 29,
+          "is_partial": true
+        }
+      ],
+      "months_count": 5,
+      "profitable_months_pct": 60.0,
+      "best_month": {
+        "month": "2025-01",
+        "return_pct": 19.0991
+      },
+      "worst_month": {
+        "month": "2025-02",
+        "return_pct": -35.8923
+      },
+      "return_last_30d_pct": 13.7978,
+      "max_drawdown_pct": -59.601106,
+      "sharpe": 0.104983,
+      "sortino": 0.159572,
+      "calmar": -0.380235,
+      "hac_daily_mean_t": 0.08804374177474598,
+      "hac_daily_mean_p": 0.9299707879363749,
+      "hac_effective_daily_n": 137.668314665748,
+      "events": 1,
+      "events_per_month": 0.204,
+      "average_abs_exposure_pct": 100.0,
+      "trades_per_month": 0.204,
+      "cost_per_turnover_pct": 0.092,
+      "cost_contribution_unit_notional_pct": -0.184,
+      "funding_contribution_unit_notional_pct": 0.321458,
+      "calendar_hours": 3576,
+      "hypothesis": "1x long perpetual over evaluation interval; entry and exit costs included."
+    }
+  ],
+  "cash_control": {
+    "compound_monthly_pct": 0.0,
+    "monthly_return_history": "zero for every evaluated calendar month"
+  },
+  "run_budget": {
+    "primary_asset_rule_pairs": 27,
+    "own_momentum_and_mean_reversion_controls": 6,
+    "buy_and_hold_controls": 3,
+    "parameter_search": 0
+  },
+  "multiplicity": {
+    "family_size": 30,
+    "procedure": "Benjamini-Yekutieli on 4-lag Newey-West daily mean tests, now including the three fixed 3y volatility breakout follow-up tests (30 total).",
+    "threshold_q": 0.1
+  },
+  "limitations": [
+    "Raw individual aggTrade rows/prices are not retained; each minute's entire volume is assigned to its minute VWAP for Volume Profile, which blurs within-minute price distribution.",
+    "Input data overlap with prior Q08 Trade Flow work; results are historical exploratory and not independent confirmation.",
+    "Profiles are rolling prior-24h profiles, not a complete same-day profile; all signals use only completed bars and enter at the next hourly bar.",
+    "No queue/market-impact replay; taker fee, half spread, slippage and Binance funding are modeled from canonical prior Q08 conservative cost settings.",
+    "No parameters were optimized; inference is short-sample, historical and exploratory."
+  ]
+}

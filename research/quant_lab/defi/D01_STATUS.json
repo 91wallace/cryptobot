@@ -1,0 +1,19 @@
+{
+  "experiment_family": "D01_DEFI_ARBITRAGE",
+  "updated_utc": "2026-11-30T19:52:38Z",
+  "classification": "EDGE_NOT_DEMONSTRATED_IN_PILOT",
+  "interpretation": "The bounded Solana and BNB quote samples did not demonstrate an executable net edge. This is not a universal rejection of DeFi arbitrage.",
+  "catalog_status": "RETAINED",
+  "reopen_only_if": [
+    "new market observations or a materially different economic hypothesis",
+    "consistent historical pool states for complete routes",
+    "a state-mutating atomic transaction simulator",
+    "a protocol or market-structure change that justifies new sampling"
+  ],
+  "do_not_repeat": "Same route families, sizes, and quote snapshot sampling from D01-SOLANA-CYCLES-001 and D01-BNB-QUOTER-001",
+  "source_records": [
+    "research/quant_lab/artifacts/defi/d01_solana_cycles.jsonl",
+    "research/quant_lab/artifacts/defi/d01_bnb_quoter.jsonl",
+    "research/quant_lab/artifacts/defi/d01_d02_economic_summary.json"
+  ]
+}

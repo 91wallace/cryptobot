@@ -1,0 +1,9 @@
+{
+  "anchored_at_utc": "2026-11-29T14:09:41.083430+00:00",
+  "baseline_commit": "c56bdda",
+  "prospective_freeze_utc": "2026-11-29T13:27:27+00:00",
+  "cohorts_manifest_lock_hash": "d65bba8d5c6cd4a5a8c6ebf55082fc3ecd126bd34d0d7b4e8d92559d71665c87",
+  "observations_chain_head": "0000000000000000000000000000000000000000000000000000000000000000",
+  "observations_rows": 0,
+  "external_verification_rule": "Anchor SHA-256 chain head inside git commit so rewriting observations.jsonl requires altering git history."
+}

@@ -13,3 +13,6 @@ logs/
 !.env.example
 .pytest_cache/
 .venv_nautilus/
+.venv_tools/
+ferramentas/
+backtests/grid_expert/datasets/
