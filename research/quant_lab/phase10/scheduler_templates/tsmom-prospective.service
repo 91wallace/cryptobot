@@ -1,0 +1,13 @@
+[Unit]
+Description=CryptoBot Quant Lab TSMOM Prospective Daily Update (Idempotent)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=opc
+WorkingDirectory=/home/opc/cryptobot
+ExecStart=/home/opc/cryptobot/.venv/bin/python3 -m research.quant_lab.phase10.tsmom_daily_scheduler --apply --max-retries 3
+TimeoutStartSec=300
+StandardOutput=append:/home/opc/cryptobot/logs/tsmom_prospective.log
+StandardError=append:/home/opc/cryptobot/logs/tsmom_prospective.log

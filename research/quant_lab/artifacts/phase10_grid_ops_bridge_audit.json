@@ -1,0 +1,53 @@
+{
+  "audited_at_utc": "2026-11-30T02:54:47.963960+00:00",
+  "read_only": true,
+  "contract_version": "1.0.0",
+  "local_sources": {
+    "local_bot_db": {
+      "exists": true,
+      "size_bytes": 0,
+      "ordens_rows": 0
+    },
+    "local_grid_paper_state": {
+      "exists": true,
+      "symbol": "SOL/USDT:USDT",
+      "realized_pnl": 0.0,
+      "completed_cycles": 0,
+      "last_updated_utc": "2026-11-28T11:30:02.674436+00:00"
+    },
+    "local_grid_paper_shadows_state": {
+      "exists": true,
+      "version": "13.4.0",
+      "observation_cycles": 84,
+      "heartbeat_utc": "2026-11-28T16:27:38.254893+00:00",
+      "shadows_count": 8
+    }
+  },
+  "oracle_vm_authoritative_sources": {
+    "host": "oracle-vm",
+    "live_paper_service": {
+      "process": "/home/opc/cryptobot/tools/grid_paper_runner.py --ws --interval 60",
+      "state_file": "/home/opc/cryptobot/data/grid_paper_shadows_state.json",
+      "version": "15.0.0",
+      "shadows_count": 11,
+      "telemetry_log": "/home/opc/cryptobot/logs/grid_paper_shadows.jsonl",
+      "note": "Primary live operational paper source (GE_DYNAMIC_CAP8 / shadow_f_dyn_cap8 + 10 variants)."
+    },
+    "legacy_bot_db": {
+      "path": "/home/opc/cryptobot/data/bot.db",
+      "size_bytes": 106496,
+      "ordens_rows": 65,
+      "ordens_days_with_nonzero_bruto": 16,
+      "date_range_utc": [
+        "2026-10-16T17:20:52.203723+00:00",
+        "2026-11-25T19:40:16.286060+00:00"
+      ],
+      "note": "Legacy bot.db (inactive since 2026-11-25; sum(bruto)=0.0 across 65 rows). Local data/bot.db is 0 bytes."
+    }
+  },
+  "future_non_invasive_integration": {
+    "recommended_pipeline": "Periodic read-only pull (scp/rsync) of Oracle VM grid_paper_shadows_state.json -> daily append-only snapshot ledger -> compute_monthly_from_daily_snapshots() -> Contract 1.0.0 JSON consumed by Dashboard Phase.",
+    "grid_expert_modified": false,
+    "dashboard_modified": false
+  }
+}

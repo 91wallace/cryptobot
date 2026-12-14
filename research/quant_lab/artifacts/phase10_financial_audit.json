@@ -1,0 +1,105 @@
+{
+  "audited_at_utc": "2026-12-14T03:19:16.888285+00:00",
+  "contract_version": "1.0.0",
+  "total_scenarios": 7,
+  "passed_scenarios": 7,
+  "all_passed": true,
+  "scenarios": [
+    {
+      "scenario": "complete_and_partial_months",
+      "passed": true,
+      "details": {
+        "history": [
+          {
+            "month": "2026-01",
+            "return_pct": 3.147,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2026-02",
+            "return_pct": 2.0181,
+            "obs_days": 10,
+            "is_partial": true
+          }
+        ],
+        "compound_monthly_return_pct": 3.856
+      }
+    },
+    {
+      "scenario": "zero_trade_months",
+      "passed": true,
+      "details": {
+        "history": [
+          {
+            "month": "2026-01",
+            "return_pct": 6.3896,
+            "obs_days": 31,
+            "is_partial": false
+          },
+          {
+            "month": "2026-02",
+            "return_pct": 0.0,
+            "obs_days": 28,
+            "is_partial": false
+          },
+          {
+            "month": "2026-03",
+            "return_pct": -3.0539,
+            "obs_days": 31,
+            "is_partial": false
+          }
+        ],
+        "profitable_months_pct": 33.33,
+        "median_monthly_return_pct": 0.0
+      }
+    },
+    {
+      "scenario": "cash_capital_dilution",
+      "passed": true,
+      "details": {
+        "portfolio_return_pct": 17.3924,
+        "expected_total_ret_pct": 17.3924,
+        "deployed_only_ret_pct": 34.7849
+      }
+    },
+    {
+      "scenario": "open_positions_mtm",
+      "passed": true,
+      "details": {
+        "realized_return_pct": 0.0,
+        "observed_mtm_return_pct": 5.0
+      }
+    },
+    {
+      "scenario": "fees_and_funding_netting",
+      "passed": true,
+      "details": {
+        "gross_monthly_pct": 6.1773,
+        "net_monthly_pct": 5.0177
+      }
+    },
+    {
+      "scenario": "missing_data_and_sparse_series",
+      "passed": true,
+      "details": {
+        "empty_months": 0,
+        "nan_months": 0,
+        "single_eq_months": 0
+      }
+    },
+    {
+      "scenario": "short_window_no_extrapolation",
+      "passed": true,
+      "details": {
+        "span_days": 3,
+        "annualization_guard_applied": true,
+        "realized_return_pct": 0.0,
+        "observed_period_return_pct": 1.5,
+        "normalized_monthly_return_pct": null,
+        "cross_month_last_month_return_pct": 0.5946,
+        "cross_month_expected_last_month_return_pct": 0.5946
+      }
+    }
+  ]
+}

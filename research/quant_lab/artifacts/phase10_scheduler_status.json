@@ -1,0 +1,51 @@
+{
+  "executed_at_utc": "2026-11-30T02:54:36.891748+00:00",
+  "status": "DRY_RUN_READY",
+  "dry_run": true,
+  "window_eligible": false,
+  "first_eligible_1d_candle_close_utc": "2026-12-01T00:00:00+00:00",
+  "cohorts_registered": 15,
+  "prospective_observations": 0,
+  "pre_integrity": {
+    "manifest_exists": true,
+    "manifest_lock_intact": true,
+    "hash_chain": {
+      "valid": true,
+      "rows": 0,
+      "last_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "duplicates": 0
+    },
+    "prospective_freeze_utc": "2026-11-29T13:27:27+00:00"
+  },
+  "post_integrity": {
+    "manifest_exists": true,
+    "manifest_lock_intact": true,
+    "hash_chain": {
+      "valid": true,
+      "rows": 0,
+      "last_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "duplicates": 0
+    },
+    "prospective_freeze_utc": "2026-11-29T13:27:27+00:00"
+  },
+  "attempts": [],
+  "os_scheduler": {
+    "windows_task": {
+      "task_name": "CryptoBot_TSMOM_Prospective_Daily",
+      "registered": false,
+      "returncode": 1,
+      "detail": "ERRO: O sistema n\u00e3o pode encontrar o arquivo especificado."
+    },
+    "scheduler_activated": false,
+    "requires_explicit_authorization": true,
+    "activation_ready": true,
+    "templates": {
+      "windows_ps1": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\phase10\\scheduler_templates\\register_windows_task.ps1",
+      "systemd_service": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\phase10\\scheduler_templates\\tsmom-prospective.service",
+      "systemd_timer": "C:\\Users\\USER\\Projects\\cryptobot\\research\\quant_lab\\phase10\\scheduler_templates\\tsmom-prospective.timer"
+    },
+    "manual_command": "C:\\Users\\USER\\Projects\\cryptobot\\.venv_tools\\Scripts\\python.exe -m research.quant_lab.phase10.tsmom_daily_scheduler --apply"
+  },
+  "recovery_tested": false,
+  "note": "Dry-run validated lock, pre-flight SHA-256 chain & cohort lock without mutating checkpoint/observations."
+}

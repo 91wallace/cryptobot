@@ -80,11 +80,22 @@ def _compute_tsmom_historical_monthly() -> Dict[str, Dict[str, Any]]:
     return out
 
 
-def _compute_prospective_tsmom_monthly() -> Dict[str, Any]:
+def _compute_prospective_tsmom_monthly(
+    *,
+    obs_log_path: Path = OBS_LOG_PATH,
+    progress_override: Dict[str, Any] | None = None,
+) -> Dict[str, Any]:
     """Read-only standardized monthly view over TSMOM prospective observation log."""
-    progress = get_progress()
+    progress = progress_override if progress_override is not None else get_progress()
     obs_count = int(progress.get("prospective_observations", 0))
-    if obs_count == 0 or not OBS_LOG_PATH.exists():
+    semantic_notes = {
+        "return_basis": "OBSERVED_MTM_NET_OF_COSTS_AND_FUNDING",
+        "normalized_monthly_note": (
+            "compound_monthly_return_pct is geometric normalized % a.m. over elapsed calendar days and is "
+            "suppressed as null whenever span_days < 7 (never presented as realized return on short windows)."
+        ),
+    }
+    if obs_count == 0 or not obs_log_path.exists():
         empty_contract = compute_monthly_return_metrics(pd.Series(dtype="float64"))
         return {
             "status": "AWAITING_FIRST_OBSERVATION",
@@ -92,10 +103,11 @@ def _compute_prospective_tsmom_monthly() -> Dict[str, Any]:
             "first_eligible_1d_candle_close_utc": progress.get("first_eligible_1d_candle_close_utc"),
             "cohorts": {},
             "default_empty_contract": empty_contract,
+            **semantic_notes,
         }
 
     rows_by_cohort: Dict[str, List[Dict[str, Any]]] = {}
-    with OBS_LOG_PATH.open("r", encoding="utf-8") as fh:
+    with obs_log_path.open("r", encoding="utf-8") as fh:
         for line in fh:
             if not line.strip():
                 continue
@@ -103,30 +115,47 @@ def _compute_prospective_tsmom_monthly() -> Dict[str, Any]:
             cid = rec.get("cohort_id")
             if not cid:
                 continue
+            eq_val = rec.get("simulated_equity_usdt", rec.get("equity_usdt"))
             rows_by_cohort.setdefault(cid, []).append(
                 {
                     "ts": rec.get("candle_close_utc") or rec.get("ts"),
-                    "equity": rec.get("equity_usdt"),
+                    "equity": eq_val,
+                    "cost_usdt": float(rec.get("estimated_cost_usdt", 0.0) or 0.0),
+                    "funding_usdt": float(rec.get("observed_funding_usdt", 0.0) or 0.0),
+                    "state": rec.get("state", "UNKNOWN"),
                 }
             )
 
     cohorts_monthly: Dict[str, Any] = {}
     for cid, pts in sorted(rows_by_cohort.items()):
-        df = pd.DataFrame(pts).dropna()
+        df = pd.DataFrame(pts).dropna(subset=["ts", "equity"])
+        total_cost = round(float(df["cost_usdt"].sum()), 6) if not df.empty else 0.0
+        total_funding = round(float(df["funding_usdt"].sum()), 6) if not df.empty else 0.0
         if len(df) >= 2:
             df["ts"] = pd.to_datetime(df["ts"], utc=True)
             df = df.sort_values("ts")
             eq = pd.Series(df["equity"].to_numpy(dtype=float), index=df["ts"])
             daily_rets = eq.pct_change().dropna()
-            cohorts_monthly[cid] = compute_monthly_return_metrics(daily_rets)
+            metrics = compute_monthly_return_metrics(daily_rets)
+            observed_period_ret_pct = round(float((eq.iloc[-1] / eq.iloc[0] - 1.0) * 100.0), 4) if eq.iloc[0] > 0 else None
         else:
-            cohorts_monthly[cid] = compute_monthly_return_metrics(pd.Series(dtype="float64"))
+            metrics = compute_monthly_return_metrics(pd.Series(dtype="float64"))
+            observed_period_ret_pct = None
+        cohorts_monthly[cid] = {
+            **metrics,
+            "return_basis": "OBSERVED_MTM_NET_OF_COSTS_AND_FUNDING",
+            "observed_period_return_pct": observed_period_ret_pct,
+            "total_estimated_cost_usdt": total_cost,
+            "total_observed_funding_usdt": total_funding,
+            "latest_state": str(df["state"].iloc[-1]) if not df.empty else "UNKNOWN",
+        }
 
     return {
         "status": "ACTIVE_OBSERVATION",
         "prospective_observations": obs_count,
         "first_eligible_1d_candle_close_utc": progress.get("first_eligible_1d_candle_close_utc"),
         "cohorts": cohorts_monthly,
+        **semantic_notes,
     }
 
 
