@@ -67,7 +67,7 @@ class StateManager:
             return {"fetch_error": self.last_error, "snapshot_age_sec": age}
 
 
-_state_mgr: StateManager | None = None
+_state_mgr = None  # Optional[StateManager], created lazily
 _DASHBOARD_FEED = None
 _SETTINGS: dict = {}
 
