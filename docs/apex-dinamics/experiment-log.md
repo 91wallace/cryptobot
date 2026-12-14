@@ -28,3 +28,14 @@ Fonte: [`phase_3_opportunity_matrix.json`](file:///C:/Users/USER/Projects/crypto
 
 - **Promising / Robust Candidates:** `0` de `17` células (`conditional_backtest = NOT_JUSTIFIED`). Todos os ICs 95% de `SOL/BTC/ETH/BNB` cruzaram zero nos horizontes principais e falharam ao controle Benjamini-Hochberg FDR (`qFDR >= 0.2141` para resultados positivos).
 - **Seleção Adversa em Todos os Timeframes:** em igual origem temporal, rompimentos que prosseguem sem reteste (`no_retest`) tiveram forte retorno positivo em todos os ativos/TFs (`SOL 15m +0.71%`, `SOL 1h +1.65%`, `ETH 1h +1.44%`, `BNB 1h +1.24%`), enquanto os que retornam ao nível (`retest`) tiveram retorno negativo em todos os cenários (`SOL 15m -0.28%`, `SOL 1h -1.10%`, `SOL 4h -3.62%`, `ETH 1h -0.16%`, `BNB 1h -0.10%`).
+
+## 2026-12-14 - Calibracao 1h da configuracao live (grade limitada)
+
+- **Dados:** SOL/USDT:USDT 1h, KuCoin Futures, 730 dias (17.520 velas; 0 gaps/duplicatas/NaN).
+- **Split cronologico:** treino ate 2026-05-09 (12.264 velas); teste 2026-05-09..2026-12-14 (5.256 velas), nao usado na selecao.
+- **Grade fixa (24 combinacoes):** prazo_reteste_candles {4,8,16} x max_stop_pct {1.5,2.5,4.0,6.0} x ker_minimo {0.25,0.10}.
+- **Baseline live:** treino -4,08% (28 trades); teste +2,05% (18 trades, DD -8,48%).
+- **Melhor no treino:** reteste 16 / stop 6% / KER 0,25 -> +5,16% (125 trades); **teste -27,36%** (53 trades, DD -34,61%), apenas 2/6 blocos positivos.
+- **Gate de robustez** (teste > 0 e >= 4/6 blocos positivos): **REPROVADO**. Nenhum perfil H1 foi promovido; o arquivo de perfil nao foi mantido.
+- **Classificacao:** INCONCLUSIVE_NO_ROBUST_CALIBRATION. A aplicacao mecanica em 180d havia dado +3,65%, mas a selecao calibrada se mostrou overfit; 1h exigiria mudanca de logica/entrada e confirmacao prospectiva.
+- **Artefato:** backtests/apex_dinamics/results/apex_1h_calibration_20261214T203907Z.json

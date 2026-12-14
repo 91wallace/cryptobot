@@ -1,0 +1,1017 @@
+{
+  "status": "EXPLORATORY_CALIBRATION_SELECTED_ON_TRAIN_EVALUATED_ON_TEST",
+  "generated_utc": "20261214T203907Z",
+  "source_exchange": "kucoinfutures",
+  "symbol": "SOL/USDT:USDT",
+  "timeframe": "1h",
+  "days": 730,
+  "env_source": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\apex_live.env",
+  "data_quality": {
+    "rows": 17520,
+    "start": "2024-12-14 21:00:00+00:00",
+    "end": "2026-12-14 20:00:00+00:00",
+    "duplicates": 0,
+    "gap_bars": 0,
+    "missing_ohlcv": 0
+  },
+  "split": {
+    "train_frac": 0.7,
+    "train_bars": 12264,
+    "test_bars": 5256,
+    "train_end": "2026-05-09 21:00:00+00:00",
+    "test_start": "2026-05-09 21:00:00+00:00"
+  },
+  "grid": {
+    "prazo_reteste_candles": [
+      4,
+      8,
+      16
+    ],
+    "max_stop_pct": [
+      1.5,
+      2.5,
+      4.0,
+      6.0
+    ],
+    "ker_minimo": [
+      0.25,
+      0.1
+    ]
+  },
+  "min_trades": 10,
+  "baseline_train": {
+    "net_return_pct": -4.08,
+    "sharpe": -0.177,
+    "sortino": -0.042,
+    "profit_factor": 0.886,
+    "max_drawdown_pct": -11.46,
+    "trades_total": 28,
+    "win_rate_pct": 50.0,
+    "fees_total_usdt": 36.8171,
+    "avg_exposure_pct": 3.04,
+    "counters": {
+      "signals_long": 111,
+      "signals_short": 105,
+      "signals_rejected_max_stop": 164,
+      "orders_emitted": 52,
+      "orders_filled": 28,
+      "orders_expired": 24,
+      "vetoed_ker": 5355
+    }
+  },
+  "baseline_test": {
+    "net_return_pct": 2.05,
+    "sharpe": 0.316,
+    "sortino": 0.106,
+    "profit_factor": 1.101,
+    "max_drawdown_pct": -8.48,
+    "trades_total": 18,
+    "win_rate_pct": 55.56,
+    "fees_total_usdt": 23.7151,
+    "avg_exposure_pct": 9.15,
+    "counters": {
+      "signals_long": 37,
+      "signals_short": 49,
+      "signals_rejected_max_stop": 51,
+      "orders_emitted": 35,
+      "orders_filled": 18,
+      "orders_expired": 17,
+      "vetoed_ker": 2239
+    }
+  },
+  "all_train": [
+    {
+      "params": {
+        "prazo_reteste_candles": 4,
+        "max_stop_pct": 1.5,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -4.08,
+        "sharpe": -0.177,
+        "sortino": -0.042,
+        "profit_factor": 0.886,
+        "max_drawdown_pct": -11.46,
+        "trades_total": 28,
+        "win_rate_pct": 50.0,
+        "fees_total_usdt": 36.8171,
+        "avg_exposure_pct": 3.04,
+        "counters": {
+          "signals_long": 111,
+          "signals_short": 105,
+          "signals_rejected_max_stop": 164,
+          "orders_emitted": 52,
+          "orders_filled": 28,
+          "orders_expired": 24,
+          "vetoed_ker": 5355
+        }
+      },
+      "test": {
+        "net_return_pct": 2.05,
+        "sharpe": 0.316,
+        "sortino": 0.106,
+        "profit_factor": 1.101,
+        "max_drawdown_pct": -8.48,
+        "trades_total": 18,
+        "win_rate_pct": 55.56,
+        "fees_total_usdt": 23.7151,
+        "avg_exposure_pct": 9.15,
+        "counters": {
+          "signals_long": 37,
+          "signals_short": 49,
+          "signals_rejected_max_stop": 51,
+          "orders_emitted": 35,
+          "orders_filled": 18,
+          "orders_expired": 17,
+          "vetoed_ker": 2239
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 4,
+        "max_stop_pct": 1.5,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -12.3,
+        "sharpe": -0.631,
+        "sortino": -0.16,
+        "profit_factor": 0.718,
+        "max_drawdown_pct": -16.08,
+        "trades_total": 32,
+        "win_rate_pct": 46.88,
+        "fees_total_usdt": 39.3169,
+        "avg_exposure_pct": 3.44,
+        "counters": {
+          "signals_long": 136,
+          "signals_short": 129,
+          "signals_rejected_max_stop": 206,
+          "orders_emitted": 59,
+          "orders_filled": 32,
+          "orders_expired": 27,
+          "vetoed_ker": 2157
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 4,
+        "max_stop_pct": 2.5,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -10.1,
+        "sharpe": -0.367,
+        "sortino": -0.152,
+        "profit_factor": 0.856,
+        "max_drawdown_pct": -16.52,
+        "trades_total": 59,
+        "win_rate_pct": 45.76,
+        "fees_total_usdt": 73.7133,
+        "avg_exposure_pct": 5.69,
+        "counters": {
+          "signals_long": 106,
+          "signals_short": 102,
+          "signals_rejected_max_stop": 113,
+          "orders_emitted": 95,
+          "orders_filled": 59,
+          "orders_expired": 36,
+          "vetoed_ker": 5237
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 4,
+        "max_stop_pct": 2.5,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -31.7,
+        "sharpe": -1.384,
+        "sortino": -0.602,
+        "profit_factor": 0.605,
+        "max_drawdown_pct": -33.91,
+        "trades_total": 70,
+        "win_rate_pct": 40.0,
+        "fees_total_usdt": 72.1604,
+        "avg_exposure_pct": 6.28,
+        "counters": {
+          "signals_long": 128,
+          "signals_short": 123,
+          "signals_rejected_max_stop": 136,
+          "orders_emitted": 115,
+          "orders_filled": 70,
+          "orders_expired": 45,
+          "vetoed_ker": 2114
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 4,
+        "max_stop_pct": 4.0,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -29.81,
+        "sharpe": -0.999,
+        "sortino": -0.539,
+        "profit_factor": 0.707,
+        "max_drawdown_pct": -31.8,
+        "trades_total": 91,
+        "win_rate_pct": 40.66,
+        "fees_total_usdt": 96.2267,
+        "avg_exposure_pct": 8.62,
+        "counters": {
+          "signals_long": 102,
+          "signals_short": 98,
+          "signals_rejected_max_stop": 56,
+          "orders_emitted": 144,
+          "orders_filled": 91,
+          "orders_expired": 53,
+          "vetoed_ker": 5119
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 4,
+        "max_stop_pct": 4.0,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -48.0,
+        "sharpe": -1.812,
+        "sortino": -1.026,
+        "profit_factor": 0.567,
+        "max_drawdown_pct": -49.36,
+        "trades_total": 109,
+        "win_rate_pct": 37.61,
+        "fees_total_usdt": 99.0239,
+        "avg_exposure_pct": 9.56,
+        "counters": {
+          "signals_long": 122,
+          "signals_short": 118,
+          "signals_rejected_max_stop": 68,
+          "orders_emitted": 172,
+          "orders_filled": 109,
+          "orders_expired": 63,
+          "vetoed_ker": 2062
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 4,
+        "max_stop_pct": 6.0,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -7.33,
+        "sharpe": -0.068,
+        "sortino": -0.047,
+        "profit_factor": 0.943,
+        "max_drawdown_pct": -33.03,
+        "trades_total": 108,
+        "win_rate_pct": 41.67,
+        "fees_total_usdt": 140.1436,
+        "avg_exposure_pct": 9.67,
+        "counters": {
+          "signals_long": 94,
+          "signals_short": 94,
+          "signals_rejected_max_stop": 18,
+          "orders_emitted": 170,
+          "orders_filled": 108,
+          "orders_expired": 62,
+          "vetoed_ker": 5111
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 4,
+        "max_stop_pct": 6.0,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -36.4,
+        "sharpe": -0.978,
+        "sortino": -0.7,
+        "profit_factor": 0.743,
+        "max_drawdown_pct": -46.9,
+        "trades_total": 131,
+        "win_rate_pct": 38.17,
+        "fees_total_usdt": 139.7532,
+        "avg_exposure_pct": 10.91,
+        "counters": {
+          "signals_long": 114,
+          "signals_short": 112,
+          "signals_rejected_max_stop": 23,
+          "orders_emitted": 203,
+          "orders_filled": 131,
+          "orders_expired": 72,
+          "vetoed_ker": 2064
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 8,
+        "max_stop_pct": 1.5,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -10.63,
+        "sharpe": -0.509,
+        "sortino": -0.142,
+        "profit_factor": 0.765,
+        "max_drawdown_pct": -18.71,
+        "trades_total": 36,
+        "win_rate_pct": 44.44,
+        "fees_total_usdt": 44.7621,
+        "avg_exposure_pct": 3.65,
+        "counters": {
+          "signals_long": 111,
+          "signals_short": 105,
+          "signals_rejected_max_stop": 164,
+          "orders_emitted": 52,
+          "orders_filled": 36,
+          "orders_expired": 16,
+          "vetoed_ker": 5324
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 8,
+        "max_stop_pct": 1.5,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -18.37,
+        "sharpe": -0.909,
+        "sortino": -0.266,
+        "profit_factor": 0.648,
+        "max_drawdown_pct": -23.05,
+        "trades_total": 40,
+        "win_rate_pct": 42.5,
+        "fees_total_usdt": 46.4172,
+        "avg_exposure_pct": 4.04,
+        "counters": {
+          "signals_long": 136,
+          "signals_short": 128,
+          "signals_rejected_max_stop": 205,
+          "orders_emitted": 59,
+          "orders_filled": 40,
+          "orders_expired": 19,
+          "vetoed_ker": 2144
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 8,
+        "max_stop_pct": 2.5,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -16.2,
+        "sharpe": -0.614,
+        "sortino": -0.269,
+        "profit_factor": 0.79,
+        "max_drawdown_pct": -21.29,
+        "trades_total": 67,
+        "win_rate_pct": 43.28,
+        "fees_total_usdt": 79.515,
+        "avg_exposure_pct": 6.3,
+        "counters": {
+          "signals_long": 106,
+          "signals_short": 102,
+          "signals_rejected_max_stop": 113,
+          "orders_emitted": 95,
+          "orders_filled": 67,
+          "orders_expired": 28,
+          "vetoed_ker": 5204
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 8,
+        "max_stop_pct": 2.5,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -38.78,
+        "sharpe": -1.689,
+        "sortino": -0.78,
+        "profit_factor": 0.556,
+        "max_drawdown_pct": -42.48,
+        "trades_total": 81,
+        "win_rate_pct": 38.27,
+        "fees_total_usdt": 77.7595,
+        "avg_exposure_pct": 6.94,
+        "counters": {
+          "signals_long": 128,
+          "signals_short": 122,
+          "signals_rejected_max_stop": 135,
+          "orders_emitted": 115,
+          "orders_filled": 81,
+          "orders_expired": 34,
+          "vetoed_ker": 2099
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 8,
+        "max_stop_pct": 4.0,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -30.37,
+        "sharpe": -0.92,
+        "sortino": -0.533,
+        "profit_factor": 0.744,
+        "max_drawdown_pct": -39.65,
+        "trades_total": 103,
+        "win_rate_pct": 39.81,
+        "fees_total_usdt": 111.9763,
+        "avg_exposure_pct": 9.17,
+        "counters": {
+          "signals_long": 99,
+          "signals_short": 98,
+          "signals_rejected_max_stop": 55,
+          "orders_emitted": 142,
+          "orders_filled": 103,
+          "orders_expired": 39,
+          "vetoed_ker": 5084
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 8,
+        "max_stop_pct": 4.0,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -50.92,
+        "sharpe": -1.803,
+        "sortino": -1.096,
+        "profit_factor": 0.598,
+        "max_drawdown_pct": -55.63,
+        "trades_total": 123,
+        "win_rate_pct": 36.59,
+        "fees_total_usdt": 112.7885,
+        "avg_exposure_pct": 10.14,
+        "counters": {
+          "signals_long": 119,
+          "signals_short": 118,
+          "signals_rejected_max_stop": 68,
+          "orders_emitted": 169,
+          "orders_filled": 123,
+          "orders_expired": 46,
+          "vetoed_ker": 2047
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 8,
+        "max_stop_pct": 6.0,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -2.95,
+        "sharpe": 0.065,
+        "sortino": 0.048,
+        "profit_factor": 0.98,
+        "max_drawdown_pct": -33.28,
+        "trades_total": 121,
+        "win_rate_pct": 41.32,
+        "fees_total_usdt": 167.755,
+        "avg_exposure_pct": 10.18,
+        "counters": {
+          "signals_long": 90,
+          "signals_short": 94,
+          "signals_rejected_max_stop": 17,
+          "orders_emitted": 167,
+          "orders_filled": 121,
+          "orders_expired": 46,
+          "vetoed_ker": 5078
+        }
+      },
+      "test": {
+        "net_return_pct": -28.77,
+        "sharpe": -1.866,
+        "sortino": -1.108,
+        "profit_factor": 0.596,
+        "max_drawdown_pct": -33.09,
+        "trades_total": 50,
+        "win_rate_pct": 32.0,
+        "fees_total_usdt": 53.6501,
+        "avg_exposure_pct": 19.69,
+        "counters": {
+          "signals_long": 36,
+          "signals_short": 42,
+          "signals_rejected_max_stop": 6,
+          "orders_emitted": 72,
+          "orders_filled": 50,
+          "orders_expired": 22,
+          "vetoed_ker": 2044
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 8,
+        "max_stop_pct": 6.0,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -39.05,
+        "sharpe": -1.007,
+        "sortino": -0.758,
+        "profit_factor": 0.761,
+        "max_drawdown_pct": -54.76,
+        "trades_total": 147,
+        "win_rate_pct": 37.41,
+        "fees_total_usdt": 162.0105,
+        "avg_exposure_pct": 11.5,
+        "counters": {
+          "signals_long": 110,
+          "signals_short": 112,
+          "signals_rejected_max_stop": 22,
+          "orders_emitted": 200,
+          "orders_filled": 147,
+          "orders_expired": 53,
+          "vetoed_ker": 2049
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 16,
+        "max_stop_pct": 1.5,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -11.75,
+        "sharpe": -0.572,
+        "sortino": -0.163,
+        "profit_factor": 0.745,
+        "max_drawdown_pct": -19.73,
+        "trades_total": 37,
+        "win_rate_pct": 43.24,
+        "fees_total_usdt": 45.5986,
+        "avg_exposure_pct": 3.68,
+        "counters": {
+          "signals_long": 109,
+          "signals_short": 103,
+          "signals_rejected_max_stop": 160,
+          "orders_emitted": 52,
+          "orders_filled": 37,
+          "orders_expired": 15,
+          "vetoed_ker": 5291
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 16,
+        "max_stop_pct": 1.5,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -23.54,
+        "sharpe": -1.191,
+        "sortino": -0.362,
+        "profit_factor": 0.581,
+        "max_drawdown_pct": -27.92,
+        "trades_total": 43,
+        "win_rate_pct": 39.53,
+        "fees_total_usdt": 48.1791,
+        "avg_exposure_pct": 4.13,
+        "counters": {
+          "signals_long": 133,
+          "signals_short": 125,
+          "signals_rejected_max_stop": 199,
+          "orders_emitted": 59,
+          "orders_filled": 43,
+          "orders_expired": 16,
+          "vetoed_ker": 2130
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 16,
+        "max_stop_pct": 2.5,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -13.61,
+        "sharpe": -0.51,
+        "sortino": -0.224,
+        "profit_factor": 0.819,
+        "max_drawdown_pct": -19.46,
+        "trades_total": 67,
+        "win_rate_pct": 43.28,
+        "fees_total_usdt": 79.7644,
+        "avg_exposure_pct": 6.39,
+        "counters": {
+          "signals_long": 100,
+          "signals_short": 97,
+          "signals_rejected_max_stop": 104,
+          "orders_emitted": 93,
+          "orders_filled": 67,
+          "orders_expired": 26,
+          "vetoed_ker": 5146
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 16,
+        "max_stop_pct": 2.5,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -39.75,
+        "sharpe": -1.747,
+        "sortino": -0.814,
+        "profit_factor": 0.553,
+        "max_drawdown_pct": -43.41,
+        "trades_total": 83,
+        "win_rate_pct": 37.35,
+        "fees_total_usdt": 79.2514,
+        "avg_exposure_pct": 6.96,
+        "counters": {
+          "signals_long": 120,
+          "signals_short": 116,
+          "signals_rejected_max_stop": 123,
+          "orders_emitted": 113,
+          "orders_filled": 83,
+          "orders_expired": 30,
+          "vetoed_ker": 2070
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 16,
+        "max_stop_pct": 4.0,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -15.9,
+        "sharpe": -0.384,
+        "sortino": -0.226,
+        "profit_factor": 0.867,
+        "max_drawdown_pct": -32.98,
+        "trades_total": 105,
+        "win_rate_pct": 41.9,
+        "fees_total_usdt": 122.9884,
+        "avg_exposure_pct": 9.8,
+        "counters": {
+          "signals_long": 93,
+          "signals_short": 92,
+          "signals_rejected_max_stop": 48,
+          "orders_emitted": 137,
+          "orders_filled": 105,
+          "orders_expired": 32,
+          "vetoed_ker": 4987
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 16,
+        "max_stop_pct": 4.0,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -43.67,
+        "sharpe": -1.432,
+        "sortino": -0.884,
+        "profit_factor": 0.663,
+        "max_drawdown_pct": -49.07,
+        "trades_total": 125,
+        "win_rate_pct": 37.6,
+        "fees_total_usdt": 120.6941,
+        "avg_exposure_pct": 10.63,
+        "counters": {
+          "signals_long": 111,
+          "signals_short": 110,
+          "signals_rejected_max_stop": 59,
+          "orders_emitted": 162,
+          "orders_filled": 125,
+          "orders_expired": 37,
+          "vetoed_ker": 2010
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 16,
+        "max_stop_pct": 6.0,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": 5.16,
+        "sharpe": 0.265,
+        "sortino": 0.179,
+        "profit_factor": 1.032,
+        "max_drawdown_pct": -30.74,
+        "trades_total": 125,
+        "win_rate_pct": 44.0,
+        "fees_total_usdt": 167.327,
+        "avg_exposure_pct": 10.91,
+        "counters": {
+          "signals_long": 83,
+          "signals_short": 88,
+          "signals_rejected_max_stop": 12,
+          "orders_emitted": 159,
+          "orders_filled": 126,
+          "orders_expired": 33,
+          "vetoed_ker": 4970
+        }
+      },
+      "test": {
+        "net_return_pct": -27.36,
+        "sharpe": -1.724,
+        "sortino": -1.045,
+        "profit_factor": 0.634,
+        "max_drawdown_pct": -34.61,
+        "trades_total": 53,
+        "win_rate_pct": 33.96,
+        "fees_total_usdt": 58.7965,
+        "avg_exposure_pct": 19.77,
+        "counters": {
+          "signals_long": 33,
+          "signals_short": 41,
+          "signals_rejected_max_stop": 5,
+          "orders_emitted": 69,
+          "orders_filled": 53,
+          "orders_expired": 16,
+          "vetoed_ker": 1986
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 16,
+        "max_stop_pct": 6.0,
+        "ker_minimo": 0.1
+      },
+      "train": {
+        "net_return_pct": -37.08,
+        "sharpe": -1.027,
+        "sortino": -0.718,
+        "profit_factor": 0.748,
+        "max_drawdown_pct": -51.9,
+        "trades_total": 152,
+        "win_rate_pct": 38.82,
+        "fees_total_usdt": 157.0237,
+        "avg_exposure_pct": 12.37,
+        "counters": {
+          "signals_long": 102,
+          "signals_short": 105,
+          "signals_rejected_max_stop": 16,
+          "orders_emitted": 191,
+          "orders_filled": 153,
+          "orders_expired": 38,
+          "vetoed_ker": 2000
+        }
+      }
+    }
+  ],
+  "eligible": 24,
+  "top3_with_test": [
+    {
+      "params": {
+        "prazo_reteste_candles": 16,
+        "max_stop_pct": 6.0,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": 5.16,
+        "sharpe": 0.265,
+        "sortino": 0.179,
+        "profit_factor": 1.032,
+        "max_drawdown_pct": -30.74,
+        "trades_total": 125,
+        "win_rate_pct": 44.0,
+        "fees_total_usdt": 167.327,
+        "avg_exposure_pct": 10.91,
+        "counters": {
+          "signals_long": 83,
+          "signals_short": 88,
+          "signals_rejected_max_stop": 12,
+          "orders_emitted": 159,
+          "orders_filled": 126,
+          "orders_expired": 33,
+          "vetoed_ker": 4970
+        }
+      },
+      "test": {
+        "net_return_pct": -27.36,
+        "sharpe": -1.724,
+        "sortino": -1.045,
+        "profit_factor": 0.634,
+        "max_drawdown_pct": -34.61,
+        "trades_total": 53,
+        "win_rate_pct": 33.96,
+        "fees_total_usdt": 58.7965,
+        "avg_exposure_pct": 19.77,
+        "counters": {
+          "signals_long": 33,
+          "signals_short": 41,
+          "signals_rejected_max_stop": 5,
+          "orders_emitted": 69,
+          "orders_filled": 53,
+          "orders_expired": 16,
+          "vetoed_ker": 1986
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 8,
+        "max_stop_pct": 6.0,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -2.95,
+        "sharpe": 0.065,
+        "sortino": 0.048,
+        "profit_factor": 0.98,
+        "max_drawdown_pct": -33.28,
+        "trades_total": 121,
+        "win_rate_pct": 41.32,
+        "fees_total_usdt": 167.755,
+        "avg_exposure_pct": 10.18,
+        "counters": {
+          "signals_long": 90,
+          "signals_short": 94,
+          "signals_rejected_max_stop": 17,
+          "orders_emitted": 167,
+          "orders_filled": 121,
+          "orders_expired": 46,
+          "vetoed_ker": 5078
+        }
+      },
+      "test": {
+        "net_return_pct": -28.77,
+        "sharpe": -1.866,
+        "sortino": -1.108,
+        "profit_factor": 0.596,
+        "max_drawdown_pct": -33.09,
+        "trades_total": 50,
+        "win_rate_pct": 32.0,
+        "fees_total_usdt": 53.6501,
+        "avg_exposure_pct": 19.69,
+        "counters": {
+          "signals_long": 36,
+          "signals_short": 42,
+          "signals_rejected_max_stop": 6,
+          "orders_emitted": 72,
+          "orders_filled": 50,
+          "orders_expired": 22,
+          "vetoed_ker": 2044
+        }
+      }
+    },
+    {
+      "params": {
+        "prazo_reteste_candles": 4,
+        "max_stop_pct": 1.5,
+        "ker_minimo": 0.25
+      },
+      "train": {
+        "net_return_pct": -4.08,
+        "sharpe": -0.177,
+        "sortino": -0.042,
+        "profit_factor": 0.886,
+        "max_drawdown_pct": -11.46,
+        "trades_total": 28,
+        "win_rate_pct": 50.0,
+        "fees_total_usdt": 36.8171,
+        "avg_exposure_pct": 3.04,
+        "counters": {
+          "signals_long": 111,
+          "signals_short": 105,
+          "signals_rejected_max_stop": 164,
+          "orders_emitted": 52,
+          "orders_filled": 28,
+          "orders_expired": 24,
+          "vetoed_ker": 5355
+        }
+      },
+      "test": {
+        "net_return_pct": 2.05,
+        "sharpe": 0.316,
+        "sortino": 0.106,
+        "profit_factor": 1.101,
+        "max_drawdown_pct": -8.48,
+        "trades_total": 18,
+        "win_rate_pct": 55.56,
+        "fees_total_usdt": 23.7151,
+        "avg_exposure_pct": 9.15,
+        "counters": {
+          "signals_long": 37,
+          "signals_short": 49,
+          "signals_rejected_max_stop": 51,
+          "orders_emitted": 35,
+          "orders_filled": 18,
+          "orders_expired": 17,
+          "vetoed_ker": 2239
+        }
+      }
+    }
+  ],
+  "selected_params": {
+    "prazo_reteste_candles": 16,
+    "max_stop_pct": 6.0,
+    "ker_minimo": 0.25
+  },
+  "selected_test": {
+    "net_return_pct": -27.36,
+    "sharpe": -1.724,
+    "sortino": -1.045,
+    "profit_factor": 0.634,
+    "max_drawdown_pct": -34.61,
+    "trades_total": 53,
+    "win_rate_pct": 33.96,
+    "fees_total_usdt": 58.7965,
+    "avg_exposure_pct": 19.77,
+    "counters": {
+      "signals_long": 33,
+      "signals_short": 41,
+      "signals_rejected_max_stop": 5,
+      "orders_emitted": 69,
+      "orders_filled": 53,
+      "orders_expired": 16,
+      "vetoed_ker": 1986
+    }
+  },
+  "selected_blocks": [
+    {
+      "block": 1,
+      "start": "2024-12-14 21:00:00+00:00",
+      "end": "2025-04-15 13:00:00+00:00",
+      "net_return_pct": 12.68,
+      "trades_total": 19,
+      "max_drawdown_pct": -7.18
+    },
+    {
+      "block": 2,
+      "start": "2025-04-15 13:00:00+00:00",
+      "end": "2025-08-15 05:00:00+00:00",
+      "net_return_pct": -10.82,
+      "trades_total": 36,
+      "max_drawdown_pct": -23.4
+    },
+    {
+      "block": 3,
+      "start": "2025-08-15 05:00:00+00:00",
+      "end": "2025-12-14 21:00:00+00:00",
+      "net_return_pct": -10.01,
+      "trades_total": 26,
+      "max_drawdown_pct": -17.0
+    },
+    {
+      "block": 4,
+      "start": "2025-12-14 21:00:00+00:00",
+      "end": "2026-04-15 13:00:00+00:00",
+      "net_return_pct": 9.99,
+      "trades_total": 34,
+      "max_drawdown_pct": -13.88
+    },
+    {
+      "block": 5,
+      "start": "2026-04-15 13:00:00+00:00",
+      "end": "2026-08-15 05:00:00+00:00",
+      "net_return_pct": -19.54,
+      "trades_total": 35,
+      "max_drawdown_pct": -23.52
+    },
+    {
+      "block": 6,
+      "start": "2026-08-15 05:00:00+00:00",
+      "end": "2026-12-14 21:00:00+00:00",
+      "net_return_pct": -7.93,
+      "trades_total": 25,
+      "max_drawdown_pct": -18.7
+    }
+  ],
+  "notes": [
+    "Selection used only the chronological training window; the test window was not used to choose.",
+    "The grid is small but 24 combinations exist: the best train result is optimistically biased.",
+    "Block consistency and the test window are diagnostics, not independent confirmation.",
+    "Prospective paper observation remains the only promotion path."
+  ]
+}
