@@ -31,6 +31,8 @@ class StateManager:
         self.fetcher = BotDataFetcher(base_dir)
         self.latest_snapshot = self.fetcher.fetch_snapshot(fetch_network=False)
         self._lock = threading.Lock()
+        self.last_error: str | None = None
+        self.last_success_ts: float = time.time()
         self._thread = threading.Thread(target=self._worker, daemon=True)
         self._thread.start()
 
@@ -40,13 +42,21 @@ class StateManager:
                 fresh = self.fetcher.fetch_snapshot(fetch_network=True)
                 with self._lock:
                     self.latest_snapshot = fresh
-            except Exception:
-                pass
+                    self.last_error = None
+                    self.last_success_ts = time.time()
+            except Exception as exc:  # surfaced to the UI instead of being swallowed
+                with self._lock:
+                    self.last_error = f"{type(exc).__name__}: {exc}"[:300]
             time.sleep(60)
 
     def get_snapshot(self) -> BotSnapshot:
         with self._lock:
             return self.latest_snapshot
+
+    def get_freshness(self) -> dict:
+        with self._lock:
+            age = round(time.time() - self.last_success_ts, 1)
+            return {"fetch_error": self.last_error, "snapshot_age_sec": age}
 
 
 _state_mgr: StateManager | None = None
@@ -269,7 +279,7 @@ INDEX_HTML = """<!DOCTYPE html>
             justify-content: center;
             color: #9ca3af;
             font-family: "SF Mono", "Geist Mono", monospace;
-            font-size: 0.7rem;
+            font-size: 0.75rem;
             letter-spacing: -0.01em;
             white-space: nowrap;
             text-align: center;
@@ -277,6 +287,27 @@ INDEX_HTML = """<!DOCTYPE html>
 
         .capsule-faded.cb-alert {
             color: #fca5a5;
+        }
+
+        .data-banner {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(246, 70, 93, 0.12);
+            border: 1px solid rgba(246, 70, 93, 0.45);
+            color: #fca5a5;
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin-bottom: 8px;
+            font-family: "SF Mono", "Geist Mono", monospace;
+            font-size: 0.75rem;
+            line-height: 1.3;
+        }
+
+        .data-banner.warn {
+            background: rgba(234, 179, 8, 0.12);
+            border-color: rgba(234, 179, 8, 0.45);
+            color: #fde68a;
         }
 
         .uptime-col {
@@ -342,7 +373,7 @@ INDEX_HTML = """<!DOCTYPE html>
         .sync-time-client {
             font-family: "SF Mono", "Geist Mono", monospace;
             font-size: 0.65rem;
-            color: #6b7280;
+            color: #9ca3af;
             letter-spacing: -0.01em;
             text-align: right;
             line-height: 1;
@@ -385,8 +416,8 @@ INDEX_HTML = """<!DOCTYPE html>
         }
 
         .label-micro {
-            font-size: 0.65rem;
-            color: #8b949e;
+            font-size: 0.7rem;
+            color: #9ca3af;
             text-transform: uppercase;
             letter-spacing: 0.04em;
             margin-bottom: 2px;
@@ -535,7 +566,12 @@ INDEX_HTML = """<!DOCTYPE html>
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
-            margin-bottom: 4px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 360px) {
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
+            .kpi-row .kpi-item:last-child { grid-column: span 2; }
         }
 
         .kpi-item {
@@ -604,6 +640,8 @@ INDEX_HTML = """<!DOCTYPE html>
 
         .history-table-container {
             overflow-x: auto;
+            overflow-y: auto;
+            max-height: 360px;
             border: 1px solid #161b22;
             border-radius: 6px;
             margin-top: 4px;
@@ -618,6 +656,9 @@ INDEX_HTML = """<!DOCTYPE html>
         }
 
         .history-table th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
             background: #161b22;
             color: #8b949e;
             padding: 8px 10px;
@@ -817,12 +858,77 @@ INDEX_HTML = """<!DOCTYPE html>
         @media (max-width: 560px) {
             .paper-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
+
+        /* Movimento: tokens, entradas escalonadas e feedback */
+        :root {
+            --ease-out: cubic-bezier(.16, 1, .3, 1);
+            --motion-fast: 140ms;
+            --motion-base: 240ms;
+        }
+
+        .val-mono, .val-pct-highlight, .val-total-highlight, .val-real-secondary,
+        .strat-card-pct, .uptime-display, .cockpit-pnl, .paper-grid .val-mono {
+            font-variant-numeric: tabular-nums;
+        }
+
+        @keyframes revealUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: none; }
+        }
+
+        @keyframes valuePop {
+            0% { opacity: .35; transform: translateY(2px); }
+            100% { opacity: 1; transform: none; }
+        }
+
+        .kpi-flash { animation: valuePop var(--motion-base) var(--ease-out); }
+
+        .panel-anim {
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
+        }
+
+        .panel-anim.is-visible { opacity: 1; transform: none; }
+
+        .history-table tbody tr { transition: background-color var(--motion-fast) linear; }
+        .history-table tbody tr:hover { background: #0d1117; }
+
+        .strat-card:active { transform: scale(.98); }
+        .strip-nav:active:not(:disabled) { transform: scale(.94); }
+        .strip-nav:disabled { opacity: .35; cursor: default; }
+
+        .strat-card:focus-visible, .strip-nav:focus-visible, #start-strat-btn:focus-visible {
+            outline: 2px solid #0ecb81;
+            outline-offset: 2px;
+        }
+        .strat-card.paper:focus-visible { outline-color: #60a5fa; }
+
+        #start-strat-btn {
+            transition: transform var(--motion-fast) var(--ease-out), filter var(--motion-fast) var(--ease-out);
+        }
+        #start-strat-btn:hover { filter: brightness(1.08); }
+        #start-strat-btn:active { transform: scale(.97); }
+        #start-strat-btn:disabled { opacity: .6; cursor: wait; }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .reveal { animation: revealUp .5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .001ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <!-- 1. Barra Superior Consolidada -->
-        <div class="terminal-bar">
+        <div class="terminal-bar reveal" style="--i: 0;">
             <div class="strategy-brand">
                 <div class="strategy-title" id="active-strategy-name">Apex Dinamics (Lite-3.8)</div>
                 <div class="pair-container">
@@ -833,8 +939,8 @@ INDEX_HTML = """<!DOCTYPE html>
             <div class="uptime-col">
                 <div id="active-status-box">
                     <div style="display: flex; align-items: center; gap: 5px; justify-content: flex-end;">
-                        <span class="pulse-dot" id="pulse-indicator"></span>
-                        <span class="uptime-label" id="uptime-status-label">ATIVO</span>
+                        <span class="pulse-dot stopped" id="pulse-indicator"></span>
+                        <span class="uptime-label" id="uptime-status-label">SYNC</span>
                     </div>
                     <div class="uptime-display" id="uptime-display">--h --m</div>
                     <div class="sync-time-client">
@@ -844,19 +950,21 @@ INDEX_HTML = """<!DOCTYPE html>
                 <button id="start-strat-btn" onclick="startSelectedStrategy()" style="display: none; background: #0ecb81; color: #000; border: none; border-radius: 6px; padding: 6px 16px; font-weight: 700; font-size: 0.78rem; cursor: pointer;">Iniciar</button>
             </div>
         </div>
-        <div class="capsule-subbar">
+        <div class="capsule-subbar reveal" style="--i: 1;">
             <div class="capsule-faded" id="capsule-text">Aguardando gatilho de entrada</div>
         </div>
 
+        <div class="data-banner panel-anim" id="data-banner" role="status" aria-live="polite" style="display: none;"></div>
+
         <!-- Faixa horizontal de estratégias em execução (live + paper) -->
-        <div class="strategy-strip-wrap">
+        <div class="strategy-strip-wrap reveal" style="--i: 2;">
             <button type="button" class="strip-nav" onclick="scrollStrategyStrip(-1)" aria-label="Estratégias anteriores">‹</button>
-            <div class="strategy-strip" id="strategy-strip" role="listbox" aria-label="Estratégias em execução"></div>
+            <div class="strategy-strip" id="strategy-strip" role="listbox" aria-label="Estratégias em execução" onscroll="updateStripNav()"></div>
             <button type="button" class="strip-nav" onclick="scrollStrategyStrip(1)" aria-label="Próximas estratégias">›</button>
         </div>
 
         <!-- 2. Cockpit da Posição (Exibido apenas em operação) -->
-        <div class="cockpit-box" id="cockpit-box">
+        <div class="cockpit-box panel-anim" id="cockpit-box">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div style="display: flex; align-items: center; gap: 6px;">
                     <span id="pos-side-badge" style="background: #0ecb81; color: #000; font-weight: 800; font-size: 0.68rem; padding: 2px 6px; border-radius: 3px; font-family: monospace;">
@@ -890,7 +998,7 @@ INDEX_HTML = """<!DOCTYPE html>
         </div>
 
         <!-- 2b. Painel de Paper Trading (substitui o cockpit quando selecionado) -->
-        <div class="paper-panel" id="paper-panel" style="display: none;">
+        <div class="paper-panel panel-anim" id="paper-panel" style="display: none;">
             <div class="paper-head">
                 <span class="mode-badge paper">PAPER</span>
                 <span class="paper-name" id="paper-name">--</span>
@@ -912,7 +1020,27 @@ INDEX_HTML = """<!DOCTYPE html>
             </div>
         </div>
 
-        <!-- 3. Gráfico TradingView Streaming em Tempo Real -->
+        <!-- 3. KPIs em Linha Única (antes do gráfico: PnL primeiro no mobile) -->
+        <div class="kpi-row reveal" style="--i: 3;">
+            <div class="kpi-item">
+                <div class="label-micro" id="kpi-label-total" title="Patrimônio total: saldo em conta + posição aberta (ou equity da shadow selecionada)">Patrimônio</div>
+                <div class="val-total-highlight">
+                    $<span id="bal-total">0,00</span>
+                </div>
+            </div>
+            <div class="kpi-item">
+                <div class="label-micro" id="kpi-label-today" title="Resultado de hoje (USDT e % sobre o capital) ou PnL realizado da shadow">PnL Hoje</div>
+                <div class="val-pct-highlight" id="pnl-today-pct">+0,00%</div>
+                <div class="val-real-secondary" id="pnl-today-usdt">+0,00 USDT</div>
+            </div>
+            <div class="kpi-item">
+                <div class="label-micro" id="kpi-label-30d" title="PnL acumulado dos últimos 30 dias com trades fechados ou retorno líquido da shadow">PNL 30D</div>
+                <div class="val-pct-highlight" id="pnl-30d-pct">+0,00%</div>
+                <div class="val-real-secondary" id="pnl-30d-usdt">+0,00 USDT</div>
+            </div>
+        </div>
+
+        <!-- 4. Gráfico TradingView Streaming em Tempo Real -->
         <div class="chart-box">
             <div id="tradingview_chart"></div>
             <div class="tv-bottom-mask"></div>
@@ -939,28 +1067,8 @@ INDEX_HTML = """<!DOCTYPE html>
             </div>
         </div>
 
-        <!-- 4. KPIs em Linha Única -->
-        <div class="kpi-row">
-            <div class="kpi-item">
-                <div class="label-micro" id="kpi-label-total">TOTAL USD</div>
-                <div class="val-total-highlight">
-                    $<span id="bal-total">0,00</span>
-                </div>
-            </div>
-            <div class="kpi-item">
-                <div class="label-micro" id="kpi-label-today">PnL Hoje</div>
-                <div class="val-pct-highlight" id="pnl-today-pct">+0,00%</div>
-                <div class="val-real-secondary" id="pnl-today-usdt">+0,00 USDT</div>
-            </div>
-            <div class="kpi-item">
-                <div class="label-micro" id="kpi-label-30d">PNL 30D</div>
-                <div class="val-pct-highlight" id="pnl-30d-pct">+0,00%</div>
-                <div class="val-real-secondary" id="pnl-30d-usdt">+0,00 USDT</div>
-            </div>
-        </div>
-
         <!-- 5. Performance Cumulativa Livre no Fundo da Página -->
-        <div class="perf-section" id="perf-section">
+        <div class="perf-section reveal" id="perf-section" style="--i: 4;">
             <!-- Gráfico Expandido Livre no Fundo (Sem Container Quadrado) -->
             <div class="perf-graph-canvas" id="history-svg-box">
                 <!-- SVG cumulativo de onda gerado dinamicamente -->
@@ -1343,6 +1451,34 @@ INDEX_HTML = """<!DOCTYPE html>
         let lastSnapshotData = null;
         let paperRunner = null;
 
+        // Mostra com transição; esconde imediatamente (painéis informativos).
+        function reveal(el, show, display = "block") {
+            if (!el) return;
+            if (show) {
+                el.style.display = display;
+                requestAnimationFrame(() => el.classList.add("is-visible"));
+            } else {
+                el.classList.remove("is-visible");
+                el.style.display = "none";
+            }
+        }
+
+        function flashIfChanged(el, text) {
+            if (!el || el.innerText === text) return;
+            el.innerText = text;
+            el.classList.remove("kpi-flash");
+            void el.offsetWidth;
+            el.classList.add("kpi-flash");
+        }
+
+        function updateStripNav() {
+            let strip = document.getElementById("strategy-strip");
+            let navs = document.querySelectorAll(".strip-nav");
+            if (!strip || navs.length < 2) return;
+            navs[0].disabled = strip.scrollLeft <= 2;
+            navs[1].disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+        }
+
         function onStrategyChange(stratId) {
             currentStrategyId = stratId;
             markActiveCard();
@@ -1387,6 +1523,7 @@ INDEX_HTML = """<!DOCTYPE html>
                 }).join("");
             }
             markActiveCard();
+            requestAnimationFrame(updateStripNav);
         }
 
         function markActiveCard() {
@@ -1411,10 +1548,10 @@ INDEX_HTML = """<!DOCTYPE html>
             let panel = document.getElementById("paper-panel");
             if (!panel) return;
             if (!s) {
-                panel.style.display = "none";
+                reveal(panel, false);
                 return;
             }
-            panel.style.display = "block";
+            reveal(panel, true);
             document.getElementById("paper-name").innerText = s.name || s.id;
             let dirEl = document.getElementById("paper-dir");
             let dir = (s.direction || "FLAT").toUpperCase();
@@ -1425,8 +1562,14 @@ INDEX_HTML = """<!DOCTYPE html>
             let set = (id, text, cls) => {
                 let el = document.getElementById(id);
                 if (!el) return;
+                let changed = el.innerText !== text;
                 el.innerText = text;
                 if (cls !== undefined) el.className = "val-mono " + cls;
+                if (changed) {
+                    el.classList.remove("kpi-flash");
+                    void el.offsetWidth;
+                    el.classList.add("kpi-flash");
+                }
             };
             set("paper-equity", "$" + fmtPt(s.equity_usdt || 0, 4), signCls(s.net_pct || 0));
             set("paper-net", `${(s.net_pct || 0) > 0 ? "+" : ""}${fmtPt(s.net_pct || 0, 2)}%`, signCls(s.net_pct));
@@ -1509,8 +1652,45 @@ INDEX_HTML = """<!DOCTYPE html>
             if (tagEntryEl) tagEntryEl.innerText = `ENTRADA (${isLong ? 'BUY' : 'SELL'})`;
         }
 
+        function fmtHmUtc(raw) {
+            if (!raw) return "--:--";
+            let d = new Date(raw);
+            if (isNaN(d.getTime())) {
+                let m = String(raw).match(/(\\d{2}):(\\d{2})/);
+                return m ? `${m[1]}:${m[2]}` : "--:--";
+            }
+            let hh = String(d.getUTCHours()).padStart(2, "0");
+            let mm = String(d.getUTCMinutes()).padStart(2, "0");
+            return `${hh}:${mm}`;
+        }
+
+        function renderDataBanner(data) {
+            let el = document.getElementById("data-banner");
+            if (!el) return;
+            let msg = "";
+            let warn = false;
+            let age = data.snapshot_age_sec;
+            if (data.fetch_error) {
+                msg = `Falha ao atualizar dados: ${data.fetch_error}`;
+            } else if (age !== null && age !== undefined && age > 180) {
+                msg = `Dados com ${Math.round(age)}s de atraso; exibindo o último estado conhecido.`;
+                warn = true;
+            }
+            if (!msg) {
+                reveal(el, false);
+                return;
+            }
+            let signature = (warn ? "warn:" : "err:") + msg;
+            if (el.dataset.signature === signature && el.classList.contains("is-visible")) return;
+            el.dataset.signature = signature;
+            el.className = "data-banner panel-anim" + (warn ? " warn" : "");
+            el.innerText = msg;
+            reveal(el, true, "flex");
+        }
+
         function updateUI(data) {
             lastSnapshotData = data;
+            renderDataBanner(data);
 
             // Faixa de estratégias: live + paper trading
             let entries = buildStrategyEntries(data);
@@ -1574,7 +1754,7 @@ INDEX_HTML = """<!DOCTYPE html>
                 capEl.innerText = `${(activeStrat.direction || "FLAT").toUpperCase()} · ${activeStrat.cycles || 0} ciclos · ${activeStrat.draining ? "drenando" : "operando"} · ${activeStrat.config_hash || "sem hash"}`;
             } else if (data.circuit_breaker_active) {
                 capEl.className = "capsule-faded cb-alert";
-                capEl.innerText = "Cooldown até " + (data.circuit_breaker_until || "liberação");
+                capEl.innerText = "Pausa até " + (data.circuit_breaker_until || "liberação");
             } else if (data.open_position) {
                 capEl.className = "capsule-faded";
                 capEl.innerText = "Operação ativa no mercado";
@@ -1586,7 +1766,7 @@ INDEX_HTML = """<!DOCTYPE html>
             // 2. Cockpit da Posição (somente estratégias live)
             let posBox = document.getElementById("cockpit-box");
             if (!isPaper && data.open_position) {
-                posBox.style.display = "block";
+                reveal(posBox, true);
                 let pos = data.open_position;
                 let side = (pos.side || "").toUpperCase();
                 let isLong = (side === "BUY" || side === "LONG");
@@ -1594,8 +1774,7 @@ INDEX_HTML = """<!DOCTYPE html>
                 badge.style.background = isLong ? "#0ecb81" : "#f6465d";
                 badge.innerText = (isLong ? "LONG" : "SHORT") + " 5X";
 
-                let openTime = (pos.aberta_em || "").slice(11, 19);
-                document.getElementById("pos-since").innerText = `Desde ${openTime} UTC`;
+                document.getElementById("pos-since").innerText = `Desde ${fmtHmUtc(pos.aberta_em)} UTC`;
 
                 let uPnl = data.unrealized_pnl_usdt || 0;
                 let uPct = data.unrealized_pnl_pct || 0;
@@ -1611,7 +1790,7 @@ INDEX_HTML = """<!DOCTYPE html>
 
                 updateOrdersOverlay(pos, data.price);
             } else {
-                posBox.style.display = "none";
+                reveal(posBox, false);
                 updateOrdersOverlay(null, 0);
             }
             renderPaperPanel(isPaper ? activeStrat : null);
@@ -1621,7 +1800,7 @@ INDEX_HTML = """<!DOCTYPE html>
 
             // 4. KPIs
             let bal = data.balance_total !== null && data.balance_total !== undefined ? data.balance_total : (data.balance || 0);
-            document.getElementById("bal-total").innerText = fmtPt(bal, 2);
+            flashIfChanged(document.getElementById("bal-total"), fmtPt(bal, 2));
 
             let p30U = data.pnl_30d_usdt || 0;
             let p30Pct = data.pnl_30d_pct || 0;
@@ -1639,12 +1818,12 @@ INDEX_HTML = """<!DOCTYPE html>
             let ptSign = ptU > 0 ? "+" : "";
             let ptEl = document.getElementById("pnl-today-pct");
             ptEl.className = "val-pct-highlight " + (ptU > 0 ? "val-pnl-pos" : (ptU < 0 ? "val-pnl-neg" : "val-pnl-zero"));
-            ptEl.innerText = `${ptSign}${fmtPt(ptPct, 2)}%`;
+            flashIfChanged(ptEl, `${ptSign}${fmtPt(ptPct, 2)}%`);
             document.getElementById("pnl-today-usdt").innerText = `${ptSign}${fmtPt(ptU, 2)} USDT`;
 
             let p30El = document.getElementById("pnl-30d-pct");
             p30El.className = "val-pct-highlight " + (p30U > 0 ? "val-pnl-pos" : (p30U < 0 ? "val-pnl-neg" : "val-pnl-zero"));
-            p30El.innerText = `${p30Sign}${fmtPt(p30Pct, 2)}%`;
+            flashIfChanged(p30El, `${p30Sign}${fmtPt(p30Pct, 2)}%`);
             document.getElementById("pnl-30d-usdt").innerText = `${p30Sign}${fmtPt(p30U, 2)} USDT`;
 
             // 5. Histórico Diário Cumulativo
@@ -1680,7 +1859,7 @@ INDEX_HTML = """<!DOCTYPE html>
             if (isPaper) {
                 if (perfEl) perfEl.style.display = "none";
                 document.getElementById("kpi-label-total").innerText = "EQUITY MTM";
-                document.getElementById("bal-total").innerText = fmtPt(activeStrat.equity_usdt || 0, 2);
+                flashIfChanged(document.getElementById("bal-total"), fmtPt(activeStrat.equity_usdt || 0, 2));
                 document.getElementById("kpi-label-today").innerText = "Realizado";
                 let rp = activeStrat.realized_pnl_usdt || 0;
                 let rpEl = document.getElementById("pnl-today-pct");
@@ -1695,7 +1874,7 @@ INDEX_HTML = """<!DOCTYPE html>
                 document.getElementById("pnl-30d-usdt").innerText = `fees ${fmtPt(activeStrat.fees_usdt || 0, 2)} USDT`;
             } else {
                 if (perfEl) perfEl.style.display = "";
-                document.getElementById("kpi-label-total").innerText = "TOTAL USD";
+                document.getElementById("kpi-label-total").innerText = "Patrimônio";
                 document.getElementById("kpi-label-today").innerText = "PnL Hoje";
                 document.getElementById("kpi-label-30d").innerText = "PNL 30D";
             }
@@ -1729,6 +1908,12 @@ INDEX_HTML = """<!DOCTYPE html>
                 }
             } catch(e) {
                 console.error("Erro ao sincronizar status:", e);
+                let el = document.getElementById("data-banner");
+                if (el) {
+                    el.className = "data-banner panel-anim";
+                    el.innerText = "Sem conexão com o dashboard; exibindo o último estado conhecido.";
+                    reveal(el, true, "flex");
+                }
             }
         }
 
@@ -1742,6 +1927,17 @@ INDEX_HTML = """<!DOCTYPE html>
                     strip.scrollLeft += ev.deltaY;
                 }
             }, { passive: false });
+            strip.addEventListener("keydown", (ev) => {
+                if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+                let cards = Array.from(strip.querySelectorAll(".strat-card"));
+                let idx = cards.indexOf(document.activeElement);
+                if (idx < 0) return;
+                ev.preventDefault();
+                let next = cards[Math.max(0, Math.min(cards.length - 1, idx + (ev.key === "ArrowRight" ? 1 : -1)))];
+                next.focus();
+                next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+            });
+            window.addEventListener("resize", updateStripNav);
         });
 
         // Executa imediatamente e agenda polling a cada 1 minuto (60s)
@@ -1768,8 +1964,10 @@ async def handle_index(request):
 
 
 async def handle_status(request):
-    snap = get_state_manager().get_snapshot()
+    manager = get_state_manager()
+    snap = manager.get_snapshot()
     data = snap.__dict__.copy()
+    data.update(manager.get_freshness())
     paper = load_paper_strategies()
     data["paper_runner"] = paper["runner"]
     data["paper_strategies"] = paper["strategies"]

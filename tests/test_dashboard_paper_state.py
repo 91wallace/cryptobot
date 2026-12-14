@@ -94,6 +94,9 @@ async def test_status_endpoint_includes_and_selects_paper_strategy(tmp_path, mon
         def get_snapshot(self):
             return fd.BotSnapshot()
 
+        def get_freshness(self):
+            return {"fetch_error": None, "snapshot_age_sec": 1.0}
+
     monkeypatch.setattr(fd, "get_state_manager", lambda: _FakeStateManager())
     async with TestClient(TestServer(fd.create_app())) as client:
         resp = await client.get("/api/status?strategy=paper_s1")
