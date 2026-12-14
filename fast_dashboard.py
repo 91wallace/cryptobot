@@ -6,7 +6,12 @@ Carrega a página estática instantaneamente (< 20ms) e consome os dados via /ap
 Zero dependência de Streamlit, Plotly ou Glide Grid.
 """
 
+import asyncio
+import base64
+import hmac
+import logging
 import os
+import signal
 import sys
 import json
 import hashlib
@@ -18,6 +23,8 @@ import zoneinfo
 
 from aiohttp import web
 
+log = logging.getLogger("fast_dashboard")
+
 BASE_DIR = Path(__file__).resolve().parent
 for p in [str(BASE_DIR), str(BASE_DIR / "core"), str(BASE_DIR / "strategies"), str(BASE_DIR / "tui")]:
     if p not in sys.path:
@@ -27,8 +34,9 @@ from tui.fetcher import BotDataFetcher, BotSnapshot
 
 # Estado em Memória do Robô
 class StateManager:
-    def __init__(self, base_dir: Path):
+    def __init__(self, base_dir: Path, fetch_network: bool = True):
         self.fetcher = BotDataFetcher(base_dir)
+        self.fetch_network = fetch_network
         self.latest_snapshot = self.fetcher.fetch_snapshot(fetch_network=False)
         self._lock = threading.Lock()
         self.last_error: str | None = None
@@ -39,7 +47,7 @@ class StateManager:
     def _worker(self):
         while True:
             try:
-                fresh = self.fetcher.fetch_snapshot(fetch_network=True)
+                fresh = self.fetcher.fetch_snapshot(fetch_network=self.fetch_network)
                 with self._lock:
                     self.latest_snapshot = fresh
                     self.last_error = None
@@ -60,13 +68,24 @@ class StateManager:
 
 
 _state_mgr: StateManager | None = None
+_DASHBOARD_FEED = None
+_SETTINGS: dict = {}
+
+
+def configure_runtime(settings: dict | None = None, feed=None) -> None:
+    """Wire optional IPC feed and security settings (used by the dashboard worker)."""
+    global _DASHBOARD_FEED, _SETTINGS, _state_mgr
+    _DASHBOARD_FEED = feed
+    _SETTINGS = dict(settings or {})
+    _state_mgr = None
 
 
 def get_state_manager() -> StateManager:
     """Lazy singleton so importing the module (e.g. in tests) starts no worker."""
     global _state_mgr
     if _state_mgr is None:
-        _state_mgr = StateManager(BASE_DIR)
+        # With an IPC feed the dashboard must not call the exchange itself.
+        _state_mgr = StateManager(BASE_DIR, fetch_network=_DASHBOARD_FEED is None)
     return _state_mgr
 
 
@@ -151,6 +170,234 @@ def load_paper_strategies(path: Path | None = None, stale_after_sec: float = 180
     }
     _PAPER_CACHE.update(key=cache_key, payload=payload)
     return payload
+
+
+# ---------------------------------------------------------------------- #
+# Segurança, IPC e resiliência do servidor web
+# ---------------------------------------------------------------------- #
+COOKIE_NAME = "cryptobot_token"
+
+
+def _settings_from_env() -> dict:
+    return {
+        "api_token": os.getenv("DASHBOARD_API_TOKEN", "").strip(),
+        "basic_user": os.getenv("DASHBOARD_USER", "").strip(),
+        "basic_password": os.getenv("DASHBOARD_PASSWORD", ""),
+        "ws_max_clients": int(os.getenv("DASHBOARD_WS_MAX_CLIENTS", "8")),
+        "ws_max_hz": float(os.getenv("DASHBOARD_WS_MAX_HZ", "2")),
+        "dashboard_host": os.getenv("DASHBOARD_HOST", "127.0.0.1"),
+        "dashboard_port": int(os.getenv("DASHBOARD_PORT", os.getenv("PORT", "8501"))),
+    }
+
+
+def _auth_config() -> tuple[str, str, str]:
+    return (
+        str(_SETTINGS.get("api_token") or ""),
+        str(_SETTINGS.get("basic_user") or ""),
+        str(_SETTINGS.get("basic_password") or ""),
+    )
+
+
+def _auth_enabled() -> bool:
+    token, user, password = _auth_config()
+    return bool(token or (user and password))
+
+
+def _authorized(request: web.Request) -> bool:
+    token, user, password = _auth_config()
+    header = request.headers.get("Authorization", "")
+    if token and header.startswith("Bearer "):
+        if hmac.compare_digest(header[7:].strip(), token):
+            return True
+    if user and password and header.startswith("Basic "):
+        try:
+            decoded = base64.b64decode(header[6:]).decode("utf-8")
+        except Exception:
+            decoded = ""
+        req_user, _, req_pass = decoded.partition(":")
+        if hmac.compare_digest(req_user, user) and hmac.compare_digest(req_pass, password):
+            return True
+    if token:
+        cookie = request.cookies.get(COOKIE_NAME, "")
+        if cookie and hmac.compare_digest(cookie, token):
+            return True
+    return False
+
+
+@web.middleware
+async def error_middleware(request: web.Request, handler):
+    try:
+        return await handler(request)
+    except web.HTTPException:
+        raise
+    except Exception:
+        log.exception("Erro não tratado em %s %s", request.method, request.path)
+        return web.json_response({"ok": False, "error": "internal_error"}, status=500)
+
+
+@web.middleware
+async def auth_middleware(request: web.Request, handler):
+    if not _auth_enabled() or request.path == "/health" or _authorized(request):
+        return await handler(request)
+    token, _, _ = _auth_config()
+    query_token = request.query.get("token", "")
+    if token and query_token and hmac.compare_digest(query_token, token):
+        if request.path == "/":
+            response = await handler(request)
+            response.set_cookie(COOKIE_NAME, token, httponly=True, samesite="Lax")
+            return response
+        if request.path.startswith("/ws"):  # WS de JS não permite header Authorization
+            return await handler(request)
+    if request.path.startswith("/api/") or request.path.startswith("/ws"):
+        return web.json_response({"ok": False, "error": "unauthorized"}, status=401)
+    return web.Response(status=401, text="Unauthorized", headers={"WWW-Authenticate": 'Basic realm="CryptoBot"'})
+
+
+class LiveWebSocketHub:
+    """Bounded WebSocket broadcaster: max clients, per-client throttle, auto cleanup."""
+
+    def __init__(self, feed=None, stop_event=None, max_clients: int = 8, max_hz: float = 2.0) -> None:
+        self.feed = feed
+        self.stop_event = stop_event
+        self.max_clients = max(1, int(max_clients))
+        self.min_interval = 1.0 / max(0.1, float(max_hz))
+        self.clients: set = set()
+
+    async def handler(self, request: web.Request):
+        ws = web.WebSocketResponse(heartbeat=30, max_msg_size=4096)
+        if len(self.clients) >= self.max_clients:
+            return web.json_response({"ok": False, "error": "too_many_clients"}, status=503)
+        await ws.prepare(request)
+        self.clients.add(ws)
+        last_sent = 0.0
+        last_heartbeat = None
+        try:
+            while not ws.closed:
+                if self.stop_event is not None and self.stop_event.is_set():
+                    await ws.close(code=1001, message=b"server shutdown")
+                    break
+                await asyncio.sleep(self.min_interval)
+                if ws.closed:
+                    break
+                live = self.feed.latest() if self.feed is not None else None
+                heartbeat = live.get("heartbeat_epoch") if live else None
+                now = time.monotonic()
+                if heartbeat == last_heartbeat and (now - last_sent) < 5.0:
+                    continue
+                if (now - last_sent) < self.min_interval:
+                    continue
+                payload = {
+                    "type": "tick",
+                    "heartbeat": heartbeat,
+                    "age_sec": live.get("_feed_age_sec") if live else None,
+                    "bot_running": bool(live.get("bot_running")) if live else False,
+                }
+                await asyncio.wait_for(ws.send_json(payload), timeout=2.0)
+                last_heartbeat = heartbeat
+                last_sent = now
+        except asyncio.TimeoutError:
+            await ws.close(code=1011, message=b"slow client")
+        except (ConnectionResetError, RuntimeError):
+            pass
+        finally:
+            self.clients.discard(ws)
+        return ws
+
+
+def _format_uptime(started_at_epoch) -> str:
+    if not started_at_epoch:
+        return "N/A"
+    total = max(0, int(time.time() - float(started_at_epoch)))
+    days, rem = divmod(total, 86400)
+    hours, rem = divmod(rem, 3600)
+    minutes = rem // 60
+    return f"{days}d {hours:02d}:{minutes:02d}" if days else f"{hours:02d}:{minutes:02d}"
+
+
+def _apply_live_snapshot(data: dict, live: dict | None) -> None:
+    """Merge the trading process snapshot into the dashboard payload."""
+    if not live:
+        data["bot_running"] = False
+        data["live_source"] = "ipc"
+        data["fetch_error"] = data.get("fetch_error") or "Sem snapshot do motor de trading via IPC."
+        return
+    age = live.get("_feed_age_sec")
+    data["bot_running"] = bool(live.get("bot_running"))
+    data["pid"] = live.get("pid")
+    data["uptime_str"] = _format_uptime(live.get("started_at_epoch"))
+    data["live_source"] = "ipc"
+    data["live_feed_age_sec"] = age
+    for key in ("symbol", "timeframe", "strategy_id", "strategy_name", "market_type"):
+        if live.get(key):
+            data[key] = live[key]
+    if live.get("price") is not None:
+        data["price"] = live["price"]
+    if live.get("balance") is not None:
+        data["balance"] = live["balance"]
+        data["balance_total"] = live["balance"]
+    data["open_position"] = live.get("open_position")
+    if live.get("pnl_today") is not None:
+        data["pnl_today"] = live["pnl_today"]
+    data["pending_entry"] = bool(live.get("pending_entry"))
+    data["circuit_breaker_active"] = bool(live.get("circuit_breaker_active"))
+    until = live.get("circuit_breaker_until_epoch")
+    data["circuit_breaker_until"] = (
+        datetime.fromtimestamp(float(until), tz=timezone.utc).isoformat() if until else None
+    )
+    pos = data.get("open_position")
+    price = data.get("price")
+    if pos and price:
+        try:
+            entry = float(pos.get("entrada") or 0.0)
+            qty = float(pos.get("quantidade") or 0.0)
+            if entry > 0 and qty > 0:
+                diff = (float(price) - entry) if pos.get("side") == "buy" else (entry - float(price))
+                data["unrealized_pnl_usdt"] = diff * qty
+                data["unrealized_pnl_pct"] = diff / entry * 100.0
+        except (TypeError, ValueError):
+            pass
+    if age is not None and age > 5:
+        data["fetch_error"] = f"snapshot do motor com {age:.0f}s de atraso"
+
+
+async def _serve_async(settings: dict, feed, stop_event, ready_event) -> None:
+    configure_runtime(settings, feed)
+    hub = LiveWebSocketHub(
+        feed, stop_event,
+        max_clients=int(settings.get("ws_max_clients", 8)),
+        max_hz=float(settings.get("ws_max_hz", 2.0)),
+    )
+    app = create_app(hub=hub)
+    runner = web.AppRunner(app, access_log=None)
+    await runner.setup()
+    host = settings.get("dashboard_host", "127.0.0.1")
+    port = int(settings.get("dashboard_port", 8501))
+    await web.TCPSite(runner, host, port).start()
+    log.info("Dashboard ouvindo em http://%s:%s (auth=%s)", host, port, _auth_enabled())
+    if ready_event is not None:
+        try:
+            ready_event.set()
+        except Exception:
+            pass
+    local_stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            loop.add_signal_handler(sig, local_stop.set)
+        except (NotImplementedError, RuntimeError, ValueError):
+            pass
+    try:
+        while not local_stop.is_set() and not stop_event.is_set():
+            await asyncio.sleep(0.5)
+    finally:
+        await runner.cleanup()
+
+
+def serve(settings: dict | None = None, feed=None, stop_event=None, ready_event=None) -> None:
+    """Run the dashboard server until ``stop_event`` (or a signal) is set."""
+    merged = _settings_from_env()
+    merged.update(settings or {})
+    asyncio.run(_serve_async(merged, feed, stop_event or threading.Event(), ready_event))
 
 
 INDEX_HTML = """<!DOCTYPE html>
@@ -1940,8 +2187,37 @@ INDEX_HTML = """<!DOCTYPE html>
             window.addEventListener("resize", updateStripNav);
         });
 
+        // WebSocket opcional: baixa latência; o polling de 60s continua como fallback.
+        let liveSocket = null;
+        let lastLiveFetch = 0;
+
+        function connectLiveSocket() {
+            if (liveSocket || !("WebSocket" in window)) return;
+            try {
+                let proto = location.protocol === "https:" ? "wss" : "ws";
+                liveSocket = new WebSocket(`${proto}://${location.host}/ws/status`);
+                liveSocket.onmessage = () => {
+                    let now = Date.now();
+                    if (now - lastLiveFetch >= 1000) {
+                        lastLiveFetch = now;
+                        fetchStatus();
+                    }
+                };
+                liveSocket.onclose = () => {
+                    liveSocket = null;
+                    setTimeout(connectLiveSocket, 15000);
+                };
+                liveSocket.onerror = () => {
+                    if (liveSocket) liveSocket.close();
+                };
+            } catch (e) {
+                liveSocket = null;
+            }
+        }
+
         // Executa imediatamente e agenda polling a cada 1 minuto (60s)
         fetchStatus();
+        connectLiveSocket();
         setInterval(fetchStatus, 60000);
     </script>
 </body>
@@ -1957,7 +2233,12 @@ async def handle_index(request):
     resp = web.Response(
         text=INDEX_HTML,
         content_type="text/html",
-        headers={"ETag": INDEX_ETAG, "Cache-Control": "no-cache"},
+        headers={
+            "ETag": INDEX_ETAG,
+            "Cache-Control": "no-cache",
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+        },
     )
     resp.enable_compression()
     return resp
@@ -1972,6 +2253,8 @@ async def handle_status(request):
     data["paper_runner"] = paper["runner"]
     data["paper_strategies"] = paper["strategies"]
     req_strat = request.query.get("strategy", "").strip().lower()
+    if _DASHBOARD_FEED is not None and not req_strat.startswith("paper_"):
+        _apply_live_snapshot(data, _DASHBOARD_FEED.latest())
     if req_strat.startswith("paper_"):
         selected = next((s for s in paper["strategies"] if s["id"] == req_strat), None)
         if selected:
@@ -2019,8 +2302,21 @@ async def handle_health(request):
 
 async def handle_start_strategy(request):
     try:
-        body = await request.json()
-        strat_id = str(body.get("strategy_id", "")).strip().lower()
+        if request.content_type != "application/json":
+            return web.json_response({"ok": False, "error": "Content-Type deve ser application/json"}, status=415)
+        raw = await request.text()
+        if len(raw.encode("utf-8")) > 1024:
+            return web.json_response({"ok": False, "error": "Payload muito grande"}, status=413)
+        try:
+            body = json.loads(raw) if raw else {}
+        except json.JSONDecodeError:
+            return web.json_response({"ok": False, "error": "JSON inválido"}, status=400)
+        if not isinstance(body, dict):
+            return web.json_response({"ok": False, "error": "Payload deve ser um objeto"}, status=400)
+        strat_id = body.get("strategy_id")
+        if not isinstance(strat_id, str):
+            return web.json_response({"ok": False, "error": "strategy_id ausente"}, status=400)
+        strat_id = strat_id.strip().lower()
         if strat_id not in ("apex_dinamics", "news_action"):
             return web.json_response({"ok": False, "error": "Estratégia inválida"}, status=400)
         env_path = BASE_DIR / ".env"
@@ -2037,17 +2333,25 @@ async def handle_start_strategy(request):
             env_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         os.environ["ESTRATEGIA"] = strat_id
         import subprocess
-        subprocess.Popen(["bash", "-c", f"cd {BASE_DIR} && ./stop_bot.sh; ./start_bot.sh"])
+        # strat_id é allowlisted e BASE_DIR é fixo: nada do request entra no shell.
+        subprocess.Popen(["/bin/bash", "-lc", "./stop_bot.sh; ./start_bot.sh"], cwd=str(BASE_DIR))
         return web.json_response({"ok": True, "strategy_id": strat_id})
-    except Exception as exc:
-        return web.json_response({"ok": False, "error": str(exc)}, status=500)
+    except Exception:
+        log.exception("Falha ao iniciar estratégia")
+        return web.json_response({"ok": False, "error": "internal_error"}, status=500)
 
 
-def create_app():
-    app = web.Application()
+def create_app(hub: LiveWebSocketHub | None = None):
+    hub = hub or LiveWebSocketHub(
+        _DASHBOARD_FEED, None,
+        max_clients=int(_SETTINGS.get("ws_max_clients", 8)),
+        max_hz=float(_SETTINGS.get("ws_max_hz", 2.0)),
+    )
+    app = web.Application(middlewares=[error_middleware, auth_middleware])
     app.router.add_get("/", handle_index)
     app.router.add_get("/api/status", handle_status)
     app.router.add_get("/health", handle_health)
+    app.router.add_get("/ws/status", hub.handler)
     app.router.add_post("/api/start_strategy", handle_start_strategy)
     return app
 
@@ -2059,6 +2363,7 @@ if __name__ == "__main__":
     parser.add_argument("--host", type=str, default="0.0.0.0")
     args = parser.parse_args()
 
+    configure_runtime({"dashboard_host": args.host, "dashboard_port": args.port}, None)
     print(f"Iniciando Fast Dashboard em http://{args.host}:{args.port}")
     app = create_app()
     web.run_app(app, host=args.host, port=args.port, print=print)
