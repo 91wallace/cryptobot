@@ -184,6 +184,9 @@ class Bot:
     def __init__(self) -> None:
         self.cfg = Config.from_env()
         self.exchange = Exchange.from_env()
+        estrategia_nome = os.getenv("ESTRATEGIA", "apex_dinamics").strip().lower()
+        if estrategia_nome not in ESTRATEGIAS_VALIDAS:
+            estrategia_nome = "apex_dinamics"
         self.perfil = "Apex Dinamics"
 
         # Estratégia Apex Dinamics: rompimento com trailing stop.
@@ -320,6 +323,15 @@ class Bot:
             self.db.registrar_sinal(self.cfg.symbol, sinal, False, "venda a descoberto indisponível no spot")
             log.info("Sinal de venda ignorado (mercado spot).")
             return
+
+        max_stop_pct = float(os.getenv("MAX_STOP_PCT", "1.5"))
+        if max_stop_pct > 0 and sinal.preco_entrada > 0:
+            dist_stop_pct = abs(sinal.preco_entrada - sinal.stop_loss) / sinal.preco_entrada * 100.0
+            if dist_stop_pct > max_stop_pct:
+                motivo_canal = f"canal/stop muito largo ({dist_stop_pct:.2f}% > {max_stop_pct:.2f}%)"
+                self.db.registrar_sinal(self.cfg.symbol, sinal, False, motivo_canal)
+                log.info("Sinal rejeitado por limite de canal: %s", motivo_canal)
+                return
 
         capital = self._capital()
         ok, motivo = self.risco.validar_sinal(sinal, capital, int(self.posicao is not None), self.pnl_dia)
@@ -599,6 +611,9 @@ class Bot:
         if hasattr(self.estrategia, "calcular_novo_stop"):
             novo = self.estrategia.calcular_novo_stop(p, preco, LITE38_FATOR_DEGRAU)
 
+        if novo is None:
+            novo = self._calcular_stop_protecao_pct(p, preco)
+
         if novo is None and getattr(p, "amplitude", 0.0) > 0:
             compra = p.side == "buy"
             base = p.extremo or p.entrada
@@ -628,6 +643,25 @@ class Bot:
                 p.stop, p.stop_order_id = novo, nova.get("id")
         self._salvar_posicao()
 
+    def _calcular_stop_protecao_pct(self, p: Posicao, preco: float) -> Optional[float]:
+        """Regra percentual: breakeven em +0.6% (trava +0.1%) e trailing em +1.0% (distância 0.5%)."""
+        if p.entrada <= 0:
+            return None
+        compra = p.side == "buy"
+        base = p.extremo if p.extremo is not None else p.entrada
+        p.extremo = max(base, preco) if compra else min(base, preco)
+        avanco_pct = ((p.extremo - p.entrada) / p.entrada) if compra else ((p.entrada - p.extremo) / p.entrada)
+
+        cand = None
+        if avanco_pct >= 0.010:
+            cand = p.extremo * (1.0 - 0.005) if compra else p.extremo * (1.0 + 0.005)
+        elif avanco_pct >= 0.006:
+            cand = p.entrada * (1.0 + 0.001) if compra else p.entrada * (1.0 - 0.001)
+
+        if cand is not None and ((cand > p.stop) if compra else (cand < p.stop)):
+            return cand
+        return None
+
     def _trailing_p90(self, p: Posicao, preco: float) -> None:
         """Política P90: trailing ativa no avanço de `trig`; espaçamento fixo a partir do extremo."""
         compra = p.side == "buy"
@@ -641,6 +675,8 @@ class Bot:
             cand = p.extremo - p.espaco if compra else p.extremo + p.espaco
             if (cand > p.stop) if compra else (cand < p.stop):
                 novo = cand
+        if novo is None:
+            novo = self._calcular_stop_protecao_pct(p, preco)
         if novo is not None:
             try:
                 # Cria o novo stop ANTES de cancelar o antigo: a posição nunca fica sem proteção.
