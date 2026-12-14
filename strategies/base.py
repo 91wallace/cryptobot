@@ -51,15 +51,41 @@ class BaseStrategy(ABC):
 
 
 class StrategyRegistry:
-    """Registro e Factory dinâmico de estratégias."""
+    """Registro e Factory dinâmico de estratégias.
+
+    Regra de governança: qualquer mudança de lógica de estratégia deve ser um
+    novo fork (nova classe, novo ``name`` e novo ``strategy_id``), preservando a
+    estratégia anterior registrada. O registro recusa substituir um nome ou
+    reutilizar um ``strategy_id`` já associado a outra classe.
+    """
 
     _registry: ClassVar[dict[str, Type[BaseStrategy]]] = {}
 
     @classmethod
     def register(cls, name: str | None = None):
-        """Decorator para registrar uma classe de estratégia."""
+        """Decorator para registrar uma classe de estratégia.
+
+        Re-registrar o mesmo nome com a mesma classe é idempotente (aliases são
+        permitidos). Substituir a classe de um nome existente ou reutilizar o
+        ``strategy_id`` de outra classe levanta ``ValueError``: crie um fork.
+        """
         def decorator(subclass: Type[BaseStrategy]):
             key = (name or subclass.name).strip().lower()
+            existing = cls._registry.get(key)
+            if existing is not None and existing is not subclass:
+                raise ValueError(
+                    f"Estratégia '{key}' já registrada como {existing.__name__} "
+                    f"({getattr(existing, 'strategy_id', '?')}). Mudanças de lógica exigem um "
+                    f"novo fork com novo nome e strategy_id; a versão anterior deve ser preservada."
+                )
+            strategy_id = getattr(subclass, "strategy_id", None)
+            if strategy_id:
+                for other_key, other in cls._registry.items():
+                    if other is not subclass and getattr(other, "strategy_id", None) == strategy_id:
+                        raise ValueError(
+                            f"strategy_id '{strategy_id}' já pertence a {other.__name__} "
+                            f"('{other_key}'). Forkes devem ter strategy_id único e versionado."
+                        )
             cls._registry[key] = subclass
             return subclass
         return decorator
