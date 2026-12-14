@@ -18,6 +18,8 @@ from engine import (
     compute_ema_direction_v2,
     run_benchmark_directional,
     run_grid_v2,
+    replay_experimental_ledger,
+    _build_fast_grid_plan,
 )
 from tools.grid_expert import compute_ema_direction_series
 from tools.grid_paper_runner import _dedupe_trades, load_paper_state, process_grid_shadow_tick, save_paper_state
@@ -63,6 +65,55 @@ def test_pnl_reconciliation_and_conservative_mode():
     attr = res["pnl_attribution"]
     assert abs(attr["reconciled_total"] - res["net_pnl_usdt"]) < 1e-3
     assert res["cycles_total"] > 0
+
+
+def test_experimental_ledger_replay_and_cost_monotonicity():
+    df = _make_osc_df(280)
+    cfg = GridBacktestConfig(use_funding=False, dynamic_levels=True, dynamic_cap_levels=8)
+    plain = run_grid_v2(df, ["LONG"] * len(df), {}, cfg, eval_start_idx=200)
+    ledger = []
+    recorded = run_grid_v2(df, ["LONG"] * len(df), {}, cfg, eval_start_idx=200, experimental_ledger=ledger)
+    assert plain["net_pnl_usdt"] == recorded["net_pnl_usdt"]
+    assert any(x.get("record_type") == "bar" for x in ledger)
+    assert any(x.get("event") == "open_fill" for x in ledger)
+    assert any(x.get("event") == "close_fill" for x in ledger)
+    replay = replay_experimental_ledger(ledger, cfg.capital_usdt, 1.0)
+    assert abs(replay["final_equity"] - recorded["final_equity_unrounded"]) <= 1e-8
+    r15 = replay_experimental_ledger(ledger, cfg.capital_usdt, 1.5)
+    r2 = replay_experimental_ledger(ledger, cfg.capital_usdt, 2.0)
+    assert r15["total_extra_cost"] >= 0
+    assert r2["total_extra_cost"] >= r15["total_extra_cost"]
+    assert r15["final_equity"] <= replay["final_equity"]
+    assert r2["final_equity"] <= r15["final_equity"]
+
+
+def test_dynamic_cap8_reports_spacing_and_effective_levels():
+    df = _make_osc_df(280)
+    mid, atr, eq = 100.0, 2.0, 100.0
+    common = dict(dynamic_levels=True, dynamic_cap_levels=8, min_step_pct=0.35)
+    p1 = _build_fast_grid_plan(mid, atr, eq, GridBacktestConfig(**common, step_atr_mult=1.0))
+    p125 = _build_fast_grid_plan(mid, atr, eq, GridBacktestConfig(**common, step_atr_mult=1.25))
+    assert p1 and p125
+    assert p1["target_step_pct"] != p125["target_step_pct"]
+    assert p1["num_levels"] <= 8 and p125["num_levels"] <= 8
+    assert p1["levels"] == p125["levels"]
+
+
+def test_exposure_scale_series_is_optional_and_affects_new_grid_size():
+    df = _make_osc_df(280)
+    cfg = GridBacktestConfig(use_funding=False)
+    standard = run_grid_v2(df, ["LONG"] * len(df), {}, cfg, eval_start_idx=200)
+    unit_scale = run_grid_v2(
+        df, ["LONG"] * len(df), {}, cfg, eval_start_idx=200,
+        exposure_scale_series=[1.0] * len(df),
+    )
+    half_scale = run_grid_v2(
+        df, ["LONG"] * len(df), {}, cfg, eval_start_idx=200,
+        exposure_scale_series=[0.5] * len(df),
+    )
+    assert standard["net_pnl_usdt"] == unit_scale["net_pnl_usdt"]
+    assert half_scale["avg_notional_usdt"] < standard["avg_notional_usdt"]
+    assert standard["cycles_total"] > 0
 
 
 def test_funding_cashflow_sign():

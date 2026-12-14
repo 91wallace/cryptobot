@@ -363,6 +363,10 @@ def _build_fast_grid_plan(
         "upper_price": round(upper, 6),
         "num_levels": num_levels,
         "levels": levels,
+        "target_step_pct": round(target_step_pct, 8),
+        "effective_step_pct": round(step_pct, 8),
+        "min_step_pct_applied": round(min_step_pct, 8),
+        "step_limited_by_dynamic_cap": bool(config.dynamic_levels),
         "atr_14": round(atr, 6),
         "notional_per_grid_usdt": round(notional_per_slot, 4),
         "hard_stop_low": stop_low,
@@ -424,6 +428,38 @@ def _compute_metrics_from_equity(
     }
 
 
+def replay_experimental_ledger(
+    ledger: List[Dict[str, Any]],
+    initial_capital: float,
+    cost_multiplier: float = 1.0,
+) -> Dict[str, Any]:
+    """Replay frozen decisions from bar marks, scaling booked fees/slippage only.
+
+    Prices, fills, quantities, funding and decisions remain fixed. The ledger's
+    slippage is a separately booked cash cost; executed prices already contain
+    the engine's price convention, so this replay does not reprice fills.
+    Exact baseline tolerance is 1e-8 USDT per mark.
+    """
+    if cost_multiplier < 0:
+        raise ValueError("cost_multiplier must be non-negative")
+    bars = [row for row in ledger if row.get("record_type") == "bar"]
+    if not bars:
+        raise ValueError("ledger has no bar equity marks")
+    base_eq = np.asarray([float(row["equity"]) for row in bars])
+    fees = np.asarray([float(row.get("fees_this_bar", 0.0)) for row in bars])
+    slips = np.asarray([float(row.get("slippage_this_bar", 0.0)) for row in bars])
+    cumulative_extra = np.cumsum((cost_multiplier - 1.0) * (fees + slips))
+    equity = np.maximum(0.0, base_eq - cumulative_extra)
+    # Ledger captures baseline MTM snapshots. The first is the starting equity mark.
+    timestamps = pd.to_datetime([row["timestamp"] for row in bars], utc=True)
+    series = pd.Series(equity, index=timestamps)
+    daily = series.resample("1D").last().dropna()
+    return {"cost_multiplier": float(cost_multiplier), "equity": series, "daily_equity": daily,
+            "final_equity": float(equity[-1]), "net_return_pct": float((equity[-1] / initial_capital - 1.0) * 100.0),
+            "max_drawdown_pct": float((series / series.cummax() - 1.0).min() * 100.0),
+            "total_extra_cost": float(cumulative_extra[-1]), "mark_count": len(bars)}
+
+
 def run_grid_v2(
     df_15m: pd.DataFrame,
     signal_series: Optional[List[str]] = None,
@@ -432,12 +468,16 @@ def run_grid_v2(
     eval_start_idx: Optional[int] = None,
     name: str = "Grid Expert v2.2",
     mtf_allow_series: Optional[List[bool]] = None,
+    experimental_ledger: Optional[List[Dict[str, Any]]] = None,
+    exposure_scale_series: Optional[List[float]] = None,
 ) -> Dict[str, Any]:
     """Run high-fidelity Grid Expert v2.2.0 backtest with fast NumPy arrays & capital diagnostics."""
     rng = np.random.default_rng(config.seed)
     funding_map = funding_map or {}
     start_idx = eval_start_idx if eval_start_idx is not None else config.warmup
     n_rows = len(df_15m)
+    if exposure_scale_series is not None and len(exposure_scale_series) != n_rows:
+        raise ValueError("exposure_scale_series length must match df_15m")
     if n_rows <= start_idx + 5:
         raise ValueError("Serie insuficiente para avaliacao.")
 
@@ -616,6 +656,14 @@ def run_grid_v2(
     equity_vals = np.empty(n_rows - start_idx, dtype=np.float64)
 
     prev_close = float(closes[start_idx - 1])
+    ledger_seq = 0
+
+    def _ledger_event(ts_val: pd.Timestamp, event: str, reason: str, **fields: Any) -> None:
+        nonlocal ledger_seq
+        if experimental_ledger is None:
+            return
+        ledger_seq += 1
+        experimental_ledger.append({"record_type": "event", "event_id": f"{ts_val.value}:{ledger_seq}", "timestamp": ts_val.isoformat(), "event": event, "reason": reason, **fields})
 
     def _current_realized() -> float:
         return gross_cycles_pnl + gross_stops_pnl + gross_drain_pnl + net_funding - maker_fees - taker_fees - slippage_cost
@@ -684,6 +732,7 @@ def run_grid_v2(
                 "reason": reason,
                 "post_4h_move_pct": round(post_4h_pct, 2),
             })
+            _ledger_event(ts_val, "stop", reason, side=active_dir, price=float(exit_px), quantity=float(inv_qty), gross_pnl=float(gross_delta), commission=float(fee_delta), slippage=float(slip_delta), position_after=0.0)
             cooldown = config.cooldown_bars * min(4, consec_stops) if config.progressive_cooldown else config.cooldown_bars
         else:
             cooldown = config.cooldown_bars
@@ -701,6 +750,10 @@ def run_grid_v2(
         drain_bars = 0
 
     for idx in range(start_idx, n_rows):
+        _ledger_fills_before = orders_filled
+        _ledger_fees_before = maker_fees + taker_fees
+        _ledger_slip_before = slippage_cost
+        _ledger_funding_before = net_funding
         ts = pd.Timestamp(ts_index[idx])
         low = float(lows[idx])
         high = float(highs[idx])
@@ -727,6 +780,7 @@ def run_grid_v2(
             signed_notional = sum(holdings_qty) * close * (1.0 if active_dir == "LONG" else -1.0)
             f_cash = -signed_notional * rate
             net_funding += f_cash
+            _ledger_event(ts, "funding", "funding_settlement", side=active_dir, price=close, quantity=float(sum(holdings_qty)), funding=float(f_cash), position_before=float(sum(holdings_qty)), position_after=float(sum(holdings_qty)))
             if draining:
                 drain_funding_usdt += f_cash
 
@@ -769,6 +823,7 @@ def run_grid_v2(
                         )
                         n_trim = max(1, math.ceil(len(open_idxs) * 0.25))
                         for s_i in open_idxs[:n_trim]:
+                            _ledger_event(ts, "drain_close", "progressive_drain", side=active_dir, price=float(close), quantity=float(holdings_qty[s_i]), position_before=float(sum(holdings_qty)))
                             _close_slot_market(s_i, close, is_stop=False)
                         drain_forced_exits += 1
                         if all(q == 0.0 for q in holdings_qty):
@@ -801,7 +856,10 @@ def run_grid_v2(
 
                     if open_dir is not None:
                         atr_val = float(atr_arr[idx - 1]) if not np.isnan(atr_arr[idx - 1]) else close * 0.005
-                        plan = _build_fast_grid_plan(float(closes[idx - 1]), atr_val, curr_eq, config)
+                        exposure_scale = float(exposure_scale_series[idx]) if exposure_scale_series is not None else 1.0
+                        if not np.isfinite(exposure_scale) or not 0.0 <= exposure_scale <= 1.0:
+                            raise ValueError("exposure scale values must be finite and in [0, 1]")
+                        plan = _build_fast_grid_plan(float(closes[idx - 1]), atr_val, curr_eq * exposure_scale, config)
                         if plan is None:
                             infeasible_open_skips += 1
                         else:
@@ -812,6 +870,7 @@ def run_grid_v2(
 
                             active_plan = plan
                             active_dir = open_dir
+                            _ledger_event(ts, "open_grid", "signal_open", side=open_dir, price=float(close), spacing_target_pct=plan["target_step_pct"], spacing_effective_pct=plan["effective_step_pct"], levels=plan["levels"], num_levels=plan["num_levels"])
                             last_grid_dir = open_dir
                             draining = False
                             drain_bars = 0
@@ -908,6 +967,8 @@ def run_grid_v2(
                         gross_cycles_pnl += gross_i
                         turnover_usdt += holdings_qty[i] * exit_px
                         net_c = gross_i - fee_i
+                        if experimental_ledger is not None:
+                            experimental_ledger.append({"timestamp": ts.isoformat(), "event": "close_fill", "reason": "take_profit", "side": active_dir, "quantity": float(holdings_qty[i]), "price": float(exit_px), "gross_pnl": float(gross_i), "commission": float(fee_i), "slippage": 0.0, "funding": 0.0})
                         if draining:
                             drain_tp_exits_net += net_c
                             drain_tp_fees_usdt += fee_i
@@ -1055,6 +1116,8 @@ def run_grid_v2(
                             is_taker_conv = config.maker_to_taker_prob > 0 and rng.random() < config.maker_to_taker_prob
                             fee_rate = config.taker_fee if is_taker_conv else config.maker_fee
                             fee_i = (qty * in_px) * fee_rate
+                            if experimental_ledger is not None:
+                                experimental_ledger.append({"timestamp": ts.isoformat(), "event": "open_fill", "reason": "grid_level_touched", "side": active_dir, "quantity": float(qty), "price": float(in_px), "gross_pnl": 0.0, "commission": float(fee_i), "slippage": 0.0, "funding": 0.0})
                             if is_taker_conv:
                                 taker_fees += fee_i
                             else:
@@ -1113,6 +1176,26 @@ def run_grid_v2(
         idle_cap_pct_series.append(idle_pct)
         eff_lev_series.append(open_notional / eq_now if eq_now > 0 else 0.0)
         equity_vals[idx - start_idx] = eq_now
+        if experimental_ledger is not None:
+            experimental_ledger.append({
+                "timestamp": ts.isoformat(), "close": close,
+                "fills_cumulative": orders_filled,
+                "fills_this_bar": orders_filled - _ledger_fills_before,
+                "fees_this_bar": round(maker_fees + taker_fees - _ledger_fees_before, 10),
+                "slippage_this_bar": round(slippage_cost - _ledger_slip_before, 10),
+                "funding_this_bar": round(net_funding - _ledger_funding_before, 10),
+                "realized_pnl": round(_current_realized(), 10),
+                "unrealized_pnl": round(unrealized, 10), "equity": round(eq_now, 10),
+                "inventory_qty": round(sum(holdings_qty), 10), "direction": active_dir,
+                "draining": draining,
+                "spacing_pct": active_plan.get("effective_step_pct") if active_plan else None,
+                "target_step_pct": active_plan.get("target_step_pct") if active_plan else None,
+                "min_step_pct_applied": active_plan.get("min_step_pct_applied") if active_plan else None,
+                "levels": active_plan.get("levels") if active_plan else None,
+                "record_type": "bar",
+                "event_id": f"bar:{ts.value}",
+                "event": "fill" if orders_filled > _ledger_fills_before else ("flat" if active_plan is None else "mark"),
+            })
         prev_close = close
 
     eq_series = pd.Series(equity_vals, index=pd.DatetimeIndex(ts_index[start_idx:]))
@@ -1220,6 +1303,7 @@ def run_grid_v2(
     metrics["start_utc"] = str(ts_index[start_idx])
     metrics["end_utc"] = str(ts_index[-1])
     metrics["bars"] = total_bars
+    metrics["final_equity_unrounded"] = float(eq_series.iloc[-1]) if len(eq_series) else float(config.capital_usdt)
     metrics["stop_logs"] = stop_logs
     metrics["equity_daily"] = {str(k.date()): round(float(v), 4) for k, v in eq_series.resample("1D").last().dropna().items()}
     return metrics
