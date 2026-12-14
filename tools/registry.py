@@ -1,4 +1,4 @@
-"""Registry and runtime probe for all 18 repositories in ferramentas/."""
+"""Registry and runtime probe for quantitative tools and research integrations."""
 
 from __future__ import annotations
 
@@ -259,6 +259,26 @@ TOOLS_CATALOG: List[ToolEntry] = [
         commands=[],
         notes="SDK modular pesado; instalar em venv isolado se precisar de dados macro/fundamentalistas.",
     ),
+    ToolEntry(
+        id="notebooklm",
+        name="NotebookLM (Gemini Notebook)",
+        repo_dir="notebooklm-mcp-cli",
+        category="Memoria Cientifica / Pesquisa",
+        license="MIT (CLI adapter)",
+        commercial_ok=True,
+        summary="Recuperacao de pesquisas, fontes citadas e memoria cientifica externa do CryptoBot.",
+        module_check="tools.notebooklm_bridge",
+        dist_name=None,
+        commands=[
+            "notebooklm status",
+            "notebooklm search <notebook> <pergunta>",
+            "notebooklm ask <notebook> <pergunta>",
+            "notebooklm publish <notebook> <relatorio.md>",
+            "notebooklm usage",
+        ],
+        notes=("CLI externo notebooklm-mcp-cli via uv; login e quota ainda pendentes. O upstream usa APIs internas "+
+               "nao documentadas; termos de uso do NotebookLM aplicam-se separadamente."),
+    ),
 ]
 
 
@@ -304,5 +324,5 @@ def probe_tool(entry: ToolEntry) -> Dict[str, Any]:
 
 
 def probe_all() -> List[Dict[str, Any]]:
-    """Return runtime status for all 18 repositories in ferramentas/."""
+    """Return runtime status for all registered tools and research integrations."""
     return [probe_tool(entry) for entry in TOOLS_CATALOG]

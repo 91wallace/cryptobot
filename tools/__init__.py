@@ -7,6 +7,7 @@ from typing import Any
 
 from .registry import TOOLS_CATALOG, probe_tool, probe_all
 from .market import get_exchange, fetch_ticker, fetch_ohlcv_df, fetch_contract_info, fetch_ohlcv_paginated
+from .notebooklm_bridge import NotebookLMBridge, NotebookLMCLIProvider, NotebookLMError
 
 _LAZY_SUBMODULES = {
     "compute_indicators": (".indicators", "compute_indicators"),
@@ -42,6 +43,9 @@ __all__ = [
     "TOOLS_CATALOG",
     "probe_tool",
     "probe_all",
+    "NotebookLMBridge",
+    "NotebookLMCLIProvider",
+    "NotebookLMError",
     "get_exchange",
     "fetch_ticker",
     "fetch_ohlcv_df",
