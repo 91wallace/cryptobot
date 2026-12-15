@@ -1,0 +1,35 @@
+{
+  "id": "Q17_VWAP_EMA9_PILOT_01",
+  "status": "PREREGISTERED_BEFORE_BACKTEST",
+  "created_utc": "2026-12-15",
+  "source_hypothesis": "Public trading content (austin.daytrades caption): VWAP + EMA9 confluence. No exact rules were published; this is one fixed mechanical formalization.",
+  "universe": ["SOL/USDT:USDT", "BTC/USDT:USDT", "ETH/USDT:USDT", "BNB/USDT:USDT", "XRP/USDT:USDT"],
+  "exchange": "kucoinfutures",
+  "timeframe": "1h",
+  "evaluation_days": 30,
+  "warmup_days": 30,
+  "indicators": {
+    "vwap": "UTC-day-anchored VWAP of typical price weighted by base volume, reset at 00:00 UTC",
+    "ema": "EMA(9) of close",
+    "atr": "ATR(14) Wilder/rolling mean of true range"
+  },
+  "regime": "long only if close > VWAP and EMA9 > VWAP; short only if close < VWAP and EMA9 < VWAP",
+  "trigger": "EMA9 cross: previous close <= previous EMA9 and close > EMA9 (long); mirrored for short",
+  "entry": "next bar open",
+  "risk": {
+    "risk_per_trade_pct": 1.0,
+    "stop": "1.5 x ATR14 from entry",
+    "target": "2R",
+    "time_stop_bars": 24,
+    "max_positions": 1,
+    "overlapping_events": false
+  },
+  "costs": {
+    "taker_fee_per_side": 0.0006,
+    "slippage_per_side": 0.0001,
+    "funding": "observed 8h funding applied on notional at settlement timestamps when in position"
+  },
+  "intrabar_conservative": true,
+  "decision": "30d is a capacity check only: report trades, expectancy R and net%; no promotion. 360d only if the pilot is not clearly negative.",
+  "classification": "HISTORICAL_EXPLORATORY"
+}
