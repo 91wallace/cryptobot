@@ -147,6 +147,23 @@ def fslice(funding, a, b):
     return {k: v for k, v in (funding or {}).items() if a <= k < b}
 
 
+def market_contract_spec(symbol: str, exchange_id: str) -> dict:
+    """Real contract size / lot minimums from the exchange, so other assets are
+    not rejected as infeasible lots."""
+    import ccxt
+    ex = getattr(ccxt, exchange_id)({"enableRateLimit": True, "timeout": 30000})
+    market = ex.load_markets()[symbol]
+    limits = market.get("limits") or {}
+    spec = {}
+    if market.get("contractSize"):
+        spec["contract_size"] = float(market["contractSize"])
+    if (limits.get("amount") or {}).get("min"):
+        spec["min_contracts"] = float(limits["amount"]["min"])
+    if (limits.get("cost") or {}).get("min"):
+        spec["min_order_notional_usdt"] = float(limits["cost"]["min"])
+    return spec
+
+
 # ---------------------------------------------------------------- ETAPA 2: funil independente
 def causal_events(df: pd.DataFrame, cfg: ApexConfig) -> pd.DataFrame:
     """Para cada barra, avalia CADA filtro de forma independente (sem curto-circuito),
@@ -394,6 +411,12 @@ def md(res: dict) -> str:
             L.append(f"| {k} | {v['trades_total']} | {ci['mean']} | [{ci['lo']}, {ci['hi']}] | {v['profit_factor']} | {v['net_return_pct']} | {v['max_drawdown_pct']} | {v.get('p_holm_expectancia>0')} |")
         L.append(res["ablation"]["_nota"])
         L.append("")
+    if "variants" in res:
+        L += ["## Variantes pre-declaradas", "| variante | trades | expR | IC95 | PF | net% | DD% | p_holm | lot inviavel |", "|---|---|---|---|---|---|---|---|---|"]
+        for k, v in res["variants"].items():
+            ci = v["R_ci"]
+            L.append(f"| {k} | {v['trades_total']} | {ci['mean']} | [{ci['lo']}, {ci['hi']}] | {v['profit_factor']} | {v['net_return_pct']} | {v['max_drawdown_pct']} | {v.get('p_holm')} | {v['counters'].get('signals_rejected_infeasible_lot')} |")
+        L.append("")
     if "walkforward" in res:
         w = res["walkforward"]
         L += ["## Walk-forward", f"OOS concatenado (config selecionada): {w['oos_concatenado_selecionado']}",
@@ -405,7 +428,7 @@ def md(res: dict) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["funnel", "ablation", "walkforward", "compare", "all"])
+    ap.add_argument("cmd", choices=["funnel", "ablation", "walkforward", "compare", "variants", "all"])
     ap.add_argument("--days", type=int, default=730)
     ap.add_argument("--symbol", default="SOL/USDT:USDT")
     ap.add_argument("--exchange", default="kucoinfutures")
@@ -416,6 +439,7 @@ def main():
     ap.add_argument("--min-trades", type=int, default=8)
     ap.add_argument("--synthetic", action="store_true", help="dados sintéticos: SÓ para testar o pipeline")
     ap.add_argument("--keep-raw", action="store_true")
+    ap.add_argument("--variants-file", default="")
     args = ap.parse_args()
 
     res = {"meta": {"generated": datetime.now(timezone.utc).isoformat(), "days": args.days, "symbol": args.symbol,
@@ -435,11 +459,31 @@ def main():
         if args.cmd in ("walkforward", "all"):
             res["walkforward"] = walkforward(df, funding, cfg, args.folds, args.holdout, args.min_trades)
         cleanup(args)
+    if args.cmd == "variants":
+        df, funding = load(args, "1h")
+        spec = {} if args.synthetic else market_contract_spec(args.symbol, args.exchange)
+        cfg = replace(base_cfg(args, "1h"), **spec)
+        res["meta"].update({"config_hash": cfg.config_hash(), "bars": len(df),
+                            "periodo": [str(df.timestamp.iloc[0]), str(df.timestamp.iloc[-1])],
+                            "contract_spec": spec})
+        V = json.loads(Path(args.variants_file).read_text())
+        rows, pv = {}, {}
+        for name, ov in V.items():
+            r = run_cfg(df, replace(cfg, **ov), funding)
+            ci = boot_ci(r["r"])
+            rows[name] = {**{k: r.get(k) for k in KEEP}, "R_ci": ci, "counters": r["counters"]}
+            # Holm over the whole pre-declared family: variants without a CI get p=1.
+            pv[name] = ci["p_gt0"] if ci["p_gt0"] is not None else 1.0
+        for k, v in holm(pv).items():
+            rows[k]["p_holm"] = round(v, 4)
+        res["variants"] = rows
+        cleanup(args)
     if args.cmd in ("compare", "all"):
         res["compare"] = compare(args)
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    outdir = RESULTS / f"h1_research_{stamp}{'_SYNTHETIC' if args.synthetic else ''}"
+    safe_symbol = args.symbol.replace("/", "_").replace(":", "")
+    outdir = RESULTS / f"h1_research_{stamp}_{safe_symbol}{'_SYNTHETIC' if args.synthetic else ''}"
     outdir.mkdir(parents=True, exist_ok=True)
     (outdir / "report.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
     (outdir / "report.md").write_text(md(res), encoding="utf-8")

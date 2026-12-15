@@ -1,0 +1,15 @@
+{
+  "base_ref": {},
+  "ker_off": {"ker_filtro_ativo": false},
+  "ker_0.10": {"ker_minimo": 0.10},
+  "stop_2.5": {"max_stop_pct": 2.5},
+  "cb_off": {"cb_mode": "none_counterfactual"},
+  "ker_off+cb_off": {"ker_filtro_ativo": false, "cb_mode": "none_counterfactual"},
+  "ker_off+stop_2.5": {"ker_filtro_ativo": false, "max_stop_pct": 2.5},
+  "sem_protecoes": {"ker_filtro_ativo": false, "max_stop_pct": 999.0, "cb_mode": "none_counterfactual"},
+  "sem_protecoes_A1": {"ker_filtro_ativo": false, "max_stop_pct": 999.0, "cb_mode": "none_counterfactual", "risk_mode": "A1_RISK_CORRECTED"},
+  "p90_stop1.5": {"p90_stop_pct": 1.5},
+  "p90_stop3.0": {"p90_stop_pct": 3.0},
+  "p90_trig0.5": {"p90_trigger_pct": 0.5},
+  "p90_trig1.5": {"p90_trigger_pct": 1.5}
+}
