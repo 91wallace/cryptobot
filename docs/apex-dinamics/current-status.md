@@ -38,6 +38,7 @@ O ciclo de pesquisa quantitativa em três fases demonstrou ausência de evidênc
   - Entrada `LIMIT_RETESTE` em rompimentos Fimathe (`5m..1h`) como mecanismo de melhoria de preço sem seleção adversa.
   - Filtros multi-timeframe e políticas alternativas da Fase 2 (`CAND_PRIMARY`, `9ec85ffdbca61c93`, reprovada OOS).
   - Rompimentos estruturais `S0..S3` em `SOL` (`5m`, `15m`, `30m`) e `BTC/ETH/BNB` (`15m`, `30m`, `1h`) após custos e correção FDR.
+- **Linha H1 (adaptação do M5 para 1h) - `ARCHIVED_NO_EDGE_DEMONSTRATED` (2026-12):** funil, ablação, walk-forward e 13 variantes pré-declaradas em SOL/ETH/BTC/XRP não atenderam ao critério pré-registrado (IC95% excluindo 0, `p_holm < 0,05` e expectância positiva em >= 3/4 ativos). Consolidado em [`h1-research-archive-202612.md`](h1-research-archive-202612.md). Detalhes completos em [`strategy-parameters-and-triggers.md`](strategy-parameters-and-triggers.md).
 - **Resultados classificados como `INCONCLUSIVE` (baixa potência amostral, não confundir com edge comprovado):**
   - Timeframe `4h` nos 4 ativos (`SOL S3 n=34 / N_eff=24.3`, `BTC S1 n=52 / N_eff=25.0`, `ETH S3 n=40 / N_eff=26.6`, `BNB S1 n=42 / N_eff=30.3`; e `SOL S2 n=0`).
   - `SOL 1h S2` (`n=41`, `N_eff=18.6`, bruto `+0.3033%`, IC 95% `[-0.2941%, +0.8730%]`, `qFDR=0.6347`, enquanto `S0` no mesmo ativo/TF apresentou `n=264` com retorno bruto `-0.3403%`).
