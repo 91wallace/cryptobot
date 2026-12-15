@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-APEX_ENGINE_PATH = ROOT_DIR / "backtests" / "apex_dinamics" / "engine.py"
+APEX_ENGINE_PATH = ROOT_DIR / "archived" / "apex_dinamics" / "backtests" / "engine.py"
 _spec = importlib.util.spec_from_file_location("apex_dinamics_engine", str(APEX_ENGINE_PATH))
 assert _spec is not None and _spec.loader is not None
 _apex_mod = importlib.util.module_from_spec(_spec)
@@ -25,14 +25,14 @@ evaluate_causal_signal_at = _apex_mod.evaluate_causal_signal_at
 run_apex_backtest = _apex_mod.run_apex_backtest
 run_event_study = _apex_mod.run_event_study
 
-_ds_spec = importlib.util.spec_from_file_location("apex_dinamics_datasets", str(ROOT_DIR / "backtests" / "apex_dinamics" / "datasets.py"))
+_ds_spec = importlib.util.spec_from_file_location("apex_dinamics_datasets", str(ROOT_DIR / "archived" / "apex_dinamics" / "backtests" / "datasets.py"))
 assert _ds_spec is not None and _ds_spec.loader is not None
 _ds_mod = importlib.util.module_from_spec(_ds_spec)
 sys.modules["apex_dinamics_datasets"] = _ds_mod
 _ds_spec.loader.exec_module(_ds_mod)
 aggregate_ohlcv_causal = _ds_mod.aggregate_ohlcv_causal
 
-_es_spec = importlib.util.spec_from_file_location("apex_dinamics_event_study", str(ROOT_DIR / "backtests" / "apex_dinamics" / "event_study.py"))
+_es_spec = importlib.util.spec_from_file_location("apex_dinamics_event_study", str(ROOT_DIR / "archived" / "apex_dinamics" / "backtests" / "event_study.py"))
 assert _es_spec is not None and _es_spec.loader is not None
 _es_mod = importlib.util.module_from_spec(_es_spec)
 sys.modules["apex_dinamics_event_study"] = _es_mod

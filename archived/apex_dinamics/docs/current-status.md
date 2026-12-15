@@ -72,4 +72,4 @@ Verificado diretamente em `oracle-vm` (`/home/opc/cryptobot`) sem iniciar a Apex
 
 ## 4. Inventário de Preservação & Conhecimento Reutilizável
 
-Todos os arquivos de pesquisa, código, manifests, baselines congeladas, datasets em cache, resultados JSON, testes (`tests/test_apex_backtester.py`) e documentação (`docs/apex-dinamics/`) permanecem integralmente preservados no repositório. O catálogo completo dos **14 componentes reutilizáveis** está documentado em [`validation-methodology.md`](file:///C:/Users/USER/Projects/cryptobot/docs/apex-dinamics/validation-methodology.md).
+Todos os arquivos de pesquisa, código, manifests, baselines congeladas, datasets em cache, resultados JSON, testes (`tests/test_apex_backtester.py`) e documentação (`archived/apex_dinamics/docs/`) permanecem integralmente preservados no repositório. O catálogo completo dos **14 componentes reutilizáveis** está documentado em [`validation-methodology.md`](file:///C:/Users/USER/Projects/cryptobot/archived/apex_dinamics/docs/validation-methodology.md).

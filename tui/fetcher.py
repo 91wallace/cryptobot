@@ -57,6 +57,19 @@ class BotSnapshot:
     last_updated: str = ""
 
 
+# Estratégias aposentadas nunca aparecem no TUI nem no dashboard.
+ARCHIVED_STRATEGIES: frozenset[str] = frozenset({"apex_dinamics_grid"})
+
+
+def available_strategies(symbol: str, timeframe: str) -> List[Dict[str, Any]]:
+    """Estratégias que o operador pode selecionar, já sem as arquivadas."""
+    candidates = [
+        {"id": "apex_dinamics", "name": "Apex Dinamics (Lite-3.8)", "symbol": symbol, "timeframe": timeframe},
+        {"id": "news_action", "name": "News Action (Laya S1)", "symbol": "BTC/USDT:USDT", "timeframe": "1m"},
+    ]
+    return [s for s in candidates if s["id"].strip().lower() not in ARCHIVED_STRATEGIES]
+
+
 class BotDataFetcher:
     def __init__(self, base_dir: Path = BASE_DIR):
         self.base_dir = base_dir
@@ -467,11 +480,10 @@ class BotDataFetcher:
             except Exception:
                 pass
 
-        strat_list = [
-            {"id": "apex_dinamics", "name": "Apex Dinamics (Lite-3.8)", "symbol": symbol, "timeframe": timeframe},
-            {"id": "news_action", "name": "News Action (Laya S1)", "symbol": "BTC/USDT:USDT", "timeframe": "1m"},
-        ]
+        strat_list = available_strategies(symbol, timeframe)
         active_strat = os.getenv("ESTRATEGIA", "apex_dinamics").strip().lower()
+        if active_strat in ARCHIVED_STRATEGIES:
+            active_strat = strat_list[0]["id"] if strat_list else "apex_dinamics"
 
         return BotSnapshot(
             bot_running=running,

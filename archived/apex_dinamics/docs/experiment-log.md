@@ -4,7 +4,7 @@ Total executado na Fase 3: **`56`** estudos estruturais (`S0..S3` em `SOL` 5m–
 
 ## Matriz de Oportunidades (17 Células Ativo × Timeframe — Melhor Variante Nominal vs FDR)
 
-Fonte: [`phase_3_opportunity_matrix.json`](file:///C:/Users/USER/Projects/cryptobot/backtests/apex_dinamics/results/phase_3_opportunity_matrix.json) e [`phase_3_multi_tf_event_study.json`](file:///C:/Users/USER/Projects/cryptobot/backtests/apex_dinamics/results/phase_3_multi_tf_event_study.json).
+Fonte: [`phase_3_opportunity_matrix.json`](file:///C:/Users/USER/Projects/cryptobot/archived/apex_dinamics/backtests/results/phase_3_opportunity_matrix.json) e [`phase_3_multi_tf_event_study.json`](file:///C:/Users/USER/Projects/cryptobot/archived/apex_dinamics/backtests/results/phase_3_multi_tf_event_study.json).
 
 | Ativo | TF | Var | `n` (`N_eff`) | Horiz | Bruto | IC 95% Stat. | `C1` Maker | `C3` Taker | Donchian `B1` | `q_FDR (C2)` | Classificação |
 |---|---|---|---:|---|---:|---|---:|---:|---:|---:|---|
@@ -38,4 +38,4 @@ Fonte: [`phase_3_opportunity_matrix.json`](file:///C:/Users/USER/Projects/crypto
 - **Melhor no treino:** reteste 16 / stop 6% / KER 0,25 -> +5,16% (125 trades); **teste -27,36%** (53 trades, DD -34,61%), apenas 2/6 blocos positivos.
 - **Gate de robustez** (teste > 0 e >= 4/6 blocos positivos): **REPROVADO**. Nenhum perfil H1 foi promovido; o arquivo de perfil nao foi mantido.
 - **Classificacao:** INCONCLUSIVE_NO_ROBUST_CALIBRATION. A aplicacao mecanica em 180d havia dado +3,65%, mas a selecao calibrada se mostrou overfit; 1h exigiria mudanca de logica/entrada e confirmacao prospectiva.
-- **Artefato:** backtests/apex_dinamics/results/apex_1h_calibration_20261214T203907Z.json
+- **Artefato:** archived/apex_dinamics/backtests/results/apex_1h_calibration_20261214T203907Z.json

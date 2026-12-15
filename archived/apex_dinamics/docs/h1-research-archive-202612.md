@@ -83,4 +83,4 @@ Walk-forward (SOL): OOS concatenado da configuração selecionada n=47, R médio
 
 ## 10. Reprodução
 
-`python backtests/apex_dinamics/h1_research.py all --days 360` e `variants --variants-file configs/variants_h1_v2.json` por ativo. Requer nova aquisição via CCXT (candles brutos não são versionados).
+`python archived/apex_dinamics/backtests/h1_research.py all --days 360` e `variants --variants-file configs/variants_h1_v2.json` por ativo. Requer nova aquisição via CCXT (candles brutos não são versionados).

@@ -9,7 +9,7 @@
 
 ## 1. Datasets, Integridade & Exposição Prévia
 
-- **Série Principal (`SOL/USDT:USDT`, `5m`):** reutilizado o dataset auditado `binanceusdm` (proxy histórico validado com correlação `1.0` vs KuCoin Futures nativo) em [`binanceusdm_SOL_USDT_USDT_5m_730d.csv`](file:///C:/Users/USER/Projects/cryptobot/backtests/apex_dinamics/datasets/binanceusdm_SOL_USDT_USDT_5m_730d.csv).
+- **Série Principal (`SOL/USDT:USDT`, `5m`):** reutilizado o dataset auditado `binanceusdm` (proxy histórico validado com correlação `1.0` vs KuCoin Futures nativo) em [`binanceusdm_SOL_USDT_USDT_5m_730d.csv`](file:///C:/Users/USER/Projects/cryptobot/archived/apex_dinamics/backtests/datasets/binanceusdm_SOL_USDT_USDT_5m_730d.csv).
   - **Linhas:** `210.240` barras (`2024-11-28 19:35:00 UTC` a `2026-11-28 19:30:00 UTC`, `730.0` dias).
   - **Integridade:** `0` lacunas (`gap_events=0`, `missing_bars=0`), `0` duplicidades, `0` NaNs, monotonicidade estrita (`is_monotonic=True`), `0` preenchimentos artificiais.
   - **Funding 8h:** `2.189` eventos esperados e `2.189` presentes (`100.0%` de cobertura).
@@ -44,7 +44,7 @@
 ## 4. Walk-Forward, Bootstrap Estacionário & Sensibilidade
 
 - **Walk-Forward (`Dev+Val`, 70%):** `4` janelas cronológicas sequenciais (`36.792` barras `5m` cada ≈ `127.75` dias cada) avaliadas com aquecimento causal completo de `ATR(14)` para `F0`, `F1` e `F2`.
-- **Incerteza Estatística:** *Stationary Bootstrap* de Politis-Romano vetorizado (`avg_block_len=12`, `500` reamostragens) e cálculo de tamanho efetivo ajustado por autocorrelação (`N_eff`) reutilizados de [`apex_dinamics/event_study.py`](file:///C:/Users/USER/Projects/cryptobot/backtests/apex_dinamics/event_study.py).
+- **Incerteza Estatística:** *Stationary Bootstrap* de Politis-Romano vetorizado (`avg_block_len=12`, `500` reamostragens) e cálculo de tamanho efetivo ajustado por autocorrelação (`N_eff`) reutilizados de [`apex_dinamics/event_study.py`](file:///C:/Users/USER/Projects/cryptobot/archived/apex_dinamics/backtests/event_study.py).
 - **Análise de Sensibilidade (`Dev+Val`):** Comparação controlada entre:
   - Baseline conservadora (`SL_FIRST`, taker+taker `0.06%`, spread `0.005%`/lado, slippage `0.01%`/lado + funding 8h);
   - `OPTIMISTIC_TP_FIRST` para barras com ambiguidade intrabar;

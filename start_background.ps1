@@ -34,10 +34,10 @@ if ($Backtest30d) {
     Write-Host " 🚀 INICIANDO BACKTEST DE 30 DIAS EM SEGUNDO PLANO (DESACOPLADO)" -ForegroundColor Cyan
     Write-Host "==================================================================" -ForegroundColor Cyan
     Write-Host "Estratégia : $Estrategia (Rompimento Trailingstop Lite-3.8)" -ForegroundColor Yellow
-    Write-Host "Script     : backtests/apex_dinamics/backtest_lite38_30dias.py" -ForegroundColor Yellow
+    Write-Host "Script     : archived/apex_dinamics/backtests/backtest_lite38_30dias.py" -ForegroundColor Yellow
     Write-Host "Log        : logs/backtest_30d.log" -ForegroundColor Yellow
 
-    $ScriptBacktest = "backtests/apex_dinamics/backtest_lite38_30dias.py"
+    $ScriptBacktest = "archived/apex_dinamics/backtests/backtest_lite38_30dias.py"
     $Proc = Start-Process -FilePath $VenvPython `
         -ArgumentList $ScriptBacktest `
         -WorkingDirectory $RootDir `

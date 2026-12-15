@@ -231,7 +231,7 @@ cryptobot/
 
 ## 7. Motor Nautilus (backtests de alta fidelidade)
 
-- `nautilus-trade/` **vendorizado**: motor usado por `backtests/apex_dinamics/*nautilus*`.
+- `nautilus-trade/` **vendorizado**: motor usado por `archived/apex_dinamics/backtests/*nautilus*`.
 - `strategies/nautilus_apex_strategy.py` (LOCAL; **não existe na VM hoje**): `ApexDinamicsNautilusStrategy`
   com `tipo_ordem="MARKET"/"LIMIT_RETESTE"` (nível de reteste = borda do canal ±
   `reteste_offset_amp×amplitude`), expiração de reteste (`limite_expiracao_velas`),

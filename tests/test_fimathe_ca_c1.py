@@ -611,7 +611,7 @@ def test_c4_stress_cost_to_box_filter_multiasset_m15_and_fixed_replay():
 
     _ds_spec = importlib.util.spec_from_file_location(
         "apex_dinamics_datasets_for_fimathe_test",
-        str(ROOT_DIR / "backtests" / "apex_dinamics" / "datasets.py"),
+        str(ROOT_DIR / "archived" / "apex_dinamics" / "backtests" / "datasets.py"),
     )
     assert _ds_spec is not None and _ds_spec.loader is not None
     _ds_mod = importlib.util.module_from_spec(_ds_spec)
