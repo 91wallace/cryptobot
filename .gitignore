@@ -16,3 +16,15 @@ logs/
 .venv_tools/
 ferramentas/
 backtests/grid_expert/datasets/
+
+# Dados brutos de mercado (candles, OHLCV, ticks) - nunca versionar
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.csv.gz
+*.json.gz
+**/datasets/
+**/market_data/
+**/ticks/
+**/candles/
