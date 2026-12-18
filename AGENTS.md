@@ -53,7 +53,7 @@ Antes de sugerir um comando para o usuário ou executá-lo:
 
 ## 5. Diretriz de Acesso e Operação na VM Oracle
 
-* **Host SSH:** `oracle-vm` (configurado em `~/.ssh/config` com IP `oracle-vm`, usuário `opc` e chave `~/.ssh/oracle_vm.key`).
+* **Host SSH:** `oracle-vm` (endereço, usuário e chave configurados privadamente em `~/.ssh/config`).
 * **Diretório do Projeto Remoto:** `/home/opc/cryptobot`
 * **Ambiente Virtual Remoto:** `/home/opc/cryptobot/.venv`
 * **Controle de Execução:** Utilizar diretamente os comandos e scripts remotos (`start`, `status`, `stop` ou `ssh oracle-vm "..."`).

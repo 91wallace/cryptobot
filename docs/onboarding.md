@@ -29,9 +29,9 @@ pip install -r requirements.txt
 Copie `.env.example` para `.env` e preencha as credenciais da API da KuCoin:
 
 ```ini
-API_KEY=
-API_SECRET=
-API_PASSPHRASE=
+KUCOIN_API_KEY=
+KUCOIN_API_SECRET=
+KUCOIN_API_PASSPHRASE=
 MODO_PAPER=false
 SYMBOL=SOL/USDT:USDT
 TIMEFRAME=5m

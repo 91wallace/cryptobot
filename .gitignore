@@ -31,3 +31,43 @@ backtests/grid_expert/datasets/
 
 # Logs de trades brutos do estudo Fibonacci (202 MB) - resultados consolidados ficam versionados
 research/fibo_retracement/output/trade_log*.csv
+
+# Credenciais, chaves e configuracoes privadas
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+secrets.json
+secrets.toml
+.streamlit/secrets.toml
+**/config.local.json
+.netrc
+.npmrc
+.pypirc
+
+# Estado local, bancos, backups e artefatos de runtime
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.bak
+*.backup
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.pid
+*.out
+.cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+.DS_Store
+Thumbs.db
+output/trades_*.csv
+.agents/teamwork/

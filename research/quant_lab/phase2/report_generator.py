@@ -344,9 +344,9 @@ operations:
         "# Fase 2 — Handoff Consolidado (Seção 10)\n\n"
         + yaml_block
         + "\n\n## Relatórios Detalhados\n"
-        "- [phase2-audit.md](file:///C:/Users/USER/Projects/cryptobot/docs/quant-lab/phase2-audit.md)\n"
-        "- [phase2-funding-carry-report.md](file:///C:/Users/USER/Projects/cryptobot/docs/quant-lab/phase2-funding-carry-report.md)\n"
-        "- [phase2-tsmom-report.md](file:///C:/Users/USER/Projects/cryptobot/docs/quant-lab/phase2-tsmom-report.md)\n"
+        "- [phase2-audit.md](phase2-audit.md)\n"
+        "- [phase2-funding-carry-report.md](phase2-funding-carry-report.md)\n"
+        "- [phase2-tsmom-report.md](phase2-tsmom-report.md)\n"
     )
     p_han = docs_dir / "phase2-handoff.md"
     p_han.write_text(handoff_md, encoding="utf-8")

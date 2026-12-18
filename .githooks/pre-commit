@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import sys' 2>/dev/null; then
+    exec python3 scripts/security_scan.py --staged
+elif command -v py >/dev/null 2>&1; then
+    exec py -3 scripts/security_scan.py --staged
+else
+    exec python scripts/security_scan.py --staged
+fi
