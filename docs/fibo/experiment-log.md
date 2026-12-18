@@ -8,7 +8,11 @@
 - **Spec congelada:** `spec_hash = 4c9d768ab966fe2e18e6494df29e72294916d3b720916bd52920fc6dc1935bd8`.
 - **Bootstrap:** B = 10.000, semente 20250101, blocos de semana de calendario.
 - **Codigo:** `research/fibo_retracement/` (84 testes unitarios/nulos verdes).
-- **Saidas:** `research/fibo_retracement/output/` (T1-T12 + trade logs + `reproducibility.json`).
+- **Saidas:** `research/fibo_retracement/output/` (T1-T12 + `RELATORIO_BLOCO1.md` + `reproducibility.json`).
+- **Dados brutos (cache compartilhado KuCoin Futures):** `data/market_cache/kucoin_futures/`
+  (candles M15/H1, funding real e metadados dos 5 pares; reutilizavel por outras estrategias).
+- **Arquivamento:** commit `e970a8e` preserva codigo, relatorio e tabelas como evidencia negativa
+  documentada. Os `trade_log_{S0,S1,S2}.csv` (~200 MB, reproduziveis) foram removidos do disco.
 
 ## Dados
 

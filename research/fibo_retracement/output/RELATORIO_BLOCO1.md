@@ -162,11 +162,11 @@ execução - nunca ajuste da grade atual.
 ## 9. Reprodução
 
 ```bash
-py fetch_kucoin_data.py --out-dir ../../data/fibo_retracement --start 2025-01-01T00:00:00Z
+py fetch_kucoin_data.py --out-dir ../../data/market_cache/kucoin_futures --start 2025-01-01T00:00:00Z
 py -m pytest tests -q
-py run_backtest.py --data-dir ../../data/fibo_retracement --out-dir output
+py run_backtest.py --data-dir ../../data/market_cache/kucoin_futures --out-dir output
 ```
 
 Hashes de código/dados, versões de bibliotecas, semente e `spec_hash` estão em
-`reproducibility.json`. Logs completos de trades em `trade_log_{S0,S1,S2}.csv`
-(202 MB no total, não versionados).
+`reproducibility.json`. Os logs completos de trades (`trade_log_{S0,S1,S2}.csv`, ~200 MB)
+foram removidos após o arquivamento; são regenerados pelo comando acima.

@@ -23,19 +23,19 @@ From this directory (Windows: `py`, Unix: `python3`):
 
 ```bash
 # 1) download raw data (not versioned; data/ is gitignored)
-py fetch_kucoin_data.py --out-dir ../../data/fibo_retracement
+py fetch_kucoin_data.py --out-dir ../../data/market_cache/kucoin_futures
 
 # 2) mandatory tests (must be 100% green before real data)
 py -m pytest tests -q
 
 # 3) full Block 1 run
-py run_backtest.py --data-dir ../../data/fibo_retracement --out-dir output
+py run_backtest.py --data-dir ../../data/market_cache/kucoin_futures --out-dir output
 ```
 
 A quick smoke run on a subset:
 
 ```bash
-py run_backtest.py --data-dir ../../data/fibo_retracement --out-dir output_smoke \
+py run_backtest.py --data-dir ../../data/market_cache/kucoin_futures --out-dir output_smoke \
     --timeframes H1 --scenarios S0 --variants F050_A,BASE_A --bootstrap 500
 ```
 

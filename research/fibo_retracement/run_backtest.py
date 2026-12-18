@@ -4,7 +4,7 @@ Pipeline: load + validate data -> causal swings -> event-driven simulation of
 the full grid (S0/S1/S2) -> weekly bootstrap + Holm -> Go/No-Go gates -> tables.
 
 Usage (from this directory):
-    py run_backtest.py --data-dir ../../../data/fibo_retracement --out-dir output
+    py run_backtest.py --data-dir ../../../data/market_cache/kucoin_futures --out-dir output
 """
 
 from __future__ import annotations
@@ -280,14 +280,25 @@ def build_peak_rows(
     per_target: Dict[str, dict] = {}
     pvals: Dict[str, float] = {}
     for target in TARGETS:
-        values = {lvl: metrics[(scenario, tf, level_variant(lvl, target))]["E_net"] for lvl in ALL_LEVELS}
+        values = {
+            lvl: metrics.get((scenario, tf, level_variant(lvl, target)), {}).get("E_net", float("nan"))
+            for lvl in ALL_LEVELS
+        }
         mono, _ = monotonic_curve(values)
         dvals: Dict[float, dict] = {}
         for fib in FIB_LEVELS:
-            sums, counts = boot[tf].per_week(frames[(scenario, tf, level_variant(fib, target))][0])
+            key = (scenario, tf, level_variant(fib, target))
+            neigh_keys = [(scenario, tf, level_variant(nb, target)) for nb in LEVEL_NEIGHBOURS[fib]]
+            if key not in frames or any(nk not in frames for nk in neigh_keys):
+                dvals[fib] = {
+                    "D": float("nan"), "D_boot_mean": float("nan"), "D_SE": float("nan"),
+                    "D_ci_low": float("nan"), "D_ci_high": float("nan"), "D_p_raw": 1.0,
+                }
+                continue
+            sums, counts = boot[tf].per_week(frames[key][0])
             neigh_s, neigh_c = [], []
-            for nb in LEVEL_NEIGHBOURS[fib]:
-                s, c = boot[tf].per_week(frames[(scenario, tf, level_variant(nb, target))][0])
+            for nk in neigh_keys:
+                s, c = boot[tf].per_week(frames[nk][0])
                 neigh_s.append(s)
                 neigh_c.append(c)
             st = boot[tf].diff_stats(sums, counts, neigh_s, neigh_c)
@@ -301,12 +312,13 @@ def build_peak_rows(
         item = per_target[target]
         values, mono, dvals = item["values"], item["mono"], item["dvals"]
         g2_pass = any(
-            np.isfinite(metrics[(scenario, tf, level_variant(f, target))]["p_adj"])
+            np.isfinite(metrics.get((scenario, tf, level_variant(f, target)), {}).get("p_adj", float("nan")))
             and metrics[(scenario, tf, level_variant(f, target))]["p_adj"] < 0.05
             for f in FIB_LEVELS
         )
         peak_sig = any(
-            dvals[f]["D"] > 0 and adjusted.get(f"{target}|{f}", 1.0) < 0.05 for f in FIB_LEVELS
+            np.isfinite(dvals[f]["D"]) and dvals[f]["D"] > 0 and adjusted.get(f"{target}|{f}", 1.0) < 0.05
+            for f in FIB_LEVELS
         )
         if g2_pass and mono and not peak_sig:
             label = "Edge de pullback (operável, sem alegar Fibonacci)"
@@ -554,7 +566,9 @@ def t6_table(metrics, tf: str) -> pd.DataFrame:
     for target in TARGETS:
         for level in ALL_LEVELS:
             name = level_variant(level, target)
-            m = metrics[("S0", tf, name)]
+            m = metrics.get(("S0", tf, name))
+            if m is None:
+                continue
             rows.append(
                 {
                     "alvo": target,
@@ -570,7 +584,10 @@ def t6_table(metrics, tf: str) -> pd.DataFrame:
 
 
 def t8_table(metrics, tf: str, variants: Sequence[VariantSpec]) -> pd.DataFrame:
-    base = {name: metrics[("S0", tf, name)]["E_net"] for name in ("BASE_A", "BASE_A_1R", "BASE_B")}
+    base = {
+        name: metrics.get(("S0", tf, name), {}).get("E_net", float("nan"))
+        for name in ("BASE_A", "BASE_A_1R", "BASE_B")
+    }
     rows = []
     for variant in variants:
         m = metrics[("S0", tf, variant.name)]
@@ -730,7 +747,9 @@ CONVENTIONS_MD = """# Fibonacci retracement study - output conventions
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(argv)
     t_start = time.time()
-    data_dir = Path(args.data_dir) if args.data_dir else Path(HERE / ".." / ".." / "data" / "fibo_retracement")
+    data_dir = Path(args.data_dir) if args.data_dir else Path(
+        HERE / ".." / ".." / "data" / "market_cache" / "kucoin_futures"
+    )
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     pairs = [p.strip() for p in args.pairs.split(",") if p.strip()]

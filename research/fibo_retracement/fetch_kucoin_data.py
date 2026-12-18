@@ -9,7 +9,7 @@ Everything is saved under ``--out-dir`` together with a manifest and a data
 quality report.  The script is idempotent: existing files are overwritten.
 
 Usage (from this directory):
-    py fetch_kucoin_data.py --out-dir ../../../data/fibo_retracement
+    py fetch_kucoin_data.py --out-dir ../../../data/market_cache/kucoin_futures
 """
 
 from __future__ import annotations
