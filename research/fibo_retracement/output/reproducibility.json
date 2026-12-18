@@ -1,0 +1,60 @@
+{
+  "bootstrap_B": 10000,
+  "bootstrap_seed": 20250101,
+  "code_sha256": {
+    "fetch_kucoin_data.py": "46550f86229570abc228ced741b022811a830966bf65dc241bfa1b05bb9cd0c4",
+    "fibo_data.py": "c66441c267cebd4c20d37929ccef08155fa8fc4efd7605eb9ec12923016b6bea",
+    "fibo_sim.py": "2a316820f1c8a4069f82d2dae85223fa6b40e69fb9432747f38ba3dc25478c94",
+    "fibo_spec.py": "c829b5c106ca41ed11e452b5e13843ae1f6851599aac15b99d9972b490aafb08",
+    "fibo_stats.py": "299c2987063de8ad6eba0f9f81bf178a4fb13a47721c5cdc38ce3e06277927f3",
+    "fibo_swings.py": "74a7adab69e03e601acda8d7bac5a8b2de5e5c7a24627c958aa197ed52c8ae69",
+    "fibo_tables.py": "456c6d7389a11a18b73ee62b420e77aabc44bec436d4c96fb69f9c13fa126749",
+    "run_backtest.py": "819b37cc13f067bca3d9f221190e910f74d345f51b45872ddd3eb2945b4114c3",
+    "tests\\helpers.py": "2117212e2abc5760e4d7cd5d254f33d088cb4810e344138114077219c3c9bc1e",
+    "tests\\test_fibo_costs.py": "9640b33d6635c4076311ea28e93dc2ae87b63ccc7f0bb4a736c98d4ab62b46d0",
+    "tests\\test_fibo_data.py": "307cef35f216963eb167b00c86ad6fdfd5ae21d74111da37592ca2648b9032c8",
+    "tests\\test_fibo_sim.py": "0c7b09e2f3e4247806d4a07079377b5b2ca4ebe8d7baa7678b705906ddcc641f",
+    "tests\\test_fibo_stats.py": "7dfa03dfc35e42d6976395b330e0f6c3f68c878f934150b3724a96c412a61ac2",
+    "tests\\test_fibo_swings.py": "44b26035385947c3031bff894564aad75bb806a7648eacce725eb380944aa055",
+    "tests\\test_nulls.py": "61cb5e6add9f84ec19d8c2d6eb15110188ef8fa8fa0c6a354f8d7d571c3845b5"
+  },
+  "data_sha256": {
+    "raw\\candles\\candles_DOGEUSDTM_H1.csv": "ac6e02443bd647ceaa0dbd272e72551673aea166b2de6f704683ca9390df4906",
+    "raw\\candles\\candles_DOGEUSDTM_M15.csv": "0e3a19ea97dca1f5493fb9a3baa1c49cd0eabf3d2b587022972382ca5f8d4f64",
+    "raw\\candles\\candles_ETHUSDTM_H1.csv": "d77d32cefac2a1151a944c07272f7e114a7e691a49e6bfa731de1aea884b10e0",
+    "raw\\candles\\candles_ETHUSDTM_M15.csv": "83be82168db038351451d8b13ee7006c92c62b930437eda254de172577328510",
+    "raw\\candles\\candles_SOLUSDTM_H1.csv": "919caeca3dd05d23f8a3f23a9876a9c1ec06fccb6adf39bff41b6e067832d002",
+    "raw\\candles\\candles_SOLUSDTM_M15.csv": "f2181901fc94ee94bd406d6af7bca92e2f1086a70ab4a9c4888c7b81f0ad7bbb",
+    "raw\\candles\\candles_XBTUSDTM_H1.csv": "1f19816dd23fd3eaddd558d324f4429dd83980acebcdbaae6f197970d0301076",
+    "raw\\candles\\candles_XBTUSDTM_M15.csv": "b632fed9fcca71cca22cef3214b293235496ca46f9509d69e1891f56ace33aad",
+    "raw\\candles\\candles_XRPUSDTM_H1.csv": "775535b356d5b64a215e39e3e7b4d61c62646c5b6b97bb7900d6406c41de8d25",
+    "raw\\candles\\candles_XRPUSDTM_M15.csv": "dc577aa1754e71cc3f8f35c5f196a31a48b1dacba375c10d7c166b65444ee780",
+    "raw\\funding\\funding_DOGEUSDTM.csv": "d8a7478168300ec154f7e732664bf7f073044790a40496cdfd1db1155aec4621",
+    "raw\\funding\\funding_ETHUSDTM.csv": "91bc969ebd851bedba25bd875a90b5966e89f5d90218f31d8830576a374e408d",
+    "raw\\funding\\funding_SOLUSDTM.csv": "34bb1e00ad3b2b5b29c0e5093a79e283bca6a6f179ecaa7e5d411f8c20c3d0fb",
+    "raw\\funding\\funding_XBTUSDTM.csv": "02c5eba6a3cc79ae739eb3a409984271cafcbc5b1d56888ab73a905d1532ab7e",
+    "raw\\funding\\funding_XRPUSDTM.csv": "ef52d361b3447918dde4d01d0d49a7f3087fe5b5f2b71ace8faa4fa4186cc86e",
+    "raw\\meta\\meta_DOGEUSDTM.json": "71b23748d0b63bd2ed24df2cea40a11d03b381a81f358f2643e4e1e19395ab1b",
+    "raw\\meta\\meta_ETHUSDTM.json": "07bf1a47a7420d0139711dcdaa7a161bd18a9d859c22d3b3de943daf8ca5746e",
+    "raw\\meta\\meta_SOLUSDTM.json": "4cf38ec40ef55f322fcd06dc59951cf3061b685c597fc5a9d81b947dcfedb466",
+    "raw\\meta\\meta_XBTUSDTM.json": "9aedca8e28a337cf6aebccbc3a611c01d68652f7003fae369244e686496578bf",
+    "raw\\meta\\meta_XRPUSDTM.json": "f0eac4bf54f4deaab00d0b8371ad83434575a5b5e9ea06053d48c9e3786a47c3"
+  },
+  "end_by_timeframe": {
+    "H1": {
+      "iso": "2026-12-17T22:00:00Z",
+      "ms": 1797544800000
+    },
+    "M15": {
+      "iso": "2026-12-17T23:15:00Z",
+      "ms": 1797549300000
+    }
+  },
+  "manifest_sha256": "bd9d3d45778bbf361f4664bac4c41edad4fedb63ba9050dafeeddf65be56aaff",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "period_start_iso": "2025-01-01T00:00:00Z",
+  "period_start_ms": 1735689600000,
+  "python": "3.13.17",
+  "spec_hash": "4c9d768ab966fe2e18e6494df29e72294916d3b720916bd52920fc6dc1935bd8"
+}

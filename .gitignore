@@ -28,3 +28,6 @@ backtests/grid_expert/datasets/
 **/market_data/
 **/ticks/
 **/candles/
+
+# Logs de trades brutos do estudo Fibonacci (202 MB) - resultados consolidados ficam versionados
+research/fibo_retracement/output/trade_log*.csv
