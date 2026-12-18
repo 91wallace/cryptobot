@@ -1,5 +1,9 @@
 # Auditoria de higiene e seguranca — 2026-12-18
 
+Atualizacao: a pendencia de reescrita foi posteriormente autorizada e tratada.
+Consulte [a auditoria da reescrita](security-history-rewrite-20261218.md) para
+o resultado atual; os numeros abaixo registram a primeira verificacao.
+
 ## Defeitos verificados e correcoes
 
 1. Caminhos de perfis pessoais em documentos, resultados e gerador de relatorios:
