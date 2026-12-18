@@ -71,7 +71,7 @@ def forbidden(path):
     name = p.rsplit("/", 1)[-1]
     return ((name.startswith(".env") and name != ".env.example")
             or name in ("id_rsa", "id_ed25519", "credentials.json", "secrets.json", "secrets.toml", "config.local.json", ".netrc", ".npmrc", ".pypirc")
-            or p.endswith((".pem", ".key", ".p12", ".pfx", ".sqlite", ".sqlite3", ".db", ".parquet", ".feather"))
+            or p.endswith((".pem", ".key", ".p12", ".pfx", ".sqlite", ".sqlite3", ".db", ".parquet", ".feather", ".bundle"))
             or ("/" + p).startswith("/output/trades_")
             or any(part in p.split("/") for part in ("datasets", "market_data", "candles", "ticks")))
 

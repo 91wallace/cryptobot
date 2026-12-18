@@ -29,7 +29,7 @@ class SecurityScanTests(unittest.TestCase):
         self.assertFalse(scan.findings(b'KUCOIN_API_SECRET=""\nPASSWORD="test-password"\nAPI_KEY="${API_KEY}"'))
 
     def test_paths(self):
-        for path in (".env", ".env.production", "x/id_ed25519", "x/secrets.toml", "data/state.db", "x/datasets/raw.json", "output/trades_BTC_base.csv"):
+        for path in (".env", ".env.production", "x/id_ed25519", "x/secrets.toml", "data/state.db", "x/datasets/raw.json", "output/trades_BTC_base.csv", "backup.bundle"):
             self.assertTrue(scan.forbidden(path), path)
         for path in (".env.example", "docs/report.md", "research/results.csv"):
             self.assertFalse(scan.forbidden(path), path)

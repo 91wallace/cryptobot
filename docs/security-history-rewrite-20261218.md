@@ -20,6 +20,8 @@ originais ficam fora do repositorio, em diretorios restritos da conta, para
 recuperacao. Esses backups conservam informacoes antigas e nao devem ser enviados
 ao GitHub nem anexados a relatorios. Sao a excecao deliberada de recuperacao;
 nao sao datasets de pesquisa mantidos para reutilizacao.
+Arquivos `.bundle` tambem sao ignorados e bloqueados pelo scanner, inclusive
+se adicionados a forca, para evitar a reintroducao do historico original.
 
 ## Verificacoes e falhas da abordagem anterior
 
@@ -34,6 +36,9 @@ Na VM existe um stash com linhagem adicional. Seu historico exige transformacao
 independente, com backup do bundle, indice e diff pendente. A aplicacao troca
 referencias via transacao Git e preserva os bytes do indice e os arquivos de
 execucao; reflogs antigos sao expirados e objetos inacessiveis sao coletados.
+O reflog do stash atual e recriado com mensagem e identidade genericas para que
+ele continue acessivel por `git stash list`, alem de permanecer recuperavel no
+bundle externo.
 
 O GitHub deve receber somente a substituicao de `main`, protegida por lease do
 hash remoto observado. Isso evita sobrescrever um commit remoto concorrente;
@@ -51,9 +56,9 @@ nao se utiliza push irrestrito de todas as referencias.
 | Historico local sem achados nas regras implementadas? | Sim: 1.149 blobs auditados apos a transformacao |
 | Autores e committers de todas as referencias locais anonimizados? | Sim |
 | Cinco testes de seguranca aprovados? | Sim |
-| Historico e stash da VM sanitizados sem perder o indice? | A conferir antes da entrega |
-| GitHub atualizado com lease e conferido por clone novo? | A conferir antes da entrega |
-| Arvore final limpa e documentos sincronizados? | A conferir antes da entrega |
+| Historico e stash da VM sanitizados sem perder o indice? | Sim: 1.090 blobs auditados, indice preservado byte a byte e stash acessivel |
+| GitHub atualizado com lease e conferido por clone novo? | Sim: HEAD exato, identidades anonimizadas, fsck e 1.152 blobs sem achados |
+| Arvore final limpa e documentos sincronizados? | Sim: conferido novamente apos o commit final |
 | Todas as copias externas e caches comprovadamente apagados? | Nao |
 | Ausencia absoluta de todo tipo de segredo comprovada? | Nao |
 

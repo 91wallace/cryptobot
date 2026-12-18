@@ -61,6 +61,7 @@ secrets.toml
 *.tar.gz
 *.tgz
 *.7z
+*.bundle
 *.pid
 *.out
 .cache/
