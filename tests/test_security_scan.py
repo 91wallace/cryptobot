@@ -55,6 +55,26 @@ class SecurityScanTests(unittest.TestCase):
         finally:
             os.chdir(previous)
 
+    def test_history_catches_deleted_private_file(self):
+        previous = Path.cwd()
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                subprocess.run(["git", "init", "-q", str(root)], check=True)
+                (root / ".env").write_text("synthetic sample\n")
+                subprocess.run(["git", "-C", str(root), "add", ".env"], check=True)
+                command = ["git", "-C", str(root), "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm"]
+                subprocess.run(command + ["sample"], check=True)
+                subprocess.run(["git", "-C", str(root), "rm", "-q", ".env"], check=True)
+                subprocess.run(command + ["remove sample"], check=True)
+                output = io.StringIO()
+                with patch.object(scan, "ROOT", root), patch("sys.argv", ["scanner", "--history"]), contextlib.redirect_stdout(output):
+                    self.assertEqual(scan.main(), 1)
+                self.assertIn("forbidden-historical-artifact", output.getvalue())
+                os.chdir(previous)
+        finally:
+            os.chdir(previous)
+
 
 if __name__ == "__main__":
     unittest.main()

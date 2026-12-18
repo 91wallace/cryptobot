@@ -108,6 +108,15 @@ def main():
     count = 0
     checked = 0
     if args.history:
+        historical_paths = {os.fsdecode(raw).strip("\n") for raw in git("log", "--all", "--format=", "--name-only", "-z").split(b"\0") if raw}
+        for path in sorted(historical_paths):
+            if forbidden(path) or path.startswith(".agents/teamwork/"):
+                print("{}: forbidden-historical-artifact".format(path))
+                count += 1
+        metadata = git("log", "--all", "--format=%B%x00%an%x00%ae%x00%cn%x00%ce%x00")
+        for line, label in findings(metadata):
+            print("commit-metadata:{} {}".format(line, label))
+            count += 1
         objects = git("rev-list", "--objects", "--all").splitlines()
         proc = subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         try:
