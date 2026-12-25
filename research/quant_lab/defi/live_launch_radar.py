@@ -407,7 +407,40 @@ class LiveLaunchRadar:
         if not self.enrich:
             return
         async with self._rpc_sem:
-            if event.block_or_slot is not None:
+            resolved_time = False
+            try:
+                resp = await asyncio.to_thread(
+                    _rpc_post_sync,
+                    self.solana_rpc,
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 2,
+                        "method": "getTransaction",
+                        "params": [
+                            event.pair_or_tx,
+                            {
+                                "encoding": "jsonParsed",
+                                "commitment": "confirmed",
+                                "maxSupportedTransactionVersion": 0,
+                            },
+                        ],
+                    },
+                )
+                tx_result = resp.get("result")
+                if isinstance(tx_result, dict):
+                    bt = tx_result.get("blockTime")
+                    if isinstance(bt, (int, float)):
+                        if event.block_or_slot is not None:
+                            self._slot_time_cache[event.block_or_slot] = float(bt)
+                        self.window.update_event_time(event.event_id, float(bt))
+                        resolved_time = True
+                    mint = _extract_solana_mint_from_tx(tx_result)
+                    if mint:
+                        self.window.update_token(event.event_id, mint)
+            except Exception:
+                pass
+
+            if not resolved_time and event.block_or_slot is not None:
                 cached = self._slot_time_cache.get(event.block_or_slot)
                 if cached is not None:
                     self.window.update_event_time(event.event_id, cached)
@@ -431,35 +464,6 @@ class LiveLaunchRadar:
                             self.window.update_event_time(event.event_id, float(val))
                     except Exception:
                         pass
-
-            try:
-                resp = await asyncio.to_thread(
-                    _rpc_post_sync,
-                    self.solana_rpc,
-                    {
-                        "jsonrpc": "2.0",
-                        "id": 2,
-                        "method": "getTransaction",
-                        "params": [
-                            event.pair_or_tx,
-                            {
-                                "encoding": "jsonParsed",
-                                "commitment": "confirmed",
-                                "maxSupportedTransactionVersion": 0,
-                            },
-                        ],
-                    },
-                )
-                tx_result = resp.get("result")
-                if isinstance(tx_result, dict):
-                    bt = tx_result.get("blockTime")
-                    if isinstance(bt, (int, float)):
-                        self.window.update_event_time(event.event_id, float(bt))
-                    mint = _extract_solana_mint_from_tx(tx_result)
-                    if mint:
-                        self.window.update_token(event.event_id, mint)
-            except Exception:
-                pass
 
     async def _enrich_bsc(self, event: LaunchEvent) -> None:
         if not self.enrich or event.event_time_epoch is not None or event.block_or_slot is None:
