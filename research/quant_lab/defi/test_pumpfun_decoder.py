@@ -129,6 +129,38 @@ class PumpFunDecoderTests(unittest.TestCase):
         self.assertEqual(summary["real_sol_reserves"], 3.2)
         self.assertAlmostEqual(summary["external_sol_inflow"], 2.7, places=4)
 
+    def test_routed_v2_trade_with_loaded_addresses_and_curve_sol_counterparty(self):
+        curve = "7SmpPRMXuw"
+        mint = "MintRoutedPump"
+        relayer = "FHpcNSe6tb"
+        trader = "8MN3qDnVAi"
+        tx = {
+            "blockTime": 1_798_260_790,
+            "transaction": {"message": {"accountKeys": [relayer, curve]}},
+            "meta": {
+                "err": None,
+                "loadedAddresses": {"writable": [trader], "readonly": []},
+                "logMessages": [
+                    f"Program {PUMP_FUN_PROGRAM} invoke [2]",
+                    "Program log: Instruction: SellV2",
+                ],
+                "preBalances": [1_000_000_000, 4_442_000_000, 0],
+                "postBalances": [999_995_000, 4_425_000_000, 0],
+                "preTokenBalances": [
+                    {"mint": mint, "owner": trader, "uiTokenAmount": {"uiAmount": 40_052_699.0}},
+                    {"mint": mint, "owner": curve, "uiTokenAmount": {"uiAmount": 910_159_768.0}},
+                ],
+                "postTokenBalances": [
+                    {"mint": mint, "owner": trader, "uiTokenAmount": {"uiAmount": 39_541_849.0}},
+                    {"mint": mint, "owner": curve, "uiTokenAmount": {"uiAmount": 910_670_617.0}},
+                ],
+            },
+        }
+        decoded = decode_pumpfun_trade_tx(tx, mint, curve)
+        self.assertEqual(decoded["kind"], "SELL")
+        self.assertEqual(decoded["actor"], trader)
+        self.assertAlmostEqual(decoded["sol_delta"], 0.017, places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

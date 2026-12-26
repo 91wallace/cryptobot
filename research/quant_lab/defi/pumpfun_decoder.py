@@ -72,6 +72,10 @@ def _extract_account_keys(tx_result: dict[str, Any]) -> list[str]:
             out.append(str(k.get("pubkey") or ""))
         else:
             out.append(str(k or ""))
+    loaded = (tx_result.get("meta") or {}).get("loadedAddresses") or {}
+    for bucket in ("writable", "readonly"):
+        for k in loaded.get(bucket) or []:
+            out.append(str(k or ""))
     return out
 
 
@@ -179,19 +183,27 @@ def decode_pumpfun_trade_tx(
 
     logs = meta.get("logMessages") or []
     mentions_pump = any(PUMP_FUN_PROGRAM in line for line in logs)
-    has_buy = any(line.strip().endswith("Instruction: Buy") or line.strip().endswith("Instruction: BuyExactSolIn") for line in logs)
-    has_sell = any(line.strip().endswith("Instruction: Sell") for line in logs)
-    has_create = any(
-        line.strip().endswith("Instruction: Create")
-        or line.strip().endswith("Instruction: CreateV2")
+    instr_names = [
+        line.split("Instruction:", 1)[1].strip()
         for line in logs
-    )
+        if "Instruction:" in line
+    ]
+    has_buy = any(name.startswith("Buy") for name in instr_names)
+    has_sell = any(name.startswith("Sell") for name in instr_names)
+    has_create = any(name in ("Create", "CreateV2") for name in instr_names)
 
     pre_tok = _token_balances_by_owner(meta.get("preTokenBalances") or [], mint)
     post_tok = _token_balances_by_owner(meta.get("postTokenBalances") or [], mint)
     sol_deltas = _sol_deltas_by_account(tx_result)
     keys = _extract_account_keys(tx_result)
     fee_payer = keys[0] if keys else None
+
+    curve_tok_delta = (
+        post_tok.get(curve_pda, 0.0) - pre_tok.get(curve_pda, 0.0)
+        if curve_pda
+        else 0.0
+    )
+    curve_sol_delta = sol_deltas.get(curve_pda, 0.0) if curve_pda else 0.0
 
     owners = (set(pre_tok) | set(post_tok)) - ({curve_pda} if curve_pda else set())
     tok_deltas = {
@@ -208,7 +220,7 @@ def decode_pumpfun_trade_tx(
             "sol_delta": round(sol_deltas.get(fee_payer, 0.0), 6) if fee_payer else 0.0,
         }
 
-    # Prefer the fee payer if they changed token balance; otherwise take largest magnitude owner
+    # Prefer non-curve owner with largest token delta when routed via aggregator/bot PDA
     if fee_payer and fee_payer in non_zero:
         actor = fee_payer
     else:
@@ -216,19 +228,31 @@ def decode_pumpfun_trade_tx(
 
     actor_tok = non_zero[actor]
     actor_sol = sol_deltas.get(actor, 0.0)
+    # When swapped via WSOL/router, actor native SOL delta may be 0 while curve_pda SOL changed
+    effective_sol_delta = (
+        -curve_sol_delta
+        if abs(actor_sol) < 1e-5 and curve_pda and abs(curve_sol_delta) > 1e-5
+        else actor_sol
+    )
 
-    if mentions_pump and (has_buy or (has_create and actor_tok > 0 and actor_sol < -0.004)):
-        if actor_tok > 0 and actor_sol < 0:
+    if mentions_pump and (
+        has_buy
+        or (has_create and actor_tok > 0 and effective_sol_delta < -0.004)
+        or (curve_pda and curve_tok_delta < -1e-6 and curve_sol_delta > 0.0001)
+    ):
+        if actor_tok > 0 and effective_sol_delta < 0:
             kind = "CREATE_AND_BUY" if has_create else "BUY"
-        elif actor_tok < 0 and actor_sol > 0:
+        elif actor_tok < 0 and effective_sol_delta > 0:
             kind = "SELL"
         else:
             kind = "TRANSFER"
-    elif mentions_pump and has_sell and actor_tok < 0:
+    elif mentions_pump and (
+        has_sell or (curve_pda and curve_tok_delta > 1e-6 and curve_sol_delta < -0.0001)
+    ) and actor_tok < 0:
         kind = "SELL"
-    elif mentions_pump and actor_tok > 0 and actor_sol < -0.0001:
+    elif mentions_pump and actor_tok > 0 and effective_sol_delta < -0.0001:
         kind = "BUY"
-    elif mentions_pump and actor_tok < 0 and actor_sol > 0:
+    elif mentions_pump and actor_tok < 0 and effective_sol_delta > 0:
         kind = "SELL"
     else:
         kind = "TRANSFER"
@@ -238,7 +262,7 @@ def decode_pumpfun_trade_tx(
         "valid": True,
         "actor": actor,
         "token_delta": round(actor_tok, 6),
-        "sol_delta": round(actor_sol, 6),
+        "sol_delta": round(effective_sol_delta, 6),
         "block_time": tx_result.get("blockTime"),
     }
 
