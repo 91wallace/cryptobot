@@ -7,6 +7,7 @@ from research.quant_lab.defi.onchain_data_engine import (
     append_event,
     connect_db,
     events_chronological,
+    inspect_db,
     normalize_bsc_log,
     normalize_solana_notification,
     record_run_gaps,
@@ -73,6 +74,20 @@ class OnChainDataEngineTests(unittest.TestCase):
             ordered = [row[0] for row in events_chronological(conn, "bsc")]
             self.assertEqual(ordered, ["earlier", "later", "unresolved"])
             conn.close()
+
+    def test_inspect_db_is_strictly_read_only_and_does_not_create_missing_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "does_not_exist.sqlite"
+            res_missing = inspect_db(missing)
+            self.assertFalse(res_missing["db_exists"])
+            self.assertFalse(missing.exists())
+
+            existing = Path(tmp) / "existing.sqlite"
+            conn = connect_db(existing)
+            conn.close()
+            res_ok = inspect_db(existing)
+            self.assertTrue(res_ok["db_exists"])
+            self.assertEqual(res_ok["sqlite_integrity_check"], "ok")
 
 
 if __name__ == "__main__":

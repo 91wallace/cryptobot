@@ -87,24 +87,28 @@ def _extract_account_keys(tx_result: dict[str, Any]) -> list[str]:
     return out
 
 
-def _token_balances_by_owner(balances: list[dict[str, Any]], mint: str) -> dict[str, float]:
+def _token_balances_by_owner(balances: list[dict[str, Any]], mint: str) -> tuple[dict[str, float], dict[str, int]]:
     totals: dict[str, float] = {}
+    raw_totals: dict[str, int] = {}
     for bal in balances:
         if bal.get("mint") != mint:
             continue
         owner = str(bal.get("owner") or "")
         if not owner:
             continue
-        ui_amt = (bal.get("uiTokenAmount") or {}).get("uiAmount")
+        ui_info = bal.get("uiTokenAmount") or {}
+        raw_str = ui_info.get("amount") or "0"
+        decimals = int(ui_info.get("decimals") or 0)
+        try:
+            raw_amt = int(raw_str)
+        except ValueError:
+            raw_amt = 0
+        ui_amt = ui_info.get("uiAmount")
         if ui_amt is None:
-            raw_str = (bal.get("uiTokenAmount") or {}).get("amount") or "0"
-            decimals = int((bal.get("uiTokenAmount") or {}).get("decimals") or 0)
-            try:
-                ui_amt = int(raw_str) / (10 ** decimals)
-            except ValueError:
-                ui_amt = 0.0
+            ui_amt = raw_amt / (10 ** decimals) if decimals >= 0 else float(raw_amt)
         totals[owner] = totals.get(owner, 0.0) + float(ui_amt)
-    return totals
+        raw_totals[owner] = raw_totals.get(owner, 0) + raw_amt
+    return totals, raw_totals
 
 
 def _sol_deltas_by_account(tx_result: dict[str, Any]) -> dict[str, float]:
@@ -151,7 +155,7 @@ def decode_pumpfun_create_tx(tx_result: dict[str, Any]) -> Optional[dict[str, An
     if not mint:
         return None
 
-    owner_tokens = _token_balances_by_owner(post_balances, mint)
+    owner_tokens, _ = _token_balances_by_owner(post_balances, mint)
     curve_pda = ""
     best_amt = -1.0
     for owner, amt in owner_tokens.items():
@@ -200,8 +204,8 @@ def decode_pumpfun_trade_tx(
     has_sell = any(name.startswith("Sell") for name in instr_names)
     has_create = any(name in ("Create", "CreateV2") for name in instr_names)
 
-    pre_tok = _token_balances_by_owner(meta.get("preTokenBalances") or [], mint)
-    post_tok = _token_balances_by_owner(meta.get("postTokenBalances") or [], mint)
+    pre_tok, pre_tok_raw = _token_balances_by_owner(meta.get("preTokenBalances") or [], mint)
+    post_tok, post_tok_raw = _token_balances_by_owner(meta.get("postTokenBalances") or [], mint)
     sol_deltas = _sol_deltas_by_account(tx_result)
     keys = _extract_account_keys(tx_result)
     fee_payer = keys[0] if keys else None
@@ -218,6 +222,10 @@ def decode_pumpfun_trade_tx(
         o: post_tok.get(o, 0.0) - pre_tok.get(o, 0.0)
         for o in owners
     }
+    tok_raw_deltas = {
+        o: post_tok_raw.get(o, 0) - pre_tok_raw.get(o, 0)
+        for o in owners
+    }
     non_zero = {o: d for o, d in tok_deltas.items() if abs(d) > 1e-6}
     if not non_zero:
         return {
@@ -225,53 +233,64 @@ def decode_pumpfun_trade_tx(
             "valid": True,
             "actor": fee_payer,
             "token_delta": 0.0,
+            "token_delta_raw": 0,
             "sol_delta": round(sol_deltas.get(fee_payer, 0.0), 6) if fee_payer else 0.0,
+            "participants": [],
         }
+
+    def _classify_owner(owner: str, tok_d: float) -> tuple[str, float]:
+        owner_sol = sol_deltas.get(owner, 0.0)
+        eff_sol = (
+            -curve_sol_delta
+            if abs(owner_sol) < 1e-5 and curve_pda and abs(curve_sol_delta) > 1e-5 and len(non_zero) == 1
+            else owner_sol
+        )
+        if mentions_pump and (
+            has_buy
+            or (has_create and tok_d > 0 and eff_sol < -0.004)
+            or (curve_pda and curve_tok_delta < -1e-6 and curve_sol_delta > 0.0001)
+        ):
+            if tok_d > 0 and (eff_sol < 0 or (curve_pda and curve_tok_delta < -1e-6 and curve_sol_delta > 0.0001)):
+                return ("CREATE_AND_BUY" if has_create else "BUY"), eff_sol
+            if tok_d < 0 and eff_sol > 0:
+                return "SELL", eff_sol
+            return "TRANSFER", eff_sol
+        if mentions_pump and (
+            has_sell or (curve_pda and curve_tok_delta > 1e-6 and curve_sol_delta < -0.0001)
+        ) and tok_d < 0:
+            return "SELL", eff_sol
+        if mentions_pump and tok_d > 0 and eff_sol < -0.0001:
+            return "BUY", eff_sol
+        if mentions_pump and tok_d < 0 and eff_sol > 0:
+            return "SELL", eff_sol
+        return "TRANSFER", eff_sol
+
+    participants: list[dict[str, Any]] = []
+    for owner, tok_d in sorted(non_zero.items(), key=lambda kv: abs(kv[1]), reverse=True):
+        o_kind, o_sol = _classify_owner(owner, tok_d)
+        participants.append({
+            "actor": owner,
+            "kind": o_kind,
+            "token_delta": round(tok_d, 6),
+            "token_delta_raw": tok_raw_deltas.get(owner, 0),
+            "sol_delta": round(o_sol, 6),
+        })
 
     # Prefer non-curve owner with largest token delta when routed via aggregator/bot PDA
     if fee_payer and fee_payer in non_zero:
-        actor = fee_payer
+        primary = next(p for p in participants if p["actor"] == fee_payer)
     else:
-        actor = max(non_zero, key=lambda o: abs(non_zero[o]))
-
-    actor_tok = non_zero[actor]
-    actor_sol = sol_deltas.get(actor, 0.0)
-    # When swapped via WSOL/router, actor native SOL delta may be 0 while curve_pda SOL changed
-    effective_sol_delta = (
-        -curve_sol_delta
-        if abs(actor_sol) < 1e-5 and curve_pda and abs(curve_sol_delta) > 1e-5
-        else actor_sol
-    )
-
-    if mentions_pump and (
-        has_buy
-        or (has_create and actor_tok > 0 and effective_sol_delta < -0.004)
-        or (curve_pda and curve_tok_delta < -1e-6 and curve_sol_delta > 0.0001)
-    ):
-        if actor_tok > 0 and effective_sol_delta < 0:
-            kind = "CREATE_AND_BUY" if has_create else "BUY"
-        elif actor_tok < 0 and effective_sol_delta > 0:
-            kind = "SELL"
-        else:
-            kind = "TRANSFER"
-    elif mentions_pump and (
-        has_sell or (curve_pda and curve_tok_delta > 1e-6 and curve_sol_delta < -0.0001)
-    ) and actor_tok < 0:
-        kind = "SELL"
-    elif mentions_pump and actor_tok > 0 and effective_sol_delta < -0.0001:
-        kind = "BUY"
-    elif mentions_pump and actor_tok < 0 and effective_sol_delta > 0:
-        kind = "SELL"
-    else:
-        kind = "TRANSFER"
+        primary = participants[0]
 
     return {
-        "kind": kind,
+        "kind": primary["kind"],
         "valid": True,
-        "actor": actor,
-        "token_delta": round(actor_tok, 6),
-        "sol_delta": round(effective_sol_delta, 6),
+        "actor": primary["actor"],
+        "token_delta": primary["token_delta"],
+        "token_delta_raw": primary["token_delta_raw"],
+        "sol_delta": primary["sol_delta"],
         "block_time": tx_result.get("blockTime"),
+        "participants": participants,
     }
 
 
@@ -279,6 +298,7 @@ def summarize_mint_cohort(
     create_info: dict[str, Any],
     curve_state: Optional[dict[str, Any]],
     decoded_trades: Iterable[dict[str, Any]],
+    sample_complete: Optional[bool] = None,
 ) -> dict[str, Any]:
     """Compute point-in-time buyer/seller, creator, and concentration metrics."""
     creator = create_info.get("creator") or ""
@@ -295,26 +315,31 @@ def summarize_mint_cohort(
         if not tr.get("valid"):
             failed_count += 1
             continue
-        kind = tr.get("kind")
-        actor = tr.get("actor") or ""
-        tok_d = float(tr.get("token_delta") or 0.0)
-        sol_d = float(tr.get("sol_delta") or 0.0)
+        entries = tr.get("participants") or [tr]
+        counted_tx = False
+        for entry in entries:
+            kind = entry.get("kind")
+            actor = entry.get("actor") or ""
+            tok_d = float(entry.get("token_delta") or 0.0)
+            sol_d = float(entry.get("sol_delta") or 0.0)
 
-        if kind in ("BUY", "CREATE_AND_BUY"):
+            if kind in ("BUY", "CREATE_AND_BUY"):
+                counted_tx = True
+                sol_buy_total += max(0.0, -sol_d)
+                if actor and actor != creator:
+                    unique_buyers.add(actor)
+                    buyer_tokens[actor] = buyer_tokens.get(actor, 0.0) + max(0.0, tok_d)
+            elif kind == "SELL":
+                counted_tx = True
+                sol_sell_total += max(0.0, sol_d)
+                if actor:
+                    unique_sellers.add(actor)
+                    if actor == creator:
+                        creator_sold = True
+                    if actor in buyer_tokens:
+                        buyer_tokens[actor] = max(0.0, buyer_tokens[actor] + tok_d)
+        if counted_tx:
             valid_trade_count += 1
-            sol_buy_total += max(0.0, -sol_d)
-            if actor and actor != creator:
-                unique_buyers.add(actor)
-                buyer_tokens[actor] = buyer_tokens.get(actor, 0.0) + max(0.0, tok_d)
-        elif kind == "SELL":
-            valid_trade_count += 1
-            sol_sell_total += max(0.0, sol_d)
-            if actor:
-                unique_sellers.add(actor)
-                if actor == creator:
-                    creator_sold = True
-                if actor in buyer_tokens:
-                    buyer_tokens[actor] = max(0.0, buyer_tokens[actor] + tok_d)
 
     total_buyer_float = sum(buyer_tokens.values())
     top_buyer_share_pct = (
@@ -336,6 +361,7 @@ def summarize_mint_cohort(
         "creator": creator,
         "curve_pda": create_info.get("curve_pda"),
         "real_sol_reserves": real_sol,
+        "creator_initial_sol_spent": round(creator_init_sol, 6),
         "external_sol_inflow": external_sol_inflow,
         "complete": (curve_state or {}).get("complete"),
         "unique_buyers": len(unique_buyers),
@@ -343,6 +369,7 @@ def summarize_mint_cohort(
         "valid_trade_count": valid_trade_count,
         "failed_tx_count": failed_count,
         "creator_sold": creator_sold,
+        "sample_complete": sample_complete,
         "top_buyer_share_pct": round(top_buyer_share_pct, 2),
         "decoded_buy_sol": round(sol_buy_total, 4),
         "decoded_sell_sol": round(sol_sell_total, 4),

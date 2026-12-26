@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from collections import OrderedDict
@@ -38,7 +39,8 @@ class JsonHttpClient:
     def _request(self, request: Any) -> Dict[str, Any]:
         if isinstance(request, str):
             request = Request(request)
-        cache_key = request.full_url
+        body_hash = hashlib.sha256(request.data).hexdigest() if getattr(request, "data", None) else ""
+        cache_key = f"{request.get_method()}:{request.full_url}:{body_hash}"
         cached = self._cache.get(cache_key)
         now = time.monotonic()
         if cached and now - cached[0] < self.cache_ttl_seconds:
@@ -65,6 +67,8 @@ class JsonHttpClient:
                 parsed["_cache_hit"] = False
                 if self.cache_ttl_seconds > 0:
                     self._cache[cache_key] = (time.monotonic(), dict(parsed))
+                    while len(self._cache) > 256:
+                        self._cache.popitem(last=False)
                 return parsed
         except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
             raise DataSourceError("GET/POST failed: {}".format(exc)) from exc
@@ -150,14 +154,39 @@ class BnbRpc:
             raise DataSourceError("Invalid eth_gasPrice response")
         return int(response["result"], 16)
 
-    def batch(self, calls: list[Dict[str, Any]]) -> list[Dict[str, Any]]:
+    def batch(self, calls: list[Dict[str, Any]], raise_on_item_error: bool = True) -> list[Dict[str, Any]]:
         """Submit read-only JSON-RPC requests as one HTTP batch (not an atomic EVM call)."""
+        if not calls:
+            return []
         payload = [dict(call, jsonrpc="2.0", id=i + 1) for i, call in enumerate(calls)]
         data = json.dumps(payload, separators=(",", ":")).encode("utf-8")
-        request = Request(self.URL, data=data, headers={"Content-Type": "application/json"})
-        with urlopen(request, timeout=12.0) as response:
-            rows = json.loads(response.read().decode("utf-8"))
+        request = Request(
+            self.URL,
+            data=data,
+            headers={"Content-Type": "application/json", "User-Agent": self.client.user_agent},
+        )
+        try:
+            with urlopen(request, timeout=self.client.timeout) as response:
+                rows = json.loads(response.read().decode("utf-8"))
+        except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+            raise DataSourceError("RPC batch failed: {}".format(exc)) from exc
         if not isinstance(rows, list):
             raise DataSourceError("RPC batch response was not an array")
-        return sorted(rows, key=lambda row: row.get("id", 0))
+        by_id: Dict[int, Dict[str, Any]] = {}
+        expected_ids = set(range(1, len(calls) + 1))
+        for row in rows:
+            if not isinstance(row, dict):
+                raise DataSourceError("RPC batch item was not an object")
+            rid = row.get("id")
+            if not isinstance(rid, int) or rid not in expected_ids:
+                raise DataSourceError("Unexpected RPC batch item id: {}".format(rid))
+            if rid in by_id:
+                raise DataSourceError("Duplicate RPC batch item id: {}".format(rid))
+            if raise_on_item_error and "error" in row:
+                raise DataSourceError("RPC batch item {} error: {}".format(rid, row["error"]))
+            by_id[rid] = row
+        missing = expected_ids - set(by_id)
+        if missing:
+            raise DataSourceError("Missing RPC batch item ids: {}".format(sorted(missing)))
+        return [by_id[i] for i in range(1, len(calls) + 1)]
 

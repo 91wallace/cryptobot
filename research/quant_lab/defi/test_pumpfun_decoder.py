@@ -166,6 +166,42 @@ class PumpFunDecoderTests(unittest.TestCase):
         self.assertEqual(decoded["actor"], trader)
         self.assertAlmostEqual(decoded["sol_delta"], 0.017, places=4)
 
+    def test_composite_multi_buyer_transaction_credits_all_buyers(self):
+        creator = "CreatorX"
+        curve = "CurveX"
+        mint = "MintComposite"
+        tx = {
+            "blockTime": 1_798_260_900,
+            "transaction": {"message": {"accountKeys": [creator, "Buyer1", "Buyer2", curve]}},
+            "meta": {
+                "err": None,
+                "logMessages": [
+                    f"Program {PUMP_FUN_PROGRAM} invoke [1]",
+                    "Program log: Instruction: Buy",
+                ],
+                "preBalances": [5_000_000_000, 2_000_000_000, 2_000_000_000, 1_000_000_000],
+                "postBalances": [4_999_990_000, 1_500_000_000, 1_200_000_000, 2_300_000_000],
+                "preTokenBalances": [
+                    {"mint": mint, "owner": curve, "uiTokenAmount": {"amount": "900000000000000", "decimals": 6}},
+                ],
+                "postTokenBalances": [
+                    {"mint": mint, "owner": curve, "uiTokenAmount": {"amount": "850000000000000", "decimals": 6}},
+                    {"mint": mint, "owner": "Buyer1", "uiTokenAmount": {"amount": "20000000000000", "decimals": 6}},
+                    {"mint": mint, "owner": "Buyer2", "uiTokenAmount": {"amount": "30000000000000", "decimals": 6}},
+                ],
+            },
+        }
+        decoded = decode_pumpfun_trade_tx(tx, mint, curve)
+        self.assertEqual(len(decoded["participants"]), 2)
+        summary = summarize_mint_cohort(
+            {"mint": mint, "creator": creator, "curve_pda": curve, "creator_initial_sol_spent": 0.0},
+            None,
+            [decoded],
+            sample_complete=True,
+        )
+        self.assertEqual(summary["unique_buyers"], 2)
+        self.assertTrue(summary["sample_complete"])
+
 
 if __name__ == "__main__":
     unittest.main()

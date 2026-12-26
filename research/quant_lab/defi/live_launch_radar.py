@@ -27,6 +27,7 @@ from research.quant_lab.defi.onchain_data_engine import (
     PANCAKE_V3_FACTORY,
     PUMP_FUN,
 )
+from research.quant_lab.defi.pumpfun_decoder import decode_pumpfun_create_tx
 
 MAX_AGE_HARD_LIMIT_SECONDS = 180  # Hard ceiling: 3 minutes
 
@@ -147,16 +148,25 @@ class LaunchWindow:
             self._items.pop(key, None)
         return len(expired)
 
-    def visible(self, now_epoch: Optional[float] = None, limit: int = 30) -> list[LaunchEvent]:
+    def visible(
+        self,
+        now_epoch: Optional[float] = None,
+        limit: int = 30,
+        require_chain_time: bool = False,
+    ) -> list[LaunchEvent]:
         now = time.time() if now_epoch is None else now_epoch
         self.prune(now)
         eligible = [
             item
             for item in self._items.values()
-            if self.min_age_seconds <= (now - item.effective_time_epoch) <= self.max_age_seconds
+            if (not require_chain_time or item.event_time_epoch is not None)
+            and self.min_age_seconds <= (now - item.effective_time_epoch) <= self.max_age_seconds
         ]
         eligible.sort(key=lambda item: item.effective_time_epoch, reverse=True)
         return eligible[:limit]
+
+    def unresolved_count(self) -> int:
+        return sum(1 for item in self._items.values() if item.event_time_epoch is None)
 
     def __len__(self) -> int:
         return len(self._items)
@@ -381,6 +391,8 @@ class LiveLaunchRadar:
         limit: int = 25,
         enrich: bool = True,
         no_clear: bool = False,
+        require_chain_time: bool = False,
+        max_pending_enrich: int = 64,
     ):
         self.networks = networks
         self.window = LaunchWindow(
@@ -391,9 +403,14 @@ class LiveLaunchRadar:
         self.limit = limit
         self.enrich = enrich
         self.no_clear = no_clear
+        self.require_chain_time = require_chain_time
+        self.max_pending_enrich = max_pending_enrich
         self.status: dict[str, str] = {net: "connecting" for net in networks}
         self.raw_seen: dict[str, int] = {net: 0 for net in networks}
         self.launches_detected: dict[str, int] = {net: 0 for net in networks}
+        self.rpc_errors: dict[str, int] = {net: 0 for net in networks}
+        self.enrich_dropped: int = 0
+        self._enrich_tasks: set[asyncio.Task[Any]] = set()
         self._slot_time_cache: dict[int, float] = {}
         self._block_time_cache: dict[int, float] = {}
         self._rpc_sem = asyncio.Semaphore(3)
@@ -402,6 +419,15 @@ class LiveLaunchRadar:
         self.solana_rpc = os.environ.get("CRYPTOBOT_SOLANA_RPC", DEFAULT_SOLANA_RPC)
         self.bsc_ws = os.environ.get("CRYPTOBOT_BSC_WS", DEFAULT_BSC_WS)
         self.bsc_rpc = os.environ.get("CRYPTOBOT_BSC_RPC", DEFAULT_BSC_RPC)
+
+    def _spawn_enrich(self, coro: Any) -> None:
+        if len(self._enrich_tasks) >= self.max_pending_enrich:
+            coro.close()
+            self.enrich_dropped += 1
+            return
+        task = asyncio.create_task(coro)
+        self._enrich_tasks.add(task)
+        task.add_done_callback(self._enrich_tasks.discard)
 
     async def _enrich_solana(self, event: LaunchEvent) -> None:
         if not self.enrich:
@@ -421,24 +447,27 @@ class LiveLaunchRadar:
                             {
                                 "encoding": "jsonParsed",
                                 "commitment": "confirmed",
-                                "maxSupportedTransactionVersion": 0,
+                                "maxSupportedTransactionVersion": 1,
                             },
                         ],
                     },
                 )
                 tx_result = resp.get("result")
                 if isinstance(tx_result, dict):
-                    bt = tx_result.get("blockTime")
+                    created = decode_pumpfun_create_tx(tx_result)
+                    bt = (created or {}).get("block_time") or tx_result.get("blockTime")
                     if isinstance(bt, (int, float)):
                         if event.block_or_slot is not None:
                             self._slot_time_cache[event.block_or_slot] = float(bt)
                         self.window.update_event_time(event.event_id, float(bt))
                         resolved_time = True
-                    mint = _extract_solana_mint_from_tx(tx_result)
+                    mint = (created or {}).get("mint") or _extract_solana_mint_from_tx(tx_result)
                     if mint:
                         self.window.update_token(event.event_id, mint)
+                elif resp.get("error"):
+                    self.rpc_errors["solana"] += 1
             except Exception:
-                pass
+                self.rpc_errors["solana"] += 1
 
             if not resolved_time and event.block_or_slot is not None:
                 cached = self._slot_time_cache.get(event.block_or_slot)
@@ -462,8 +491,10 @@ class LiveLaunchRadar:
                             if len(self._slot_time_cache) > 512:
                                 self._slot_time_cache.pop(next(iter(self._slot_time_cache)))
                             self.window.update_event_time(event.event_id, float(val))
+                        elif resp.get("error"):
+                            self.rpc_errors["solana"] += 1
                     except Exception:
-                        pass
+                        self.rpc_errors["solana"] += 1
 
     async def _enrich_bsc(self, event: LaunchEvent) -> None:
         if not self.enrich or event.event_time_epoch is not None or event.block_or_slot is None:
@@ -491,8 +522,10 @@ class LiveLaunchRadar:
                     if len(self._block_time_cache) > 512:
                         self._block_time_cache.pop(next(iter(self._block_time_cache)))
                     self.window.update_event_time(event.event_id, ts)
+                elif resp.get("error"):
+                    self.rpc_errors["bsc"] += 1
             except Exception:
-                pass
+                self.rpc_errors["bsc"] += 1
 
     async def _listen_solana(self) -> None:
         backoff = 1.0
@@ -535,7 +568,7 @@ class LiveLaunchRadar:
                         event = decode_solana_launch_notification(msg, now_epoch)
                         if event and self.window.add(event, now_epoch):
                             self.launches_detected["solana"] += 1
-                            asyncio.create_task(self._enrich_solana(event))
+                            self._spawn_enrich(self._enrich_solana(event))
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
@@ -589,7 +622,7 @@ class LiveLaunchRadar:
                         event = decode_bsc_launch_log(log, now_epoch)
                         if event and self.window.add(event, now_epoch):
                             self.launches_detected["bsc"] += 1
-                            asyncio.create_task(self._enrich_bsc(event))
+                            self._spawn_enrich(self._enrich_bsc(event))
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
@@ -603,15 +636,20 @@ class LiveLaunchRadar:
     def render_table(self, now_epoch: Optional[float] = None) -> str:
         now = time.time() if now_epoch is None else now_epoch
         now_str = datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-        items = self.window.visible(now, limit=self.limit)
+        items = self.window.visible(
+            now,
+            limit=self.limit,
+            require_chain_time=self.require_chain_time,
+        )
+        unresolved = self.window.unresolved_count()
         status_parts = [
-            f"{net}={self.status[net]} (launches={self.launches_detected[net]}, msgs={self.raw_seen[net]})"
+            f"{net}={self.status[net]} (launches={self.launches_detected[net]}, msgs={self.raw_seen[net]}, rpc_err={self.rpc_errors[net]})"
             for net in self.networks
         ]
         lines = [
             f"DeFi Live Launch Radar | {now_str} | Janela: {self.window.min_age_seconds}s..{self.window.max_age_seconds}s (limite rigido <= 180s)",
             "Status: " + " | ".join(status_parts),
-            f"Ativos na janela: {len(items)} (total em memoria: {len(self.window)})",
+            f"Ativos na janela: {len(items)} (total em memoria: {len(self.window)}, sem_ts_cadeia={unresolved}, enrich_drop={self.enrich_dropped})",
             "-" * 116,
             f"{'AGE':>6}  {'SRC':<5}  {'NET':<6}  {'VENUE':<14}  {'SYMBOL/NAME':<18}  {'TOKEN':<44}  {'TX/PAIR':<14}",
             "-" * 116,
@@ -666,9 +704,10 @@ class LiveLaunchRadar:
             self._stop.set()
         finally:
             self._stop.set()
-            for task in tasks:
+            pending_enrich = list(self._enrich_tasks)
+            for task in tasks + pending_enrich:
                 task.cancel()
-            await asyncio.gather(*tasks, return_exceptions=True)
+            await asyncio.gather(*(tasks + pending_enrich), return_exceptions=True)
             if duration_seconds > 0:
                 sys.stdout.write(self.render_table() + "\n")
                 sys.stdout.flush()
@@ -722,6 +761,11 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Nao limpa a tela entre atualizacoes.",
     )
+    parser.add_argument(
+        "--require-chain-time",
+        action="store_true",
+        help="Exibe apenas eventos cujo timestamp on-chain ja foi resolvido.",
+    )
     args = parser.parse_args(argv)
     if args.max_age < 1 or args.max_age > MAX_AGE_HARD_LIMIT_SECONDS:
         parser.error(
@@ -745,6 +789,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         limit=args.limit,
         enrich=not args.no_enrich,
         no_clear=args.no_clear,
+        require_chain_time=args.require_chain_time,
     )
     try:
         asyncio.run(radar.run(duration_seconds=args.duration))

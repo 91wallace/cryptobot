@@ -223,5 +223,57 @@ class LiveLaunchRadarTests(unittest.TestCase):
         self.assertEqual(ev.event_time_epoch, float(launch_ts))
 
 
+    def test_window_require_chain_time_and_enrich_cap(self):
+        from research.quant_lab.defi.live_launch_radar import LiveLaunchRadar
+
+        window = LaunchWindow(max_age_seconds=180)
+        now = 1_700_000_200.0
+        rx_only = LaunchEvent(
+            event_id="solana:rx",
+            network="solana",
+            venue="pump.fun",
+            token="resolving...",
+            symbol="",
+            name="",
+            pair_or_tx="sig-rx",
+            block_or_slot=10,
+            received_at_epoch=now - 2.0,
+        )
+        chained = LaunchEvent(
+            event_id="solana:chain",
+            network="solana",
+            venue="pump.fun",
+            token="MintChain",
+            symbol="",
+            name="",
+            pair_or_tx="sig-chain",
+            block_or_slot=11,
+            received_at_epoch=now - 2.0,
+            event_time_epoch=now - 4.0,
+        )
+        window.add(rx_only, now_epoch=now)
+        window.add(chained, now_epoch=now)
+        self.assertEqual(window.unresolved_count(), 1)
+        self.assertEqual(
+            [e.event_id for e in window.visible(now_epoch=now, require_chain_time=True)],
+            ["solana:chain"],
+        )
+
+        radar = LiveLaunchRadar(networks=["solana"], max_pending_enrich=1)
+
+        async def _dummy():
+            await asyncio.sleep(0.05)
+
+        async def _run():
+            radar._spawn_enrich(_dummy())
+            radar._spawn_enrich(_dummy())
+            self.assertEqual(radar.enrich_dropped, 1)
+            await asyncio.gather(*list(radar._enrich_tasks), return_exceptions=True)
+
+        import asyncio
+
+        asyncio.run(_run())
+
+
 if __name__ == "__main__":
     unittest.main()

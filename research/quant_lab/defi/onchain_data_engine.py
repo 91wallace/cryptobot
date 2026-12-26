@@ -140,7 +140,7 @@ def events_chronological(conn: sqlite3.Connection, network: str) -> list[tuple[A
     """Return decoded-time events first, then unresolved rows ordered by chain position."""
     return conn.execute("""SELECT event_id,event_time_utc,received_at_utc,block_or_slot,raw_json
         FROM events WHERE network=?
-        ORDER BY event_time_utc IS NULL,event_time_utc,block_or_slot,event_id""", (network,)).fetchall()
+        ORDER BY event_time_utc IS NULL,event_time_utc,block_or_slot,id,event_id""", (network,)).fetchall()
 
 
 def record_gap(conn: sqlite3.Connection, network: str, reason: str, detail: str = "") -> None:
@@ -272,6 +272,70 @@ def enrich_event_times(conn: sqlite3.Connection, network: str, limit: int = 100)
     return updated
 
 
+async def _run_network_capture(
+    conn: sqlite3.Connection,
+    name: str,
+    seconds: int,
+    max_events_per_network: int,
+) -> dict[str, Any]:
+    started = utc_now()
+    run_id = "{}-{}".format(name, int(time.time() * 1000))
+    record_run_gaps(conn, name)
+    previous_stop = conn.execute(
+        "SELECT stopped_at_utc FROM capture_runs WHERE network=? AND stopped_at_utc IS NOT NULL ORDER BY stopped_at_utc DESC LIMIT 1",
+        (name,),
+    ).fetchone()
+    if previous_stop and previous_stop[0] < started:
+        record_gap(
+            conn,
+            name,
+            "between_capture_runs",
+            "unobserved interval {} to {}".format(previous_stop[0], started),
+        )
+    conn.execute(
+        "INSERT INTO capture_runs VALUES(?,?,?,?,?,?)",
+        (run_id, name, started, None, "RUNNING", None),
+    )
+    conn.commit()
+    try:
+        endpoint = (
+            os.environ.get("CRYPTOBOT_SOLANA_WS", "wss://api.mainnet-beta.solana.com")
+            if name == "solana"
+            else os.environ.get("CRYPTOBOT_BSC_WS", "wss://bsc-rpc.publicnode.com")
+        )
+        count = await (
+            collect_solana(conn, seconds, endpoint, max_events_per_network)
+            if name == "solana"
+            else collect_bsc(conn, seconds, endpoint, max_events_per_network)
+        )
+        status = "CAPPED" if count >= max_events_per_network else "COMPLETE"
+        detail = None
+        enriched = enrich_event_times(conn, name)
+    except Exception as exc:  # keep failure visible and allow the other network to run
+        count, status, detail, enriched = 0, "FAILED", "{}: {}".format(type(exc).__name__, exc), 0
+        record_gap(conn, name, "capture_error", detail)
+    except asyncio.CancelledError:
+        stopped = utc_now()
+        conn.execute(
+            "UPDATE capture_runs SET stopped_at_utc=?,status=?,detail=? WHERE run_id=?",
+            (stopped, "INTERRUPTED", "capture cancelled; next run will start at live head", run_id),
+        )
+        record_gap(conn, name, "capture_interrupted", "capture stopped at {}".format(stopped))
+        conn.commit()
+        raise
+    conn.execute(
+        "UPDATE capture_runs SET stopped_at_utc=?,status=?,detail=? WHERE run_id=?",
+        (utc_now(), status, detail, run_id),
+    )
+    conn.commit()
+    return {
+        "events_received": count,
+        "event_times_resolved": enriched,
+        "status": status,
+        "detail": detail,
+    }
+
+
 async def run_capture(network: str, seconds: int, db_path: str | Path,
                       max_events_per_network: int = DEFAULT_MAX_EVENTS_PER_NETWORK) -> dict[str, Any]:
     if seconds < 1 or seconds > MAX_CAPTURE_SECONDS:
@@ -280,63 +344,42 @@ async def run_capture(network: str, seconds: int, db_path: str | Path,
         raise ValueError("max events must be 1..100000 per network")
     conn = connect_db(db_path)
     networks = ["solana", "bsc"] if network == "both" else [network]
-    results: dict[str, Any] = {}
-    for name in networks:
-        started = utc_now()
-        run_id = "{}-{}".format(name, int(time.time() * 1000))
-        record_run_gaps(conn, name)
-        previous_stop = conn.execute("SELECT stopped_at_utc FROM capture_runs WHERE network=? AND stopped_at_utc IS NOT NULL ORDER BY stopped_at_utc DESC LIMIT 1",
-                                     (name,)).fetchone()
-        if previous_stop and previous_stop[0] < started:
-            record_gap(conn, name, "between_capture_runs",
-                       "unobserved interval {} to {}".format(previous_stop[0], started))
-        conn.execute("INSERT INTO capture_runs VALUES(?,?,?,?,?,?)",
-                     (run_id, name, started, None, "RUNNING", None))
-        conn.commit()
-        try:
-            endpoint = (os.environ.get("CRYPTOBOT_SOLANA_WS", "wss://api.mainnet-beta.solana.com")
-                        if name == "solana" else
-                        os.environ.get("CRYPTOBOT_BSC_WS", "wss://bsc-rpc.publicnode.com"))
-            count = await (collect_solana(conn, seconds, endpoint, max_events_per_network) if name == "solana"
-                           else collect_bsc(conn, seconds, endpoint, max_events_per_network))
-            status = "CAPPED" if count >= max_events_per_network else "COMPLETE"
-            detail = None
-            enriched = enrich_event_times(conn, name)
-        except Exception as exc:  # keep failure visible and allow the other network to run
-            count, status, detail = 0, "FAILED", "{}: {}".format(type(exc).__name__, exc)
-            record_gap(conn, name, "capture_error", detail)
-        except asyncio.CancelledError:
-            stopped = utc_now()
-            conn.execute("UPDATE capture_runs SET stopped_at_utc=?,status=?,detail=? WHERE run_id=?",
-                         (stopped, "INTERRUPTED", "capture cancelled; next run will start at live head", run_id))
-            record_gap(conn, name, "capture_interrupted", "capture stopped at {}".format(stopped))
-            conn.commit()
-            conn.close()
-            raise
-        conn.execute("UPDATE capture_runs SET stopped_at_utc=?,status=?,detail=? WHERE run_id=?",
-                     (utc_now(), status, detail, run_id))
-        conn.commit()
-        results[name] = {"events_received": count, "event_times_resolved": enriched if status != "FAILED" else 0,
-                         "status": status, "detail": detail}
-    total = conn.execute("SELECT COUNT(*) FROM events").fetchone()[0]
-    conn.close()
+    try:
+        coros = [_run_network_capture(conn, name, seconds, max_events_per_network) for name in networks]
+        outputs = await asyncio.gather(*coros)
+        results = dict(zip(networks, outputs))
+        total = conn.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+    finally:
+        conn.close()
     return {"db": str(db_path), "requested_seconds_per_network": seconds,
             "network_results": results, "unique_events_total": total}
 
 
 def inspect_db(path: str | Path) -> dict[str, Any]:
-    conn = connect_db(path)
-    counts = conn.execute("SELECT network,COUNT(*),MIN(received_at_utc),MAX(received_at_utc) FROM events GROUP BY network").fetchall()
-    gaps = conn.execute("SELECT network,COUNT(*) FROM collection_gaps GROUP BY network").fetchall()
-    integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
-    samples = conn.execute("""SELECT network,COUNT(*),SUM(length(raw_json)),AVG(length(raw_json)),
-        SUM(event_time_utc IS NULL),MIN(received_at_utc),MAX(received_at_utc)
-        FROM events GROUP BY network""").fetchall()
-    conn.close()
     db_path = Path(path)
+    if not db_path.exists():
+        return {
+            "db_exists": False,
+            "events_by_network": [],
+            "gaps_by_network": [],
+            "raw_payload_stats_by_network": [],
+            "sqlite_integrity_check": "MISSING_DB",
+            "file_bytes": {suffix: 0 for suffix in ("", "-wal", "-shm")},
+            "total_file_bytes": 0,
+        }
+    conn = sqlite3.connect(f"file:{db_path.resolve()}?mode=ro", uri=True)
+    try:
+        counts = conn.execute("SELECT network,COUNT(*),MIN(received_at_utc),MAX(received_at_utc) FROM events GROUP BY network").fetchall()
+        gaps = conn.execute("SELECT network,COUNT(*) FROM collection_gaps GROUP BY network").fetchall()
+        integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
+        samples = conn.execute("""SELECT network,COUNT(*),SUM(length(raw_json)),AVG(length(raw_json)),
+            SUM(event_time_utc IS NULL),MIN(received_at_utc),MAX(received_at_utc)
+            FROM events GROUP BY network""").fetchall()
+    finally:
+        conn.close()
     file_sizes = {suffix: (Path(str(db_path) + suffix).stat().st_size if Path(str(db_path) + suffix).exists() else 0)
                   for suffix in ("", "-wal", "-shm")}
-    return {"events_by_network": counts, "gaps_by_network": gaps,
+    return {"db_exists": True, "events_by_network": counts, "gaps_by_network": gaps,
             "raw_payload_stats_by_network": samples, "sqlite_integrity_check": integrity,
             "file_bytes": file_sizes, "total_file_bytes": sum(file_sizes.values())}
 
