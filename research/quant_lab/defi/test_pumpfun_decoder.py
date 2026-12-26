@@ -38,6 +38,11 @@ class PumpFunDecoderTests(unittest.TestCase):
         self.assertIsNone(decode_bonding_curve_account(b"\x00" * 60))
         self.assertIsNone(decode_bonding_curve_account(BONDING_CURVE_DISCRIMINATOR + b"\x00" * 10))
 
+        # Zero-lamport Mayhem/custom curve guard: r_sol=5.32 but account only holds rent (0.00086 SOL)
+        mayhem = decode_bonding_curve_account(_make_curve_b64(r_sol=5.32), account_lamports=860_050)
+        self.assertIsNotNone(mayhem)
+        self.assertEqual(mayhem["real_sol_reserves"], 0.0)
+
     def test_decode_create_tx_with_dev_buy(self):
         creator = "CreatorWallet111"
         curve = "CurvePDA111"

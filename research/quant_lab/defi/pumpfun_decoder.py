@@ -24,7 +24,10 @@ SOL_QUOTES = {
 }
 
 
-def decode_bonding_curve_account(raw_data: bytes | str) -> Optional[dict[str, Any]]:
+def decode_bonding_curve_account(
+    raw_data: bytes | str,
+    account_lamports: Optional[int] = None,
+) -> Optional[dict[str, Any]]:
     """Decode a Pump.fun BondingCurve account from raw bytes or base64 string."""
     if isinstance(raw_data, str):
         try:
@@ -42,6 +45,10 @@ def decode_bonding_curve_account(raw_data: bytes | str) -> Optional[dict[str, An
     v_tok, v_sol, r_tok, r_sol, total_sup, complete = struct.unpack_from("<QQQQQ?", raw, 8)
     v_sol_f = v_sol / LAMPORTS_PER_SOL
     r_sol_f = r_sol / LAMPORTS_PER_SOL
+    if account_lamports is not None:
+        # Guard against zero-lamport Mayhem/custom curves where r_sol field != actual SOL held
+        max_real_sol = max(0.0, (int(account_lamports) / LAMPORTS_PER_SOL) - 0.002)
+        r_sol_f = min(r_sol_f, max_real_sol)
     v_tok_f = v_tok / 1_000_000.0
     r_tok_f = r_tok / 1_000_000.0
     implied_price_sol = (v_sol_f / v_tok_f) if v_tok_f > 0 else 0.0
@@ -57,6 +64,7 @@ def decode_bonding_curve_account(raw_data: bytes | str) -> Optional[dict[str, An
         "virtual_sol_reserves": round(v_sol_f, 6),
         "real_token_reserves": r_tok_f,
         "real_sol_reserves": round(r_sol_f, 6),
+        "account_sol_lamports": account_lamports,
         "implied_price_sol": implied_price_sol,
         "progress_pct": round(progress_pct, 2),
         "complete": bool(complete),
