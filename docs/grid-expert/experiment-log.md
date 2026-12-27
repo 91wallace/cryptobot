@@ -40,3 +40,12 @@
   - `ETH`: `L10 +76.12% (Sh 1.96)`, `Fixed8 +74.95% (Sh 1.92)`, `DynCap8 +69.95% (DD -23.48%, Sh 1.95)`, `D2_L10 +28.84% (Sh 0.91)` (todos `cb=False`).
   - `BNB`: `L10 +41.00% (Sh 1.50)`, `DynCap8 +31.45% (DD -18.16%, Sh 1.37)`, `Fixed8 +27.92% (Sh 1.08)`, `D2_L10 -12.31% (cb=True)`.
   - `BTC`: **`DynCap8 +33.37% (DD -15.65%, Sh 1.47)`** vs `L10 +21.23% (Sh 0.98)`, `Fixed8 +15.14% (Sh 0.76)`, `D2_L10 -0.67% (DD -17.55%, Sh 0.0, cb=False)`.
+
+## Fork Shadow H V1.10 (`shadow_h_v1_10` / `v1.10.0-live`) — Correcoes Operacionais e Risco
+- **Baseline Preservada (Inalterada):** `shadow_h_l10_fixed8` (`tools/grid_live_runner.py`, `v1.0.0-live`) mantida intacta para comparacao e rollback (em execucao ao vivo na KuCoin Futures em `oracle-vm`, `SOL/USDT:USDT`).
+- **Novo Fork (`tools/grid_live_runner_v1_10.py`, `V1.10` / `1.10.0-live`):**
+  - Deduplicacao de `postOnly` entry skips (evita repeticao de eventos `post_only_skipped` a cada 30s — 10.755 ocorrencias na v1.0.0 em 7,5 dias).
+  - Recuperacao passiva de Take Profit (`out_*`) que cruzou o BBO (`tp_reprice_count`, `postOnly + reduceOnly` no `best_bid`/`best_ask`) em vez de deixar slot lucrativo sem ordem de saida.
+  - Paridade exata de `ATR(14)` Wilder (`engine._calc_atr`) no lugar de SMA, janela `4h` de 60 dias, limites dinamicos `limits.amount.min`/`cost.min` por par e guarda completa de risco (`max_exposure <= 3.0x`, `max_margin_util <= 85%`, `min_liq_dist >= 15%`).
+  - Contabilidade de `realized_pnl_usdt`, `fees_paid_usdt`, `unrealized_pnl_usdt`, limpeza de `ccxt.OrderNotFound` e deteccao de drift contra `fetch_positions`, com modos `fixed` e `dyncap8`.
+  - Validacao multi-par <= 90 dias concluida no Kaggle (`wallaceghiraldelli/shadow-h-v1-10-multipair-90d`, 12 pares KuCoin Futures `2026-09-28 -> 2026-12-27`, `89.78d`): em `$33.07`, `V1.10 Fixed` obteve `6/8` lucrativos (`+10.47%` media, `DD -17.79%`) e `V1.10 DynCap8` habilitou `11/12` pares (`8/11` lucrativos, `SOL +9.31%`, `ETH +8.20%`, `BNB +8.53%`); em `$100.00`, `V1.10 Fixed` fechou `9/11` lucrativos (`+9.62%` media, `NEAR +78.61%`, `SOL +16.81%`, `SUI +12.86%`, `ETH +8.86%`, `BNB +7.56%`), com reducao >97% nos skips repetidos (`16.009 -> 413`). Ver `research/quant_lab/reports/shadow-h-v1-10-multipair-90d-20261227.md`.
