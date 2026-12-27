@@ -82,105 +82,121 @@ STRATEGY_META: Dict[str, str] = {
 }
 
 
-def _ensure_yfinance() -> Any:
-    """Ensure yfinance >= 1.0 and curl_cffi are available before importing."""
-    import importlib.metadata
-
-    need_install = False
+def _ensure_curl_cffi_session() -> Any:
+    """Return a curl_cffi chrome-impersonated session (installing only curl_cffi if missing)."""
     try:
-        ver_yf = importlib.metadata.version("yfinance")
-        importlib.metadata.version("curl_cffi")
-        if int(ver_yf.split(".")[0]) < 1:
-            need_install = True
-    except Exception:
-        need_install = True
-
-    if need_install:
-        print("Installing/upgrading yfinance + curl_cffi for Kaggle Yahoo Finance session...", flush=True)
+        from curl_cffi import requests as c_req
+    except ImportError:
+        print("Installing curl_cffi for Yahoo Finance TLS session...", flush=True)
         subprocess.check_call(
-            [sys.executable, "-m", "pip", "install", "-q", "--upgrade", "--no-cache-dir", "yfinance", "curl_cffi"]
+            [sys.executable, "-m", "pip", "install", "-q", "curl_cffi"],
+            timeout=60,
         )
-    import yfinance as yf
-    return yf
+        from curl_cffi import requests as c_req
+
+    sess = c_req.Session(impersonate="chrome")
+    try:
+        sess.get("https://fc.yahoo.com", timeout=8)
+    except Exception:
+        pass
+    return sess
 
 
-def _extract_yf_ticker_dict(df_t: pd.DataFrame, ticker: str) -> Dict[str, Any]:
-    if df_t is None or df_t.empty:
-        raise RuntimeError(f"Empty DataFrame for {ticker}")
-    req_cols = ["Close", "Adj Close"]
-    for c in req_cols:
-        if c not in df_t.columns:
-            raise RuntimeError(f"Missing column {c} for {ticker}")
-    sub = df_t.dropna(subset=["Close", "Adj Close"]).copy()
-    sub = sub[(sub["Close"] > 0.0) & (sub["Adj Close"] > 0.0)]
-    if len(sub) < 30:
-        raise RuntimeError(f"Insufficient valid rows for {ticker}: {len(sub)}")
+def _parse_yahoo_chart_payload(payload: Dict[str, Any], ticker: str) -> Dict[str, Any]:
+    chart = payload.get("chart") or {}
+    if chart.get("error"):
+        raise RuntimeError(f"Yahoo chart error for {ticker}: {chart['error']}")
+    res_list = chart.get("result") or []
+    if not res_list:
+        raise RuntimeError(f"Empty Yahoo result for {ticker}")
 
-    c_arr = sub["Close"].to_numpy(dtype=np.float64)
-    a_arr = sub["Adj Close"].to_numpy(dtype=np.float64)
-    o_raw = sub["Open"].to_numpy(dtype=np.float64) if "Open" in sub.columns else c_arr.copy()
-    h_raw = sub["High"].to_numpy(dtype=np.float64) if "High" in sub.columns else np.maximum(o_raw, c_arr)
-    l_raw = sub["Low"].to_numpy(dtype=np.float64) if "Low" in sub.columns else np.minimum(o_raw, c_arr)
+    res = res_list[0]
+    meta = res.get("meta") or {}
+    gmtoffset = int(meta.get("gmtoffset", -18000))
+    ts_list = res.get("timestamp") or []
+    quote = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+    adj_list = (((res.get("indicators") or {}).get("adjclose") or [{}])[0]).get("adjclose") or []
 
-    o_arr = np.where(np.isfinite(o_raw) & (o_raw > 0.0), o_raw, c_arr)
-    h_arr = np.maximum(np.where(np.isfinite(h_raw) & (h_raw > 0.0), h_raw, c_arr), np.maximum(o_arr, c_arr))
-    l_arr = np.minimum(np.where(np.isfinite(l_raw) & (l_raw > 0.0), l_raw, c_arr), np.minimum(o_arr, c_arr))
+    opens = quote.get("open") or []
+    highs = quote.get("high") or []
+    lows = quote.get("low") or []
+    closes = quote.get("close") or []
 
-    dates = [pd.Timestamp(idx).strftime("%Y-%m-%d") for idx in sub.index]
-    # Deduplicate dates preserving order
-    keep_idx: List[int] = []
-    seen = set()
-    for pos, d in enumerate(dates):
-        if d not in seen:
-            seen.add(d)
-            keep_idx.append(pos)
+    dates: List[str] = []
+    o_arr: List[float] = []
+    h_arr: List[float] = []
+    l_arr: List[float] = []
+    c_arr: List[float] = []
+    a_arr: List[float] = []
+    seen_dates = set()
+
+    for i, ts in enumerate(ts_list):
+        c_val = closes[i] if i < len(closes) else None
+        a_val = adj_list[i] if i < len(adj_list) else None
+        if c_val is None or a_val is None or not (math.isfinite(c_val) and math.isfinite(a_val)):
+            continue
+        if c_val <= 0.0 or a_val <= 0.0:
+            continue
+        o_val = opens[i] if i < len(opens) and opens[i] is not None and opens[i] > 0 else c_val
+        h_val = highs[i] if i < len(highs) and highs[i] is not None and highs[i] > 0 else max(o_val, c_val)
+        l_val = lows[i] if i < len(lows) and lows[i] is not None and lows[i] > 0 else min(o_val, c_val)
+        dt_str = datetime.fromtimestamp(int(ts) + gmtoffset, tz=timezone.utc).strftime("%Y-%m-%d")
+        if dt_str in seen_dates:
+            continue
+        seen_dates.add(dt_str)
+        dates.append(dt_str)
+        o_arr.append(float(o_val))
+        h_arr.append(float(max(h_val, o_val, c_val)))
+        l_arr.append(float(min(l_val, o_val, c_val)))
+        c_arr.append(float(c_val))
+        a_arr.append(float(a_val))
+
+    if len(dates) < 30:
+        raise RuntimeError(f"Insufficient rows for {ticker}: {len(dates)}")
 
     return {
         "ticker": ticker,
-        "dates": [dates[k] for k in keep_idx],
-        "open": o_arr[keep_idx],
-        "high": h_arr[keep_idx],
-        "low": l_arr[keep_idx],
-        "close": c_arr[keep_idx],
-        "adj_close": a_arr[keep_idx],
+        "dates": dates,
+        "open": np.asarray(o_arr, dtype=np.float64),
+        "high": np.asarray(h_arr, dtype=np.float64),
+        "low": np.asarray(l_arr, dtype=np.float64),
+        "close": np.asarray(c_arr, dtype=np.float64),
+        "adj_close": np.asarray(a_arr, dtype=np.float64),
     }
 
 
 def fetch_all_tickers_yfinance(tickers: List[str], start_date: str = "2007-02-01") -> Dict[str, Dict[str, Any]]:
-    """Fetch all required tickers once via yfinance (curl_cffi session) with fallback per ticker."""
-    yf = _ensure_yfinance()
+    """Fetch all required tickers directly via curl_cffi Yahoo v8 (fast fail if IP blocked)."""
+    sess = _ensure_curl_cffi_session()
+    p1 = int(datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
+    p2 = int(time.time()) + 86400
+    params = urlencode({
+        "period1": p1,
+        "period2": p2,
+        "interval": "1d",
+        "events": "div,splits",
+        "includeAdjustedClose": "true",
+    })
     raw_map: Dict[str, Dict[str, Any]] = {}
-    print(f"Fetching {len(tickers)} ETFs in batch via yfinance ({start_date} -> latest)...", flush=True)
-    try:
-        bulk = yf.download(
-            tickers,
-            start=start_date,
-            auto_adjust=False,
-            group_by="ticker",
-            progress=False,
-            threads=False,
-        )
-        if bulk is not None and not bulk.empty:
-            for t in tickers:
-                try:
-                    df_t = bulk[t] if isinstance(bulk.columns, pd.MultiIndex) and t in bulk.columns.get_level_values(0) else bulk
-                    raw_map[t] = _extract_yf_ticker_dict(df_t, t)
-                except Exception:
-                    pass
-    except Exception as exc:
-        print(f"Batch yf.download warning: {exc}", flush=True)
-
-    missing = [t for t in tickers if t not in raw_map]
-    for t in missing:
-        time.sleep(2.5)
-        try:
-            df_t = yf.download(t, start=start_date, auto_adjust=False, progress=False, threads=False)
-            if isinstance(df_t.columns, pd.MultiIndex):
-                df_t = df_t.droplevel(1, axis=1) if df_t.columns.nlevels > 1 else df_t
-            raw_map[t] = _extract_yf_ticker_dict(df_t, t)
-        except Exception:
-            raw_map[t] = fetch_yahoo_daily(t, start_date=start_date, min_interval=2.0)
-
+    for t in tickers:
+        last_err: Optional[Exception] = None
+        for attempt in range(2):
+            host = YAHOO_HOSTS[attempt % len(YAHOO_HOSTS)]
+            url = f"{host}/v8/finance/chart/{t}?{params}"
+            try:
+                time.sleep(0.6)
+                resp = sess.get(url, timeout=12)
+                if resp.status_code != 200:
+                    raise RuntimeError(f"HTTP {resp.status_code}")
+                parsed = _parse_yahoo_chart_payload(resp.json(), t)
+                raw_map[t] = parsed
+                print(f"  Fetched {t}: {len(parsed['dates'])}d ({parsed['dates'][0]}->{parsed['dates'][-1]})", flush=True)
+                break
+            except Exception as exc:
+                last_err = exc
+                time.sleep(1.5)
+        if t not in raw_map:
+            raise RuntimeError(f"Failed to fetch {t} via curl_cffi Yahoo v8: {last_err}")
     return raw_map
 
 
