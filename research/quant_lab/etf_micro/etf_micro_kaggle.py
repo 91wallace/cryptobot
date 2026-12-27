@@ -20,6 +20,8 @@ import http.client
 import json
 import math
 import socket
+import subprocess
+import sys
 import time
 import traceback
 from datetime import datetime, timedelta, timezone
@@ -78,6 +80,122 @@ STRATEGY_META: Dict[str, str] = {
     "RP_4ASSET_MONTHLY": "RiskParity",
     "RP_TREND_4ASSET": "RiskParity",
 }
+
+
+def _ensure_yfinance() -> Any:
+    """Ensure yfinance >= 1.0 and curl_cffi are available before importing."""
+    import importlib.metadata
+
+    need_install = False
+    try:
+        ver_yf = importlib.metadata.version("yfinance")
+        importlib.metadata.version("curl_cffi")
+        if int(ver_yf.split(".")[0]) < 1:
+            need_install = True
+    except Exception:
+        need_install = True
+
+    if need_install:
+        print("Installing/upgrading yfinance + curl_cffi for Kaggle Yahoo Finance session...", flush=True)
+        subprocess.check_call(
+            [sys.executable, "-m", "pip", "install", "-q", "--upgrade", "--no-cache-dir", "yfinance", "curl_cffi"]
+        )
+    import yfinance as yf
+    return yf
+
+
+def _extract_yf_ticker_dict(df_t: pd.DataFrame, ticker: str) -> Dict[str, Any]:
+    if df_t is None or df_t.empty:
+        raise RuntimeError(f"Empty DataFrame for {ticker}")
+    req_cols = ["Close", "Adj Close"]
+    for c in req_cols:
+        if c not in df_t.columns:
+            raise RuntimeError(f"Missing column {c} for {ticker}")
+    sub = df_t.dropna(subset=["Close", "Adj Close"]).copy()
+    sub = sub[(sub["Close"] > 0.0) & (sub["Adj Close"] > 0.0)]
+    if len(sub) < 30:
+        raise RuntimeError(f"Insufficient valid rows for {ticker}: {len(sub)}")
+
+    c_arr = sub["Close"].to_numpy(dtype=np.float64)
+    a_arr = sub["Adj Close"].to_numpy(dtype=np.float64)
+    o_raw = sub["Open"].to_numpy(dtype=np.float64) if "Open" in sub.columns else c_arr.copy()
+    h_raw = sub["High"].to_numpy(dtype=np.float64) if "High" in sub.columns else np.maximum(o_raw, c_arr)
+    l_raw = sub["Low"].to_numpy(dtype=np.float64) if "Low" in sub.columns else np.minimum(o_raw, c_arr)
+
+    o_arr = np.where(np.isfinite(o_raw) & (o_raw > 0.0), o_raw, c_arr)
+    h_arr = np.maximum(np.where(np.isfinite(h_raw) & (h_raw > 0.0), h_raw, c_arr), np.maximum(o_arr, c_arr))
+    l_arr = np.minimum(np.where(np.isfinite(l_raw) & (l_raw > 0.0), l_raw, c_arr), np.minimum(o_arr, c_arr))
+
+    dates = [pd.Timestamp(idx).strftime("%Y-%m-%d") for idx in sub.index]
+    # Deduplicate dates preserving order
+    keep_idx: List[int] = []
+    seen = set()
+    for pos, d in enumerate(dates):
+        if d not in seen:
+            seen.add(d)
+            keep_idx.append(pos)
+
+    return {
+        "ticker": ticker,
+        "dates": [dates[k] for k in keep_idx],
+        "open": o_arr[keep_idx],
+        "high": h_arr[keep_idx],
+        "low": l_arr[keep_idx],
+        "close": c_arr[keep_idx],
+        "adj_close": a_arr[keep_idx],
+    }
+
+
+def fetch_all_tickers_yfinance(tickers: List[str], start_date: str = "2007-02-01") -> Dict[str, Dict[str, Any]]:
+    """Fetch all required tickers once via yfinance (curl_cffi session) with fallback per ticker."""
+    yf = _ensure_yfinance()
+    raw_map: Dict[str, Dict[str, Any]] = {}
+    print(f"Fetching {len(tickers)} ETFs in batch via yfinance ({start_date} -> latest)...", flush=True)
+    try:
+        bulk = yf.download(
+            tickers,
+            start=start_date,
+            auto_adjust=False,
+            group_by="ticker",
+            progress=False,
+            threads=False,
+        )
+        if bulk is not None and not bulk.empty:
+            for t in tickers:
+                try:
+                    df_t = bulk[t] if isinstance(bulk.columns, pd.MultiIndex) and t in bulk.columns.get_level_values(0) else bulk
+                    raw_map[t] = _extract_yf_ticker_dict(df_t, t)
+                except Exception:
+                    pass
+    except Exception as exc:
+        print(f"Batch yf.download warning: {exc}", flush=True)
+
+    missing = [t for t in tickers if t not in raw_map]
+    for t in missing:
+        time.sleep(2.5)
+        try:
+            df_t = yf.download(t, start=start_date, auto_adjust=False, progress=False, threads=False)
+            if isinstance(df_t.columns, pd.MultiIndex):
+                df_t = df_t.droplevel(1, axis=1) if df_t.columns.nlevels > 1 else df_t
+            raw_map[t] = _extract_yf_ticker_dict(df_t, t)
+        except Exception:
+            raw_map[t] = fetch_yahoo_daily(t, start_date=start_date, min_interval=2.0)
+
+    return raw_map
+
+
+def slice_ticker_from_date(item: Dict[str, Any], start_date: str) -> Dict[str, Any]:
+    dates = item["dates"]
+    idx0 = next((i for i, d in enumerate(dates) if d >= start_date), len(dates))
+    return {
+        "ticker": item["ticker"],
+        "dates": dates[idx0:],
+        "open": item["open"][idx0:],
+        "high": item["high"][idx0:],
+        "low": item["low"][idx0:],
+        "close": item["close"][idx0:],
+        "adj_close": item["adj_close"][idx0:],
+    }
 
 
 def fetch_yahoo_daily(
@@ -977,8 +1095,10 @@ def run_walk_forward(
 
 def run_full_study() -> Dict[str, Any]:
     t0 = time.perf_counter()
-    print("1/4 Downloading Long History (2007-2026) US Liquid ETFs from Yahoo Finance...", flush=True)
-    raw_long = {t: fetch_yahoo_daily(t, start_date="2007-02-01") for t in LONG_UNIVERSE}
+    print("1/4 Downloading Long & Modern US Liquid ETFs (single 10-ticker batch)...", flush=True)
+    all_tickers = sorted(set(LONG_UNIVERSE) | set(MODERN_UNIVERSE))
+    raw_all = fetch_all_tickers_yfinance(all_tickers, start_date="2007-02-01")
+    raw_long = {t: raw_all[t] for t in LONG_UNIVERSE}
     aligned_long = align_universe_data(raw_long, LONG_UNIVERSE)
     dates_long = aligned_long["dates"]
     warmup_long = 252
@@ -1079,8 +1199,8 @@ def run_full_study() -> Dict[str, Any]:
 
     wf_res = run_walk_forward(dates_eval_long, daily_rets_c1_net, active_names, cash_r, spy_r, initial_train_years=5)
 
-    print("3/4 Downloading Modern Retail Parity (2020-2026: VOO + SGOV) & 90-day zoom...", flush=True)
-    raw_mod = {t: fetch_yahoo_daily(t, start_date="2020-05-26") for t in MODERN_UNIVERSE}
+    print("3/4 Slicing Modern Retail Parity (2020-2026: VOO + SGOV) & 90-day zoom...", flush=True)
+    raw_mod = {t: slice_ticker_from_date(raw_all[t], "2020-05-26") for t in MODERN_UNIVERSE}
     aligned_mod = align_universe_data(raw_mod, MODERN_UNIVERSE)
     dates_mod = aligned_mod["dates"]
     warmup_mod = 252
