@@ -238,6 +238,16 @@
     }
   },
   "complementary_research_modules": {
+    "DEFI_ARBITRAGE_D01": {
+      "method": "Public-price arbitrage across DEXes, pools, routes and chains; atomic execution when state-consistent simulation is available",
+      "trigger": "New market data, complete historical pool states, atomic simulation, or materially different economic hypothesis",
+      "status": "EDGE_NOT_DEMONSTRATED_IN_PILOT; RETAINED_NO_REPEAT_OF_SAME_QUOTES"
+    },
+    "DEFI_PANCAKE_V3_CLMM_D06": {
+      "method": "Unhedged concentrated liquidity provision (CLMM V3) on PancakeSwap V3 blue-chip pools (USDT/BTCB 0.05% +-15%, USDT/WBNB 0.01% +-5%)",
+      "trigger": "Kaggle 180d multi-regime study passed (27/100 variants positive alpha in H1 bull + H2 crash); prospective feeGrowthGlobal paper monitor next",
+      "status": "READY_FOR_PAPER_VALIDATION; SEE_D06_STATUS_AND_DEFI_D06_CLMM_180D_REPORT"
+    },
     "REGIME_SWITCHING": {
       "method": "Causal observable regime labels",
       "trigger": "Repeated candidate instability across volatility/trend regimes",
@@ -312,11 +322,6 @@
       "method": "Delta-hedged implied-versus-realized volatility premium with option surface and costs",
       "trigger": "Historical options IV/Greeks/quotes are available without paid data",
       "status": "REGISTERED_OPTIONS_SURFACE_UNAVAILABLE"
-    },
-    "DEFI_ARBITRAGE_D01": {
-      "method": "Public-price arbitrage across DEXes, pools, routes and chains; atomic execution when state-consistent simulation is available",
-      "trigger": "New market data, complete historical pool states, atomic simulation, or materially different economic hypothesis",
-      "status": "EDGE_NOT_DEMONSTRATED_IN_PILOT; RETAINED_NO_REPEAT_OF_SAME_QUOTES"
     }
   },
   "tsmom_lookbacks": {

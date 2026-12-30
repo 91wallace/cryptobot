@@ -1,0 +1,85 @@
+{
+  "candidate_id": "D06-BSC-PANCAKE-V3-CLMM-UNHEDGED-001",
+  "status": "READY_FOR_PAPER_VALIDATION",
+  "frozen_utc": "2026-12-27T04:05:00Z",
+  "venue": "PancakeSwap V3 (BNB Smart Chain)",
+  "strategy_type": "Unhedged Concentrated Liquidity Provision (CLMM V3)",
+  "validation_source": {
+    "kaggle_kernel": "wallaceghiraldelli/d06-pancakeswap-v3-unhedged-clmm-180d",
+    "kaggle_version": 2,
+    "script": "research/quant_lab/defi/d06_kaggle_180d.py",
+    "report": "research/quant_lab/reports/defi-d06-clmm-180d-20261227.md",
+    "window_hours": 4320,
+    "window_utc": ["2026-06-30T04+00:00", "2026-12-27T03+00:00"],
+    "capital_simulated_usd": 1000.0
+  },
+  "approved_configurations": [
+    {
+      "rank": 1,
+      "pool": "USDT/BTCB 0.05%",
+      "pool_address": "0x46cf1cf8c69595804ba91dfdd8d6b960c9b0a7c4",
+      "fee_tier_pct": 0.05,
+      "band_width_pct": 15.0,
+      "rebalance_policy_primary": "immediate",
+      "metrics_180d_primary": {
+        "rebalances": 5,
+        "in_range_pct": 99.94,
+        "fees_earned_usd": 626.94,
+        "rebalance_costs_usd": 1.66,
+        "net_lp_pnl_usd": 373.20,
+        "net_lp_pnl_pct": 37.32,
+        "hodl_50_50_pnl_usd": -86.93,
+        "alpha_vs_hodl_usd": 460.13,
+        "alpha_vs_hodl_pct": 46.01,
+        "max_drawdown_pct": 16.83,
+        "h1_90d_net_pnl_usd": 336.13,
+        "h1_90d_alpha_vs_hodl_usd": 137.41,
+        "h2_90d_net_pnl_usd": -4.58,
+        "h2_90d_alpha_vs_hodl_usd": 199.83
+      },
+      "rebalance_policy_anti_whipsaw_alt": "cooldown_12h_buf3",
+      "metrics_180d_alt": {
+        "rebalances": 5,
+        "in_range_pct": 98.11,
+        "fees_earned_usd": 611.63,
+        "rebalance_costs_usd": 1.59,
+        "net_lp_pnl_usd": 284.48,
+        "net_lp_pnl_pct": 28.45,
+        "alpha_vs_hodl_usd": 371.41,
+        "max_drawdown_pct": 18.62,
+        "h1_90d_net_pnl_usd": 320.25,
+        "h2_90d_net_pnl_usd": 19.33
+      }
+    },
+    {
+      "rank": 2,
+      "pool": "USDT/WBNB 0.01%",
+      "pool_address": "0x172fcd41e0913e95784454622d1c3724f546f849",
+      "fee_tier_pct": 0.01,
+      "band_width_pct": 5.0,
+      "rebalance_policy_primary": "immediate",
+      "metrics_180d_primary": {
+        "rebalances": 27,
+        "in_range_pct": 99.59,
+        "fees_earned_usd": 692.88,
+        "rebalance_costs_usd": 3.69,
+        "net_lp_pnl_usd": 284.24,
+        "net_lp_pnl_pct": 28.42,
+        "hodl_50_50_pnl_usd": -78.08,
+        "alpha_vs_hodl_usd": 362.32,
+        "alpha_vs_hodl_pct": 36.23,
+        "max_drawdown_pct": 15.12,
+        "h1_90d_net_pnl_usd": 352.31,
+        "h1_90d_alpha_vs_hodl_usd": 155.97,
+        "h2_90d_net_pnl_usd": -70.18,
+        "h2_90d_alpha_vs_hodl_usd": 126.86
+      }
+    }
+  ],
+  "limitations": [
+    "Fee share over 180d uses current on-chain liquidity() / slot0() with a conservative 25% total-TVL floor.",
+    "Simulation runs on 1h OHLCV closes rather than tick-by-tick swaps.",
+    "Unhedged LP carries spot drawdown exposure in severe bear markets, cushioned by V3 fee income."
+  ],
+  "paper_validation_required": true
+}

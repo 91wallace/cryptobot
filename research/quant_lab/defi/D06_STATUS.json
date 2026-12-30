@@ -1,0 +1,28 @@
+{
+  "experiment_family": "D06_PANCAKE_V3_CLMM",
+  "updated_utc": "2026-12-27T04:05:00Z",
+  "classification": "READY_FOR_PAPER_VALIDATION",
+  "profitable_in_180d_validation": true,
+  "interpretation": "Unhedged Concentrated Liquidity (CLMM V3) on PancakeSwap V3 blue-chip pools USDT/BTCB 0.05% (+-15% band) and USDT/WBNB 0.01% (+-5% band) demonstrated consistent positive net return and positive alpha above 50/50 HODL across both 90-day halves (H1 +39% bull and H2 -40% crash) over 180 days (4320h). ETH/USDT 0.01% failed to beat HODL and is excluded.",
+  "catalog_status": "PROMOTED_TO_PAPER_VALIDATION",
+  "kaggle_validation": {
+    "kernel_ref": "wallaceghiraldelli/d06-pancakeswap-v3-unhedged-clmm-180d",
+    "version": 2,
+    "hours_per_pool": 4320,
+    "window_utc": "2026-06-30T04:00:00Z -> 2026-12-27T03:00:00Z",
+    "variants_tested": 100,
+    "consistent_positive_alpha_variants": 27
+  },
+  "promoted_candidates": [
+    "research/quant_lab/defi/D06_CLMM_PROFITABLE_CANDIDATE_01.json"
+  ],
+  "excluded_pools": [
+    "ETH/USDT 0.01% (0x9f599f3d64a9d99ea21e68127bb6ce99f893da61): 0/20 variants with positive alpha in both halves; fee yield insufficient against volatility."
+  ],
+  "next_gate": "Prospective real-time on-chain paper monitor reading feeGrowthGlobal0X128/feeGrowthGlobal1X128 and slot0() directly from BSC contracts before any live capital allocation.",
+  "source_records": [
+    "research/quant_lab/defi/d06_pancake_v3_clmm_pilot.py",
+    "research/quant_lab/defi/d06_kaggle_180d.py",
+    "research/quant_lab/reports/defi-d06-clmm-180d-20261227.md"
+  ]
+}

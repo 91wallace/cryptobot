@@ -189,6 +189,7 @@ FAMILY_CATALOG: Dict[str, FamilySpec] = {
 
 COMPLEMENTARY_RESEARCH_MODULES: Dict[str, Dict[str, Any]] = {
     "DEFI_ARBITRAGE_D01": {"method": "Public-price arbitrage across DEXes, pools, routes and chains; atomic execution when state-consistent simulation is available", "trigger": "New market data, complete historical pool states, atomic simulation, or materially different economic hypothesis", "status": "EDGE_NOT_DEMONSTRATED_IN_PILOT; RETAINED_NO_REPEAT_OF_SAME_QUOTES"},
+    "DEFI_PANCAKE_V3_CLMM_D06": {"method": "Unhedged concentrated liquidity provision (CLMM V3) on PancakeSwap V3 blue-chip pools (USDT/BTCB 0.05% +-15%, USDT/WBNB 0.01% +-5%)", "trigger": "Kaggle 180d multi-regime study passed (27/100 variants positive alpha in H1 bull + H2 crash); prospective feeGrowthGlobal paper monitor next", "status": "READY_FOR_PAPER_VALIDATION; SEE_D06_STATUS_AND_DEFI_D06_CLMM_180D_REPORT"},
     "REGIME_SWITCHING": {"method": "Causal observable regime labels", "trigger": "Repeated candidate instability across volatility/trend regimes", "status": "PILOTED_Q12_WF_NO_ROBUST_INCREMENTAL_EDGE"},
     "HIDDEN_MARKOV_MODEL": {"method": "Small-state HMM only after simple regime baseline", "trigger": "Observable regime labels fail to capture persistent latent states", "status": "OPTIONAL_NOT_RUN_BATCH"},
     "BTC_SHOCK_RESPONSE": {"method": "Predeclared BTC shock event study with follower residual returns", "trigger": "Q11 lag regressions show stable conditional response", "status": "OPTIONAL_NOT_RUN_BATCH"},
