@@ -1,0 +1,31 @@
+{
+  "pilot_id": "D05-AMM-PROSPECTIVE-OBSERVATION-001",
+  "status": "FROZEN_BEFORE_COLLECTION",
+  "frozen_utc": "2026-12-25T00:00:00Z",
+  "scope": "Prospective read-only observation of newly observable graduated/AMM pools; D02 remains frozen and is not reused or retuned.",
+  "venues": ["PumpSwap", "Raydium", "Meteora", "PancakeSwap"],
+  "source": "Public GeckoTerminal API for discovery and pool snapshots; Jupiter public quote API for Solana executable-route quotes; public BNB RPC/QuoterV2 where supported for PancakeSwap. Record provider and endpoint availability.",
+  "observation": {
+    "unit": "unique pool address on network",
+    "start": "first successful discovery response in which the pool is visible",
+    "eligibility": "Every newly visible pool in the configured network pages and venues, with no filtering on subsequent liquidity, activity, quoteability, or outcome.",
+    "coverage": "Record each poll time, page, response status, provider-reported timestamps, and gaps. A pool first seen is not assumed to be newly created or newly graduated.",
+    "horizons_minutes": [0, 1, 5, 15, 60, 240, 1440],
+    "cohort_freeze": "Freeze the pool ID list and observation-window end before any 24-hour outcomes are summarized. Retain failed, inactive, unquotable, and disappearing pools in denominators."
+  },
+  "quote_protocol": {
+    "notional_usd": [5, 10, 25],
+    "route": "At each scheduled horizon, obtain a buy quote and quote the exact expected raw output back to the original asset. Record route and pool IDs, amounts, quote timestamp, latency, price impact, and provider-reported fees when available.",
+    "slippage": "Configured slippage tolerance is recorded as a limit only. Do not count it as realized cost. Report expected-amount quote return separately from threshold/minimum output; no quote is a failed/unavailable observation, not an excluded pool.",
+    "costs": "Report gross quote round-trip return and each explicitly priced fee separately. Net return is N/A when network, priority, inclusion, or other required costs are unknown. No assumed AMM cost advantage.",
+    "execution": "Simulated quotes only; no signing, wallet, transaction construction requiring credentials, broadcast, or claims of confirmed fills. Label modeled execution outcomes as quote-based simulations.",
+    "tail_risk": "Report full-cohort quantiles, worst outcomes, no-route/disappeared/unsellable rates, and total-loss proxies as separate categories. Quote failure is not automatically classified as total loss."
+  },
+  "primary_question": "Does a fixed, prospective AMM observation-and-quote protocol show positive net executable economics after all observable costs, with acceptable downside and failures?",
+  "primary_metrics": ["coverage by horizon", "gross expected round-trip quote return", "configured-threshold return", "known cost components", "net return when fully costed", "no-route rate", "pool disappearance/inactivity rate", "return quantiles and worst case", "latency from first observation"],
+  "analysis": "Descriptive cohort analysis only. No entry-time optimization, venue ranking by future outcomes, or strategy promotion. Report uncertainty and coverage limitations; a single cohort cannot establish durable edge.",
+  "data_policy": "Do not persist raw API payloads, pool identifiers in final artifacts, or time series. Process each response in memory and discard it after updating aggregate counters/quantiles. Persist only consolidated metrics, source/version metadata, timestamps, and gap counts.",
+  "no_trade": true,
+  "no_persistent_collector": true,
+  "limitations": ["Public discovery APIs may omit pools or change coverage/rate limits.", "First observation time is provider- and polling-dependent, not the true pool creation or graduation time.", "Sequential quotes do not guarantee atomic execution or future fills.", "Unknown costs remain unknown; quote-based simulation is not realized PnL."]
+}
