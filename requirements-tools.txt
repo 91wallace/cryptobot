@@ -1,0 +1,17 @@
+-r requirements.txt
+scipy>=1.14
+statsmodels>=0.14
+numba>=0.60
+pyarrow>=18.0
+polars>=1.0
+scikit-learn>=1.5
+lightgbm>=4.5
+aiohttp>=3.10
+websockets>=13.0
+quantstats>=0.0.64
+riskfolio-lib>=6.2
+QuantLib>=1.36
+vectorbt>=0.26
+nautilus_trader>=1.200
+hftbacktest>=2.0
+TA-Lib>=0.5
